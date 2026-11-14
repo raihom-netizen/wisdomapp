@@ -1385,3 +1385,30 @@ seção "Redução de custos Google Cloud — 05/11/2026".
   e `ctAutoConfirmScalesByEndTimeScheduled` a cada 30 min + só últimos 7 dias. Publicado em 05/11/2026.
 - Deploy aqui precisa de `$env:FUNCTIONS_DISCOVERY_TIMEOUT=60;` (código demora >10 s para carregar).
 - ⚠️ Não voltar `minInstances` para 1 sem necessidade.
+
+---
+
+## Release 10.05+38 — 14/11/2026 (deploy completo)
+
+Porte do Financeiro/compromissos/admin do Controle Total (CT 4957776–79), feito numa sessão do CT.
+Commit `d6bc30c` em `master`, `main`, `codemagic-10-05-ready`, `codemagic-ios-ready` (conferido via gh api:
+app_version 38, pubspec 10.05.0+38, cloud_firestore 6.10.1).
+
+- **Regras/índices/storage:** publicados (regras já estavam iguais; índices reaplicados).
+- **Functions (10):** novas `ctAdminUpdateUserName`, `ctAdminSetUserPassword`, `ctAdminSetLicenseExpiration`,
+  `ctSuporteEntrar`, `ctDefinirMinhaSenha` (`functions/minha_senha.js`), `ctAdminResolveGhostUsers`;
+  atualizadas `ctAdminPrevisaoReceita`, `mpSyncPaymentsScheduled` (só alterados 2 dias; completa 06:00 UTC),
+  `ctSyncAssegoCsvScheduled` (60 min), `ctAdminModulosUso` (cache 12 h). Sonda curl: as 6 novas dão 401 (invoker ok).
+  ⚠️ **Pendente do dono:** papel «Criador de token de conta de serviço» na SA
+  `766524666378-compute@developer.gserviceaccount.com` (nela mesma) — sem isso `ctSuporteEntrar` falha no createCustomToken.
+- **Web:** `.\deploy.ps1 -WebOnly` → version.json 10.05+38 nos dois domínios, bootstrap v=38 com `load()`.
+- **AAB:** `D:\TEMPORARIOS\WISDOMAPP_10.05+38_38_release.aab` (193.781.281 bytes, SHA-256
+  04CC29B19C83E0B3CCD55AD3991CEA9FEAA0A2AC16A5AA08F8C3734B59EA4B4F), versionCode 38, 16 KB ok, strings ok.
+  Flutter 3.47.9, cloud_firestore 6.10.1 → **correção eMudhra FEITA** (AAB e iOS a partir do 38).
+- **iOS:** branch `codemagic-ios-ready` = d6bc30c; start do dono (workflow usa Flutter stable — conferir no log ≥ 3.47.8).
+- **Force version:** `force_version_online.ps1` → app_config/version 10.05+38 forceUpdate=true. O aviso NOVO
+  (cliente 38) só aparece com `avisoLiberado: true`, gravado SÓ pelo botão do Admin «Subir versão e forçar
+  atualização» — apertar depois que as lojas aprovarem.
+- **Play:** AAB pede READ_CONTACTS (bloqueio de chamadas) → declaração até 27/01/2027; targetSdk 36; proguard sem
+  keep amplo; AGP 9.1.1 / Gradle 9.3.1. **Apple:** `textify` ainda embute arial.ttf (prazo 01/10/2027).
+- Pendências: mesclar séries anuais duplicadas no banco (irreversível, pedir ao dono); fases 3–6 do clone do Financeiro.
