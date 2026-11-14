@@ -6,6 +6,7 @@ import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_profile.dart';
+import '../widgets/user_display_name_edit_sheet.dart';
 import '../utils/premium_upgrade.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -1476,6 +1477,35 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          // «Meu perfil» (igual ao Controle Total): trocar como quer ser
+          // chamado e criar/alterar a senha sem a senha antiga.
+          if (profile != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => showUserDisplayNameEditSheet(context, profile: profile!),
+                icon: Icon(
+                  FirebaseAuth.instance.currentUser?.providerData.any((p) => p.providerId == 'password') == true
+                      ? Icons.lock_reset_rounded
+                      : Icons.password_rounded,
+                  size: 22,
+                ),
+                label: Text(
+                  FirebaseAuth.instance.currentUser?.providerData.any((p) => p.providerId == 'password') == true
+                      ? 'Meu nome e alterar senha'
+                      : 'Meu nome e criar senha',
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF0B1F4B),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

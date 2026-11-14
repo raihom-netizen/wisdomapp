@@ -29,6 +29,31 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
   List<String> _hiddenExpense = [];
   bool _loading = true;
 
+  /// Busca da lista (igual ao Controle Total): com dezenas de categorias,
+  /// rolar até achar é o que mais cansa nesta tela.
+  String _busca = '';
+  final TextEditingController _buscaCtrl = TextEditingController();
+
+  /// Texto comparável: sem acento e em minúsculas («Alimentação» acha por
+  /// «alimentacao»).
+  static String _norm(String s) {
+    const de = 'áàãâäéèêëíìîïóòõôöúùûüç';
+    const para = 'aaaaaeeeeiiiiooooouuuuc';
+    final b = StringBuffer();
+    for (final c in s.toLowerCase().runes) {
+      final ch = String.fromCharCode(c);
+      final i = de.indexOf(ch);
+      b.write(i >= 0 ? para[i] : ch);
+    }
+    return b.toString().trim();
+  }
+
+  List<String> _filtrar(List<String> l) {
+    final q = _norm(_busca);
+    if (q.isEmpty) return l;
+    return l.where((c) => _norm(c).contains(q)).toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +67,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
   @override
   void dispose() {
     _tabController.dispose();
+    _buscaCtrl.dispose();
     super.dispose();
   }
 
@@ -295,6 +321,35 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
             ),
           ),
           Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: FastTextField(
+              controller: _buscaCtrl,
+              onChanged: (v) => setState(() => _busca = v),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Buscar categoria',
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: _busca.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Limpar',
+                        icon: const Icon(Icons.clear_rounded, size: 20),
+                        onPressed: () {
+                          _buscaCtrl.clear();
+                          setState(() => _busca = '');
+                        },
+                      ),
+                filled: true,
+                fillColor: context.appInputFill,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Container(
               decoration: BoxDecoration(
@@ -400,8 +455,8 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
   }
 
   Widget _buildTabList(bool isIncome) {
-    final list = isIncome ? _income : _expense;
-    final hidden = isIncome ? _hiddenIncome : _hiddenExpense;
+    final list = _filtrar(isIncome ? _income : _expense);
+    final hidden = _filtrar(isIncome ? _hiddenIncome : _hiddenExpense);
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: _load,

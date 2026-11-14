@@ -14,6 +14,7 @@ import '../utils/finance_transaction_datetime.dart';
 import '../utils/finance_transactions_hub.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../utils/installment_split.dart';
+import '../utils/finance_vencimento.dart';
 import '../utils/connectivity_offline.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'functions_service.dart';
@@ -165,6 +166,12 @@ class TransactionSaveService {
     putStr('scaleClosureDedupKey');
     putStr('scaleClosureGroupId');
     putStr('scaleClosureEmployerType');
+    // Código do boleto / chave da nota (igual ao Controle Total).
+    putStr('codigoBarras');
+    // Pessoa ou empresa do lançamento (cadastro finance_parceiros).
+    putStr('parceiroId');
+    putStr('parceiroNome');
+    putStr('parceiroTipo');
     // «Despertar» da conta pendente (padrão desligado; ver [DespertarItem]) —
     // o servidor (agenda_despertar_item.js) lê este campo do lançamento.
     final despertar = DespertarItem.fromData(data);
@@ -187,6 +194,14 @@ class TransactionSaveService {
           : base;
       messenger.showSnackBar(SnackBar(content: Text(msg)));
     }());
+  }
+
+  /// Vencimento vindo do formulário (campo `dueDate`), quando existe.
+  static Map<String, dynamic> _dueDateField(Map<String, dynamic> data) {
+    final v = data[kFinanceDueDateField];
+    if (v is DateTime) return {kFinanceDueDateField: Timestamp.fromDate(v)};
+    if (v is Timestamp) return {kFinanceDueDateField: v};
+    return const {};
   }
 
   static DateTime addMonths(DateTime d, int months) {
@@ -388,6 +403,7 @@ class TransactionSaveService {
           if (addToCalendar && calendarColorHex.isNotEmpty)
             'calendarColorHex': calendarColorHex,
           ..._optionalClosureAndSourceFields(data),
+          ..._dueDateField(data),
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
         }),

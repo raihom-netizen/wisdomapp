@@ -10,6 +10,8 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/anexo_viewer_helper.dart';
 import '../utils/finance_fora_dos_totais.dart';
+import '../utils/finance_vencimento.dart';
+import '../services/finance_parceiros_service.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'finance_pix_sheets.dart';
 import '../utils/finance_line_opening.dart';
@@ -108,8 +110,13 @@ class FinanceTransactionListTile extends StatelessWidget {
 
     final receipt = Map<String, dynamic>.from(d['receipt'] ?? {});
     final hasReceiptView = ReceiptAttachmentUtils.hasViewableReceipt(receipt);
-    final accent =
-        isIncome ? AppColors.financeReceita : AppColors.financeDespesa;
+    // «Pagamento recebido» do cartão (pagou a fatura, de outro banco): NÃO é
+    // receita — só baixa a fatura em aberto (total ou parcial). Aparece
+    // neutro, sem «+» e sem o selo verde de Receita (igual ao Controle Total).
+    final pagamentoFatura = isIncome && d['faturaPagamento'] == true;
+    final accent = pagamentoFatura
+        ? const Color(0xFF7C3AED)
+        : (isIncome ? AppColors.financeReceita : AppColors.financeDespesa);
 
     // RepaintBoundary isola o repaint deste card do resto da lista: rolagem mais leve no Android.
     return RepaintBoundary(
@@ -171,7 +178,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                     ),
                     child: Icon(
                       isIncome
-                          ? Icons.south_west_rounded
+                          ? (pagamentoFatura ? Icons.receipt_long_rounded : Icons.south_west_rounded)
                           : Icons.north_east_rounded,
                       color: accent,
                       size: 22,
@@ -198,7 +205,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  rotuloFora != null
+                                  pagamentoFatura
+                                      ? 'Pagamento da fatura'
+                                      : rotuloFora != null
                                       ? 'Fora dos totais'
                                       : (isIncome ? 'Receita' : 'Despesa'),
                                   style: TextStyle(
@@ -343,6 +352,56 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   overflow: TextOverflow.visible,
                                 ),
                               ],
+                              // Pessoa ou empresa do lançamento.
+                              if (FinanceParceirosService.doLancamento(d) != null) ...[
+                                SizedBox(height: 3),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                        FinanceParceirosService.doLancamento(d)!.empresa
+                                            ? Icons.storefront_rounded
+                                            : Icons.person_rounded,
+                                        size: 13,
+                                        color: const Color(0xFF7C3AED)),
+                                    SizedBox(width: 3),
+                                    Flexible(
+                                      child: Text(
+                                        FinanceParceirosService.doLancamento(d)!.nome,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF7C3AED),
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              // A SEGUNDA data: vencimento. Só no pendente, e
+                              // só quando é outro dia (igual ao Controle Total).
+                              if (financeMostrarVencimento(d)) ...[
+                                SizedBox(height: 3),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.event_available_rounded,
+                                        size: 12,
+                                        color: AppColors.financePendente),
+                                    SizedBox(width: 3),
+                                    Text(
+                                      'Vence ${DateTimeFormats.formatDate(financeVencimentoEfetivo(d)!)}',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppColors.financePendente,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ],
@@ -356,7 +415,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${isIncome ? '+ ' : ''}${isIncome ? CurrencyFormats.formatBRL(amount) : CurrencyFormats.formatBRL(-amount.abs())}$parcelInfo',
+                          pagamentoFatura
+                              ? '${CurrencyFormats.formatBRL(amount.abs())}$parcelInfo'
+                              : '${isIncome ? '+ ' : ''}${isIncome ? CurrencyFormats.formatBRL(amount) : CurrencyFormats.formatBRL(-amount.abs())}$parcelInfo',
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,

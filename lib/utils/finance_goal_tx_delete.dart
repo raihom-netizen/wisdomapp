@@ -1,6 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../services/fixed_expense_service.dart';
+import '../services/fixed_income_service.dart';
 import '../services/goal_deposit_service.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/goal_deposit_ui.dart';
@@ -11,14 +14,24 @@ Future<bool> confirmFinanceTransactionDelete({
   GoalLinkedTransactionInfo? metaInfo,
   int batchCount = 1,
   List<GoalLinkedTransactionInfo>? batchMetaInfos,
+  Map<String, dynamic>? txData,
 }) async {
   final metas = batchMetaInfos ?? (metaInfo != null ? [metaInfo] : const []);
   final title = batchCount > 1 ? 'Excluir lançamentos?' : 'Excluir lançamento?';
+  // Lançamento de receita/despesa FIXA: excluir só ele pula aquele mês e a
+  // fixa continua gerando os próximos (igual ao Controle Total, 14/11/2026).
+  final fixaReceitaId = (txData?['fixedIncomeId'] ?? '').toString().trim();
+  final fixaDespesaId = (txData?['fixedExpenseId'] ?? '').toString().trim();
+  final ehFixa = batchCount <= 1 && (fixaReceitaId.isNotEmpty || fixaDespesaId.isNotEmpty);
+  final rotuloFixa = fixaReceitaId.isNotEmpty ? 'receita fixa' : 'despesa fixa';
   final baseText = batchCount > 1
       ? '$batchCount lançamento(s) serão excluídos. Esta ação não pode ser desfeita.'
-      : 'Esta ação não pode ser desfeita.';
+      : ehFixa
+          ? 'Este lançamento é de uma $rotuloFixa. «Só este mês» tira apenas ele; '
+              'os próximos meses continuam. Para não receber mais, use «Parar a fixa».'
+          : 'Esta ação não pode ser desfeita.';
 
-  return await showDialog<bool>(
+  final escolha = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
           shape:
@@ -43,20 +56,93 @@ Future<bool> confirmFinanceTransactionDelete({
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
+              onPressed: () => Navigator.pop(ctx, 'cancelar'),
               child: const Text('Cancelar'),
             ),
+            if (ehFixa)
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, 'fixa'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFDC2626),
+                ),
+                child: const Text('Parar a fixa'),
+              ),
             FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
+              onPressed: () => Navigator.pop(ctx, 'excluir'),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444),
               ),
-              child: const Text('Excluir'),
+              child: Text(ehFixa ? 'Só este mês' : 'Excluir'),
+            ),
+          ],
+        ),
+      );
+  if (escolha == 'fixa' && context.mounted) {
+    await _pararFixaToda(
+      context,
+      receita: fixaReceitaId.isNotEmpty,
+      fixaId: fixaReceitaId.isNotEmpty ? fixaReceitaId : fixaDespesaId,
+      rotulo: rotuloFixa,
+    );
+    // A fixa (e os pendentes dela, este incluído) já saiu: quem chamou não
+    // apaga mais nada.
+    return false;
+  }
+  return escolha == 'excluir';
+}
+
+/// Exclui a receita/despesa fixa inteira — o mesmo que a lixeira da tela de
+/// fixas: apaga o cadastro e os lançamentos PENDENTES; os já recebidos/pagos
+/// ficam no histórico.
+Future<void> _pararFixaToda(
+  BuildContext context, {
+  required bool receita,
+  required String fixaId,
+  required String rotulo,
+}) async {
+  final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text('Parar a $rotulo?',
+              style: const TextStyle(fontWeight: FontWeight.w900)),
+          content: const Text(
+            'Apaga o cadastro e todos os lançamentos ainda em aberto dela (este '
+            'mês e os próximos). O que já foi recebido/pago continua no histórico.',
+            style: TextStyle(height: 1.35),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Voltar')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFEF4444)),
+              child: const Text('Parar a fixa'),
             ),
           ],
         ),
       ) ??
       false;
+  if (!ok) return;
+  final authUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  final fsUid = firestoreUserDocIdForAppShell(authUid);
+  if (fsUid.isEmpty) return;
+  final messenger = context.mounted ? ScaffoldMessenger.maybeOf(context) : null;
+  try {
+    final removidos = receita
+        ? await FixedIncomeService().delete(fsUid, fixaId)
+        : await FixedExpenseService().delete(fsUid, fixaId);
+    messenger?.showSnackBar(SnackBar(
+      content: Text('${rotulo[0].toUpperCase()}${rotulo.substring(1)} excluída. '
+          '$removidos lançamento(s) em aberto removido(s).'),
+    ));
+  } catch (_) {
+    messenger?.showSnackBar(const SnackBar(
+      content: Text('Não consegui excluir a fixa agora. Tente pela tela de fixas.'),
+    ));
+  }
 }
 
 /// Desvincula Meta e apaga documento(s) de transação (sem transferência).

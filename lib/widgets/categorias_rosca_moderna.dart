@@ -11,7 +11,10 @@ import 'navy_back_app_bar.dart';
 
 /// Uma fatia do gráfico de categorias.
 class CategoriaFatia {
-  CategoriaFatia({required this.nome, required this.valor, this.qtd = 0, this.categoriaReal = '', this.semCategoria = false});
+  CategoriaFatia({required this.nome, required this.valor, this.qtd = 0, this.categoriaReal = '', this.semCategoria = false, this.icone});
+
+  /// Ícone próprio (ex.: pessoa/empresa). Nulo = pelo nome da categoria.
+  final IconData? icone;
 
   final String nome;
   double valor;
@@ -682,7 +685,7 @@ class _TileIcone extends StatelessWidget {
                   ),
                   boxShadow: [BoxShadow(color: cor.withValues(alpha: 0.45), blurRadius: 8, offset: const Offset(0, 4))],
                 ),
-                child: Icon(iconeDaCategoria(fatia.nome), size: 24, color: Colors.white),
+                child: Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 24, color: Colors.white),
               ),
               const SizedBox(height: 6),
               Text(fatia.nome,
@@ -725,7 +728,7 @@ class _ChipCategoria extends StatelessWidget {
           border: Border.all(color: cor.withValues(alpha: ativo ? 0.9 : 0.35), width: ativo ? 1.6 : 1),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(iconeDaCategoria(fatia.nome), size: 18, color: cor),
+          Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 18, color: cor),
           const SizedBox(width: 6),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(fatia.nome, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
@@ -773,7 +776,7 @@ class LinhaBarra3d extends StatelessWidget {
             SizedBox(
               width: rotuloW,
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                Icon(iconeDaCategoria(fatia.nome), size: 16, color: cor),
+                Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 16, color: cor),
                 const SizedBox(width: 5),
                 Flexible(child: Text(fatia.nome,
                   maxLines: 2,

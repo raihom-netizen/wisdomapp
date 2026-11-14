@@ -77,6 +77,8 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
   }
 
   static bool _ativa(Map<String, dynamic> e, DateTime hoje) {
+    // Desativada não soma no «por mês» (a geração dos lançamentos já a ignora).
+    if (e['active'] == false) return false;
     final fim = e['endDate'];
     if (fim is! Timestamp) return true;
     final d = fim.toDate();

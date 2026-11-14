@@ -165,6 +165,10 @@ class VersionCheckService {
 
   /// Firestore com `forceUpdate: true` + versão/build mais novos que o cliente.
   static Future<void> checkAndReloadIfNeeded() async {
+    // Web (igual ao Controle Total): o site publicado JÁ É a versão mais nova
+    // — aviso ou recarga na web só causava laço. Quem usa o site atualiza
+    // recarregando o navegador.
+    if (kIsWeb) return;
     await _ensureDismissedUpdateLoaded();
     try {
       final snap = await FirebaseFirestore.instance
@@ -175,7 +179,11 @@ class VersionCheckService {
       final data = snap.data();
       if (data == null) return;
 
-      final forceVal = data['forceUpdate'];
+      // Quem decide se o usuário vê aviso é o Admin, no botão do painel —
+      // NUNCA o deploy (igual ao Controle Total). `avisoLiberado` é gravado só
+      // por aquele botão; `forceUpdate` era ligado por scripts de release e
+      // ficava `true` para sempre, avisando todo mundo a cada deploy.
+      final forceVal = data['avisoLiberado'];
       if (!_isAdminForcedUpdate(forceVal)) {
         if (forceUpdateRequired || pendingUpdateVersion != null) {
           forceUpdateRequired = false;

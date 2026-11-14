@@ -94,6 +94,12 @@ async function runAutoConfirmScalesByEndTime() {
     59
   );
   const limitDate = admin.firestore.Timestamp.fromDate(tomorrowAtEnd);
+  // 05/11/2026 — redução de leituras: só olha escalas dos últimos 7 dias. As mais antigas
+  // já foram confirmadas nas execuções anteriores (ou são espelhos que nunca confirmam e
+  // eram relidas a cada execução — ~1.650 leituras por vez). Usa o mesmo índice (paid, date).
+  const startDate = admin.firestore.Timestamp.fromDate(
+    buildDateUtcFromBrasiliaParts(p.year, p.month, p.day - 7, 0, 0)
+  );
 
   // Índice collectionGroup: scales (paid + date) — evita N×get em todos os users.
   let updated = 0;
@@ -107,6 +113,7 @@ async function runAutoConfirmScalesByEndTime() {
     let q = db
       .collectionGroup("scales")
       .where("paid", "==", false)
+      .where("date", ">=", startDate)
       .where("date", "<=", limitDate)
       .orderBy("date")
       .limit(pageSize);
@@ -148,7 +155,10 @@ async function runAutoConfirmScalesByEndTime() {
 }
 
 const ctAutoConfirmScalesByEndTimeScheduled = onSchedule(
-  { schedule: "every 5 minutes", timeZone: TZ_BRASILIA, region: "us-central1" },
+  // 05/11/2026 — redução de custos: era "every 5 minutes" e relia todas as escalas não pagas
+  // a cada execução (maior fonte de leituras do Firestore). A confirmação automática continua
+  // igual, só acontece em até 30 min após o fim do turno (+10 min) em vez de até 5 min.
+  { schedule: "every 30 minutes", timeZone: TZ_BRASILIA, region: "us-central1" },
   async () => {
     try {
       await runAutoConfirmScalesByEndTime();

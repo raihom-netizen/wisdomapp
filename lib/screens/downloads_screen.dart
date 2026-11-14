@@ -10,6 +10,7 @@ import '../services/account_switch_flow.dart';
 import '../services/relatorio_service.dart';
 import '../services/version_check_service.dart';
 import '../utils/pdf_financeiro_super_extrato.dart';
+import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'report_preview_screen.dart';
@@ -297,6 +298,9 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
 
   /// Gera PDF do relatório financeiro do período (_from até _to) e abre pré-visualização.
   Future<void> _gerarRelatorioPdf(BuildContext context, String uid) async {
+    // Mesmo padrão de todo PDF financeiro: analítico ou sintético.
+    final formato = await escolherFormatoPdfFinanceiro(context);
+    if (formato == null || !context.mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -357,7 +361,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
       if (!context.mounted) return;
       Navigator.of(context).pop();
 
-      final filenameBase = RelatorioService.reportFilenameFromPeriod('despesa_receita', _from, _to);
+      final filenameBase = RelatorioService.reportFilenameFromPeriod(
+          formato.modo == 'sintetico' ? 'financeiro_sintetico' : 'despesa_receita', _from, _to);
       final logo = await RelatorioService.loadPdfLogoBytesOnce();
       final nome = (widget.profile?.name ?? '').trim();
       final bytes = await gerarPdfFinanceiroSuperExtrato(
@@ -369,6 +374,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         totalReceitas: totalReceitas,
         totalDespesas: totalDespesas,
         logoPngBytes: logo,
+        modo: formato.modo,
+        soTipo: formato.soTipo,
       );
       if (!context.mounted) return;
       await Navigator.of(context).push<void>(

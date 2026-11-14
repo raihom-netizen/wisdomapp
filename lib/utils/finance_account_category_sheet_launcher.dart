@@ -18,6 +18,8 @@ import '../utils/finance_account_balance_utils.dart';
 import '../utils/finance_transactions_hub.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../utils/pdf_financeiro_super_extrato.dart';
+import '../utils/finance_pdf_linhas.dart';
+import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../utils/premium_upgrade.dart';
 import '../widgets/finance_confirm_payment_sheet.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
@@ -435,19 +437,6 @@ abstract final class FinanceAccountCategorySheetLauncher {
     }
   }
 
-  static int _sortMs(dynamic ts) {
-    if (ts is Timestamp) return ts.toDate().millisecondsSinceEpoch;
-    if (ts is DateTime) return ts.millisecondsSinceEpoch;
-    return 0;
-  }
-
-  static String _dataStr(dynamic ts) {
-    if (ts == null) return '';
-    if (ts is Timestamp) return DateTimeFormats.dateBR.format(ts.toDate());
-    if (ts is DateTime) return DateTimeFormats.dateBR.format(ts);
-    return '';
-  }
-
   static Future<void> _exportPdf(
     BuildContext context, {
     required String uid,
@@ -471,6 +460,9 @@ abstract final class FinanceAccountCategorySheetLauncher {
       }
       return;
     }
+    // Analítico ou sintético (igual ao Controle Total).
+    final escolha = await escolherFormatoPdfFinanceiro(context);
+    if (escolha == null || !context.mounted) return;
     final f = DateTime(from.year, from.month, from.day);
     final tEnd = DateTime(to.year, to.month, to.day, 23, 59, 59);
     try {
@@ -507,35 +499,10 @@ abstract final class FinanceAccountCategorySheetLauncher {
       }
       final periodo =
           '${DateTimeFormats.dateBR.format(f)} a ${DateTimeFormats.dateBR.format(tEnd)}';
-      final sorted = List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(docs)
-        ..sort((a, b) => _sortMs(a.data()['date']).compareTo(_sortMs(b.data()['date'])));
-      final txRows = <Map<String, dynamic>>[];
-      for (final doc in sorted) {
-        final e = doc.data();
-        final isIncome = (e['type'] ?? 'expense').toString() == 'income';
-        final cat = (e['category'] ?? '').toString().trim();
-        final desc = (e['description'] ?? '').toString().trim();
-        final rawDesc = (cat.isNotEmpty ? 'Categoria: $cat' : '') +
-            (cat.isNotEmpty && desc.isNotEmpty ? ' — ' : '') +
-            (desc.isNotEmpty
-                ? 'Descrição: $desc'
-                : (cat.isEmpty ? (isIncome ? 'Receita' : 'Despesa') : ''));
-        final descricao = rawDesc.trim().isEmpty
-            ? (isIncome ? 'Receita' : 'Despesa')
-            : RelatorioService.sanitizeForReport(rawDesc);
-        final tituloLinha = desc.isNotEmpty ? desc : (isIncome ? 'Receita' : 'Despesa');
-        txRows.add({
-          'sortMs': _sortMs(e['date']),
-          'data': _dataStr(e['date']),
-          'categoria': cat,
-          'titulo': tituloLinha,
-          'descricao': descricao,
-          'tipo': isIncome ? 'receita' : 'despesa',
-          'valor': ((e['amount'] ?? 0) as num).toDouble(),
-        });
-      }
+      // Fonte única das linhas: a MESMA do Financeiro.
+      final txRows = linhasPdfFinanceiro(docs);
       final filenameBase = RelatorioService.reportFilenameFromPeriod(
-        'despesa_receita',
+        escolha.modo == 'sintetico' ? 'financeiro_sintetico' : 'despesa_receita',
         f,
         tEnd,
         suffix != null && suffix.isNotEmpty ? '— $suffix' : null,
@@ -551,6 +518,8 @@ abstract final class FinanceAccountCategorySheetLauncher {
         totalReceitas: totalIncome,
         totalDespesas: totalExpense,
         logoPngBytes: logo,
+        modo: escolha.modo,
+        soTipo: escolha.soTipo,
       );
       if (!context.mounted) return;
       await Navigator.of(context).push<void>(

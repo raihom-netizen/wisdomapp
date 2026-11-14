@@ -6,6 +6,8 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
+import '../../services/functions_service.dart';
+import 'admin_pagantes_relatorio.dart';
 
 /// «Previsão & planos» com receita REAL (porte do Controle Total,
 /// 02/10/2026). Só conta quem PAGA: pagamento de licença aprovado no Mercado
@@ -34,6 +36,79 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
   String _busca = '';
   final _buscaCtrl = TextEditingController();
 
+  /// Linhas do relatório de pagantes (editar corrige só a linha, sem reler).
+  final _usuariosVN = ValueNotifier<List<Map<String, dynamic>>>(const []);
+
+  void _patchUsuario(String uid, Map<String, dynamic>? patch) {
+    final nova = <Map<String, dynamic>>[];
+    for (final l in _usuariosVN.value) {
+      if ('${l['uid']}' != uid) {
+        nova.add(l);
+      } else if (patch != null) {
+        nova.add({...l, ...patch});
+      }
+    }
+    _usuariosVN.value = nova;
+  }
+
+  /// Editar nome e vencimento pelas mesmas funções do botão «Editar» do card.
+  AdminPagantesAcoes get _acoes => AdminPagantesAcoes(
+        editarNome: (ctx, uid, nome, email) async {
+          final ctrl = TextEditingController(text: nome);
+          final novo = await showDialog<String>(
+            context: ctx,
+            builder: (d) => AlertDialog(
+              title: const Text('Editar nome'),
+              content: TextField(
+                controller: ctrl,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Retornar')),
+                FilledButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: const Text('Salvar')),
+              ],
+            ),
+          );
+          ctrl.dispose();
+          if (novo == null || novo.length < 2) return null;
+          try {
+            await FunctionsService().adminUpdateUserName(uid: uid, name: novo);
+            return novo;
+          } catch (e) {
+            if (ctx.mounted) {
+              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AdminLoadGuard.mensagem(e))));
+            }
+            return null;
+          }
+        },
+        editarVencimento: (ctx, uid, nome, email, atual) async {
+          final hoje = DateTime.now();
+          final d = await showDatePicker(
+            context: ctx,
+            initialDate: atual ?? hoje,
+            firstDate: DateTime(hoje.year - 1),
+            lastDate: DateTime(hoje.year + 10),
+          );
+          if (d == null) return null;
+          try {
+            await FunctionsService().adminSetLicenseExpiration(uid: uid, vencimento: d);
+            return DateTime(d.year, d.month, d.day, 23, 59, 59);
+          } catch (e) {
+            if (ctx.mounted) {
+              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AdminLoadGuard.mensagem(e))));
+            }
+            return null;
+          }
+        },
+        // Plano e exclusão ficam no card do usuário (painel Usuários).
+        editarPlano: (ctx, uid, nome, email) async => null,
+        excluir: (ctx, uid, nome, email) async => false,
+        podeEditarPlano: false,
+        podeExcluir: false,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +118,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
   @override
   void dispose() {
     _buscaCtrl.dispose();
+    _usuariosVN.dispose();
     super.dispose();
   }
 
@@ -79,6 +155,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
         _d = Map<String, dynamic>.from(data);
         _carregando = false;
       });
+      _usuariosVN.value = _lista(_d!['usuarios']);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -143,6 +220,19 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
     final planos = _lista(d['planos']);
     final lucro = _num(r['lucroPrevistoMes']);
     return [
+      // Relatório de pagantes (porte do Controle Total): Novos · Ativos ·
+      // Vencidos · Previsão, por período, com a lista de cada grupo.
+      const SizedBox(height: 10),
+      Text('Relatório de pagantes',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+      const SizedBox(height: 8),
+      AdminPagantesRelatorio(
+        usuarios: _usuariosVN,
+        resumo: r,
+        onPatch: _patchUsuario,
+        acoes: _acoes,
+      ),
+      const SizedBox(height: 14),
       if (d['limiteAtingido'] == true || d['iosLimiteAtingido'] == true)
         Padding(
           padding: const EdgeInsets.only(top: 8),

@@ -38,6 +38,14 @@ import '../widgets/finance_premium_ui.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/finance_calendar_color_picker.dart';
 import '../services/transaction_save_service.dart';
+import '../utils/parcelas_plano_wisdom.dart';
+import '../utils/boleto_codigo_barras.dart';
+import '../utils/codigo_barras_lancamento.dart';
+import '../utils/finance_vencimento.dart';
+import 'leitor_documento_fiscal.dart';
+import '../services/finance_parceiros_service.dart';
+import '../widgets/finance_parceiro_picker.dart';
+import '../widgets/parcelas_previa.dart';
 import '../utils/receipt_attachment_utils.dart';
 
 class NovoLancamentoPage extends StatefulWidget {
@@ -103,6 +111,16 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
 
   String _selectedCategory = '';
   String _status = 'paid';
+
+  /// Vencimento (2ª data, só no pendente) e código de barras do boleto —
+  /// igual ao Controle Total.
+  DateTime? _dueDate;
+  final _codigoCtrl = TextEditingController();
+
+  /// Pessoa ou empresa do lançamento (opcional).
+  FinanceParceiro? _parceiro;
+  StreamSubscription<List<FinanceParceiro>>? _parceirosSub;
+  String get _codigoBarras => _codigoCtrl.text.replaceAll(RegExp(r'\D'), '');
   DateTime _date = DateTime.now();
 
   /// null = saldo geral (sem conta vinculada).
@@ -136,7 +154,17 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     _isIncome = widget.initialType == 'income';
     _descCtrl.addListener(_onDescriptionFieldChanged);
     _initCategoriesAndDefaultAccount();
+    // Cadastro de pessoas/empresas em memória (o leitor de boleto procura nele).
+    _parceirosSub = FinanceParceirosService.stream(widget.uid).listen((_) {}, onError: (_) {});
     _installmentsCtrl.addListener(_syncPendingIfParcelado);
+    // A prévia das parcelas acompanha o valor e as parcelas digitadas.
+    _amountCtrl.addListener(_onParcelasMudou);
+    _installmentsCtrl.addListener(_onParcelasMudou);
+    _installmentStartCtrl.addListener(_onParcelasMudou);
+  }
+
+  void _onParcelasMudou() {
+    if (_installmentMode && mounted) setState(() {});
   }
 
   void _onDescriptionFieldChanged() {
@@ -206,6 +234,9 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     _addToCalendar =
         st == 'pending' && FinanceCalendarColorPicker.calendarioLigado(d);
     _despertar = DespertarItem.doDocumento(d);
+    _dueDate = financeVencimentoGravado(d);
+    _codigoCtrl.text = codigoBarrasDoLancamento(d);
+    _parceiro = FinanceParceirosService.doLancamento(d);
 
     final receipt = Map<String, dynamic>.from(d['receipt'] ?? {});
     final receiptName = (receipt['name'] ?? '').toString();
@@ -372,11 +403,16 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
   void dispose() {
     _categoryCustomDebounce?.cancel();
     _installmentsCtrl.removeListener(_syncPendingIfParcelado);
+    _amountCtrl.removeListener(_onParcelasMudou);
+    _installmentsCtrl.removeListener(_onParcelasMudou);
+    _installmentStartCtrl.removeListener(_onParcelasMudou);
     _descCtrl.removeListener(_onDescriptionFieldChanged);
     _amountFocus.dispose();
     _descFocus.dispose();
     _amountCtrl.dispose();
     _descCtrl.dispose();
+    _codigoCtrl.dispose();
+    _parceirosSub?.cancel();
     _categoryCtrl.dispose();
     _installmentsCtrl.dispose();
     _installmentStartCtrl.dispose();
@@ -405,6 +441,376 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     return _installmentValueIsPerParcel
         ? 'Valor de cada parcela'
         : 'Valor total do plano (÷ $n parcelas)';
+  }
+
+  /// Vencimento é HOJE: só quem lançou sabe se já pagou.
+  Future<bool> _perguntarPagoOuPendente() async {
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Vence hoje'),
+        content: const Text(
+          'Este documento vence hoje. Você já pagou ou ainda vai pagar?',
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.pop(ctx, false),
+            icon: const Icon(Icons.schedule_rounded, size: 18),
+            label: const Text('Ainda vou pagar'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.check_circle_rounded, size: 18),
+            label: const Text('Já paguei'),
+          ),
+        ],
+      ),
+    );
+    // Fechou sem escolher: fica PENDENTE (o lado seguro).
+    return r ?? false;
+  }
+
+  /// Campo de VENCIMENTO — a segunda data, só no lançamento pendente.
+  Widget _campoVencimento() {
+    const cor = Color(0xFFF59E0B);
+    final tem = _dueDate != null;
+    final label = tem
+        ? DateFormat("d 'de' MMM. y", 'pt_BR').format(_dueDate!)
+        : 'Toque para escolher';
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _pickDueDate,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: context.appPanelDecoration(radius: 16, borderAccent: cor),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: cor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.event_available_rounded,
+                  color: cor, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Vencimento',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: context.appTextSecondary,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: tem ? cor : context.appTextMuted,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (tem)
+              IconButton(
+                tooltip: 'Tirar o vencimento',
+                onPressed: () => setState(() => _dueDate = null),
+                icon: Icon(Icons.close_rounded,
+                    color: context.appTextMuted, size: 20),
+              )
+            else
+              Icon(Icons.chevron_right_rounded,
+                  color: context.appTextMuted, size: 28),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Campo do CÓDIGO DE BARRAS / linha digitável — digitar, colar ou ler o
+  /// boleto. Copiar só os dígitos (o app do banco recusa espaço e ponto).
+  Widget _campoCodigoBarras() {
+    const cor = Color(0xFF6366F1);
+    final boleto = BoletoCodigoBarras.interpretar(_codigoBarras);
+    final n = _codigoBarras.length;
+    String? ajuda;
+    if (boleto != null) {
+      ajuda = [
+        boleto.arrecadacao ? 'Conta de consumo/tributo' : 'Boleto válido',
+        if (boleto.valor != null) CurrencyFormats.formatBRL(boleto.valor!),
+        if (boleto.vencimento != null)
+          'vence ${DateFormat('dd/MM/yyyy').format(boleto.vencimento!)}',
+      ].join(' · ');
+    } else if (n > 0 && n < 44) {
+      ajuda = '$n dígitos — o boleto tem 44 (código) ou 47/48 (linha digitável).';
+    }
+    final podeUsar = boleto != null &&
+        ((boleto.valor != null && (CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0) <= 0) ||
+            (boleto.vencimento != null && _dueDate == null));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 4, 4, 6),
+      decoration: context.appPanelDecoration(radius: 16, borderAccent: cor),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: cor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.qr_code_2_rounded, color: cor, size: 22),
+              ),
+              Expanded(
+                child: FastTextField(
+                  controller: _codigoCtrl,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  minLines: 1,
+                  maxLines: 2,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 .\-]')),
+                  ],
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: 'Código de barras / linha digitável',
+                    hintText: 'Digite, cole ou leia o boleto',
+                    border: InputBorder.none,
+                    labelStyle: TextStyle(
+                        color: context.appTextSecondary,
+                        fontWeight: FontWeight.w600),
+                    hintStyle: TextStyle(color: Colors.grey.shade400),
+                    contentPadding: const EdgeInsets.fromLTRB(8, 12, 4, 12),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Colar',
+                icon: const Icon(Icons.content_paste_rounded, size: 19),
+                color: cor,
+                onPressed: () async {
+                  final dado = await Clipboard.getData(Clipboard.kTextPlain);
+                  final t = (dado?.text ?? '').replaceAll(RegExp(r'\D'), '');
+                  if (t.isEmpty) return;
+                  setState(() => _codigoCtrl.text = t);
+                },
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+              IconButton(
+                tooltip: 'Copiar',
+                icon: const Icon(Icons.copy_rounded, size: 18),
+                color: cor,
+                onPressed: _codigoBarras.isEmpty
+                    ? null
+                    : () async {
+                        await Clipboard.setData(ClipboardData(text: _codigoBarras));
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text('Código copiado — cole no app do banco.'),
+                          duration: Duration(seconds: 2),
+                        ));
+                      },
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+            ],
+          ),
+          if (ajuda != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(46, 0, 8, 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      ajuda,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: boleto != null ? cor : context.appTextMuted,
+                      ),
+                    ),
+                  ),
+                  if (podeUsar)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        if (boleto.valor != null && (CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0) <= 0) {
+                          _amountCtrl.text = CurrencyFormats.formatBRLInput(boleto.valor);
+                        }
+                        final v = boleto.vencimento;
+                        final hoje = DateTime.now();
+                        if (v != null && _dueDate == null &&
+                            v.isAfter(DateTime(hoje.year, hoje.month, hoje.day))) {
+                          _status = 'pending';
+                          _dueDate = v;
+                        }
+                      }),
+                      child: const Text('Usar valor e vencimento'),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickDueDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dueDate ?? _date,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) setState(() => _dueDate = picked);
+  }
+
+  /// Botão «Ler boleto ou nota fiscal»: câmera, foto ou PDF.
+  Widget _botaoLerDocumento() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () async {
+          final lido = await lerDocumentoFiscal(context);
+          if (lido == null) return;
+          await _aplicarDocumentoLido(lido);
+        },
+        child: Ink(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+                colors: [Color(0xFF4F46E5), Color(0xFF0EA5E9)]),
+          ),
+          child: const Row(children: [
+            Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 24),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Ler boleto ou nota fiscal',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5)),
+                SizedBox(height: 2),
+                Text('Câmera, foto ou PDF — preenche valor, vencimento e código',
+                    style: TextStyle(color: Colors.white70, fontSize: 11.5)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: Colors.white),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// Preenche o formulário com o que foi lido do papel (igual ao Controle
+  /// Total). A data do lançamento fica HOJE; o vencimento é o do boleto.
+  Future<void> _aplicarDocumentoLido(DocumentoFiscalCapturado lido) async {
+    if (!mounted) return;
+    final feito = <String>[];
+    // Boleto e nota são SAÍDA: quem fotografa um boleto está pagando.
+    if (_isIncome) {
+      _isIncome = false;
+      feito.add('despesa');
+    }
+    if (lido.doc.valor != null && lido.doc.valor! > 0) {
+      _amountCtrl.text = CurrencyFormats.formatBRLInput(lido.doc.valor);
+      feito.add('valor');
+    }
+    //  • vencimento a partir de AMANHÃ → nasce pendente;
+    //  • vencimento HOJE → pergunta: pago ou pendente?
+    //  • já vencido → entra como pago hoje.
+    final venc = lido.doc.vencimento;
+    if (venc != null) {
+      _dueDate = venc;
+      feito.add('vencimento');
+      final hoje = DateTime.now();
+      final soData = DateTime(venc.year, venc.month, venc.day);
+      final soHoje = DateTime(hoje.year, hoje.month, hoje.day);
+      if (soData.isAfter(soHoje)) {
+        _status = 'pending';
+      } else if (soData.isAtSameMomentAs(soHoje)) {
+        final pago = await _perguntarPagoOuPendente();
+        if (!mounted) return;
+        _status = pago ? 'paid' : 'pending';
+        if (pago) _dueDate = null;
+      } else {
+        _status = 'paid';
+        _dueDate = null;
+      }
+    } else if (lido.doc.emissao != null) {
+      // Nota de mês passado: cai no mês certo; do mês corrente fica hoje.
+      final e = lido.doc.emissao!;
+      final hoje = DateTime.now();
+      if (e.year < hoje.year || (e.year == hoje.year && e.month < hoje.month)) {
+        _date = FinanceTransactionDatetime.mergeCalendarDayWithExistingTime(e, _date);
+        feito.add('mês da nota');
+      }
+      _status = 'paid';
+      _dueDate = null;
+    }
+    if (lido.doc.digitos.isNotEmpty) {
+      _codigoCtrl.text = lido.doc.digitos;
+      feito.add('código');
+    }
+    // Fornecedor do boleto/nota: acha no cadastro (CNPJ ou nome) ou inclui
+    // como empresa. Escolhido à mão antes não é trocado.
+    if (_parceiro == null) {
+      var nome = lido.beneficiarioNome.trim();
+      var cnpj = lido.doc.cnpjEmitente.isNotEmpty ? lido.doc.cnpjEmitente : lido.beneficiarioCnpj;
+      if (nome.isEmpty && cnpj.isEmpty && !lido.doc.ehNota) {
+        final b = await beneficiarioDoAnexo(lido);
+        nome = b.nome.trim();
+        cnpj = b.cnpj;
+      }
+      if (!mounted) return;
+      if (nome.isNotEmpty || cnpj.isNotEmpty) {
+        final cad = FinanceParceirosService.ultimo(widget.uid) ?? const <FinanceParceiro>[];
+        final soDigitos = cnpj.replaceAll(RegExp(r'\D'), '');
+        FinanceParceiro? achado;
+        for (final p in cad) {
+          final d = p.documento.replaceAll(RegExp(r'\D'), '');
+          if ((soDigitos.isNotEmpty && d == soDigitos) ||
+              (nome.isNotEmpty && p.nome.toLowerCase() == nome.toLowerCase())) {
+            achado = p;
+            break;
+          }
+        }
+        achado ??= await FinanceParceirosService.criar(widget.uid,
+            nome: nome.isNotEmpty ? nome : 'CNPJ $cnpj',
+            tipo: FinanceParceirosService.kEmpresa,
+            documento: cnpj);
+        _parceiro = achado;
+        feito.add('fornecedor');
+      }
+    }
+    if (lido.temAnexo) {
+      _receiptBytes = lido.anexoBytes;
+      _receiptName = lido.anexoNome.isEmpty ? 'documento' : lido.anexoNome;
+      _receiptMime = lido.anexoMime;
+      _hasReceipt = true;
+      feito.add('comprovante');
+    }
+    setState(() {});
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(feito.isEmpty
+            ? '${lido.doc.rotuloTipo} lido, mas sem dados para preencher.'
+            : '${lido.doc.rotuloTipo} lido — ${feito.join(', ')}.'),
+        duration: const Duration(seconds: 6),
+      ),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -563,6 +969,13 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           _calendarColorHex!.isNotEmpty)
         'calendarColorHex': _calendarColorHex,
       if (parceladoReal || _status == 'pending') ..._despertar.campos,
+      // Código do boleto / chave da nota: fica no lançamento para copiar no
+      // dia de pagar.
+      if (_codigoBarras.isNotEmpty) 'codigoBarras': _codigoBarras,
+      ...FinanceParceirosService.camposNovos(_parceiro),
+      if (!parceladoReal)
+        ...financeCamposVencimento(
+            status: _status, vencimento: _dueDate, edicao: false),
     };
     if (hasValidReceipt) {
       result['receipt'] = {
@@ -617,6 +1030,20 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       updateData['financeAccountId'] = financeAid;
     }
 
+
+    // Pessoa/empresa: tirar apaga os três campos.
+    final antes = FinanceParceirosService.doLancamento(current);
+    if (antes?.id != _parceiro?.id || antes?.nome != _parceiro?.nome) {
+      updateData.addAll(FinanceParceirosService.camposEdicao(_parceiro));
+    }
+    // Virou pago? O vencimento é APAGADO (igual ao Controle Total).
+    updateData.addAll(financeCamposVencimento(
+        status: resolvedStatus, vencimento: _dueDate, edicao: true));
+    // Código de barras editável: só grava se mudou (vazio = tirar).
+    if (_codigoBarras != codigoBarrasDoLancamento(current)) {
+      updateData['codigoBarras'] =
+          _codigoBarras.isEmpty ? FieldValue.delete() : _codigoBarras;
+    }
 
     updateData['addToCalendar'] = _status == 'pending' && _addToCalendar;
     updateData['hideFromCalendar'] = _status == 'pending' && !_addToCalendar;
@@ -723,6 +1150,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     final confirmed = await confirmFinanceTransactionDelete(
       context: context,
       metaInfo: metaInfo,
+      txData: current,
     );
     if (confirmed != true || !mounted) return;
 
@@ -990,6 +1418,12 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                           ),
                         ),
                         SizedBox(height: 14),
+                        // Ler boleto/nota: preenche ESTE formulário (igual ao
+                        // Controle Total). Só no lançamento novo.
+                        if (widget.editingTransactionId == null) ...[
+                          _botaoLerDocumento(),
+                          SizedBox(height: 12),
+                        ],
                         _formSection(
                           title: 'Categoria e descrição',
                           icon: Icons.category_rounded,
@@ -1000,6 +1434,13 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                               _buildPremiumCategorySelector(),
                               SizedBox(height: 10),
                               _buildPremiumDescField(),
+                              SizedBox(height: 10),
+                              FinanceParceiroField(
+                                uid: widget.uid,
+                                receita: _isIncome,
+                                selecionado: _parceiro,
+                                onChanged: (p) => setState(() => _parceiro = p),
+                              ),
                             ],
                           ),
                         ),
@@ -1037,6 +1478,14 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildStatusRecurrenceRow(),
+                              // Vencimento: SÓ quando é pendente (num pago não
+                              // há vencimento a discutir).
+                              if (_status == 'pending') ...[
+                                SizedBox(height: 8),
+                                _campoVencimento(),
+                              ],
+                              SizedBox(height: 8),
+                              _campoCodigoBarras(),
                               SizedBox(height: 10),
                               ListenableBuilder(
                                 listenable: Listenable.merge(
@@ -2204,6 +2653,21 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   fontSize: 12, color: context.appTextSecondary, height: 1.35),
             ),
           ),
+        // Prévia das parcelas: quanto e quando, antes de gravar (igual ao
+        // Controle Total), pela mesma regra de divisão da gravação.
+        if (_installmentMode && n > 1) ...[
+          const SizedBox(height: 14),
+          ParcelasPrevia(
+            inicio: start,
+            plano: planoParcelasWisdom(
+              valor: CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0,
+              quantidade: n,
+              inicio: start,
+              dataDaParcelaInicial: _date,
+              valorPorParcela: _installmentValueIsPerParcel,
+            ),
+          ),
+        ],
       ],
     );
   }

@@ -60,6 +60,8 @@ import '../widgets/admin/admin_ui_kit.dart';
 import '../widgets/admin/admin_landing_editor.dart';
 import '../services/functions_service.dart';
 import 'package:intl/intl.dart';
+import '../widgets/admin/admin_editar_usuario_sheet.dart';
+import '../widgets/admin/admin_user_resultado_strip.dart';
 import '../utils/url_launcher_helper.dart' as url_helper;
 import '../constants/app_business_rules.dart';
 import '../utils/keyboard_form_scaffold.dart';
@@ -2698,6 +2700,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 );
               }
               final docs = pager.docs;
+              _resolverCadastrosSemEmail(docs);
               final filtered = _filterUserDocs(docs);
               _visibleFilteredUids = filtered.map((d) => d.id).toList();
               final rodape = _usersPagerFooter();
@@ -3429,6 +3432,39 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  /// UIDs já enviados ao servidor nesta sessão (não repete a cada redesenho).
+  final Set<String> _ghostUidsEnviados = <String>{};
+
+  /// Cadastros sem e-mail (perfis «fantasmas»): o SERVIDOR decide
+  /// (ctAdminResolveGhostUsers) — igual ao Controle Total. Login com e-mail →
+  /// completa o perfil; só apaga se a conta nem existir e o doc não tiver
+  /// plano/licença. O painel nunca apaga nada sozinho.
+  void _resolverCadastrosSemEmail(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    final emailOk = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    final pendentes = <String>[];
+    for (final doc in docs) {
+      final e = (doc.data()['email'] ?? '').toString().trim();
+      if (emailOk.hasMatch(e)) continue;
+      if (_ghostUidsEnviados.add(doc.id)) pendentes.add(doc.id);
+    }
+    if (pendentes.isEmpty) return;
+    unawaited(() async {
+      for (var i = 0; i < pendentes.length; i += 50) {
+        final lote = pendentes.sublist(i, i + 50 > pendentes.length ? pendentes.length : i + 50);
+        try {
+          await FirebaseFunctions.instanceFor(region: 'us-central1')
+              .httpsCallable('ctAdminResolveGhostUsers')
+              .call(<String, dynamic>{'uids': lote});
+        } catch (e) {
+          // Sem a function publicada (ou erro): não apaga nada pelo cliente.
+          _ghostUidsEnviados.removeAll(lote);
+          debugPrint('ctAdminResolveGhostUsers: $e');
+          return;
+        }
+      }
+    }());
+  }
+
   Widget _buildUserCard(
     QueryDocumentSnapshot<Map<String, dynamic>> doc,
     Color brandBlue,
@@ -3822,6 +3858,8 @@ class _AdminScreenState extends State<AdminScreen> {
                       ),
                     ],
                   ),
+                  // Resultado do mês desse usuário (receita × despesas).
+                  AdminUserResultadoStrip(uid: uid),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -3947,6 +3985,29 @@ class _AdminScreenState extends State<AdminScreen> {
                                   const SnackBar(
                                       content: Text(
                                           'Usuário reativado. Altere o plano para dar acesso.')));
+                          },
+                        ),
+                      if (!isRemoved && !isSelf)
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF7C3AED),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: const Icon(Icons.edit_rounded, size: 18),
+                          label: const Text('Editar'),
+                          // Nome, senha e vencimento (igual ao Controle Total).
+                          onPressed: () async {
+                            final mudou = await showAdminEditarUsuario(
+                              context,
+                              uid: uid,
+                              nome: name,
+                              email: email,
+                              vencimento: licenseExpiresAt,
+                              master: _isMaster,
+                            );
+                            if (mudou) unawaited(_usersPager.refreshOne(uid));
                           },
                         ),
                       if (!isRemoved && canRemove)
@@ -4096,6 +4157,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                   fontWeight: FontWeight.w600,
                                   color: statusColor)),
                         ),
+                        // Resultado do mês desse usuário (receita × despesas).
+                        AdminUserResultadoStrip(uid: uid),
                       ],
                     ),
                   ),
@@ -4218,6 +4281,29 @@ class _AdminScreenState extends State<AdminScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                               content: Text(
                                   'Usuário reativado. Altere o plano para dar acesso.')));
+                      },
+                    ),
+                  if (!isRemoved && !isSelf)
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF7C3AED),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.edit_rounded, size: 18),
+                      label: const Text('Editar'),
+                      // Nome, senha e vencimento (igual ao Controle Total).
+                      onPressed: () async {
+                        final mudou = await showAdminEditarUsuario(
+                          context,
+                          uid: uid,
+                          nome: name,
+                          email: email,
+                          vencimento: licenseExpiresAt,
+                          master: _isMaster,
+                        );
+                        if (mudou) unawaited(_usersPager.refreshOne(uid));
                       },
                     ),
                   if (!isRemoved)
@@ -4534,6 +4620,10 @@ class _AdminScreenState extends State<AdminScreen> {
   bool _pushingVersion = false;
   bool _clearingForceUpdate = false;
 
+  /// Estado do aviso de atualização no servidor (`app_config/version`).
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _versaoServidorStream =
+      FirebaseFirestore.instance.collection('app_config').doc('version').snapshots();
+
   Future<void> _pushAppVersionToServer({required bool forceUpdate}) async {
     setState(() {
       if (forceUpdate) {
@@ -4559,6 +4649,18 @@ class _AdminScreenState extends State<AdminScreen> {
           ? await FirestoreWebGuard.runFirestoreOpSafe(call)
           : await call();
 
+      if (result['ok'] == true) {
+        // Liga/desliga o aviso de verdade (igual ao Controle Total): os apps
+        // só avisam com `avisoLiberado: true`, gravado SÓ por este botão.
+        await FirebaseFirestore.instance
+            .collection('app_config')
+            .doc('version')
+            .set({
+          'avisoLiberado': forceUpdate,
+          if (forceUpdate) 'liberadoEm': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
       if (!mounted) return;
       if (result['ok'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4669,7 +4771,61 @@ class _AdminScreenState extends State<AdminScreen> {
                   style: TextStyle(
                       fontSize: 11, color: AdminUi.apoioOf(context)),
                 ),
-                if (narrow) const SizedBox(height: 12),
+                const SizedBox(height: 14),
+                // Estado real do servidor (igual ao Controle Total): sem isto
+                // era preciso abrir o Firestore para saber se o aviso estava ligado.
+                StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                  stream: _versaoServidorStream,
+                  builder: (context, snap) {
+                    final d = snap.data?.data() ?? const <String, dynamic>{};
+                    final ligado = d['avisoLiberado'] == true;
+                    final tag = (d['releaseTag'] ??
+                            (d['version'] == null
+                                ? '—'
+                                : '${d['version']}+${d['buildNumber'] ?? '?'}'))
+                        .toString();
+                    final quando = d['liberadoEm'];
+                    final quandoTxt = quando is Timestamp
+                        ? DateFormat('dd/MM/yyyy HH:mm').format(quando.toDate())
+                        : null;
+                    final cor = ligado ? AppColors.success : const Color(0xFF64748B);
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: cor.withValues(alpha: 0.3)),
+                      ),
+                      child: Row(children: [
+                        Icon(
+                          ligado
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_off_rounded,
+                          color: cor,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(
+                              ligado
+                                  ? 'Aviso LIGADO · release $tag'
+                                  : 'Aviso desligado — ninguém está sendo avisado',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: cor),
+                            ),
+                            if (ligado && quandoTxt != null)
+                              Text('Liberado em $quandoTxt',
+                                  style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context))),
+                            Text('Este painel está na ${AppVersion.releaseTag}',
+                                style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context))),
+                          ]),
+                        ),
+                      ]),
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: narrow ? double.infinity : null,
                   child: FilledButton.icon(
@@ -8855,6 +9011,13 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
 
   /// false = todos; true = só [maintenanceTargetUids].
   bool _restrictRecipients = false;
+
+  /// Vazio = todas as plataformas; senão só 'web'/'android'/'ios' marcadas.
+  final Set<String> _targetPlatforms = {};
+
+  void _togglePlatform(String key) {
+    if (!_targetPlatforms.remove(key)) _targetPlatforms.add(key);
+  }
   final List<_MaintenanceRecipient> _recipients = [];
   bool _lookingUpUser = false;
   bool _useOfficialPromoSite = false;
@@ -8945,6 +9108,14 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       }
       final pid = (d['maintenancePromoFirestoreId'] ?? '').toString().trim();
       _selectedPromoId = pid.isEmpty ? null : pid;
+      final rawPlatforms = d['maintenanceTargetPlatforms'];
+      if (rawPlatforms is List) {
+        _targetPlatforms
+          ..clear()
+          ..addAll(rawPlatforms
+              .map((e) => e.toString().trim().toLowerCase())
+              .where((s) => s.isNotEmpty));
+      }
       final rawUids = d['maintenanceTargetUids'];
       if (rawUids is List) {
         final uids = rawUids
@@ -9424,6 +9595,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         'maintenanceTargetUids': _restrictRecipients && _recipients.isNotEmpty
             ? _recipients.map((e) => e.uid).toList()
             : [],
+        'maintenanceTargetPlatforms': _targetPlatforms.toList(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true)), oQue: 'a gravação');
       await AdminAuditService().logAdminAction(
@@ -9490,8 +9662,10 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         'maintenanceIncludeAppUpdateButtons': true,
         'maintenancePromoFirestoreId': '',
         'maintenanceTargetUids': [],
+        'maintenanceTargetPlatforms': [],
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true)), oQue: 'a gravação');
+      _targetPlatforms.clear();
       _messageCtrl.clear();
       _promoUrlAndroidCtrl.clear();
       _promoUrlIosCtrl.clear();
@@ -9989,6 +10163,48 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           ),
                         ),
                     ],
+                    const SizedBox(height: 20),
+                    // Em quais plataformas (igual ao Controle Total).
+                    Text('Em quais plataformas',
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: context.appTextPrimary)),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Nenhuma marcada = todas as plataformas. Marque uma ou mais para restringir (combina com "Quem vê o aviso" acima).',
+                      style: TextStyle(
+                          fontSize: 12, color: context.appTextSecondary),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        _PlatformFilterChip(
+                          selected: _targetPlatforms.contains('web'),
+                          icon: Icons.language_rounded,
+                          label: 'Web',
+                          color: const Color(0xFF2563EB),
+                          onTap: () => setState(() => _togglePlatform('web')),
+                        ),
+                        _PlatformFilterChip(
+                          selected: _targetPlatforms.contains('android'),
+                          icon: Icons.android_rounded,
+                          label: 'Android',
+                          color: const Color(0xFF34A853),
+                          onTap: () =>
+                              setState(() => _togglePlatform('android')),
+                        ),
+                        _PlatformFilterChip(
+                          selected: _targetPlatforms.contains('ios'),
+                          icon: Icons.apple_rounded,
+                          label: 'iPhone (iOS)',
+                          color: const Color(0xFF1C1C1E),
+                          onTap: () => setState(() => _togglePlatform('ios')),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -12351,6 +12567,70 @@ class _UltimasTransacoesTable extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PlatformFilterChip extends StatelessWidget {
+  final bool selected;
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _PlatformFilterChip({
+    required this.selected,
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? color : color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? color : color.withValues(alpha: 0.35),
+              width: 1.4,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: selected ? Colors.white : color),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? Colors.white : color,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

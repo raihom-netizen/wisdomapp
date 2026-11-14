@@ -2089,8 +2089,9 @@ exports.ctFetchGoogleNewsRss = onCall(
   {
     region: "us-central1",
     maxInstances: 15,
-    /** Resposta mais rápida no 1.º pedido (apps nativos); custo extra — pode voltar a 0 no console se quiser. */
-    minInstances: 1,
+    /** 05/11/2026 — redução de custos: era minInstances 1 (~R$ 50/mês só p/ manter 1 servidor ligado 24h).
+     *  Com 0 a 1.ª busca de notícias após um tempo parado leva ~2-3 s a mais; o resto não muda. */
+    minInstances: 0,
     memory: "512MiB",
     timeoutSeconds: 120,
     enforceAppCheck: false,
@@ -3752,7 +3753,12 @@ exports.mpSyncPaymentsScheduled = onSchedule(
   { schedule: "every 15 minutes", region: "us-central1" },
   async () => {
     try {
-      await runMpSyncPayments();
+      // Redução de custos (igual ao Controle Total, 08/11/2026): a cada 15 min
+      // só o que mudou nos últimos 2 dias; a varredura completa (30/7 dias)
+      // roda 1x por dia, às 06:00 UTC.
+      const agora = new Date();
+      const completa = agora.getUTCHours() === 6 && agora.getUTCMinutes() < 15;
+      await runMpSyncPayments({ soAlterados: !completa });
     } catch (e) {
       console.error("mpSyncPaymentsScheduled:", e?.message || e);
     }
@@ -3760,18 +3766,20 @@ exports.mpSyncPaymentsScheduled = onSchedule(
 );
 
 /** Sincroniza todos os pagamentos dos últimos 7 dias. Usa formato NOW do MP e paginação. */
-async function runMpSyncPayments() {
+async function runMpSyncPayments({ soAlterados = false } = {}) {
   const { accessToken } = await getMpConfig();
   if (!accessToken) return { ok: false, error: "Mercado Pago não configurado." };
   let processed = 0;
   const processedIds = new Set();
   let offset = 0;
   const limit = 50;
-  const ranges = [
-    { range: "date_created", begin: "NOW-30DAYS", end: "NOW" },
-    { range: "date_last_updated", begin: "NOW-7DAYS", end: "NOW" },
-    { range: "date_approved", begin: "NOW-7DAYS", end: "NOW" },
-  ];
+  const ranges = soAlterados
+    ? [{ range: "date_last_updated", begin: "NOW-2DAYS", end: "NOW" }]
+    : [
+      { range: "date_created", begin: "NOW-30DAYS", end: "NOW" },
+      { range: "date_last_updated", begin: "NOW-7DAYS", end: "NOW" },
+      { range: "date_approved", begin: "NOW-7DAYS", end: "NOW" },
+    ];
   for (const { range, begin, end } of ranges) {
     offset = 0;
     for (;;) {
@@ -8509,7 +8517,8 @@ exports.ctSyncAssegoCsvSource = onCall(async (req) => {
  * Programador externo só atualiza o CSV no mesmo link.
  */
 exports.ctSyncAssegoCsvScheduled = onSchedule(
-  { schedule: "every 10 minutes", timeZone: TZ_BRASILIA, retryCount: 0 },
+  // Redução de custos (igual ao Controle Total, 08/11/2026): 10 → 60 min.
+  { schedule: "every 60 minutes", timeZone: TZ_BRASILIA, retryCount: 0 },
   async () => {
     const pRef = admin.firestore().collection("partnerships").doc("assego");
     const pSnap = await pRef.get();
@@ -10473,6 +10482,281 @@ exports.ctAdminSetUserRole = onCall({ region: "us-central1" }, async (req) => {
     { targetUid: uid, targetEmail: emailAlvo || null, roleAntes: antes, roleDepois: depois },
   );
   return { ok: true, uid, role, adminLevel: nivelRaw || null };
+});
+
+// ── Edição do usuário pelo painel (porte do Controle Total, 14/11/2026) ──────
+// Nome (admin/suporte), senha e vencimento da licença (só master).
+
+/** Admin: define o vencimento da licença (botão «Editar» › Vencimento). */
+exports.ctAdminSetLicenseExpiration = onCall({ region: "us-central1" }, async (req) => {
+  await requireMaster(req, "Somente o master altera o vencimento da licença.");
+  const targetUid = (req.data?.uid || "").toString().trim();
+  const expiresAtISO = (req.data?.expiresAtISO || "").toString().trim();
+  if (!targetUid) throw new functions.https.HttpsError("invalid-argument", "Informe uid.");
+  const picked = new Date(expiresAtISO);
+  if (!expiresAtISO || Number.isNaN(picked.getTime())) {
+    throw new functions.https.HttpsError("invalid-argument", "Data inválida.");
+  }
+  const endOfDay = new Date(picked.getFullYear(), picked.getMonth(), picked.getDate(), 23, 59, 59);
+  const graceEnd = new Date(endOfDay.getTime());
+  graceEnd.setDate(graceEnd.getDate() + 3);
+  const ref = admin.firestore().doc(`users/${targetUid}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new functions.https.HttpsError("not-found", "Usuário não encontrado.");
+  const antes = snap.data()?.licenseExpiresAt?.toDate?.() || null;
+  await ref.update({
+    licenseExpiresAt: admin.firestore.Timestamp.fromDate(endOfDay),
+    licenseValidUntilIncludingGrace: admin.firestore.Timestamp.fromDate(graceEnd),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  await admin.firestore().collection("admin_audit_log").add({
+    adminId: req.auth.uid,
+    action: "alterar_vencimento_licenca",
+    targetUserId: targetUid,
+    details: `Vencimento: ${antes ? antes.toISOString().slice(0, 10) : "—"} → ${endOfDay.toISOString().slice(0, 10)}`,
+    timestamp: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { ok: true, licenseExpiresAt: endOfDay.toISOString() };
+});
+
+/**
+ * Define uma senha de suporte para um usuário comum (só master). A senha nunca
+ * vai para log/Firestore e todas as sessões antigas são invalidadas.
+ */
+exports.ctAdminSetUserPassword = onCall({ region: "us-central1" }, async (req) => {
+  await requireMaster(req, "Somente o master define senha de usuário.");
+  const targetUid = (req.data?.uid || "").toString().trim();
+  const password = (req.data?.password || "").toString();
+  if (!targetUid) throw new functions.https.HttpsError("invalid-argument", "Usuário não informado.");
+  if (targetUid === req.auth.uid) {
+    throw new functions.https.HttpsError("invalid-argument",
+      "Não é permitido definir a senha da própria conta por esta ferramenta.");
+  }
+  if (password.length < 8 || password.length > 128) {
+    throw new functions.https.HttpsError("invalid-argument", "A senha deve ter entre 8 e 128 caracteres.");
+  }
+  const perfil = await admin.firestore().doc(`users/${targetUid}`).get();
+  if (!perfil.exists) throw new functions.https.HttpsError("not-found", "Perfil do usuário não encontrado.");
+  const dados = perfil.data() || {};
+  if (dados.removedByAdminAt) {
+    throw new functions.https.HttpsError("failed-precondition", "Reative o usuário antes de definir uma nova senha.");
+  }
+  const papel = (dados.role || "user").toString().toLowerCase();
+  if (papel === "admin" || papel === "master") {
+    throw new functions.https.HttpsError("permission-denied", "Esta ferramenta não altera senhas de contas administrativas.");
+  }
+  let alvo;
+  try {
+    // O id do perfil nem sempre é o uid do login (contas migradas): procura
+    // a conta de login pelo e-mail do perfil quando não acha pelo uid.
+    try {
+      alvo = await admin.auth().getUser(targetUid);
+    } catch (e) {
+      const em = normalizeEmail(dados.email || "");
+      if ((e?.code || "") !== "auth/user-not-found" || !em) throw e;
+      alvo = await admin.auth().getUserByEmail(em);
+    }
+    await admin.auth().updateUser(alvo.uid, { password, disabled: false });
+    await admin.auth().revokeRefreshTokens(alvo.uid);
+  } catch (e) {
+    const code = (e?.code || "").toString();
+    if (code === "auth/user-not-found") {
+      throw new functions.https.HttpsError("not-found", "A conta de login deste usuário não foi encontrada.");
+    }
+    if (code === "auth/invalid-password" || code === "auth/password-does-not-meet-requirements") {
+      throw new functions.https.HttpsError("invalid-argument", "A senha informada não atende aos requisitos do Firebase.");
+    }
+    console.error("ctAdminSetUserPassword:", code || e?.message || e);
+    throw new functions.https.HttpsError("internal", "Não foi possível definir a senha. Tente novamente.");
+  }
+  const emailAlvo = normalizeEmail(alvo.email || dados.email || "");
+  await admin.firestore().collection("admin_audit_log").add({
+    adminId: req.auth.uid,
+    action: "definir_senha_usuario",
+    targetUserId: targetUid,
+    targetUserEmail: emailAlvo,
+    details: "Senha definida pelo painel; sessões anteriores invalidadas.",
+    timestamp: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { ok: true, uid: targetUid, authUid: alvo.uid, email: emailAlvo, sessionsRevoked: true };
+});
+
+/** Altera o nome do usuário no perfil e no login (admin/suporte). */
+exports.ctAdminUpdateUserName = onCall({ region: "us-central1" }, async (req) => {
+  await requireAdminLevel(req, ["admin", "suporte"]);
+  const targetUid = (req.data?.uid || "").toString().trim();
+  const name = (req.data?.name || "").toString().trim().replace(/\s+/g, " ");
+  if (!targetUid) throw new functions.https.HttpsError("invalid-argument", "Usuário não informado.");
+  if (targetUid === req.auth.uid) {
+    throw new functions.https.HttpsError("invalid-argument", "Altere o nome da própria conta nas configurações do aplicativo.");
+  }
+  if (name.length < 2 || name.length > 120) {
+    throw new functions.https.HttpsError("invalid-argument", "O nome deve ter entre 2 e 120 caracteres.");
+  }
+  const ref = admin.firestore().doc(`users/${targetUid}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new functions.https.HttpsError("not-found", "Perfil do usuário não encontrado.");
+  const dados = snap.data() || {};
+  if (dados.removedByAdminAt) {
+    throw new functions.https.HttpsError("failed-precondition", "Reative o usuário antes de alterar o nome.");
+  }
+  const papel = (dados.role || "user").toString().toLowerCase();
+  if (papel === "admin" || papel === "master") {
+    throw new functions.https.HttpsError("permission-denied", "Esta ferramenta não altera contas administrativas.");
+  }
+  try {
+    await admin.auth().updateUser(targetUid, { displayName: name });
+  } catch (e) {
+    // Perfil sem conta de login com o mesmo uid: ainda assim corrige o nome do perfil.
+    if ((e?.code || "") !== "auth/user-not-found") {
+      console.error("ctAdminUpdateUserName:", e?.code || e?.message || e);
+      throw new functions.https.HttpsError("internal", "Não foi possível alterar o nome. Tente novamente.");
+    }
+  }
+  await ref.set({ name, displayName: name, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  await admin.firestore().collection("admin_audit_log").add({
+    adminId: req.auth.uid,
+    action: "alterar_nome_usuario",
+    targetUserId: targetUid,
+    details: `Nome alterado de "${(dados.name || "").toString().slice(0, 120)}" para "${name}".`,
+    timestamp: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { ok: true, uid: targetUid, name };
+});
+
+// ── Cadastros sem e-mail (perfis «fantasmas») — porte do Controle Total ───────
+const GHOST_EMAIL_RX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function ghostEmailValido(v) {
+  const e = normalizeEmail(v);
+  return GHOST_EMAIL_RX.test(e) ? e : "";
+}
+
+/** E-mail da conta no Auth: User.email, senão o dos provedores (Apple/Google/senha). */
+function ghostEmailDoAuth(authUser) {
+  if (!authUser) return "";
+  const direto = ghostEmailValido(authUser.email);
+  if (direto) return direto;
+  const provs = Array.isArray(authUser.providerData) ? authUser.providerData : [];
+  for (const p of provs) {
+    const e = ghostEmailValido(p && p.email);
+    if (e) return e;
+  }
+  return "";
+}
+
+/**
+ * Admin: resolve cadastros sem e-mail no Firestore SEM apagar conta real.
+ * - Auth tem e-mail → completa o perfil (e-mail e, se faltar, o nome).
+ * - Conta não existe no Auth e o doc não tem plano/licença/papel → apaga só o doc.
+ * - Qualquer outro caso → mantém.
+ * (No WisdomApp não se inventa plano aqui: só e-mail/nome.)
+ */
+exports.ctAdminResolveGhostUsers = onCall(
+  { region: "us-central1", timeoutSeconds: 120, maxInstances: 5 },
+  async (req) => {
+    await requireAdminLevel(req, ["admin", "suporte"]);
+    const raw = Array.isArray(req.data?.uids) ? req.data.uids : [];
+    const uids = [...new Set(raw.map((u) => (u || "").toString().trim()).filter(Boolean))].slice(0, 50);
+    const db = admin.firestore();
+    const results = [];
+    for (const uid of uids) {
+      try {
+        const ref = db.doc(`users/${uid}`);
+        const snap = await ref.get();
+        if (!snap.exists) {
+          results.push({ uid, action: "missing" });
+          continue;
+        }
+        const d = snap.data() || {};
+        if (ghostEmailValido(d.email)) {
+          results.push({ uid, action: "ok" });
+          continue;
+        }
+        let authUser = null;
+        try {
+          authUser = await admin.auth().getUser(uid);
+        } catch (e) {
+          if (!(e && e.code === "auth/user-not-found")) throw e;
+        }
+        const temLicenca = ["plan", "planStatus", "licenseExpiresAt", "role"].some(
+          (k) => d[k] !== undefined && d[k] !== null && d[k] !== "",
+        );
+        const email = ghostEmailDoAuth(authUser);
+        if (email) {
+          const patch = {
+            email,
+            emailRegistered: true,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            ghostRepairedAt: admin.firestore.FieldValue.serverTimestamp(),
+          };
+          const nomeAtual = (d.name || d.displayName || "").toString().trim();
+          if (!nomeAtual) {
+            const nome = (authUser.displayName || "").toString().trim() || email.split("@")[0];
+            patch.name = nome;
+            patch.displayName = nome;
+          }
+          await ref.set(patch, { merge: true });
+          results.push({ uid, action: "completed" });
+          continue;
+        }
+        if (!authUser && !temLicenca) {
+          await ref.delete();
+          results.push({ uid, action: "deleted" });
+          continue;
+        }
+        results.push({ uid, action: "kept" });
+      } catch (e) {
+        console.warn("ctAdminResolveGhostUsers:", uid, e && e.message);
+        results.push({ uid, action: "error" });
+      }
+    }
+    return { ok: true, results };
+  },
+);
+
+// «Minha senha»: o usuário cria/altera a PRÓPRIA senha sem a antiga
+// (Configurações › Meu perfil) — porte do Controle Total.
+exports.ctDefinirMinhaSenha = require("./minha_senha").ctDefinirMinhaSenha;
+
+// ── Entrar como suporte (só MASTER) — porte do Controle Total ─────────────────
+/**
+ * O master entra na conta do usuário para dar suporte SEM senha e sem mexer
+ * na senha dele: devolve um token de login daquela conta com a marca
+ * `suporte` (o app mostra a faixa «Modo suporte»). Cada entrada fica em
+ * `suporte_acessos`. Requer a conta de serviço das functions com «Criador de
+ * token de conta de serviço» (signBlob) no projeto.
+ */
+exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30 }, async (req) => {
+  await requireMaster(req, "Somente o master entra como suporte.");
+  const alvo = (req.data?.uid || "").toString().trim();
+  if (!/^[A-Za-z0-9_-]{10,128}$/.test(alvo)) {
+    throw new functions.https.HttpsError("invalid-argument", "Usuário inválido.");
+  }
+  if (alvo === req.auth.uid) {
+    throw new functions.https.HttpsError("invalid-argument", "Essa é a sua própria conta.");
+  }
+  const db = admin.firestore();
+  const u = await db.doc(`users/${alvo}`).get();
+  if (!u.exists) throw new functions.https.HttpsError("not-found", "Usuário não encontrado.");
+  const motivo = (req.data?.motivo || "").toString().trim().slice(0, 200);
+  let token;
+  try {
+    token = await admin.auth().createCustomToken(alvo, { suporte: true, suporteAdmin: req.auth.uid });
+  } catch (e) {
+    console.error("[ctSuporteEntrar] token", (e && e.message) || e);
+    throw new functions.https.HttpsError(
+      "failed-precondition",
+      "O servidor ainda não pode gerar o acesso de suporte (falta a permissão «Criador de token» na conta de serviço).",
+    );
+  }
+  await db.collection("suporte_acessos").add({
+    adminUid: req.auth.uid,
+    alvoUid: alvo,
+    motivo,
+    em: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { ok: true, token };
 });
 
 // «Receitas & Despesas» e «Previsão & planos» (receita real do MP).

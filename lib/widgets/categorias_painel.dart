@@ -82,11 +82,32 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
   void _abrir() {
     final r = _intervalo;
     final inicio = DateTime(r.ate.year, r.ate.month - 5, 1);
-    _stream = financeTransactionsPeriodDocs(
-      uid: widget.uid,
-      rangeStart: inicio.isBefore(r.de) ? inicio : r.de,
-      rangeEnd: r.ate,
+    _stream = _ConsultaCompartilhada.abrir(
+      widget.uid,
+      inicio.isBefore(r.de) ? inicio : r.de,
+      r.ate,
     );
+  }
+
+  // Memória do que o build monta: só refaz quando chega lista nova do
+  // Firestore ou muda o período — antes filtrava, agrupava e montava o
+  // comparativo de 6 meses de lançamentos a cada reconstrução.
+  List<QueryDocumentSnapshot<Map<String, dynamic>>>? _memoDocs;
+  DateTime? _memoDe;
+  DateTime? _memoAte;
+  List<Map<String, dynamic>> _todos = const [];
+  List<CategoriaFatia> _fatias = const [];
+
+  void _montar(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs, DateTime de, DateTime ate) {
+    if (identical(docs, _memoDocs) && de == _memoDe && ate == _memoAte) return;
+    _memoDocs = docs;
+    _memoDe = de;
+    _memoAte = ate;
+    _todos = docs.map((d) => d.data()).where(_doTipo).toList(growable: false);
+    _fatias = agruparCategorias(_todos.where((d) {
+      final q = _data(d);
+      return q != null && !q.isBefore(de) && !q.isAfter(ate);
+    }));
   }
 
   void _mudar(void Function() f) => setState(() {
@@ -208,11 +229,8 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
       stream: _stream,
       builder: (context, snap) {
         final r = _intervalo;
-        final todos = (snap.data ?? const []).map((d) => d.data()).where(_doTipo).toList();
-        final doPeriodo = todos.where((d) {
-          final q = _data(d);
-          return q != null && !q.isBefore(r.de) && !q.isAfter(r.ate);
-        }).toList();
+        _montar(snap.data ?? const [], r.de, r.ate);
+        final todos = _todos;
         final carregando = !snap.hasData && !snap.hasError;
         return CategoriasRoscaModerna(
           titulo: widget.receitas ? 'Receitas' : 'Despesas',
@@ -220,7 +238,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
             _seletor(context),
             if (carregando) const LinearProgressIndicator(minHeight: 2),
           ]),
-          fatias: agruparCategorias(doPeriodo),
+          fatias: _fatias,
           onAbrir: widget.onAbrir == null ? null : (f) => widget.onAbrir!(f, r.de, r.ate),
           mesAMes: ComparativoPeriodo(
             lancamentos: todos,
@@ -233,6 +251,70 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
         );
       },
     );
+  }
+}
+
+/// Uma escuta só por intervalo, com o último resultado reenviado a quem
+/// chegar depois (igual ao Controle Total).
+///
+/// O painel duplo (receitas + despesas) pedia o MESMO intervalo duas vezes:
+/// eram duas escutas de 6 meses de lançamentos. Ao sair o último ouvinte, a
+/// escuta fica viva 30 s — trocar Todos/Receitas/Despesas não relê nada.
+class _ConsultaCompartilhada {
+  _ConsultaCompartilhada._(this._chave, this._fonte);
+
+  static final _abertas = <String, _ConsultaCompartilhada>{};
+
+  final String _chave;
+  final Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _fonte;
+  final _ouvintes = <MultiStreamController<List<QueryDocumentSnapshot<Map<String, dynamic>>>>>{};
+  StreamSubscription<List<QueryDocumentSnapshot<Map<String, dynamic>>>>? _sub;
+  List<QueryDocumentSnapshot<Map<String, dynamic>>>? _ultimo;
+  Timer? _fechar;
+
+  static Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>> abrir(
+      String uid, DateTime de, DateTime ate) {
+    final chave = '$uid|${de.millisecondsSinceEpoch}|${ate.millisecondsSinceEpoch}';
+    return Stream.multi((c) {
+      final q = _abertas.putIfAbsent(
+        chave,
+        () => _ConsultaCompartilhada._(
+          chave,
+          financeTransactionsPeriodDocs(uid: uid, rangeStart: de, rangeEnd: ate),
+        ),
+      );
+      q._entrar(c);
+    });
+  }
+
+  void _entrar(MultiStreamController<List<QueryDocumentSnapshot<Map<String, dynamic>>>> c) {
+    _fechar?.cancel();
+    _fechar = null;
+    final u = _ultimo;
+    if (u != null) c.add(u);
+    _ouvintes.add(c);
+    _sub ??= _fonte.listen(
+      (v) {
+        _ultimo = v;
+        for (final o in _ouvintes.toList()) {
+          o.add(v);
+        }
+      },
+      onError: (Object e, StackTrace s) {
+        for (final o in _ouvintes.toList()) {
+          o.addError(e, s);
+        }
+      },
+    );
+    c.onCancel = () {
+      _ouvintes.remove(c);
+      if (_ouvintes.isNotEmpty) return;
+      _fechar = Timer(const Duration(seconds: 30), () {
+        if (_ouvintes.isNotEmpty) return;
+        _sub?.cancel();
+        _abertas.remove(_chave);
+      });
+    };
   }
 }
 
@@ -269,7 +351,21 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
   int _tocada = -1;
   static const _mesesCurtos = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
+  // Só refaz quando a lista, o período ou o agrupamento mudam — tocar numa
+  // barra (setState) refazia lançamentos × barras inteiro.
+  List<Map<String, dynamic>>? _memoLanc;
+  (DateTime, DateTime, Granularidade)? _memoChave;
+  List<({String rotulo, DateTime de, DateTime ate, double valor})> _memoBaldes = const [];
+
   List<({String rotulo, DateTime de, DateTime ate, double valor})> get _baldes {
+    final chave = (widget.de, widget.ate, _g);
+    if (identical(_memoLanc, widget.lancamentos) && _memoChave == chave) return _memoBaldes;
+    _memoLanc = widget.lancamentos;
+    _memoChave = chave;
+    return _memoBaldes = _baldesSemMemo;
+  }
+
+  List<({String rotulo, DateTime de, DateTime ate, double valor})> get _baldesSemMemo {
     final out = <({String rotulo, DateTime de, DateTime ate, double valor})>[];
     final de = widget.de, ate = widget.ate;
     switch (_g) {

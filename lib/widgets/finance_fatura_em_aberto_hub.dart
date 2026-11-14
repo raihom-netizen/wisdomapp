@@ -89,11 +89,10 @@ class FinanceFaturaEmAbertoHub {
 
     if (!context.mounted) return;
     final total = FinanceAccountBalanceUtils.totalFaturaEmAberto(faturaByCardId);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
+    // Tela cheia (igual ao Controle Total): a folha pela metade apertava com
+    // 2+ cartões.
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      fullscreenDialog: true,
       builder: (sheetCtx) => _FinanceFaturaCardPickerSheet(
         cards: cards,
         faturaByCardId: faturaByCardId,
@@ -116,7 +115,7 @@ class FinanceFaturaEmAbertoHub {
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -139,14 +138,12 @@ class _FinanceFaturaCardPickerSheet extends StatelessWidget {
     const purple = Color(0xFF7C3AED);
     const purpleDark = Color(0xFF5B21B6);
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.62,
-      minChildSize: 0.38,
-      maxChildSize: 0.92,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
+    // Página em tela cheia, com Voltar no topo (igual ao Controle Total).
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
           decoration: financePremiumSheetDecoration(surfaceTint: purple, context: context),
+          child: SafeArea(
           child: Column(
             children: [
               FinancePremiumSheetHeader(
@@ -240,7 +237,6 @@ class _FinanceFaturaCardPickerSheet extends StatelessWidget {
               ),
               Expanded(
                 child: ListView.separated(
-                  controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                   itemCount: cards.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -260,8 +256,8 @@ class _FinanceFaturaCardPickerSheet extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
+          ),
+      ),
     );
   }
 }

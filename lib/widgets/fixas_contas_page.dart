@@ -8,6 +8,7 @@ import '../services/fixed_expense_service.dart';
 import '../services/fixed_income_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/firestore_user_doc_id.dart';
+import '../utils/fixas_resumo.dart';
 import 'finance_load_error_box.dart';
 import 'fixas_a_pagar_painel.dart';
 import 'fixas_mes_a_mes.dart';
@@ -168,9 +169,11 @@ class _FixasAbaState extends State<_FixasAba>
   }
 
   void _carregarCadastro() {
-    _cadastro = widget.receita
-        ? FixedIncomeService().list(widget.uid)
-        : FixedExpenseService().list(widget.uid);
+    // Na ordem do dia de vencimento (igual ao Controle Total, 14/11/2026).
+    _cadastro = (widget.receita
+            ? FixedIncomeService().list(widget.uid)
+            : FixedExpenseService().list(widget.uid))
+        .then(ordenarFixasPorDiaVencimento);
   }
 
   Future<void> _gerenciar() async {

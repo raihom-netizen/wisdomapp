@@ -79,6 +79,9 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
   Map<String, dynamic> get _d => widget.dados;
 
   bool get _receita => '${_d['type']}' == 'income';
+
+  /// Pagamento da fatura recebido no cartão: não é receita (só baixa a fatura).
+  bool get _pagamentoFatura => _receita && _d['faturaPagamento'] == true;
   bool get _pago => '${_d['status']}' == 'paid';
   double get _valor => (_d['amount'] as num?)?.toDouble() ?? 0;
 
@@ -139,7 +142,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
 
   @override
   Widget build(BuildContext context) {
-    final cor = _receita ? _kVerde : _kVermelho;
+    final cor = _pagamentoFatura ? const Color(0xFF7C3AED) : (_receita ? _kVerde : _kVermelho);
     final historico = financeHistoricoDoLancamento(_d);
 
     return Scaffold(
@@ -159,7 +162,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
           _cardCampos(),
           // Receita ainda não recebida: o Pix da cobrança sai daqui
           // (QR Code + copia e cola); confirmar dá a baixa normal.
-          if (_receita && !_pago) ...[
+          if (_receita && !_pago && !_pagamentoFatura) ...[
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -215,7 +218,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
             Icon(_receita ? Icons.south_west_rounded : Icons.north_east_rounded,
                 color: Colors.white, size: 18),
             const SizedBox(width: 8),
-            Text(_receita ? 'Receita' : 'Despesa',
+            Text(_pagamentoFatura ? 'Pagamento da fatura' : (_receita ? 'Receita' : 'Despesa'),
                 style: const TextStyle(
                     color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 13)),
             const Spacer(),
@@ -235,7 +238,9 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              '${_receita ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor)}',
+              _pagamentoFatura
+                  ? CurrencyFormats.formatBRL(_valor)
+                  : '${_receita ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor)}',
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.w900, fontSize: 30, height: 1.1),
             ),

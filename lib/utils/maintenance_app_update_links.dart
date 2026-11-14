@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+
 import '../constants/promo_site_urls.dart';
 import '../services/version_check_service.dart';
 import 'app_update_launcher.dart';
@@ -95,3 +98,42 @@ void applyDefaultMaintenanceAppUpdateUrls({
 const String kMaintenanceImprovementsMessageDefault =
     'Temos melhorias e correções na nova versão do app. '
     'Toque no botão abaixo para atualizar e continuar com a melhor experiência.';
+
+
+/// 'web' | 'android' | 'ios' | 'other' — plataforma atual do cliente.
+String currentClientPlatformKey() {
+  if (kIsWeb) return 'web';
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.android:
+      return 'android';
+    case TargetPlatform.iOS:
+      return 'ios';
+    default:
+      return 'other';
+  }
+}
+
+/// Lista vazia/ausente em `maintenanceTargetUids` = aviso pra todos; senão só
+/// os UIDs listados. Mesma regra para `maintenanceTargetPlatforms`
+/// ('web'/'android'/'ios'): vazia = todas as plataformas; senão só as
+/// marcadas. As duas condições combinam (E lógico). Igual ao Controle Total.
+bool maintenanceAppliesToClient(Map<String, dynamic>? data, String? uid) {
+  if (data == null) return false;
+  final rawUids = data['maintenanceTargetUids'];
+  final uidSet = (rawUids is List ? rawUids : const [])
+      .map((e) => e.toString().trim())
+      .where((s) => s.isNotEmpty)
+      .toSet();
+  final uidOk =
+      uidSet.isEmpty || uid == null || uid.isEmpty || uidSet.contains(uid);
+
+  final rawPlatforms = data['maintenanceTargetPlatforms'];
+  final platformSet = (rawPlatforms is List ? rawPlatforms : const [])
+      .map((e) => e.toString().trim().toLowerCase())
+      .where((s) => s.isNotEmpty)
+      .toSet();
+  final platformOk =
+      platformSet.isEmpty || platformSet.contains(currentClientPlatformKey());
+
+  return uidOk && platformOk;
+}

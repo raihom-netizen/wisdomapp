@@ -63,6 +63,51 @@ class YearlyCommitmentRepeatService {
     return instanceYearFromData(data, docId: docId) != null;
   }
 
+  /// Título comparável: sem acento, minúsculo, espaços únicos.
+  /// «ANIVERSÁRIO CASAMENTO» = «aniversario  casamento».
+  static String tituloComparavel(String t) {
+    const de = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+    const para = 'aaaaaeeeeiiiiooooouuuucn';
+    final b = StringBuffer();
+    for (final ch in t.trim().toLowerCase().split('')) {
+      final i = de.indexOf(ch);
+      b.write(i >= 0 ? para[i] : ch);
+    }
+    return b.toString().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  /// Chave de «é o mesmo compromisso»: título comparável + dia + horário.
+  static String chaveCompromissoRepetido(Map<String, dynamic> data) {
+    final ts = data['date'];
+    final d = ts is Timestamp ? ts.toDate() : (ts is DateTime ? ts : null);
+    final dia = d == null ? '' : '${d.year}-${d.month}-${d.day}';
+    final hora = (data['time'] ?? data['startTime'] ?? '').toString().trim();
+    return '${tituloComparavel((data['title'] ?? '').toString())}|$dia|$hora';
+  }
+
+  /// Uma linha por compromisso: cópias IDÊNTICAS (mesmo título, ignorando
+  /// acento e maiúsculas, mesmo dia e mesmo horário) aparecem uma vez só.
+  ///
+  /// O dono viu «ANIVERSÁRIO CASAMENTO 26/11» listado várias vezes: séries
+  /// anuais duplicadas (vários modelos com o mesmo título). Só a EXIBIÇÃO
+  /// junta — nada é apagado aqui.
+  static List<QueryDocumentSnapshot<Map<String, dynamic>>> semCompromissosRepetidos(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final vistos = <String>{};
+    final out = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final data = doc.data();
+      final titulo = (data['title'] ?? '').toString().trim();
+      if (titulo.isEmpty || data['date'] == null) {
+        out.add(doc);
+        continue;
+      }
+      if (vistos.add(chaveCompromissoRepetido(data))) out.add(doc);
+    }
+    return out;
+  }
+
   static bool isYearlyInstanceDocId(String docId) =>
       RegExp(r'_y\d{4}(?:m\d{2}d\d{2})?$').hasMatch(docId);
 
@@ -473,13 +518,31 @@ class YearlyCommitmentRepeatService {
     Map<String, dynamic>? despertar,
     String? commitmentSymbol,
   }) async {
-    final ref = _reminders(userDocId).doc();
-
-    final templateId = ref.id;
-
     final month = anchorCalendarDay.month;
 
     final day = anchorCalendarDay.day;
+
+    // Não duplicar: já existe série anual com o MESMO título (ignorando
+    // acento/maiúsculas), mesmo dia/mês e mesmo horário → devolve a que existe
+    // em vez de criar outra (o dono viu o mesmo aniversário listado várias vezes).
+    try {
+      final existentes = await _reminders(userDocId)
+          .where('isYearlyRepeatTemplate', isEqualTo: true)
+          .get();
+      final alvo = tituloComparavel(title);
+      for (final doc in existentes.docs) {
+        final data = doc.data();
+        if (tituloComparavel((data['title'] ?? '').toString()) != alvo) continue;
+        if (!_sameYearlyAnchor(data, month, day)) continue;
+        final hora = (data['time'] ?? data['startTime'] ?? '').toString().trim();
+        if (hora.isNotEmpty && startHHmm.trim().isNotEmpty && hora != startHHmm.trim()) continue;
+        return doc.id;
+      }
+    } catch (_) {}
+
+    final ref = _reminders(userDocId).doc();
+
+    final templateId = ref.id;
 
     final notesMerged = mergeUserNotesWithYearlyLine(
       userNotes: notes,

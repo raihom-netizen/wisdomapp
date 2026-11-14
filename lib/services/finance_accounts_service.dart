@@ -431,16 +431,26 @@ class FinanceAccountsService {
     final col = _txCol(uid);
 
     // Desvincula Meta / recalcula semanas antes de apagar cada lançamento.
-    for (final id in ids) {
+    //
+    // Em grupos de 25 AO MESMO TEMPO (igual ao Controle Total, 14/11/2026):
+    // um por vez eram várias idas ao servidor por lançamento — um cartão com
+    // 150 lançamentos levava minutos e a exclusão «não finalizava».
+    Future<void> preparar(String id) async {
       try {
         final snap = await col.doc(id).get();
-        if (!snap.exists) continue;
+        if (!snap.exists) return;
         await GoalDepositService.unlinkBeforeTransactionDelete(
           uid: uid,
           txId: id,
           txData: snap.data() ?? {},
         );
       } catch (_) {}
+    }
+
+    final lista = ids.toList();
+    for (var i = 0; i < lista.length; i += 25) {
+      final fim = i + 25 > lista.length ? lista.length : i + 25;
+      await Future.wait(lista.sublist(i, fim).map(preparar));
     }
 
     var batch = _db.batch();

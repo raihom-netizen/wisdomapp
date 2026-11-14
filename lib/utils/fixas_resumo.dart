@@ -212,3 +212,15 @@ String valorCompactoBarra(double v) {
   if (v >= 1000) return '${(v / 1000).toStringAsFixed(1).replaceAll('.', ',')} mil';
   return v.toStringAsFixed(0);
 }
+
+/// Cadastros de fixas na ordem do dia de vencimento: dia 5 antes do dia 15
+/// (igual ao Controle Total, 14/11/2026). Mesmo dia: mantém a ordem de antes.
+List<Map<String, dynamic>> ordenarFixasPorDiaVencimento(List<Map<String, dynamic>> l) {
+  int dia(Map<String, dynamic> c) => (c['dayOfMonth'] as num?)?.toInt() ?? 99;
+  final indexada = [for (var i = 0; i < l.length; i++) (i, l[i])];
+  indexada.sort((a, b) {
+    final c = dia(a.$2).compareTo(dia(b.$2));
+    return c != 0 ? c : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in indexada) e.$2];
+}

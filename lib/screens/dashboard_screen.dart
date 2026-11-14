@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart' hide showDatePicker;
+import '../widgets/admin/admin_suporte_acesso.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -99,6 +100,8 @@ import '../services/agenda_reminder_edit_service.dart';
 import '../services/audiencia_reminder_service.dart';
 import 'finance_screen.dart' show FinanceInsightSheet, FinanceInsightScope;
 import '../utils/pdf_financeiro_super_extrato.dart';
+import '../utils/finance_pdf_linhas.dart';
+import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../utils/finance_fatura_transaction_sort.dart';
 import '../widgets/finance_transaction_sort_bar.dart';
 import '../widgets/shell_keyboard_bottom_pad.dart';
@@ -119,14 +122,8 @@ DateTime _firestoreExclusiveEndAfterLastDay(DateTime lastDayInclusive) =>
     _dateOnlyLocalDash(lastDayInclusive).add(const Duration(days: 1));
 
 /// Lista vazia ou ausente em [data] = aviso para todos; caso contrário só estes UIDs.
-bool _maintenanceBannerAppliesToUid(Map<String, dynamic> data, String uid) {
-  final raw = data['maintenanceTargetUids'];
-  if (raw is! List || raw.isEmpty) return true;
-  final set =
-      raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toSet();
-  if (set.isEmpty) return true;
-  return set.contains(uid);
-}
+bool _maintenanceBannerAppliesToUid(Map<String, dynamic> data, String uid) =>
+    maintenanceAppliesToClient(data, uid);
 
 /// Evita derrubar o painel se um documento da escala estiver inconsistente.
 List<ScaleEntry> _scaleEntriesFromQuerySafe(
@@ -1617,6 +1614,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     _buildNovaVersaoPainelBanner(),
                     SizedBox(height: _kDashHeroGap),
+                    // Sessão de suporte (master dentro da conta): faixa com
+                    // «Sair do suporte» (igual ao Controle Total).
+                    const SuporteModoFaixa(),
                     _buildManutencaoBanner(),
                     SizedBox(height: _kDashHeroGap),
                     _buildIosLimitedPromoBanner(),
@@ -1937,6 +1937,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'maintenancePromoUseOfficialSite': false,
         'maintenancePromoFirestoreId': '',
         'maintenanceTargetUids': [],
+        'maintenanceTargetPlatforms': [],
       }, SetOptions(merge: true));
     });
   }
@@ -4227,6 +4228,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, accSnap) {
         final accounts = accSnap.data ?? const <FinanceAccount>[];
         final ccIds = FinanceAccountBalanceUtils.creditCardAccountIds(accounts);
+        // Card roxo só faz sentido com pelo menos um cartão de crédito
+        // cadastrado (correção do Controle Total).
+        if (ccIds.isEmpty) return const SizedBox.shrink();
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: financeTransactionsPendingSnapshots(
               uid: _userFsId, type: 'expense'),
@@ -5299,13 +5303,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return !effectiveDate.isBefore(rs) && !effectiveDate.isAfter(re);
   }
 
-  int _dashSortMsForPdf(Map<String, dynamic> d) {
-    final ts = d['date'];
-    if (ts is Timestamp) return ts.toDate().millisecondsSinceEpoch;
-    if (ts is DateTime) return ts.millisecondsSinceEpoch;
-    return 0;
-  }
-
   /// PDF financeiro: Extrato Super Premium (mesmo modelo do Módulo Financeiro e Relatórios).
   Future<void> _exportDashboardFinancePdf(
     BuildContext context,
@@ -5320,67 +5317,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
         mostrarAvisoSeLicencaInativa(context, widget.profile);
       return;
     }
+    // Analítico ou sintético (igual ao Controle Total), antes de ler os dados.
+    final escolha = await escolherFormatoPdfFinanceiro(context);
+    if (escolha == null || !context.mounted) return;
     final f = DateTime(rangeStart.year, rangeStart.month, rangeStart.day);
     final tEnd =
         DateTime(rangeEnd.year, rangeEnd.month, rangeEnd.day, 23, 59, 59);
     try {
       final accounts = await FinanceAccountsService().listOnce(_userFsId);
 
-      // Caminho rápido: reutiliza docs já carregados na tela (Web/Android sem nova leitura massiva).
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> sourceDocs =
-          cachedDocs ?? const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-      if (sourceDocs.isEmpty) {
-        final txCol = FirebaseFirestore.instance
-            .collection('users')
-            .doc(_userFsId)
-            .collection('transactions');
-        Query<Map<String, dynamic>> qByDate = txCol
-            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(f))
-            .where('date', isLessThanOrEqualTo: Timestamp.fromDate(tEnd))
-            .orderBy('date', descending: false);
-        Query<Map<String, dynamic>> qByPaidAt = txCol
-            .where('status', isEqualTo: 'paid')
-            .where('paidAt', isGreaterThanOrEqualTo: Timestamp.fromDate(f))
-            .where('paidAt', isLessThanOrEqualTo: Timestamp.fromDate(tEnd))
-            .orderBy('paidAt', descending: false);
-
-        if (financeAccountId != null && financeAccountId.isNotEmpty) {
-          qByDate =
-              qByDate.where('financeAccountId', isEqualTo: financeAccountId);
-          qByPaidAt =
-              qByPaidAt.where('financeAccountId', isEqualTo: financeAccountId);
-        }
-
-        final docsByDate = await firestoreQueryCollectDocumentsBatched(qByDate);
-        final docsByPaidAt =
-            await firestoreQueryCollectDocumentsBatched(qByPaidAt);
-        final mergedById =
-            <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
-        for (final doc in docsByDate) {
-          mergedById[doc.id] = doc;
-        }
-        for (final doc in docsByPaidAt) {
-          mergedById[doc.id] = doc;
-        }
-        sourceDocs = mergedById.values.toList();
+      // MESMA regra do Financeiro (pedido do dono, 14/11/2026): todos os
+      // lançamentos do período pela data (pagos e pendentes), filtrados pela
+      // conta — o painel inicial e o Financeiro geram o mesmo PDF.
+      final txCol = FirebaseFirestore.instance
+          .collection('users')
+          .doc(_userFsId)
+          .collection('transactions');
+      Query<Map<String, dynamic>> qByDate = txCol
+          .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(f))
+          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(tEnd))
+          .orderBy('date', descending: false);
+      if (financeAccountId != null && financeAccountId.isNotEmpty) {
+        qByDate =
+            qByDate.where('financeAccountId', isEqualTo: financeAccountId);
       }
-
-      final periodDocs = sourceDocs.where((doc) {
-        final d = doc.data();
-        if (financeAccountId != null && financeAccountId.isNotEmpty) {
-          final aid = (d['financeAccountId'] ?? '').toString().trim();
-          if (aid != financeAccountId) return false;
-        }
-        if (!_dashTxnPaidEffectiveInPeriod(d, rangeStart, rangeEnd))
-          return false;
-        return true;
-      }).toList();
+      final periodDocs = await firestoreQueryCollectDocumentsBatched(qByDate);
       if (periodDocs.isEmpty) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
                 content:
-                    Text('Nenhum lançamento pago no período para exportar.')),
+                    Text('Nenhum lançamento no período para exportar.')),
           );
         }
         return;
@@ -5423,44 +5390,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
       final periodo =
           '${DateTimeFormats.dateBR.format(f)} a ${DateTimeFormats.dateBR.format(tEnd)}';
-      String dataStr(dynamic ts) {
-        if (ts == null) return '';
-        if (ts is Timestamp) return DateTimeFormats.dateBR.format(ts.toDate());
-        return '';
-      }
-
-      final sorted = List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(
-          periodDocs)
-        ..sort((a, b) =>
-            _dashSortMsForPdf(a.data()).compareTo(_dashSortMsForPdf(b.data())));
-      final txRows = <Map<String, dynamic>>[];
-      for (final doc in sorted) {
-        final e = doc.data();
-        final isIncome = (e['type'] ?? 'expense').toString() == 'income';
-        final cat = (e['category'] ?? '').toString().trim();
-        final desc = (e['description'] ?? '').toString().trim();
-        final rawDesc = (cat.isNotEmpty ? 'Categoria: $cat' : '') +
-            (cat.isNotEmpty && desc.isNotEmpty ? ' — ' : '') +
-            (desc.isNotEmpty
-                ? 'Descrição: $desc'
-                : (cat.isEmpty ? (isIncome ? 'Receita' : 'Despesa') : ''));
-        final descricao = rawDesc.trim().isEmpty
-            ? (isIncome ? 'Receita' : 'Despesa')
-            : RelatorioService.sanitizeForReport(rawDesc);
-        final tituloLinha =
-            desc.isNotEmpty ? desc : (isIncome ? 'Receita' : 'Despesa');
-        txRows.add({
-          'sortMs': _dashSortMsForPdf(e),
-          'data': dataStr(e['date']),
-          'categoria': cat,
-          'titulo': tituloLinha,
-          'descricao': descricao,
-          'tipo': isIncome ? 'receita' : 'despesa',
-          'valor': ((e['amount'] ?? 0) as num).toDouble(),
-        });
-      }
+      // Fonte única das linhas: a MESMA do Financeiro.
+      final txRows = linhasPdfFinanceiro(periodDocs);
       final filenameBase = RelatorioService.reportFilenameFromPeriod(
-        'despesa_receita',
+        escolha.modo == 'sintetico' ? 'financeiro_sintetico' : 'despesa_receita',
         f,
         tEnd,
         suffix != null && suffix.isNotEmpty ? '— $suffix' : null,
@@ -5484,6 +5417,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         totalReceitas: totalIncome,
         totalDespesas: totalExpense,
         logoPngBytes: logo,
+        modo: escolha.modo,
+        soTipo: escolha.soTipo,
       );
       if (!context.mounted) return;
       await Navigator.of(context).push<void>(

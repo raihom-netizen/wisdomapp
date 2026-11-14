@@ -115,6 +115,31 @@ class FunctionsService {
     return Map<String, dynamic>.from(res.data as Map);
   }
 
+  /// Painel Admin › Editar usuário: nome (perfil + login).
+  Future<Map<String, dynamic>> adminUpdateUserName({required String uid, required String name}) async {
+    final res = await _fn
+        .httpsCallable('ctAdminUpdateUserName')
+        .call<Map<String, dynamic>>({'uid': uid, 'name': name});
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
+  /// Painel Admin › Editar usuário: senha de suporte (só master).
+  Future<Map<String, dynamic>> adminSetUserPassword({required String uid, required String password}) async {
+    final res = await _fn
+        .httpsCallable('ctAdminSetUserPassword')
+        .call<Map<String, dynamic>>({'uid': uid, 'password': password});
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
+  /// Painel Admin › Editar usuário: vencimento da licença (só master).
+  Future<Map<String, dynamic>> adminSetLicenseExpiration({required String uid, required DateTime vencimento}) async {
+    final res = await _fn.httpsCallable('ctAdminSetLicenseExpiration').call<Map<String, dynamic>>({
+      'uid': uid,
+      'expiresAtISO': DateTime(vencimento.year, vencimento.month, vencimento.day, 12).toIso8601String(),
+    });
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
   Future<Map<String, dynamic>> adminUpsertCourseVideo({
     required String docId,
     required Map<String, dynamic> data,

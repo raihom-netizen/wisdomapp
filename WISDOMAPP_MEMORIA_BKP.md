@@ -1374,3 +1374,14 @@ atualização» ou `.\force_version_online.ps1`. O deploy nunca faz isso sozinho
 `scripts/Export-AabIosTemporarios.ps1` (AAB + ZIP iOS), `scripts/push-codemagic-ready.ps1` (faz `git add`
 amplo de `lib/ ios/ packages/` e commit automático — só roda com `.\deploy.ps1 -LegacyCodemagic`),
 workflow `codemagic-ios.yml` (só manual).
+
+---
+
+## Redução de custos Google Cloud — 05/11/2026
+
+Registro completo (todos os projetos): `C:\Controletotalapp_Independente\CODEX_MEMORIA_CONTROLE_TOTAL.md`,
+seção "Redução de custos Google Cloud — 05/11/2026".
+- WISDOMAPP: `ctFetchGoogleNewsRss` `minInstances 1 → 0` (economia ~R$ 50/mês; era 77% do custo do projeto)
+  e `ctAutoConfirmScalesByEndTimeScheduled` a cada 30 min + só últimos 7 dias. Publicado em 05/11/2026.
+- Deploy aqui precisa de `$env:FUNCTIONS_DISCOVERY_TIMEOUT=60;` (código demora >10 s para carregar).
+- ⚠️ Não voltar `minInstances` para 1 sem necessidade.

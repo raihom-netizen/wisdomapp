@@ -8,10 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_line_opening.dart';
-import 'categorias_painel.dart';
+import 'categorias_painel_duplo.dart';
 import 'categorias_rosca_moderna.dart';
 import '../utils/finance_fora_dos_totais.dart';
 import 'finance_barras_duplas.dart';
+import '../screens/finance_pessoas_empresas_page.dart';
 
 /// Painel de gráficos do Financeiro.
 ///
@@ -58,12 +59,20 @@ class FinanceGraficosModernos extends StatefulWidget {
   State<FinanceGraficosModernos> createState() => _FinanceGraficosModernosState();
 }
 
-enum _Aba { fluxo, categorias, saldo }
+enum _Aba { fluxo, categorias, pessoas, saldo }
+
+/// O que o gráfico mostra. Padrão: tudo.
+enum _Lado { todos, receitas, despesas }
 
 class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   // Padrão: Categorias (pedido de 21/09/2026). A escolha do usuário fica
   // gravada no aparelho e volta na próxima abertura.
   _Aba _aba = _Aba.categorias;
+
+  /// Filtro Todos / Receitas / Despesas (pedido do dono, 24/10/2026). Vale
+  /// para «Mês a mês» e «Categorias»: no Saldo e nos Encargos não faz
+  /// sentido — saldo é a diferença dos dois, e encargo não tem lado.
+  _Lado _lado = _Lado.todos;
   static const _kChaveAba = 'financeiro_graficos_aba';
 
   @override
@@ -103,8 +112,36 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   double _valor(Map<String, dynamic> d) => (d['amount'] as num?)?.toDouble() ?? 0;
   bool _receita(Map<String, dynamic> d) => '${d['type']}' == 'income';
 
-  /// Mês a mês, do mais antigo para o mais novo.
+  // Totais e mês a mês só são refeitos quando chega lista nova: trocar de
+  // aba ou de filtro (setState) refazia tudo sobre todos os lançamentos.
+  List<QueryDocumentSnapshot<Map<String, dynamic>>>? _memoDocs;
+  double _memoRec = 0, _memoDesp = 0;
+  List<({String chave, String rotulo, double receita, double despesa})>? _memoPorMes;
+
+  void _memorizar() {
+    if (identical(_memoDocs, widget.docs)) return;
+    _memoDocs = widget.docs;
+    _memoPorMes = null;
+    _memoAcumulado = null;
+    var rec = 0.0, desp = 0.0;
+    for (final doc in widget.docs) {
+      final d = doc.data();
+      final t = '${d['type']}';
+      if (financeForaDosTotais(d)) continue; // pagamento de fatura: só no saldo
+      if (t == 'income') rec += _valor(d).abs();
+      if (t == 'expense') desp += _valor(d).abs();
+    }
+    _memoRec = rec;
+    _memoDesp = desp;
+  }
+
   List<({String chave, String rotulo, double receita, double despesa})> get _porMes {
+    _memorizar();
+    return _memoPorMes ??= _porMesSemMemo;
+  }
+
+  /// Mês a mês, do mais antigo para o mais novo.
+  List<({String chave, String rotulo, double receita, double despesa})> get _porMesSemMemo {
     final mapa = <String, ({double r, double d})>{};
     for (final doc in widget.docs) {
       final d = doc.data();
@@ -135,8 +172,19 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
     }).toList();
   }
 
-  /// Saldo acumulado dia a dia, partindo do saldo de abertura.
+  List<({DateTime dia, double saldo})>? _memoAcumulado;
+  double? _memoAcumuladoAbertura;
+
+  /// Saldo acumulado dia a dia — memoizado como o mês a mês (antes refazia a
+  /// cada troca de aba/segmento).
   List<({DateTime dia, double saldo})> get _acumulado {
+    _memorizar();
+    if (_memoAcumulado != null && _memoAcumuladoAbertura == widget.saldoAbertura) return _memoAcumulado!;
+    _memoAcumuladoAbertura = widget.saldoAbertura;
+    return _memoAcumulado = _acumuladoSemMemo;
+  }
+
+  List<({DateTime dia, double saldo})> get _acumuladoSemMemo {
     final porDia = <DateTime, double>{};
     for (final doc in widget.docs) {
       final d = doc.data();
@@ -159,14 +207,8 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   @override
   Widget build(BuildContext context) {
     if (widget.docs.isEmpty) return const SizedBox.shrink();
-    var rec = 0.0, desp = 0.0;
-    for (final doc in widget.docs) {
-      final d = doc.data();
-      final t = '${d['type']}';
-      if (financeForaDosTotais(d)) continue; // pagamento de fatura: só no saldo
-      if (t == 'income') rec += _valor(d).abs();
-      if (t == 'expense') desp += _valor(d).abs();
-    }
+    _memorizar();
+    final rec = _memoRec, desp = _memoDesp;
     final neon = context.appNeon;
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
@@ -205,19 +247,50 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                _chip(_Aba.fluxo, 'Mês a mês', Icons.bar_chart_rounded),
-                const SizedBox(width: 8),
-                _chip(_Aba.categorias, 'Categorias', Icons.donut_large_rounded),
-                const SizedBox(width: 8),
-                _chip(_Aba.saldo, 'Saldo', Icons.show_chart_rounded),
-              ]),
+              // Rola na horizontal: com quatro chips e `Expanded`, a 360 px
+              // sobram ~85 px por chip e «Categorias» sai cortado.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 1),
+                child: Row(children: [
+                  _chip(_Aba.fluxo, 'Mês a mês', Icons.bar_chart_rounded),
+                  const SizedBox(width: 8),
+                  _chip(_Aba.categorias, 'Categorias', Icons.donut_large_rounded),
+                  const SizedBox(width: 8),
+                  _chip(_Aba.pessoas, 'Pessoas e empresas', Icons.groups_rounded),
+                  const SizedBox(width: 8),
+                  _chip(_Aba.saldo, 'Saldo', Icons.show_chart_rounded),
+                ]),
+              ),
+              if (_aba == _Aba.fluxo || _aba == _Aba.categorias || _aba == _Aba.pessoas) ...[
+                const SizedBox(height: 10),
+                SegmentedButton<_Lado>(
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    textStyle: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 12),
+                  ),
+                  segments: const [
+                    ButtonSegment(value: _Lado.todos, label: Text('Todos')),
+                    ButtonSegment(
+                        value: _Lado.receitas, label: Text('Receitas')),
+                    ButtonSegment(
+                        value: _Lado.despesas, label: Text('Despesas')),
+                  ],
+                  selected: {_lado},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => _lado = s.first),
+                ),
+              ],
               const SizedBox(height: 14),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: switch (_aba) {
                   _Aba.fluxo => SizedBox(key: const ValueKey('f'), height: 220, child: _grafFluxo()),
                   _Aba.categorias => KeyedSubtree(key: const ValueKey('c'), child: _grafCategorias()),
+                  _Aba.pessoas => KeyedSubtree(key: const ValueKey('p'), child: _grafPessoas()),
                   _Aba.saldo => SizedBox(key: const ValueKey('s'), height: 220, child: _grafSaldo()),
                 },
               ),
@@ -248,11 +321,54 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
         ),
       );
 
+  /// Gastos e recebimentos por pessoa/empresa (pedido do dono, 14/11/2026):
+  /// os 6 maiores do período da tela; «Abrir painel» leva à página completa
+  /// (mês a mês, filtro Pessoas/Empresas, lançamentos e PDF).
+  Widget _grafPessoas() {
+    final lados = <bool>[
+      if (_lado != _Lado.receitas) false,
+      if (_lado != _Lado.despesas) true,
+    ];
+    Widget bloco(bool receita) {
+      final itens = totaisPorParceiro(widget.docs, receita: receita, incluirSem: false);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        GraficoParceiros(
+          itens: itens,
+          receita: receita,
+          onAbrir: widget.uid == null
+              ? null
+              : (_) => FinancePessoasEmpresasPage.abrir(context, uid: widget.uid!, receita: receita),
+        ),
+      ]);
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < lados.length; i++) ...[
+        if (i > 0) const SizedBox(height: 12),
+        bloco(lados[i]),
+      ],
+      if (widget.uid != null) ...[
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => FinancePessoasEmpresasPage.abrir(
+            context,
+            uid: widget.uid!,
+            receita: _lado == _Lado.receitas,
+          ),
+          icon: const Icon(Icons.open_in_new_rounded, size: 18),
+          label: const Text('Abrir painel · filtro, lançamentos e PDF',
+              style: TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ],
+    ]);
+  }
+
   Widget _chip(_Aba a, String rotulo, IconData icone) {
     final ativo = _aba == a;
     final cor = context.appNeon;
     final texto = ativo ? context.appNeonOn : context.appTextSecondary;
-    return Expanded(
+    return SizedBox(
+      // Largura pelo conteúdo, dentro da faixa que rola.
       child: Material(
         color: ativo ? cor : context.appChipIdleBg,
         elevation: ativo ? 3 : 0,
@@ -262,8 +378,8 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
           borderRadius: BorderRadius.circular(999),
           onTap: () => _escolherAba(a),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icone, size: 15, color: texto),
               const SizedBox(width: 5),
               Flexible(
@@ -285,9 +401,20 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   Widget _grafFluxo() {
     final meses = _porMes;
     // Mesmo desenho dos relatórios do Meu banco (widget compartilhado).
+    // Zera o lado escondido em vez de tirar a série: as barras continuam na
+    // mesma escala e no mesmo lugar, então dá para comparar os meses sem o
+    // gráfico pular de tamanho ao trocar o filtro.
+    final soReceita = _lado == _Lado.receitas;
+    final soDespesa = _lado == _Lado.despesas;
     return FinanceBarrasDuplas(
       serie: [
-        for (final m in meses) (chave: m.chave, rotulo: m.rotulo, a: m.receita, b: m.despesa),
+        for (final m in meses)
+          (
+            chave: m.chave,
+            rotulo: m.rotulo,
+            a: soDespesa ? 0.0 : m.receita,
+            b: soReceita ? 0.0 : m.despesa,
+          ),
       ],
       gradienteA: const [Color(0xFF15803D), _kVerde],
       gradienteB: const [Color(0xFFB91C1C), _kVermelho],
@@ -299,14 +426,25 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   Widget _grafCategorias() {
     final uid = widget.uid;
     if (uid != null && uid.isNotEmpty) {
-      return CategoriasPainel(
+      // Receitas E despesas, cada uma com as suas abas e o seu período. O
+      // painel de receitas já existia no componente e nunca era mostrado.
+      // O filtro Todos / Receitas / Despesas vale aqui também: antes a aba
+      // mostrava as receitas com «Despesas» marcado.
+      return CategoriasPainelDuplo(
         uid: uid,
-        onAbrir: widget.onAbrirCategoria == null ? null : (f, de, ate) => widget.onAbrirCategoria!(f.categoriaReal, de, ate),
-        onAbrirIntervalo: widget.onAbrirPeriodo == null ? null : (de, ate, _) => widget.onAbrirPeriodo!(de, ate),
+        mostrarReceitas: _lado != _Lado.despesas,
+        mostrarDespesas: _lado != _Lado.receitas,
+        onAbrir: widget.onAbrirCategoria == null
+            ? null
+            : (f, de, ate, _) => widget.onAbrirCategoria!(f.categoriaReal, de, ate),
+        onAbrirIntervalo: widget.onAbrirPeriodo == null
+            ? null
+            : (de, ate, _) => widget.onAbrirPeriodo!(de, ate),
       );
     }
+    final tipo = _lado == _Lado.receitas ? 'income' : 'expense';
     final fatias = agruparCategorias(
-        widget.docs.map((d) => d.data()).where((d) => '${d['type']}' == 'expense'));
+        widget.docs.map((d) => d.data()).where((d) => '${d['type']}' == tipo));
     final agora = DateTime.now();
     return CategoriasRoscaModerna(
       fatias: fatias,

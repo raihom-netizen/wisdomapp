@@ -556,7 +556,7 @@
       if (isIOS || inApp) return;
       if ("serviceWorker" in navigator && "PushManager" in window) {
         // Marcador de versao (scripts/sync_app_version.ps1): muda a cada release e atualiza o SW/PWA instalado.
-        var swVersion = "v=37";
+        var swVersion = "v=38";
         navigator.serviceWorker.register("/firebase-messaging-sw.js?" + swVersion)
           .then(function (swReg) { console.log("FCM Service Worker registrado.", swReg.scope); })
           .catch(function (err) { console.warn("Registro FCM Service Worker falhou:", err); });
@@ -683,7 +683,7 @@
   <script>window.flutterfire_web_sdk_version = '12.19.0';</script>
   <!-- Firestore Web: depois do assert ca9/b815 o SDK JS para de entregar QUALQUER dado
        (fila interna falha para sempre) — telas girando e «Erro ao gravar». Única saída é
-       recarregar. Aviso visível + recarrega em 2 s, no máximo 1x a cada 2 min. -->
+       recarregar. Aviso visível com botão «Recarregar» — nunca recarrega sozinho. -->
   <script>
     (function () {
       var KEY = "wa_fs_fatal_reload_at";
@@ -722,15 +722,11 @@
       window.waFirestoreFatal = function (msg) {
         if (shown || !isFatal(msg)) return;
         shown = true;
-        var last = 0;
-        try { last = parseInt(sessionStorage.getItem(KEY) || "0", 10) || 0; } catch (e) {}
-        if (Date.now() - last < 30000) {
-          banner("A conexão com o banco travou de novo. Toque para recarregar.", true);
-          return;
-        }
-        banner("Conexão com o banco reiniciando… a página vai recarregar em 2 s.", false);
+        // Nunca recarrega sozinho (igual ao Controle Total, 14/11/2026): a
+        // página «ficava recarregando sozinha». Aviso + botão; quem decide é
+        // o usuário.
         try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 2000);
+        banner("A conexão com o banco travou. Toque para recarregar quando quiser.", true);
       };
       window.addEventListener("error", function (ev) {
         try { window.waFirestoreFatal((ev && (ev.message || (ev.error && ev.error.message))) || ""); } catch (e) {}
@@ -743,6 +739,6 @@
       });
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=37" async></script>
+  <script src="flutter_bootstrap.js?v=38" async></script>
 </body>
 </html>

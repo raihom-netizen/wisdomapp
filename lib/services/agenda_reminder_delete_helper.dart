@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 
 import 'agenda_notifications_refresher.dart';
 import 'agenda_scale_mirror_service.dart';
+import 'external_calendar_reminder_hooks.dart';
+import 'serie_exclusao_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import '../widgets/serie_exclusao_preview.dart';
 
 /// Escopo da exclusão de compromisso com repetição anual.
 enum AgendaYearlyDeleteScope {
@@ -80,9 +83,29 @@ Future<bool> deleteAgendaReminderCore({
   required String userDocId,
   required String reminderDocId,
   required bool isAudiencia,
+  Map<String, dynamic>? beforeDataConhecido,
 }) async {
   if (userDocId.isEmpty || reminderDocId.isEmpty) return false;
   try {
+    // Google Agenda / Calendário do iPhone: apaga lá também (igual ao
+    // Controle Total). Lê o vínculo ANTES de apagar o documento.
+    var antes = beforeDataConhecido;
+    if (antes == null) {
+      try {
+        antes = (await FirebaseFirestore.instance
+                .collection('users')
+                .doc(userDocId)
+                .collection('reminders')
+                .doc(reminderDocId)
+                .get())
+            .data();
+      } catch (_) {}
+    }
+    unawaited(ExternalCalendarReminderHooks.beforeReminderDelete(
+      userDocId: userDocId,
+      reminderDocId: reminderDocId,
+      beforeData: antes,
+    ));
     if (isAudiencia) {
       await deleteAudienciaStorageForReminder(
         userDocId: userDocId,
@@ -212,6 +235,98 @@ Future<bool> _deleteOneInBatch({
   );
 }
 
+/// Exclusão de compromisso com a prévia moderna (igual ao Controle Total).
+///
+/// Série (anual, lote, o mesmo título em outras datas) → «Somente este dia»,
+/// «A partir desta data» ou «Todos», com a quantidade e o período. Único →
+/// confirmação simples. Apaga também no Google Agenda.
+///
+/// Devolve `true` se removeu, `false` se cancelou/falhou e `null` quando a
+/// série não pôde ser lida e o item é de série anual (segue o fluxo antigo).
+Future<bool?> excluirCompromissoComPrevia({
+  required BuildContext context,
+  required String userDocId,
+  required String reminderDocId,
+  Map<String, dynamic>? reminderData,
+}) async {
+  if (userDocId.isEmpty || reminderDocId.isEmpty) return false;
+  final data = reminderData ?? const <String, dynamic>{};
+  final titulo = (data['title'] ?? '').toString().trim().isNotEmpty
+      ? (data['title']).toString().trim()
+      : 'Compromisso';
+  final ts = data['date'];
+  final dia = ts is Timestamp ? ts.toDate() : DateTime.now();
+  var falhouLeitura = false;
+  final escolha = await showSerieExclusaoPreview(
+    context,
+    titulo: titulo,
+    hora: (data['time'] ?? '').toString(),
+    dia: dia,
+    cor: serieExclusaoCorDoHex((data['colorHex'] ?? data['color'])?.toString()),
+    carregar: () async {
+      try {
+        return await SerieExclusao.carregarGrupoCompromisso(
+          userDocId: userDocId,
+          reminderId: reminderDocId,
+        );
+      } catch (_) {
+        falhouLeitura = true;
+        return null;
+      }
+    },
+  );
+  if (escolha == null || !context.mounted) return false;
+
+  if (escolha.unico) {
+    if (falhouLeitura && YearlyCommitmentRepeatService.isYearlyRepeatEntry(data)) {
+      return null;
+    }
+    final ok = await deleteAgendaReminderCore(
+      userDocId: userDocId,
+      reminderDocId: reminderDocId,
+      isAudiencia: false,
+      beforeDataConhecido: reminderData,
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ok ? 'Compromisso excluído.' : 'Erro ao excluir.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+    return ok;
+  }
+
+  try {
+    final n = await SerieExclusao.executarCompromissos(
+      userDocId: userDocId,
+      grupo: escolha.grupo!,
+      modo: escolha.modo,
+      dia: dia,
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(n == 1 ? '1 compromisso removido.' : '$n compromissos removidos.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+    return n > 0;
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro ao excluir: ${e.toString().split('\n').first}'),
+          backgroundColor: const Color(0xFFB91C1C),
+        ),
+      );
+    }
+    return false;
+  }
+}
+
 /// Remove lembrete na Agenda e o espelho em Escalas; tenta apagar anexos no Storage (audiência).
 Future<bool> deleteAgendaReminder({
   required BuildContext context,
@@ -231,6 +346,20 @@ Future<bool> deleteAgendaReminder({
           .get();
       data = snap.data();
     } catch (_) {}
+  }
+
+  // Compromisso: prévia moderna (série → só este dia / a partir / todos;
+  // único → confirmação simples). `null` = não deu para ler a série de um
+  // compromisso anual: segue a pergunta antiga «só este ano / todos os anos».
+  if (!isAudiencia && context.mounted) {
+    final r = await excluirCompromissoComPrevia(
+      context: context,
+      userDocId: userDocId,
+      reminderDocId: reminderDocId,
+      reminderData: data,
+    );
+    if (r != null) return r;
+    if (!context.mounted) return false;
   }
 
   if (!isAudiencia &&

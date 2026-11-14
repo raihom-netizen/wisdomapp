@@ -11,17 +11,8 @@ import '../widgets/maintenance_app_update_buttons.dart';
 import '../widgets/keyed_stream_builder.dart';
 
 bool _maintenanceFullScreenAppliesToUser(
-    Map<String, dynamic>? data, String? uid) {
-  if (uid == null || uid.isEmpty) return true;
-  final raw = data?['maintenanceTargetUids'];
-  if (raw is! List || raw.isEmpty) return true;
-  final set = raw
-      .map((e) => e.toString().trim())
-      .where((s) => s.isNotEmpty)
-      .toSet();
-  if (set.isEmpty) return true;
-  return set.contains(uid);
-}
+        Map<String, dynamic>? data, String? uid) =>
+    maintenanceAppliesToClient(data ?? const {}, uid);
 
 /// Tela exibida quando system/config.manutencao == true.
 /// Mostra mensagem personalizada definida no Admin > Manutenção.

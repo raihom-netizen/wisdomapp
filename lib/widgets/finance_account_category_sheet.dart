@@ -25,6 +25,7 @@ import '../utils/finance_fatura_transaction_sort.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/finance_transaction_list_tile.dart';
 import '../widgets/finance_transaction_sort_bar.dart';
+import 'finance_fatura_atual_botao.dart';
 
 /// Exporta PDF com os mesmos lançamentos visíveis no sheet (período + status + conta).
 typedef FinanceAccountCategoryExportPdf = Future<void> Function(
@@ -63,6 +64,9 @@ class FinanceAccountCategorySheet extends StatefulWidget {
   /// pinta com eles na hora e confirma no servidor em segundo plano.
   final List<QueryDocumentSnapshot<Map<String, dynamic>>>? initialDocs;
 
+  /// Cartão (ou conta + cartão): abre a fatura pelo botão «Fatura atual».
+  final void Function(BuildContext context, FinanceAccount card)? onOpenFatura;
+
   const FinanceAccountCategorySheet({
     super.key,
     required this.uid,
@@ -85,6 +89,7 @@ class FinanceAccountCategorySheet extends StatefulWidget {
     this.sheetMaxChildSize = 0.96,
     this.fullScreenPage = false,
     this.initialDocs,
+    this.onOpenFatura,
   });
 
   @override
@@ -495,6 +500,18 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                               saldoAbertura: openingAccount,
                               saldoAcumulado: saldoAcumulado,
                             ),
+                            // Cartão ou conta + cartão: a fatura atual em
+                            // destaque, logo abaixo do saldo (igual ao CT).
+                            if (widget.account != null &&
+                                widget.account!.isCardProduct &&
+                                widget.onOpenFatura != null) ...[
+                              const SizedBox(height: 10),
+                              FinanceFaturaAtualBotao(
+                                uid: widget.uid,
+                                conta: widget.account!,
+                                onTap: () => widget.onOpenFatura!(context, widget.account!),
+                              ),
+                            ],
                         const SizedBox(height: 12),
                         if (widget.account != null)
                           FilledButton.tonalIcon(

@@ -32,7 +32,11 @@ import '../widgets/agenda_period_filter_bar.dart' show agendaParseBrDateInput;
 import '../widgets/fast_text_field.dart';
 import '../widgets/finance_transaction_list_tile.dart';
 import '../widgets/skeleton_loader.dart';
+import '../screens/report_preview_screen.dart';
+import '../services/relatorio_service.dart';
+import '../utils/pdf_financeiro_super_extrato.dart';
 import 'navy_back_app_bar.dart';
+import 'pdf_financeiro_formato_sheet.dart';
 
 /// Painel da fatura do cartão: lançamentos, seleção parcial e pagamento pelo banco de débito.
 class FinanceCreditCardFaturaSheet extends StatefulWidget {
@@ -586,11 +590,31 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
   /// voltando ao trocar o filtro). Antes `.snapshots()` era chamado dentro do
   /// `build`: cada redesenho abria/fechava a mesma escuta — na Web é o gatilho
   /// do INTERNAL ASSERTION do Firestore.
-  late final Stream<QuerySnapshot<Map<String, dynamic>>> _pendingOnCardStream =
+  late Stream<QuerySnapshot<Map<String, dynamic>>> _pendingOnCardStream = _abrirPendingOnCard();
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> _abrirPendingOnCard() =>
       FinanceSharedStream<QuerySnapshot<Map<String, dynamic>>>(
-    () => _pendingOnCardQuery.snapshots(includeMetadataChanges: false),
-    linger: const Duration(seconds: 2),
-  ).stream;
+        () => _pendingOnCardQuery.snapshots(includeMetadataChanges: false),
+        linger: const Duration(seconds: 2),
+      ).stream;
+
+  /// Ainda assim o Web pode acusar «Target ID already exists» quando o
+  /// StreamBuilder sai e volta (Abertos ↔ Todos/Pagos) rápido demais. Em vez de
+  /// mostrar o erro, abre um listener NOVO depois de um instante (até 3 vezes)
+  /// — igual ao Controle Total (14/11/2026).
+  int _religarFatura = 0;
+
+  bool _tentarReligarFatura(Object? erro) {
+    final e = '$erro';
+    if (!e.contains('already-exists') && !e.contains('Target ID')) return false;
+    if (_religarFatura >= 3) return false;
+    _religarFatura++;
+    Future<void>.delayed(Duration(milliseconds: 250 * _religarFatura), () {
+      if (!mounted) return;
+      setState(() => _pendingOnCardStream = _abrirPendingOnCard());
+    });
+    return true;
+  }
 
   double _sumDocs(Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs, {Set<String>? onlyIds}) {
     var s = 0.0;
@@ -903,6 +927,105 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// PDF da fatura (o que está na tela, com os filtros aplicados), com a
+  /// mesma escolha analítico/sintético do Financeiro (igual ao Controle Total).
+  Future<void> _pdfDaFaturaAqui(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) async {
+    final formato = await escolherFormatoPdfFinanceiro(context, permitirEscolherTipo: false);
+    if (formato == null || !mounted) return;
+    final nav = Navigator.of(context);
+    final msg = ScaffoldMessenger.of(context);
+    try {
+      DateTime? de, ate;
+      var rec = 0.0, desp = 0.0;
+      String data(DateTime d) => DateTimeFormats.dateBR.format(d);
+      final linhas = <Map<String, dynamic>>[];
+      for (final d in docs) {
+        final m = d.data();
+        final ts = m['date'];
+        final dt = ts is Timestamp ? ts.toDate() : null;
+        if (dt != null) {
+          if (de == null || dt.isBefore(de)) de = dt;
+          if (ate == null || dt.isAfter(ate)) ate = dt;
+        }
+        final receita = '${m['type']}' == 'income';
+        final v = ((m['amount'] ?? 0) as num).toDouble().abs();
+        if (receita) {
+          rec += v;
+        } else {
+          desp += v;
+        }
+        final desc = (m['description'] ?? '').toString().trim();
+        linhas.add(<String, dynamic>{
+          'sortMs': dt?.millisecondsSinceEpoch ?? 0,
+          'data': dt == null ? '' : data(dt),
+          'categoria': (m['category'] ?? '').toString().trim(),
+          'titulo': desc.isNotEmpty ? desc : (receita ? 'Receita' : 'Despesa'),
+          'tipo': receita ? 'receita' : 'despesa',
+          'valor': v,
+          'status': (m['status'] ?? 'paid').toString(),
+          'observacao': (m['observacao'] ?? '').toString().trim(),
+        });
+      }
+      final hoje = DateTime.now();
+      final logo = await RelatorioService.loadPdfLogoBytesOnce();
+      final bytes = await gerarPdfFinanceiroSuperExtrato(
+        transacoes: linhas,
+        nomeUsuario: widget.profile.name,
+        conta: 'Fatura do cartão · ${widget.cardAccount.displayName}',
+        periodo: '${data(de ?? hoje)} a ${data(ate ?? hoje)}',
+        // Cartão não tem saldo de abertura: o PDF mostra só a fatura.
+        saldoAbertura: 0,
+        totalReceitas: rec,
+        totalDespesas: desp,
+        logoPngBytes: logo,
+        modo: formato.modo,
+        soTipo: formato.soTipo,
+      );
+      if (!mounted) return;
+      await nav.push<void>(MaterialPageRoute<void>(
+        builder: (_) => ReportPreviewScreen(
+          bytes: bytes,
+          filename: RelatorioService.reportFilenameFromPeriod(
+            formato.modo == 'sintetico' ? 'fatura_sintetico' : 'fatura_cartao',
+            de ?? hoje,
+            ate ?? hoje,
+            widget.cardAccount.displayName,
+          ),
+        ),
+      ));
+    } catch (e) {
+      msg.showSnackBar(SnackBar(content: Text('Não consegui gerar o PDF: $e')));
+    }
+  }
+
+  Widget _botaoPdfFatura(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFDC2626), Color(0xFF9333EA)]),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: const ValueKey('fatura_pdf'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => _pdfDaFaturaAqui(docs),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 18),
+                SizedBox(width: 6),
+                Text('Exportar PDF', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1374,6 +1497,10 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       _categoryFilterBar(categoryOptions),
       if (categoryOptions.isNotEmpty) const SizedBox(height: 10),
       _lancamentosSectionHeader(visibleDocs.length),
+      if (visibleDocs.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        _botaoPdfFatura(visibleDocs),
+      ],
       const SizedBox(height: 8),
       _sortBar(),
       const SizedBox(height: 10),
@@ -1630,6 +1757,13 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: _pendingOnCardStream,
         builder: (context, snap) {
+          if (snap.hasError && _tentarReligarFatura(snap.error)) {
+            return ListView(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(16),
+              children: const [SkeletonListLoader(itemCount: 6, itemHeight: 88)],
+            );
+          }
           if (snap.hasError) {
             return ListView(
               controller: _scrollController,
@@ -1864,10 +1998,88 @@ class _FaturaHeroCard extends StatelessWidget {
                   ),
                 ),
               ],
+              // Dados completos do cartão (igual ao Controle Total):
+              // fechamento, vencimento, melhor dia de compra e a origem.
+              const SizedBox(height: 10),
+              _DadosCompletosDoCartao(account: account),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ficha completa do cartão: fechamento, vencimento, melhor dia de compra e a
+/// origem de cada um (detectado pelo banco × digitado no cadastro).
+class _DadosCompletosDoCartao extends StatelessWidget {
+  const _DadosCompletosDoCartao({required this.account});
+  final FinanceAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final automatico = account.isOpenFinanceLinked && account.cicloInferidoDoBanco;
+    final itens = <({IconData icone, String rotulo, String valor})>[
+      if (account.statementClosingDay != null)
+        (icone: Icons.event_repeat_rounded, rotulo: 'Fechamento', valor: 'Dia ${account.statementClosingDay}'),
+      if (account.cardDueDay != null)
+        (icone: Icons.event_available_rounded, rotulo: 'Vencimento', valor: 'Dia ${account.cardDueDay}'),
+      if (account.melhorDiaCompra != null)
+        (icone: Icons.shopping_bag_rounded, rotulo: 'Melhor dia de compra', valor: 'Dia ${account.melhorDiaCompra}'),
+    ];
+    if (itens.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.badge_rounded, color: Colors.white, size: 15),
+          const SizedBox(width: 6),
+          const Text('Dados do cartão',
+              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 8),
+        Wrap(spacing: 14, runSpacing: 6, children: [
+          for (final item in itens)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(item.icone, size: 14, color: Colors.white.withValues(alpha: 0.85)),
+              const SizedBox(width: 4),
+              Text('${item.rotulo}: ',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5, fontWeight: FontWeight.w600)),
+              Text(item.valor,
+                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
+            ]),
+        ]),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: (automatico ? const Color(0xFF10B981) : Colors.white).withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(automatico ? Icons.sync_rounded : Icons.edit_rounded,
+                size: 13, color: automatico ? const Color(0xFF86EFAC) : Colors.white),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+              automatico
+                  ? 'Detectado automaticamente pelo banco'
+                  : (account.isOpenFinanceLinked ? 'Sincronizado com o banco · datas digitadas' : 'Cadastro manual'),
+              style: TextStyle(
+                  color: automatico ? const Color(0xFF86EFAC) : Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800),
+            ),
+            ),
+          ]),
+        ),
+      ]),
     );
   }
 }

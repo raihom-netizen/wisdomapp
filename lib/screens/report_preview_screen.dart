@@ -138,8 +138,28 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       backgroundColor:
           context.isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
       appBar: AppBar(
-        leadingWidth: 118,
-        leading: const NavyBackButton(),
+        // «Retornar» bem visível no topo (igual ao Controle Total, 14/11/2026):
+        // a seta passava despercebida na prévia do PDF (Financeiro,
+        // Relatórios e painel inicial usam esta mesma tela).
+        leadingWidth: 132,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Center(
+            child: FilledButton.icon(
+              key: const ValueKey('pdf_preview_retornar'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.deepBlueDark,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                minimumSize: const Size(0, 38),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+            ),
+          ),
+        ),
         title: Text(
           name.length > 40 ? '${name.substring(0, 37)}...' : name,
           style: const TextStyle(fontSize: 14),

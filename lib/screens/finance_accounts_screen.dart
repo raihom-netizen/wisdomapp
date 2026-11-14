@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/finance_conta_dados_chips.dart';
+import '../widgets/acoes_card.dart';
 import 'package:flutter/services.dart';
 import '../theme/theme_context.dart';
 import '../widgets/fast_text_field.dart';
@@ -2012,22 +2014,12 @@ class _AccountTile extends StatelessWidget {
               '${account.productTypeLabel} • ${p?.name ?? account.presetId}',
               style: TextStyle(fontSize: 12, color: context.appTextSecondary),
             ),
-            if (account.isCardProduct && account.statementClosingDay != null) ...[
-              SizedBox(height: 5),
-              Row(
-                children: [
-                  Icon(Icons.event_repeat_rounded, size: 14, color: AppColors.primary.withValues(alpha: 0.95)),
-                  SizedBox(width: 5),
-                  Text(
-                    'Fatura fecha dia ${account.statementClosingDay}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary.withValues(alpha: 0.95),
-                    ),
-                  ),
-                ],
-              ),
+            // Dados do banco (igual ao Controle Total): tipo, agência, conta
+            // com dígito, operação, titular; no cartão final, fechamento,
+            // vencimento e melhor dia de compra.
+            if (FinanceContaDados.de(account).isNotEmpty) ...[
+              SizedBox(height: 6),
+              FinanceContaDadosChips(account: account),
             ],
           ],
         ),
@@ -2035,14 +2027,12 @@ class _AccountTile extends StatelessWidget {
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    tooltip: 'Editar conta',
-                    icon: Icon(Icons.edit_outlined, color: AppColors.primary),
+                  AcaoCard.editar(
+                    dica: 'Editar conta',
                     onPressed: () => _AccountEditorSheet.open(context, uid: uid, account: account),
                   ),
-                  IconButton(
-                tooltip: 'Excluir',
-                icon: Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
+                  const SizedBox(width: 4),
+                  AcaoCard.excluir(
                 onPressed: account.isVaultProduct
                     ? () {
                         ScaffoldMessenger.of(context).showSnackBar(

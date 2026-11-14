@@ -100,6 +100,8 @@ import '../widgets/finance_fatura_em_aberto_hub.dart';
 import '../widgets/importar_extrato_card.dart';
 import '../utils/finance_account_balance_utils.dart';
 import '../utils/pdf_financeiro_super_extrato.dart';
+import '../utils/finance_pdf_linhas.dart';
+import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../widgets/navy_back_app_bar.dart';
 
 class FinanceScreen extends StatefulWidget {
@@ -1045,6 +1047,9 @@ class _FinanceScreenState extends State<FinanceScreen>
 
   Widget _buildFaturaEmAbertoBand(BuildContext context) {
     if (!widget.isShellVisible) return const SizedBox.shrink();
+    // Card roxo só faz sentido com pelo menos um cartão de crédito cadastrado
+    // (correção do Controle Total): sem cartão, nem abre a escuta da fatura.
+    if (_creditCardAccountIds.isEmpty) return const SizedBox.shrink();
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _pendingExpensesStream,
       initialData: _lastPendingExpensesSnap,
@@ -2367,20 +2372,6 @@ class _FinanceScreenState extends State<FinanceScreen>
   static const int _kFinancePdfPrepYieldEvery = 120;
   static const int _kFinanceHeavyDocsThreshold = 80;
   static const int _kFinanceHeavyDaysThreshold = 180;
-  String _dataStrExport(dynamic ts) {
-    if (ts == null) return '';
-    if (ts is DateTime) return DateTimeFormats.dateBR.format(ts);
-    if (ts is Timestamp) return DateTimeFormats.dateBR.format(ts.toDate());
-    return '';
-  }
-
-  int _sortMsForExport(dynamic ts) {
-    if (ts == null) return 0;
-    if (ts is DateTime) return ts.millisecondsSinceEpoch;
-    if (ts is Timestamp) return ts.toDate().millisecondsSinceEpoch;
-    return 0;
-  }
-
   bool _isHeavyFinanceExport(int docsCount, DateTime from, DateTime to) {
     final f = DateTime(from.year, from.month, from.day);
     final t = DateTime(to.year, to.month, to.day);
@@ -2446,12 +2437,13 @@ class _FinanceScreenState extends State<FinanceScreen>
     required DateTime from,
     required DateTime to,
     required String? filenameSuffix,
+    PdfFinanceiroFormato? formato,
   }) async {
     final heavyExport = _isHeavyFinanceExport(docs.length, from, to);
     final periodo =
         '${DateTimeFormats.dateBR.format(from)} a ${DateTimeFormats.dateBR.format(to)}';
     final filenameBase = RelatorioService.reportFilenameFromPeriod(
-      'despesa_receita',
+      formato?.modo == 'sintetico' ? 'financeiro_sintetico' : 'despesa_receita',
       from,
       to,
       filenameSuffix != null && filenameSuffix.isNotEmpty
@@ -2459,34 +2451,11 @@ class _FinanceScreenState extends State<FinanceScreen>
           : null,
     );
 
-    final txRows = <Map<String, dynamic>>[];
-    for (var i = 0; i < docs.length; i++) {
-      if (i > 0 && i % _kFinancePdfPrepYieldEvery == 0) {
-        await Future<void>.delayed(Duration.zero);
-      }
-      final e = docs[i].data();
-      final cat = (e['category'] ?? '').toString().trim();
-      final desc = (e['description'] ?? '').toString().trim();
-      final isInc = (e['type'] ?? 'expense').toString() == 'income';
-      final tituloLinha =
-          desc.isNotEmpty ? desc : (isInc ? 'Receita' : 'Despesa');
-      txRows.add({
-        'sortMs': _sortMsForExport(e['date']),
-        'data': _dataStrExport(e['date']),
-        'categoria': cat,
-        'titulo': tituloLinha,
-        'descricao': RelatorioService.sanitizeForReport(
-          (cat.isNotEmpty ? 'Categoria: $cat' : '') +
-              (cat.isNotEmpty && desc.isNotEmpty ? ' — ' : '') +
-              (desc.isNotEmpty
-                  ? 'Descricao: $desc'
-                  : (cat.isEmpty ? (isInc ? 'Receita' : 'Despesa') : '')),
-        ),
-        'tipo': isInc ? 'receita' : 'despesa',
-        'valor': _financeAmountToDouble(e['amount']),
-      });
+    // Fonte única das linhas (Financeiro, painel inicial e ficha da conta).
+    if (docs.length > _kFinancePdfPrepYieldEvery) {
+      await Future<void>.delayed(Duration.zero);
     }
-    txRows.sort((a, b) => (a['sortMs'] as int).compareTo(b['sortMs'] as int));
+    final txRows = linhasPdfFinanceiro(docs);
 
     final logo = await RelatorioService.loadPdfLogoBytesOnce();
     final bytes = await gerarPdfFinanceiroSuperExtrato(
@@ -2498,6 +2467,8 @@ class _FinanceScreenState extends State<FinanceScreen>
       totalReceitas: totalIncome,
       totalDespesas: totalExpense,
       logoPngBytes: logo,
+      modo: formato?.modo ?? 'analitico',
+      soTipo: formato?.soTipo ?? '',
     );
     return (bytes, filenameBase, heavyExport);
   }
@@ -2513,6 +2484,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     String? pdfFilenameAccountSuffix,
     bool filenameFromMainListFilter = true,
     bool showProgressOverlay = true,
+    PdfFinanceiroFormato? formato,
   }) async {
     if (docs.isEmpty) {
       if (mounted) {
@@ -2522,6 +2494,11 @@ class _FinanceScreenState extends State<FinanceScreen>
       }
       return;
     }
+    // Analítico ou sintético (e receitas/despesas/tudo) antes de gerar.
+    final escolha = formato ??
+        await escolherFormatoPdfFinanceiro(context,
+            soTipoInicial: _typeFilter == 'income' ? 'receita' : (_typeFilter == 'expense' ? 'despesa' : ''));
+    if (escolha == null || !mounted) return;
 
     final from = reportFrom ?? _from;
     final to = reportTo ?? _to;
@@ -2580,6 +2557,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 from: from,
                 to: to,
                 filenameSuffix: suffix,
+                formato: escolha,
               ),
             )
           : await _buildFinancePdfBytes(
@@ -2590,6 +2568,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               from: from,
               to: to,
               filenameSuffix: suffix,
+              formato: escolha,
             );
 
       if (bytes.isEmpty) {
@@ -2722,11 +2701,16 @@ class _FinanceScreenState extends State<FinanceScreen>
     DateTime from,
     DateTime to, {
     String? categoryExact,
+    PdfFinanceiroFormato? formato,
   }) async {
     if (!widget.profile.hasActiveLicense) {
       if (mounted) mostrarAvisoSeLicencaInativa(context, widget.profile);
       return;
     }
+    final escolha = formato ??
+        await escolherFormatoPdfFinanceiro(context,
+            soTipoInicial: _typeFilter == 'income' ? 'receita' : (_typeFilter == 'expense' ? 'despesa' : ''));
+    if (escolha == null || !mounted) return;
     final f = DateTime(from.year, from.month, from.day);
     var tEnd = DateTime(to.year, to.month, to.day, 23, 59, 59);
     if (tEnd.isBefore(f)) tEnd = DateTime(f.year, f.month, f.day, 23, 59, 59);
@@ -2810,6 +2794,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             from: f,
             to: tEnd,
             filenameSuffix: _filenameAccountSuffix(),
+            formato: escolha,
           );
         },
       );
@@ -4190,24 +4175,35 @@ class _FinanceScreenState extends State<FinanceScreen>
     /// Cartão: «Fecha dia 5 · Compre dia 6» visível no card.
     String? infoCartao,
   }) {
-    Widget acao(IconData ic, String dica, VoidCallback f) => Tooltip(
-          message: dica,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: f,
-            child: Container(
-              width: 24,
-              height: 24,
-              margin: const EdgeInsets.only(left: 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
-              ),
-              child: Icon(ic, size: 14, color: Colors.white),
+    // Lápis e lixeira maiores e coloridos (igual ao Controle Total,
+    // 14/11/2026): botão de 30 px com gradiente, ícone branco de 17 px e
+    // sombra — fácil de tocar. A lixeira é vermelha.
+    Widget acao(IconData ic, String dica, VoidCallback f, {bool perigo = false}) {
+      final cores = perigo
+          ? const [Color(0xFFFB7185), Color(0xFFDC2626)]
+          : const [Color(0xFFA78BFA), Color(0xFF7C3AED)];
+      return Tooltip(
+        message: dica,
+        child: InkWell(
+          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          onTap: f,
+          child: Container(
+            width: 30,
+            height: 30,
+            margin: const EdgeInsets.only(left: 5),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: cores, begin: Alignment.topLeft, end: Alignment.bottomRight),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.2),
+              boxShadow: [
+                BoxShadow(color: cores.last.withValues(alpha: 0.45), blurRadius: 8, offset: const Offset(0, 3)),
+              ],
             ),
+            child: Icon(ic, size: 17, color: Colors.white),
           ),
-        );
+        ),
+      );
+    }
     // Todos os cards com a MESMA estrutura e o MESMO tamanho (pedido de
     // 21/09/2026): logo + ações · etiqueta · nome · valor · uma linha de
     // informação · minigráfico. O Align impede a faixa de esticar uns e não
@@ -4295,14 +4291,15 @@ class _FinanceScreenState extends State<FinanceScreen>
                             ),
                             const Spacer(),
                             if (onEditar != null) acao(Icons.edit_rounded, 'Editar', onEditar),
-                            if (onExcluir != null) acao(Icons.delete_outline_rounded, 'Excluir', onExcluir),
+                            if (onExcluir != null) acao(Icons.delete_rounded, 'Excluir', onExcluir, perigo: true),
                             if (selected) ...[
                               const SizedBox(width: 4),
                               const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
                             ],
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        // 4 (era 6): os botões cresceram além do logo.
+                        const SizedBox(height: 4),
                         SizedBox(
                           height: 16,
                           child: typeBadge == null
@@ -4436,6 +4433,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         onAttachReceipt: _attachReceipt,
         onExportPdf: (c, docs) =>
             _exportPdfFromAccountSheet(c, docs, account, _from, _to),
+        onOpenFatura: (c, card) => _openCreditCardFaturaSheet(c, card),
         onApplyAccountFilter: (id) {
           if (!mounted) return;
           _applyFinanceAccountFilter(id);
@@ -4996,6 +4994,8 @@ class _FinanceScreenState extends State<FinanceScreen>
         onEdit: (docId, current, type) =>
             _editTx(context, docId, current, type),
         onDelete: (docId) => _deleteTx(context, docId),
+        onExportarPdf: (de, ate, categoria, formato) =>
+            _exportFinancialReportForRange(de, ate, categoryExact: categoria, formato: formato),
       ),
     );
   }
@@ -9499,6 +9499,36 @@ String _insightPercentLabel(
   return ((part.abs() / base) * 100).toStringAsFixed(1);
 }
 
+/// Resultado memoizado do painel de Receitas/Despesas/Saldo.
+class _InsightCalc {
+  const _InsightCalc({
+    required this.allCategoryTotals,
+    required this.incomeCategoryTotals,
+    required this.expenseCategoryTotals,
+    required this.allCategoryOptions,
+    required this.effectiveCategory,
+    required this.rows,
+    required this.incomeTotal,
+    required this.expenseTotal,
+    required this.total,
+    required this.clickableCatEntries,
+    required this.maxCatVal,
+    required this.sortedCats,
+  });
+  final Map<String, double> allCategoryTotals;
+  final Map<String, double> incomeCategoryTotals;
+  final Map<String, double> expenseCategoryTotals;
+  final List<String> allCategoryOptions;
+  final String effectiveCategory;
+  final List<Map<String, dynamic>> rows;
+  final double incomeTotal;
+  final double expenseTotal;
+  final double total;
+  final List<MapEntry<String, double>> clickableCatEntries;
+  final double maxCatVal;
+  final List<MapEntry<String, double>> sortedCats;
+}
+
 class FinanceInsightSheet extends StatefulWidget {
   final String uid;
   final FinanceInsightScope initialScope;
@@ -9521,6 +9551,10 @@ class FinanceInsightSheet extends StatefulWidget {
       String docId, Map<String, dynamic> current, String type) onEdit;
   final Future<void> Function(String docId) onDelete;
 
+  /// «Exportar PDF» do painel (analítico/sintético já escolhido).
+  final Future<void> Function(DateTime de, DateTime ate, String? categoria, PdfFinanceiroFormato formato)?
+      onExportarPdf;
+
   const FinanceInsightSheet({
     super.key,
     required this.uid,
@@ -9536,6 +9570,7 @@ class FinanceInsightSheet extends StatefulWidget {
     this.openingByAccountHint,
     required this.onEdit,
     required this.onDelete,
+    this.onExportarPdf,
   });
 
   @override
@@ -9862,6 +9897,148 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
     unawaited(_refreshOpeningBalance());
   }
 
+  /// PDF do que está na tela: período, receitas/despesas e categoria.
+  Widget _botaoExportarPdf() {
+    Future<void> exportar() async {
+      final soTipo = switch (_scope) {
+        FinanceInsightScope.income => 'receita',
+        FinanceInsightScope.expense => 'despesa',
+        FinanceInsightScope.balance => _typeRowFilter == 'income'
+            ? 'receita'
+            : (_typeRowFilter == 'expense' ? 'despesa' : ''),
+      };
+      final formato = await escolherFormatoPdfFinanceiro(context, soTipoInicial: soTipo);
+      if (formato == null || !mounted) return;
+      await widget.onExportarPdf!(
+        _from,
+        _to,
+        _selectedCategory == '__all__' ? null : _selectedCategory,
+        formato,
+      );
+    }
+
+    return Row(children: [
+      Expanded(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFDC2626), Color(0xFF9333EA)]),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: exportar,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 11),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 20),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text('Exportar PDF · analítico ou sintético',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Object? _insightCalcChave;
+  _InsightCalc? _insightCalc;
+
+  /// Contas pesadas do painel (categorias, totais) memoizadas: antes rodavam
+  /// de novo a cada toque em chip/ordem/«ver mais». Mesma conta de antes.
+  _InsightCalc _calcularInsight(List<Map<String, dynamic>> baseRows) {
+    final chave = Object.hash(identityHashCode(baseRows), _scope, _selectedCategory, _sortMode,
+        _typeRowFilter, _userCategoryNames.length, _localSearch);
+    final memo = _insightCalc;
+    if (memo != null && chave == _insightCalcChave) return memo;
+    final allCategoryTotals = <String, double>{};
+    final incomeCategoryTotals = <String, double>{};
+    final expenseCategoryTotals = <String, double>{};
+    final insightMerger = FinanceCategoryMerger();
+    for (final item in baseRows) {
+      final d = Map<String, dynamic>.from(
+          item['raw'] as Map<String, dynamic>);
+      final type = (d['type'] ?? 'expense').toString();
+      final include = switch (_scope) {
+        FinanceInsightScope.income => type == 'income',
+        FinanceInsightScope.expense => type == 'expense',
+        FinanceInsightScope.balance => true,
+      };
+      if (!include) continue;
+      final catRaw = (d['category'] ?? '').toString();
+      final val = ((d['amount'] ?? 0) as num).toDouble().abs();
+      insightMerger.addAmount(allCategoryTotals, catRaw, val);
+      if (type == 'income') {
+        insightMerger.addAmount(incomeCategoryTotals, catRaw, val);
+      } else {
+        insightMerger.addAmount(expenseCategoryTotals, catRaw, val);
+      }
+    }
+    final allCategoryOptions = <String>{
+      ..._userCategoryNames,
+      ...allCategoryTotals.keys,
+    }.toList()
+      ..sort(UserCategoriesService.compareNamesPt);
+    final effectiveCategory = _selectedCategory == '__all__' ||
+            allCategoryOptions.any((k) =>
+                FinanceCategoryMerger.sameCategoryGroup(
+                    k, _selectedCategory))
+        ? _selectedCategory
+        : '__all__';
+    final rows = _rowsByScope(baseRows, effectiveCategory);
+    final incomeTotal = rows
+        .where((r) => (r['type'] ?? 'expense') == 'income')
+        .fold<double>(
+            0, (s, r) => s + ((r['amount'] ?? 0.0) as double));
+    final expenseTotal = rows
+        .where((r) => (r['type'] ?? 'expense') == 'expense')
+        .fold<double>(
+            0, (s, r) => s + ((r['amount'] ?? 0.0) as double));
+    final saldoPeriodo = incomeTotal - expenseTotal;
+    final total = _scope == FinanceInsightScope.balance
+        ? saldoPeriodo
+        : rows.fold<double>(
+            0, (sum, r) => sum + ((r['amount'] ?? 0.0) as double));
+    final categoryTotals = <String, double>{};
+    final rowMerger = FinanceCategoryMerger();
+    for (final r in rows) {
+      final catRaw = (r['category'] ?? '').toString();
+      final val = (r['amount'] ?? 0.0) as double;
+      rowMerger.addAmount(categoryTotals, catRaw, val);
+    }
+    final clickableCatEntries = allCategoryTotals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maxCatVal = clickableCatEntries.isEmpty
+        ? 1.0
+        : clickableCatEntries.first.value;
+    final sortedCats = categoryTotals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final out = _InsightCalc(
+      allCategoryTotals: allCategoryTotals,
+      incomeCategoryTotals: incomeCategoryTotals,
+      expenseCategoryTotals: expenseCategoryTotals,
+      allCategoryOptions: allCategoryOptions,
+      effectiveCategory: effectiveCategory,
+      rows: rows,
+      incomeTotal: incomeTotal,
+      expenseTotal: expenseTotal,
+      total: total,
+      clickableCatEntries: clickableCatEntries,
+      maxCatVal: maxCatVal,
+      sortedCats: sortedCats,
+    );
+    _insightCalcChave = chave;
+    _insightCalc = out;
+    return out;
+  }
+
   List<Map<String, dynamic>> _rowsByScope(List<Map<String, dynamic>> baseRows,
       [String? categoryFilter]) {
     final catKey = categoryFilter ?? _selectedCategory;
@@ -9984,72 +10161,24 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                   );
                 }
                 final baseRows = snap.data!;
-                final allCategoryTotals = <String, double>{};
-                final incomeCategoryTotals = <String, double>{};
-                final expenseCategoryTotals = <String, double>{};
-                final insightMerger = FinanceCategoryMerger();
-                for (final item in baseRows) {
-                  final d = Map<String, dynamic>.from(
-                      item['raw'] as Map<String, dynamic>);
-                  final type = (d['type'] ?? 'expense').toString();
-                  final include = switch (_scope) {
-                    FinanceInsightScope.income => type == 'income',
-                    FinanceInsightScope.expense => type == 'expense',
-                    FinanceInsightScope.balance => true,
-                  };
-                  if (!include) continue;
-                  final catRaw = (d['category'] ?? '').toString();
-                  final val = ((d['amount'] ?? 0) as num).toDouble().abs();
-                  insightMerger.addAmount(allCategoryTotals, catRaw, val);
-                  if (type == 'income') {
-                    insightMerger.addAmount(incomeCategoryTotals, catRaw, val);
-                  } else {
-                    insightMerger.addAmount(expenseCategoryTotals, catRaw, val);
-                  }
-                }
-                final allCategoryOptions = <String>{
-                  ..._userCategoryNames,
-                  ...allCategoryTotals.keys,
-                }.toList()
-                  ..sort(UserCategoriesService.compareNamesPt);
-                final effectiveCategory = _selectedCategory == '__all__' ||
-                        allCategoryOptions.any((k) =>
-                            FinanceCategoryMerger.sameCategoryGroup(
-                                k, _selectedCategory))
-                    ? _selectedCategory
-                    : '__all__';
-                final rows = _rowsByScope(baseRows, effectiveCategory);
+                // Contas pesadas memoizadas (igual ao Controle Total).
+                final calc = _calcularInsight(baseRows);
+                final allCategoryTotals = calc.allCategoryTotals;
+                final incomeCategoryTotals = calc.incomeCategoryTotals;
+                final expenseCategoryTotals = calc.expenseCategoryTotals;
+                final allCategoryOptions = calc.allCategoryOptions;
+                final effectiveCategory = calc.effectiveCategory;
+                final rows = calc.rows;
                 final rowsVisible = rows.length <= _visibleRowsLimit
                     ? rows
                     : rows.take(_visibleRowsLimit).toList();
                 final hasMoreRows = rows.length > rowsVisible.length;
-                final incomeTotal = rows
-                    .where((r) => (r['type'] ?? 'expense') == 'income')
-                    .fold<double>(
-                        0, (s, r) => s + ((r['amount'] ?? 0.0) as double));
-                final expenseTotal = rows
-                    .where((r) => (r['type'] ?? 'expense') == 'expense')
-                    .fold<double>(
-                        0, (s, r) => s + ((r['amount'] ?? 0.0) as double));
-                final saldoPeriodo = incomeTotal - expenseTotal;
-                final total = _scope == FinanceInsightScope.balance
-                    ? saldoPeriodo
-                    : rows.fold<double>(
-                        0, (sum, r) => sum + ((r['amount'] ?? 0.0) as double));
-                final categoryTotals = <String, double>{};
-                final rowMerger = FinanceCategoryMerger();
-                for (final r in rows) {
-                  final catRaw = (r['category'] ?? '').toString();
-                  final val = (r['amount'] ?? 0.0) as double;
-                  rowMerger.addAmount(categoryTotals, catRaw, val);
-                }
-                final clickableCatEntries = allCategoryTotals.entries.toList()
-                  ..sort((a, b) => b.value.compareTo(a.value));
-                final maxCatVal = clickableCatEntries.isEmpty
-                    ? 1.0
-                    : clickableCatEntries.first.value;
-                final sortedCats = categoryTotals.entries.toList()
-                  ..sort((a, b) => b.value.compareTo(a.value));
+                final incomeTotal = calc.incomeTotal;
+                final expenseTotal = calc.expenseTotal;
+                final total = calc.total;
+                final clickableCatEntries = calc.clickableCatEntries;
+                final maxCatVal = calc.maxCatVal;
+                final sortedCats = calc.sortedCats;
 
                 return FutureBuilder<({double income, double expense})>(
                   future: _periodSummaryFuture,
@@ -10125,6 +10254,10 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                               onBack: () => Navigator.pop(context),
                               titleColor: _accentColor,
                             ),
+                            if (widget.onExportarPdf != null) ...[
+                              const SizedBox(height: 10),
+                              _botaoExportarPdf(),
+                            ],
                             const SizedBox(height: 10),
                             FinanceInsightPeriodTotalizer(
                               income: authoritativeIncome,

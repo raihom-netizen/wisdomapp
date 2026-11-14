@@ -1093,6 +1093,7 @@ Future<bool> showFinanceTransactionEditDialog({
                           final ok = await confirmFinanceTransactionDelete(
                             context: ctx,
                             metaInfo: metaInfo,
+                            txData: current,
                           );
                           if (ok != true || !ctx.mounted) return;
                           final txCol = FirebaseFirestore.instance

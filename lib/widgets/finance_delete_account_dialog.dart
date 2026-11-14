@@ -5,312 +5,222 @@ import '../models/finance_account.dart';
 import '../theme/app_colors.dart';
 import 'finance_bank_brand_thumb.dart';
 
-/// Confirma exclusão de banco/cartão — aviso em vermelho sobre lançamentos vinculados.
+/// Confirma a exclusão de banco/cartão.
+///
+/// Pedido do dono (14/11/2026): prévia moderna e colorida e confirmação
+/// EXPLÍCITA — o botão «Excluir» só liga depois de marcar «Estou ciente de que
+/// esta operação não tem reversão». Vale para banco manual e conectado.
 Future<bool> showConfirmDeleteFinanceAccountDialog(
   BuildContext context, {
   required FinanceAccount account,
   required int linkedTransactionsCount,
   bool openFinanceLinked = false,
 }) async {
-  final name = account.displayName;
-  final countLabel = linkedTransactionsCount == 1
-      ? '1 lançamento vinculado'
-      : '$linkedTransactionsCount lançamentos vinculados';
-
-  // Banco conectado: diálogo próprio, com «Cancelar» em destaque — excluir
-  // por engano o cartão do Nubank fez as faturas pararem de bater (23/09).
-  if (openFinanceLinked) {
-    return _confirmarExclusaoConectada(context, account: account, linkedTransactionsCount: linkedTransactionsCount);
-  }
-
   final result = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      icon: Icon(
-        Icons.warning_amber_rounded,
-        color: AppColors.error,
-        size: 44,
-      ),
-      iconPadding: const EdgeInsets.only(top: 20),
-      title: Text(
-        'Excluir «$name»?',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          color: ctx.isDarkMode ? const Color(0xFFFCA5A5) : const Color(0xFF991B1B),
-        ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'ATENÇÃO: ao confirmar, o sistema removerá permanentemente '
-            'todos os lançamentos financeiros ligados a este banco/cartão.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.45,
-              fontWeight: FontWeight.w800,
-              color: AppColors.error,
-            ),
-          ),
-          if (openFinanceLinked) ...[
-            SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.38),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.sync_disabled_rounded,
-                      size: 20,
-                      color: ctx.isDarkMode ? const Color(0xFFFBBF24) : const Color(0xFFB45309)),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Este banco veio do Open Finance. Excluindo, ele para de '
-                      'sincronizar e os lançamentos dele saem do saldo. As outras '
-                      'contas desse banco que você manteve continuam. Se não sobrar '
-                      'nenhuma conta dele, a integração com o banco é cancelada '
-                      'automaticamente.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
-                        color: ctx.isDarkMode ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          SizedBox(height: 12),
-          if (linkedTransactionsCount > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.receipt_long_rounded, color: AppColors.error, size: 22),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      countLabel,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Text(
-              'Nenhum lançamento vinculado foi encontrado; apenas o cadastro do banco será removido.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                fontWeight: FontWeight.w600,
-                color: context.appTextSecondary,
-              ),
-            ),
-          SizedBox(height: 10),
-          Text(
-            'Esta ação não pode ser desfeita.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: context.appTextSecondary,
-            ),
-          ),
-        ],
-      ),
-      actionsAlignment: MainAxisAlignment.center,
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      actions: [
-        OutlinedButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(120, 44),
-            foregroundColor: AppColors.primary,
-          ),
-          child: Text('Não', style: TextStyle(fontWeight: FontWeight.w800)),
-        ),
-        SizedBox(width: 8),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(120, 44),
-            backgroundColor: AppColors.error,
-            foregroundColor: Colors.white,
-          ),
-          child: Text('Sim, excluir', style: TextStyle(fontWeight: FontWeight.w900)),
-        ),
-      ],
+    builder: (_) => _ExcluirContaDialog(
+      account: account,
+      linkedTransactionsCount: linkedTransactionsCount,
+      conectado: openFinanceLinked,
     ),
   );
   return result == true;
 }
 
-/// Excluir conta/cartão CONECTADO ao banco (Open Finance).
-///
-/// Deixa claro o que é (nome, conta ou cartão, «conectado»), o que acontece
-/// (a sincronização para e o histórico sai) e que dá para desfazer. Não existe
-/// «só esconder» para conta conectada, então «Cancelar» é o botão grande e
-/// «Excluir mesmo assim» fica discreto.
-Future<bool> _confirmarExclusaoConectada(
-  BuildContext context, {
-  required FinanceAccount account,
-  required int linkedTransactionsCount,
-}) async {
-  final nome = account.displayName;
-  final tipo = account.productType == FinanceAccount.kCard
-      ? 'Cartão'
-      : account.productType == FinanceAccount.kBankAndCard
-          ? 'Conta + cartão'
-          : 'Conta';
-  final preset = account.preset;
-  final historico = linkedTransactionsCount == 0
-      ? 'O histórico importado do banco sai do app.'
-      : linkedTransactionsCount == 1
-          ? '1 lançamento sai do app e do saldo.'
-          : '$linkedTransactionsCount lançamentos saem do app e do saldo.';
+class _ExcluirContaDialog extends StatefulWidget {
+  const _ExcluirContaDialog({
+    required this.account,
+    required this.linkedTransactionsCount,
+    required this.conectado,
+  });
 
-  Widget linha(IconData icone, Color cor, String texto) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+  final FinanceAccount account;
+  final int linkedTransactionsCount;
+  final bool conectado;
+
+  @override
+  State<_ExcluirContaDialog> createState() => _ExcluirContaDialogState();
+}
+
+class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
+  bool _ciente = false;
+
+  Widget _linha(IconData icone, Color cor, String texto) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: cor.withValues(alpha: 0.09),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: cor.withValues(alpha: 0.30)),
+        ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(color: cor.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(10)),
-            child: Icon(icone, size: 17, color: cor),
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [cor, Color.lerp(cor, Colors.black, 0.25)!]),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icone, size: 18, color: Colors.white),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(top: 5),
-              child: Builder(
-                builder: (ctx) => Text(texto,
-                    style: TextStyle(fontSize: 13.2, height: 1.35, fontWeight: FontWeight.w600, color: ctx.appTextPrimary)),
-              ),
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(texto,
+                  style: TextStyle(fontSize: 13.2, height: 1.35, fontWeight: FontWeight.w700, color: context.appTextPrimary)),
             ),
           ),
         ]),
       );
 
-  final result = await showDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    builder: (ctx) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.account;
+    final nome = a.displayName;
+    final n = widget.linkedTransactionsCount;
+    final tipo = a.productType == FinanceAccount.kCard
+        ? 'Cartão'
+        : a.productType == FinanceAccount.kBankAndCard
+            ? 'Conta + cartão'
+            : (a.isVaultProduct ? 'Cofre' : 'Conta');
+    final preset = a.preset;
+    final historico = n == 0
+        ? 'Nenhum lançamento vinculado: só o cadastro do banco é removido.'
+        : n == 1
+            ? '1 lançamento vinculado é apagado e sai do saldo.'
+            : '$n lançamentos vinculados são apagados e saem do saldo.';
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       clipBehavior: Clip.antiAlias,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
+        constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // Cabeçalho: o banco, com o selo «conectado».
+            // Cabeçalho colorido com o banco.
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF0F172A), Color(0xFF1E3A8A), Color(0xFF0D9488)],
+                  colors: [Color(0xFF7F1D1D), Color(0xFFDC2626), Color(0xFF9333EA)],
                 ),
               ),
               child: Row(children: [
                 Container(
-                  width: 50,
-                  height: 50,
+                  width: 54,
+                  height: 54,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: preset != null
-                      ? FinanceBankBrandThumb(preset: preset, size: 40)
-                      : const Icon(Icons.account_balance_rounded, color: Colors.white),
+                      ? FinanceBankBrandThumb(preset: preset, size: 42)
+                      : const Icon(Icons.account_balance_rounded, color: Colors.white, size: 28),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Excluir $nome?',
+                    const Text('Remover banco',
+                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                    const SizedBox(height: 2),
+                    Text(nome,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 4, children: [
-                      _selo(Icons.link_rounded, 'Banco conectado', const Color(0xFF22C55E)),
-                      _selo(account.isCardProduct ? Icons.credit_card_rounded : Icons.account_balance_wallet_rounded,
-                          tipo, const Color(0xFF93C5FD)),
+                      if (widget.conectado) _selo(Icons.link_rounded, 'Banco conectado', const Color(0xFF22C55E)),
+                      _selo(a.isCardProduct ? Icons.credit_card_rounded : Icons.account_balance_wallet_rounded, tipo,
+                          const Color(0xFF93C5FD)),
+                      _selo(Icons.receipt_long_rounded, n == 1 ? '1 lançamento' : '$n lançamentos', const Color(0xFFFDE68A)),
                     ]),
                   ]),
                 ),
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                linha(Icons.sync_disabled_rounded, const Color(0xFFD97706),
-                    '$nome · ${tipo.toLowerCase()} vem direto do banco pelo Open Finance. Excluindo, a sincronização com o banco para.'),
-                linha(Icons.receipt_long_rounded, AppColors.error, historico),
-                linha(Icons.undo_rounded, const Color(0xFF2563EB),
-                    'Se foi sem querer, dá para desfazer logo em seguida ou reconectar depois pelo aviso no Financeiro.'),
+                _linha(Icons.delete_forever_rounded, const Color(0xFFDC2626), historico),
+                if (widget.conectado)
+                  _linha(Icons.sync_disabled_rounded, const Color(0xFFD97706),
+                      'Vem do banco pelo Open Finance: a sincronização para. Se era o último item desse banco, a conexão também é removida e a vaga fica livre — ele só volta se você conectar de novo.'),
+                _linha(Icons.warning_amber_rounded, const Color(0xFF7C3AED),
+                    'Esta operação não tem reversão: os dados apagados não voltam.'),
+                // Confirmação explícita.
+                Material(
+                  color: (_ciente ? const Color(0xFF16A34A) : const Color(0xFFDC2626)).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    key: const ValueKey('excluir_banco_ciente'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => setState(() => _ciente = !_ciente),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+                      child: Row(children: [
+                        Checkbox(
+                          value: _ciente,
+                          activeColor: const Color(0xFF16A34A),
+                          onChanged: (v) => setState(() => _ciente = v == true),
+                        ),
+                        Expanded(
+                          child: Text(
+                            'Estou ciente de que esta operação não tem reversão',
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: context.appTextPrimary),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                FilledButton.icon(
-                  autofocus: true,
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 50),
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    autofocus: true,
+                    onPressed: () => Navigator.pop(context, false),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 50),
+                      foregroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
                   ),
-                  icon: const Icon(Icons.shield_rounded),
-                  label: const Text('Cancelar — manter conectado', style: TextStyle(fontWeight: FontWeight.w900)),
                 ),
-                const SizedBox(height: 6),
-                TextButton.icon(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    foregroundColor: AppColors.error,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const ValueKey('excluir_banco_confirmar'),
+                    onPressed: _ciente ? () => Navigator.pop(context, true) : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 50),
+                      backgroundColor: const Color(0xFFDC2626),
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFFDC2626).withValues(alpha: 0.25),
+                      disabledForegroundColor: Colors.white70,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    icon: const Icon(Icons.delete_rounded),
+                    label: const Text('Excluir', style: TextStyle(fontWeight: FontWeight.w900)),
                   ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 19),
-                  label: const Text('Excluir mesmo assim', style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ]),
             ),
           ]),
         ),
       ),
-    ),
-  );
-  return result == true;
+    );
+  }
 }
 
 Widget _selo(IconData icone, String texto, Color cor) => Container(

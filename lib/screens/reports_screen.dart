@@ -35,6 +35,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../utils/firestore_reliable_read.dart';
 import '../utils/friendly_error.dart';
 import '../utils/pdf_financeiro_super_extrato.dart';
+import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../utils/report_period_loader.dart';
 import '../utils/finance_fora_dos_totais.dart';
 import '../services/finance_opening_balance_service.dart';
@@ -1208,10 +1209,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return _exportProdutividadeFuture!;
   }
 
+  /// Memo do gráfico de evolução (ver o builder).
+  Map<String, dynamic>? _graficosDe;
+  dynamic _evolucaoMemo;
+
+  /// Formato escolhido para o PDF de Despesas e Receitas (analítico/sintético).
+  PdfFinanceiroFormato _formatoPdf = (modo: 'analitico', soTipo: '');
+
+  /// Pergunta o formato (só no relatório financeiro). `false` = cancelou.
+  Future<bool> _perguntarFormatoPdf() async {
+    if (_tipoRelatorio != _TipoRelatorio.despesasReceitas) return true;
+    final f = await escolherFormatoPdfFinanceiro(context);
+    if (f == null) return false;
+    _formatoPdf = f;
+    return true;
+  }
+
   String _pdfCacheKey() {
     switch (_tipoRelatorio) {
       case _TipoRelatorio.despesasReceitas:
-        return 'pdf_fin_${_financeExportCacheKey()}';
+        return 'pdf_fin_${_financeExportCacheKey()}_${_formatoPdf.modo}_${_formatoPdf.soTipo}';
       case _TipoRelatorio.compromissos:
         return 'pdf_comp_${_compromissosCacheKey()}';
       case _TipoRelatorio.bancoHoras:
@@ -1446,9 +1463,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
         totalDespesas: totalDespesas,
         logoPngBytes: logo,
         ajusteSaldoForaDosTotais: ajusteFora,
+        modo: _formatoPdf.modo,
+        soTipo: _formatoPdf.soTipo,
       );
       _putPdfInCache(pdfKey, bytes);
-      return (bytes, filenameBase, false);
+      return (
+        bytes,
+        _formatoPdf.modo == 'sintetico'
+            ? filenameBase.replaceFirst('despesa_receita', 'financeiro_sintetico')
+            : filenameBase,
+        false,
+      );
     }
 
     if (_tipoRelatorio == _TipoRelatorio.bancoHoras) {
@@ -1608,6 +1633,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   /// Gera PDF conforme tipo selecionado e abre o preview primeiro (depois usuário compartilha, imprime ou salva).
   Future<void> _exportarOuImprimir() async {
+    if (!await _perguntarFormatoPdf() || !mounted) return;
     final periodo = '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}';
     final String filtroProdutividadeSufixo = _filtroProdutividade == 'sem_folga'
         ? 'sem folga'
@@ -2123,12 +2149,18 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         // Despesas, mas o dinheiro mexeu na conta: volta no saldo.
         final saldoPeriodo = totalReceitas - totalDespesas + ajusteFora;
         final saldoAcumulado = saldoAbertura + saldoPeriodo;
-        final evolucao = computeReportFinanceEvolucao(
-          incomeList: incomeList,
-          expenseList: expenseList,
-          rangeStart: _dateStart,
-          rangeEnd: _dateEnd,
-        );
+        // Gráfico memoizado pelo resultado da carga: antes era refeito a
+        // cada toque em aba ou filtro da tela (igual ao Controle Total).
+        if (!identical(_graficosDe, data)) {
+          _graficosDe = data;
+          _evolucaoMemo = computeReportFinanceEvolucao(
+            incomeList: incomeList,
+            expenseList: expenseList,
+            rangeStart: _dateStart,
+            rangeEnd: _dateEnd,
+          );
+        }
+        final evolucao = _evolucaoMemo;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

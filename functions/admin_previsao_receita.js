@@ -205,6 +205,11 @@ function agregar({ pagamentos, perfis, ios, precos, custoFixoMes, contagens, ago
       pagamentos: lista.length,
       totalPago: cent(lista.reduce((a, p) => a + p.bruto, 0)),
       ios: !!d.lastIosIapProductId,
+      // Relatório de pagantes (porte do Controle Total, 14/11/2026): ciclo
+      // que o último pagamento comprou, 1º pagamento e o histórico das licenças.
+      cicloDias: ultimo ? num(ultimo.plano.dias) : 0,
+      primeiroPagamento: lic.length ? lic[lic.length - 1].quando : 0,
+      pagamentosLic: lic.slice(0, 60).map((p) => ({ q: p.quando, v: cent(p.bruto) })),
     });
   }
 

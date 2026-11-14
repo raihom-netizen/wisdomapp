@@ -10,6 +10,11 @@ import 'package:pdf/widgets.dart' as pw;
 import '../constants/currency_formats.dart';
 
 /// PDF financeiro: cabeçalho moderno + cards de resumo + lista de movimentos (estilo extrato app), sem tabela.
+///
+/// **Formato** (igual ao Controle Total, 14/11/2026): [modo] `'analitico'`
+/// (padrão — a lista de lançamentos dia a dia, como sempre foi) ou
+/// `'sintetico'` (resumo, totais por categoria e por mês, sem a lista).
+/// [soTipo] `'receita'` ou `'despesa'` deixa só um lado; vazio = os dois.
 Future<Uint8List> gerarPdfFinanceiroSuperExtrato({
   required List<Map<String, dynamic>> transacoes,
   required String nomeUsuario,
@@ -22,8 +27,16 @@ Future<Uint8List> gerarPdfFinanceiroSuperExtrato({
   // Líquido do que ficou FORA de receitas/despesas (pagamento de fatura,
   // transferência própria): volta só no saldo final — o saldo não muda.
   double ajusteSaldoForaDosTotais = 0,
+  String modo = 'analitico',
+  String soTipo = '',
+  // Como o sintético agrupa: 'categoria' (padrão) ou 'pessoa/empresa' — a
+  // tela Pessoas e empresas manda o nome dela no campo `categoria`.
+  String agrupamento = 'categoria',
 }) async {
   final args = <String, dynamic>{
+    'agrupamento': agrupamento,
+    'modo': modo,
+    'soTipo': soTipo,
     'ajusteSaldoForaDosTotais': ajusteSaldoForaDosTotais,
     'transacoes': transacoes.map((m) => Map<String, dynamic>.from(m)).toList(),
     'nomeUsuario': nomeUsuario,
@@ -132,6 +145,19 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
   final totalReceitas = (p['totalReceitas'] as num?)?.toDouble() ?? 0.0;
   final totalDespesas = (p['totalDespesas'] as num?)?.toDouble() ?? 0.0;
   final logoBytes = p['logoPngBytes'] as Uint8List?;
+  final sintetico = (p['modo'] ?? '') == 'sintetico';
+  final agrupamento = (p['agrupamento'] ?? 'categoria').toString();
+  final soTipo = (p['soTipo'] ?? '').toString();
+  final soReceita = soTipo == 'receita';
+  final soDespesa = soTipo == 'despesa';
+  // Só um lado: fica só ele (e sem as linhas fora dos totais, que são do saldo).
+  if (soReceita || soDespesa) {
+    rawList.retainWhere((t) =>
+        t['foraDosTotais'] != true &&
+        ((t['tipo'] ?? '').toString().toLowerCase() == 'receita') == soReceita);
+  }
+  final nomeRelatorio = '${sintetico ? 'Relatório sintético' : 'Relatório analítico'}'
+      '${soReceita ? ' · Receitas' : (soDespesa ? ' · Despesas' : '')}';
 
   rawList.sort((a, b) {
     final ma = (a['sortMs'] as num?)?.toInt() ?? 0;
@@ -162,7 +188,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
   final porCat = <String, double>{};
   for (final t in rawList) {
     final tipo = (t['tipo'] ?? '').toString().toLowerCase();
-    if (tipo != 'despesa') continue;
+    if (tipo != (soReceita ? 'receita' : 'despesa')) continue;
     final valorRaw = t['valor'];
     final valor = valorRaw is num ? valorRaw.toDouble().abs() : double.tryParse(valorRaw.toString())?.abs() ?? 0.0;
     final (_, cat) = _tituloECategoria(t);
@@ -225,7 +251,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                 ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  'Extrato Financeiro',
+                  nomeRelatorio,
                   style: pw.TextStyle(fontSize: 11, color: onPrimary),
                 ),
               ],
@@ -250,7 +276,57 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
     );
   }
 
+  /// Só receitas ou só despesas: total, média e maior lançamento.
+  pw.Widget resumoUmLado() {
+    final total = soReceita ? totalReceitas : totalDespesas;
+    final qtd = rawList.length;
+    var maior = 0.0;
+    for (final t in rawList) {
+      final v = t['valor'];
+      final a = v is num ? v.toDouble().abs() : double.tryParse('$v')?.abs() ?? 0.0;
+      if (a > maior) maior = a;
+    }
+    final cor = soReceita ? green : red;
+    final fundo = soReceita ? PdfColor.fromInt(0xFFDCFCE7) : PdfColor.fromInt(0xFFFEE2E2);
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          flex: 2,
+          child: _cardResumo(
+            label: soReceita ? 'Total de receitas · $qtd' : 'Total de despesas · $qtd',
+            valor: CurrencyFormats.formatBRL(total),
+            cor: cor,
+            fundo: fundo,
+            destaque: true,
+          ),
+        ),
+        pw.SizedBox(width: 8),
+        pw.Expanded(
+          child: _cardResumo(
+            label: 'Média por lançamento',
+            valor: CurrencyFormats.formatBRL(qtd == 0 ? 0 : total / qtd),
+            cor: primary,
+            fundo: PdfColor.fromInt(0xFFEEF2FF),
+            destaque: false,
+          ),
+        ),
+        pw.SizedBox(width: 8),
+        pw.Expanded(
+          child: _cardResumo(
+            label: 'Maior lançamento',
+            valor: CurrencyFormats.formatBRL(maior),
+            cor: blueSaldo,
+            fundo: PdfColor.fromInt(0xFFDBEAFE),
+            destaque: false,
+          ),
+        ),
+      ],
+    );
+  }
+
   pw.Widget resumoTresCards() {
+    if (soReceita || soDespesa) return resumoUmLado();
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -328,7 +404,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                 child: pw.Container(
                   height: 5,
                   decoration: pw.BoxDecoration(
-                    color: red,
+                    color: soReceita ? green : red,
                     borderRadius: pw.BorderRadius.circular(999),
                   ),
                 ),
@@ -360,7 +436,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('Para onde foi o dinheiro',
+          pw.Text(soReceita ? 'De onde veio o dinheiro' : 'Para onde foi o dinheiro',
               style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
           pw.SizedBox(height: 8),
           for (final e in top) linha(e.key, e.value),
@@ -384,7 +460,9 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           children: [
           pw.Expanded(
             child: pw.Text(
-              'Você gastou mais com «${_clamp(insightTopDespesa, 48)}» neste período.',
+              soReceita
+                  ? 'A maior parte das receitas veio de «${_clamp(insightTopDespesa, 48)}» neste período.'
+                  : 'Você gastou mais com «${_clamp(insightTopDespesa, 48)}» neste período.',
               style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF14532D)),
             ),
           ),
@@ -560,7 +638,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
   final pdf = pw.Document(
     compress: true,
     theme: pw.ThemeData(),
-    title: 'Extrato Financeiro',
+    title: nomeRelatorio,
     author: 'WISDOMAPP',
     creator: 'WISDOMAPP',
     subject: periodo.isEmpty ? 'Financeiro' : periodo,
@@ -568,7 +646,123 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
 
   final insight = insightLinha();
   final categorias = blocoCategorias();
-  final porMes = _blocoTotaisPorMes(rawList, primary: primary, green: green, red: red, muted: muted);
+  final porMes = _blocoTotaisPorMes(rawList,
+      primary: primary,
+      green: green,
+      red: red,
+      muted: muted,
+      mostrarReceitas: !soDespesa,
+      mostrarDespesas: !soReceita);
+
+  // ── SINTÉTICO: totais por categoria, sem a lista de lançamentos ─────────
+  pw.Widget tabelaCategorias(String titulo, bool receita, double totalTela) {
+    final qtd = <String, int>{};
+    final soma = <String, double>{};
+    for (final t in rawList) {
+      if (t['foraDosTotais'] == true) continue;
+      if (((t['tipo'] ?? '').toString().toLowerCase() == 'receita') != receita) continue;
+      final (_, cat) = _tituloECategoria(t);
+      final k = cat.trim().isEmpty ? 'Sem categoria' : cat.trim();
+      final v = t['valor'];
+      qtd[k] = (qtd[k] ?? 0) + 1;
+      soma[k] = (soma[k] ?? 0) + (v is num ? v.toDouble().abs() : double.tryParse('$v')?.abs() ?? 0.0);
+    }
+    final chaves = soma.keys.toList()..sort((a, b) => soma[b]!.compareTo(soma[a]!));
+    final base = soma.values.fold<double>(0, (s, v) => s + v);
+    final cor = receita ? green : red;
+    pw.Widget cel(String s, {PdfColor? c, bool bold = false, pw.Alignment a = pw.Alignment.centerLeft}) =>
+        pw.Container(
+          alignment: a,
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: pw.Text(s,
+              style: pw.TextStyle(fontSize: 9, color: c, fontWeight: bold ? pw.FontWeight.bold : null)),
+        );
+    String pct(double v) =>
+        base <= 0 ? '-' : '${(v / base * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
+    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+      pw.Text(titulo, style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
+      pw.SizedBox(height: 6),
+      if (chaves.isEmpty)
+        pw.Text('Nenhum lançamento.', style: pw.TextStyle(fontSize: 9, color: muted))
+      else
+        pw.Table(
+          border: pw.TableBorder.all(color: PdfColor.fromInt(0xFFE2E8F0), width: 0.6),
+          columnWidths: const {
+            0: pw.FlexColumnWidth(3),
+            1: pw.FixedColumnWidth(70),
+            2: pw.FixedColumnWidth(52),
+            3: pw.FixedColumnWidth(92),
+          },
+          children: [
+            pw.TableRow(decoration: pw.BoxDecoration(color: cor), children: [
+              cel(agrupamento == 'categoria' ? 'Categoria' : 'Pessoa / empresa', c: PdfColors.white, bold: true),
+              cel('Lançamentos', c: PdfColors.white, bold: true, a: pw.Alignment.center),
+              cel('%', c: PdfColors.white, bold: true, a: pw.Alignment.center),
+              cel('Total', c: PdfColors.white, bold: true, a: pw.Alignment.centerRight),
+            ]),
+            for (var i = 0; i < chaves.length; i++)
+              pw.TableRow(
+                decoration: pw.BoxDecoration(
+                    color: i.isOdd ? PdfColor.fromInt(0xFFF8FAFC) : PdfColors.white),
+                children: [
+                  cel(_clamp(chaves[i], 60), bold: true),
+                  cel('${qtd[chaves[i]]}', c: muted, a: pw.Alignment.center),
+                  cel(pct(soma[chaves[i]]!), c: muted, a: pw.Alignment.center),
+                  cel(CurrencyFormats.formatBRL(soma[chaves[i]]!),
+                      c: cor, bold: true, a: pw.Alignment.centerRight),
+                ],
+              ),
+            pw.TableRow(decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFEEF2FF)), children: [
+              cel('Total', bold: true, c: primary),
+              cel('${qtd.values.fold<int>(0, (s, v) => s + v)}', bold: true, c: primary, a: pw.Alignment.center),
+              cel(base <= 0 ? '-' : '100%', bold: true, c: primary, a: pw.Alignment.center),
+              // O total é o da tela (mesmo número dos cards do topo).
+              cel(CurrencyFormats.formatBRL(totalTela), bold: true, c: cor, a: pw.Alignment.centerRight),
+            ]),
+          ],
+        ),
+    ]);
+  }
+
+  List<pw.Widget> blocosSinteticos() => [
+        if (!soDespesa) tabelaCategorias('Receitas por $agrupamento', true, totalReceitas),
+        if (!soDespesa && !soReceita) pw.SizedBox(height: 12),
+        if (!soReceita) tabelaCategorias('Despesas por $agrupamento', false, totalDespesas),
+        if (!soReceita && !soDespesa) ...[
+          pw.SizedBox(height: 12),
+          pw.Row(children: [
+            pw.Expanded(
+              child: _cardResumo(
+                label: 'Saldo do período',
+                valor: CurrencyFormats.formatBRL(saldoPeriodo),
+                cor: saldoPeriodo >= 0 ? green : red,
+                fundo: PdfColor.fromInt(0xFFEEF2FF),
+                destaque: false,
+              ),
+            ),
+            pw.SizedBox(width: 8),
+            pw.Expanded(
+              child: _cardResumo(
+                label: 'Saldo de abertura',
+                valor: CurrencyFormats.formatBRL(saldoAbertura),
+                cor: blueSaldo,
+                fundo: PdfColor.fromInt(0xFFF8FAFC),
+                destaque: false,
+              ),
+            ),
+            pw.SizedBox(width: 8),
+            pw.Expanded(
+              child: _cardResumo(
+                label: 'Saldo final (acumulado)',
+                valor: CurrencyFormats.formatBRL(saldoFinal),
+                cor: saldoFinal >= 0 ? blueSaldo : red,
+                fundo: PdfColor.fromInt(0xFFDBEAFE),
+                destaque: false,
+              ),
+            ),
+          ]),
+        ],
+      ];
 
   pdf.addPage(
     pw.MultiPage(
@@ -604,6 +798,9 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           porMes,
         ],
         pw.SizedBox(height: 14),
+        if (sintetico)
+          ...blocosSinteticos()
+        else ...[
         pw.Text(
           'Movimentações',
           style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: primary),
@@ -619,6 +816,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           )
         else
           ...movimentoWidgets,
+        ],
       ],
     ),
   );
@@ -634,7 +832,10 @@ pw.Widget? _blocoTotaisPorMes(
   required PdfColor green,
   required PdfColor red,
   required PdfColor muted,
+  bool mostrarReceitas = true,
+  bool mostrarDespesas = true,
 }) {
+  final ambos = mostrarReceitas && mostrarDespesas;
   final rec = <int, double>{};
   final des = <int, double>{};
   for (final t in rows) {
@@ -667,9 +868,9 @@ pw.Widget? _blocoTotaisPorMes(
       decoration: pw.BoxDecoration(color: primary),
       children: [
         cel('Mês', cor: PdfColors.white, bold: true, a: pw.Alignment.centerLeft),
-        cel('Receitas', cor: PdfColors.white, bold: true),
-        cel('Despesas', cor: PdfColors.white, bold: true),
-        cel('Saldo', cor: PdfColors.white, bold: true),
+        if (mostrarReceitas) cel('Receitas', cor: PdfColors.white, bold: true),
+        if (mostrarDespesas) cel('Despesas', cor: PdfColors.white, bold: true),
+        if (ambos) cel('Saldo', cor: PdfColors.white, bold: true),
       ],
     ),
   ];
@@ -683,9 +884,9 @@ pw.Widget? _blocoTotaisPorMes(
           color: i.isOdd ? PdfColor.fromInt(0xFFF8FAFC) : PdfColors.white),
       children: [
         cel('${_mesesAbrev[k % 100 - 1]}/${k ~/ 100}', a: pw.Alignment.centerLeft),
-        cel(CurrencyFormats.formatBRL(r), cor: green),
-        cel(CurrencyFormats.formatBRL(d), cor: red),
-        cel(CurrencyFormats.formatBRL(r - d), cor: r - d >= 0 ? green : red, bold: true),
+        if (mostrarReceitas) cel(CurrencyFormats.formatBRL(r), cor: green),
+        if (mostrarDespesas) cel(CurrencyFormats.formatBRL(d), cor: red),
+        if (ambos) cel(CurrencyFormats.formatBRL(r - d), cor: r - d >= 0 ? green : red, bold: true),
       ],
     ));
   }
@@ -693,9 +894,9 @@ pw.Widget? _blocoTotaisPorMes(
     decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFEEF2FF)),
     children: [
       cel('Total', bold: true, a: pw.Alignment.centerLeft),
-      cel(CurrencyFormats.formatBRL(tr), cor: green, bold: true),
-      cel(CurrencyFormats.formatBRL(td), cor: red, bold: true),
-      cel(CurrencyFormats.formatBRL(tr - td), cor: tr - td >= 0 ? green : red, bold: true),
+      if (mostrarReceitas) cel(CurrencyFormats.formatBRL(tr), cor: green, bold: true),
+      if (mostrarDespesas) cel(CurrencyFormats.formatBRL(td), cor: red, bold: true),
+      if (ambos) cel(CurrencyFormats.formatBRL(tr - td), cor: tr - td >= 0 ? green : red, bold: true),
     ],
   ));
   return pw.Column(
@@ -706,11 +907,11 @@ pw.Widget? _blocoTotaisPorMes(
       pw.SizedBox(height: 6),
       pw.Table(
         border: pw.TableBorder.all(color: PdfColor.fromInt(0xFFE2E8F0), width: 0.6),
-        columnWidths: const {
-          0: pw.FlexColumnWidth(1.1),
-          1: pw.FlexColumnWidth(1.3),
-          2: pw.FlexColumnWidth(1.3),
-          3: pw.FlexColumnWidth(1.3),
+        columnWidths: {
+          0: const pw.FlexColumnWidth(1.1),
+          1: const pw.FlexColumnWidth(1.3),
+          if (ambos) 2: const pw.FlexColumnWidth(1.3),
+          if (ambos) 3: const pw.FlexColumnWidth(1.3),
         },
         children: linhas,
       ),

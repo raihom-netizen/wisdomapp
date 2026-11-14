@@ -39,6 +39,8 @@ import '../widgets/agenda_pdf_export_sheet.dart';
 import '../widgets/modern_pdf_export_button.dart';
 import '../widgets/external_calendar_integration_panel.dart';
 import '../services/yearly_commitment_repeat_service.dart';
+import '../services/agenda_reminder_delete_helper.dart';
+import '../widgets/scales/escala_mes_visual.dart';
 import '../widgets/agenda/agenda_bulk_clear_preview.dart';
 import '../widgets/agenda/agenda_bulk_clear_period_dialog.dart';
 import '../widgets/agenda/agenda_bulk_clear_toolbar.dart';
@@ -1092,9 +1094,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterCompromissos(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
   ) {
-    return docs
+    // Cópias idênticas (série anual duplicada) aparecem uma vez só.
+    return YearlyCommitmentRepeatService.semCompromissosRepetidos(docs
         .where((d) => CompromissoReminderService.isCompromissoDoc(d.data()))
-        .toList();
+        .toList());
   }
 
   Map<DateTime, List<QueryDocumentSnapshot<Map<String, dynamic>>>> _groupByDay(
@@ -1535,47 +1538,17 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   Future<void> _confirmRemoverCompromissoLocal(
     QueryDocumentSnapshot<Map<String, dynamic>> doc,
   ) async {
-    final data = doc.data();
-    final title = (data['title'] ?? 'Compromisso').toString();
-    final ok = await showDialog<bool>(
+    // Igual ao Controle Total: prévia da série («Somente este dia», «A partir
+    // desta data», «Todos») e apaga também no Google Agenda. Antes só o
+    // documento do dia saía e a série anual o recriava.
+    final removeu = await deleteAgendaReminder(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Remover compromisso?'),
-        content: Text(
-          'Remove "$title" da Agenda neste dia. '
-          'Lançamentos do Financeiro não são alterados.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Remover'),
-          ),
-        ],
-      ),
+      userDocId: _userDocId,
+      reminderDocId: doc.id,
+      isAudiencia: false,
+      reminderData: doc.data(),
     );
-    if (ok != true || !mounted) return;
-    try {
-      await CompromissoReminderService.deleteOne(
-        userDocId: _userDocId,
-        reminderDocId: doc.id,
-        googleEventId: (data['googleEventId'] ?? '').toString(),
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Compromisso "$title" removido.')),
-      );
-      if (_googleEnabled) unawaited(_refreshGoogleDays());
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao remover: $e')),
-      );
-    }
+    if (removeu && mounted && _googleEnabled) unawaited(_refreshGoogleDays());
   }
 
   Future<void> _confirmRemoverGoogleEvent(GoogleCalendarEventItem event) async {
@@ -2489,46 +2462,17 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   Future<void> _confirmDelete(
     QueryDocumentSnapshot<Map<String, dynamic>> doc,
   ) async {
-    final data = doc.data();
-    final title = (data['title'] ?? 'Compromisso').toString();
-    final ok = await showDialog<bool>(
+    // Igual ao Controle Total: prévia da série («Somente este dia», «A partir
+    // desta data», «Todos») e apaga também no Google Agenda. Antes só o
+    // documento do dia saía e a série anual o recriava.
+    final removeu = await deleteAgendaReminder(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir compromisso?'),
-        content: Text('Remover «$title»?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
+      userDocId: _userDocId,
+      reminderDocId: doc.id,
+      isAudiencia: false,
+      reminderData: doc.data(),
     );
-    if (ok != true || !mounted) return;
-    try {
-      await CompromissoReminderService.deleteOne(
-        userDocId: _userDocId,
-        reminderDocId: doc.id,
-        googleEventId: (data['googleEventId'] ?? '').toString(),
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Compromisso excluído.')),
-        );
-      }
-      if (_googleEnabled) unawaited(_refreshGoogleDays());
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
-        );
-      }
-    }
+    if (removeu && mounted && _googleEnabled) unawaited(_refreshGoogleDays());
   }
 
   Future<void> _confirmDeleteGoogleEvent(GoogleCalendarEventItem event) async {
@@ -2925,7 +2869,76 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     );
   }
 
+  /// Controle do PageView do calendário (setas do cabeçalho do CT).
+  PageController? _calPageController;
+
+  /// Dia sem nada (padrão Controle Total): quadradinho claro; sábado,
+  /// domingo e feriado em vermelho clarinho.
+  Widget _diaVazioCaixa(DateTime day, {required bool isHoliday, required bool isNarrow}) {
+    final red = isHoliday || _isWeekend(day);
+    final corRed = context.appCalendarHoliday;
+    final dark = context.isDarkMode;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: red
+            ? corRed.withValues(alpha: dark ? 0.16 : 0.08)
+            : (dark ? context.appSurface : Colors.white),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: red
+              ? corRed.withValues(alpha: 0.35)
+              : (dark ? context.appChipIdleBorder : const Color(0xFFE2E8F0)),
+          width: 1.1,
+        ),
+      ),
+      child: Text(
+        '${day.day}',
+        style: TextStyle(
+          fontSize: _dayNumFontSize(isNarrow),
+          fontWeight: red ? FontWeight.w900 : FontWeight.w700,
+          color: red ? corRed : (dark ? context.appTextPrimary : const Color(0xFF0F172A)),
+        ),
+      ),
+    );
+  }
+
   Widget _dayCell({
+    required DateTime day,
+    required bool isToday,
+    required bool isSelected,
+    required bool isHoliday,
+    required List<Color> fillColors,
+    required bool googleOnly,
+    required bool isNarrow,
+  }) {
+    final base = _dayCellBase(
+      day: day,
+      isToday: isToday,
+      isSelected: isSelected,
+      isHoliday: isHoliday,
+      fillColors: fillColors,
+      googleOnly: googleOnly,
+      isNarrow: isNarrow,
+    );
+    // Pontinhos no rodapé (um por cor do dia), como no Controle Total.
+    if (fillColors.isEmpty) return base;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        base,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 6,
+          child: Center(child: EscalaDiaPontos(cores: fillColors)),
+        ),
+      ],
+    );
+  }
+
+  Widget _dayCellBase({
     required DateTime day,
     required bool isToday,
     required bool isSelected,
@@ -3686,6 +3699,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       calendarFormat: CalendarFormat.month,
       startingDayOfWeek: _calendarWeekStart,
       availableGestures: AvailableGestures.horizontalSwipe,
+      // Cabeçalho do mês é o do Controle Total (faixa colorida acima).
+      headerVisible: false,
+      onCalendarCreated: (c) => _calPageController = c,
       holidayPredicate: (day) {
         final key = _dayKey(day);
         final hasItems = (byDay[key] ?? []).isNotEmpty;
@@ -3826,6 +3842,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         holidayBuilder: (context, day, _) {
           final visual = _dayVisualCombined(day, byDay, financeByDay);
           if (visual.colors.isNotEmpty || visual.googleOnly) return null;
+          if (!_isSameDay(DateTime.now(), day) && !_isSameDay(_selectedDay, day)) {
+            return _diaVazioCaixa(day, isHoliday: true, isNarrow: isNarrow);
+          }
           return _dayCell(
             day: day,
             isToday: _isSameDay(DateTime.now(), day),
@@ -3853,7 +3872,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               isNarrow: isNarrow,
             );
           }
-          return null;
+          return _diaVazioCaixa(day, isHoliday: false, isNarrow: isNarrow);
         },
       ),
     );
@@ -5790,6 +5809,19 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                           ),
                         _buildVoltarHojeButton(isNarrow: isNarrow),
                         SizedBox(height: isNarrow ? 6 : 8),
+                        EscalaCalendarioHeader(
+                          mes: _focusedDay,
+                          compacto: isNarrow,
+                          onAnterior: () => _calPageController?.previousPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                          ),
+                          onProximo: () => _calPageController?.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                          ),
+                        ),
+                        SizedBox(height: isNarrow ? 6 : 10),
                         _buildCalendar(
                             byDay, holidayKeys, isNarrow, financeByDay),
                         const SizedBox(height: 10),

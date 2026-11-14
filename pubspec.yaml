@@ -1,7 +1,7 @@
 name: controle_total_premium
 description: "WISDOMAPP — Sabedoria financeira baseada nos princípios bíblicos."
 publish_to: 'none'
-version: 10.05.0+37
+version: 10.05.0+38
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -16,13 +16,14 @@ dependencies:
   characters: ^1.3.0
 
   # Firebase
-  firebase_core: ^3.6.0
-  firebase_auth: ^5.3.1
-  cloud_firestore: ^5.6.12
-  cloud_functions: ^5.2.0
-  firebase_messaging: ^15.0.0
-  firebase_remote_config: ^5.4.3
-  firebase_storage: ^12.4.10
+  firebase_core: ^4.15.1
+  firebase_auth: ^6.0.0
+  # Fixo em 6.10.1: correção da CA eMudhra no iOS (aviso do Firebase 09/11/2026).
+  cloud_firestore: 6.10.1
+  cloud_functions: ^6.0.0
+  firebase_messaging: ^16.0.0
+  firebase_remote_config: ^6.0.0
+  firebase_storage: ^13.0.0
   google_sign_in: ^6.3.0
   sign_in_with_apple: ^6.1.4
   crypto: ^3.0.6
@@ -45,6 +46,8 @@ dependencies:
   flutter_local_notifications: ^21.0.0
   http: ^1.6.0
   image_picker: ^1.2.1
+  # Leitor de boleto/nota no Novo lançamento (igual ao Controle Total).
+  mobile_scanner: ^7.4.0
   package_info_plus: ^8.3.1
   path: ^1.9.0
   share_plus: ^10.1.4

@@ -5,7 +5,8 @@
 /// Energia, Água, Gás, Combustível, Alimentação, Farmácia, Internet, Escola,
 /// Academia, Dízimos, Ofertas, Doações, Contribuições, Juros, Supermercado,
 /// Cartão, Empréstimo, Consórcio, Transporte, Lazer, Seguros, Telefone,
-/// TV/Streaming, Cursos, Vestuário, Manutenção, Pet, Plano de saúde, IPTU/Condomínio.
+/// TV/Streaming, Cursos, Vestuário, Manutenção, Pet, Plano de saúde, IPTU/Condomínio,
+/// Cuidados pessoais, Compras online, IPVA/Licenciamento.
 ///
 /// ——— RECEITAS ———
 /// Salários, Horas extras, Bônus, Investimentos, Freelance, Aluguel recebido,
@@ -43,6 +44,11 @@ const List<String> kDefaultExpenseCategories = [
   'Pet',
   'Plano de saúde',
   'IPTU / Condomínio',
+  // Faltavam no rol e caíam em "Outros" (ou viravam categoria improvisada):
+  // salão/barbearia, compra em marketplace e o imposto do veículo.
+  'Cuidados pessoais',
+  'Compras online',
+  'IPVA / Licenciamento',
 ];
 
 // ==================== RECEITAS ====================

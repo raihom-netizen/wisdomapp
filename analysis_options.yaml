@@ -17,6 +17,10 @@ analyzer:
     # dart:js_util só existe no SDK web — evita falso erro no analyze geral
     - "lib/pwa_install/pwa_install_web.dart"
     - "lib/utils/smart_input_clipboard_paste_web.dart"
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -20,14 +20,8 @@ const String kMaintenanceDismissedFingerprintPrefsKey =
 /// Disparado após gravar o fingerprint em prefs (diálogo central ou banner) para o Início atualizar na hora.
 final ValueNotifier<int> maintenanceDismissSync = ValueNotifier<int>(0);
 
-bool _maintenanceAppliesToUser(Map<String, dynamic>? data, String uid) {
-  if (data == null) return false;
-  final raw = data['maintenanceTargetUids'];
-  if (raw is! List || raw.isEmpty) return true;
-  final set = raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toSet();
-  if (set.isEmpty) return true;
-  return set.contains(uid);
-}
+bool _maintenanceAppliesToUser(Map<String, dynamic>? data, String uid) =>
+    maintenanceAppliesToClient(data, uid);
 
 /// Mesma assinatura usada ao dispensar o diálogo global e o cartão do Início.
 String fingerprintForMaintenanceConfig(Map<String, dynamic> data) {
@@ -41,6 +35,7 @@ String fingerprintForMaintenanceConfig(Map<String, dynamic> data) {
     (data['maintenancePromoFirestoreId'] ?? '').toString(),
     (data['maintenancePromoUseOfficialSite'] ?? false).toString(),
     (data['maintenanceIncludeAppUpdateButtons'] ?? true).toString(),
+    ((data['maintenanceTargetPlatforms'] as List?) ?? const []).join(','),
   ].join('\u001f');
 }
 
@@ -61,6 +56,7 @@ void _clearExpiredMaintenanceOnce() {
       'maintenancePromoUseOfficialSite': false,
       'maintenancePromoFirestoreId': '',
       'maintenanceTargetUids': [],
+      'maintenanceTargetPlatforms': [],
     }, SetOptions(merge: true));
   });
 }

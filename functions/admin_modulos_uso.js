@@ -11,7 +11,7 @@
  *
  * Só admin/master (o painel esconde de gestor/sócio/editor). Lê pelo Admin
  * SDK com `collectionGroup(...).select(...)` (só os campos usados). O
- * resultado fica em `admin_stats/modulos_uso` por 10 min — `{forcar: true}`
+ * resultado fica em `admin_stats/modulos_uso` por 12 h — `{forcar: true}`
  * refaz a leitura. A coleção `admin_stats` não tem regra no Firestore: só o
  * servidor lê/grava.
  */
@@ -22,7 +22,9 @@ const { requireAdminLevel } = require("./admin_auth");
 
 const REGIAO = "us-central1";
 const CACHE_DOC = "admin_stats/modulos_uso";
-const CACHE_MS = 10 * 60 * 1000;
+// Redução de custos (igual ao Controle Total, 08/11/2026): 10 min → 12 h.
+// O botão «Atualizar» do painel manda {forcar: true} e refaz na hora.
+const CACHE_MS = 12 * 60 * 60 * 1000;
 const DIA = 86400000;
 
 /** Acima disso o lançamento é tratado como valor de teste (fora das somas). */
