@@ -4,11 +4,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
+import 'agenda_lixeira_service.dart';
 import 'agenda_notifications_refresher.dart';
 import 'agenda_scale_mirror_service.dart';
 import 'external_calendar_reminder_hooks.dart';
 import 'serie_exclusao_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/serie_exclusao_preview.dart';
 
 /// Escopo da exclusão de compromisso com repetição anual.
@@ -47,33 +49,39 @@ Future<AgendaYearlyDeleteScope> askYearlyDeleteScope(
   required String title,
 }) async {
   final yearLabel = instanceYear != null ? ' de $instanceYear' : '';
-  final choice = await showDialog<AgendaYearlyDeleteScope>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Excluir compromisso anual?'),
-      content: Text(
-        '«$title»$yearLabel faz parte de uma série que repete todo ano.\n\n'
-        'Deseja remover apenas esta ocorrência ou cancelar a repetição em todos os anos?',
+  final choice = await mostrarEscolhaTelaCheia<AgendaYearlyDeleteScope>(
+    context,
+    titulo: 'Excluir compromisso anual',
+    subtitulo: '«$title»$yearLabel',
+    icone: Icons.event_repeat_rounded,
+    cor: const Color(0xFF7C3AED),
+    mensagem: '«$title»$yearLabel faz parte de uma série que repete todo ano.\n\n'
+        'Escolha o que sai da Agenda:',
+    rodape: 'Sai também do calendário de Escalas e dos avisos.',
+    opcoes: [
+      EscolhaOpcao(
+        valor: AgendaYearlyDeleteScope.thisYearOnly,
+        titulo: 'Só este ano${instanceYear != null ? ' ($instanceYear)' : ''}',
+        subtitulo: 'Os outros anos continuam na agenda.',
+        icone: Icons.event_busy_rounded,
+        cor: const Color(0xFF0EA5E9),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, AgendaYearlyDeleteScope.cancel),
-          child: const Text('Cancelar'),
-        ),
-        TextButton(
-          onPressed: () =>
-              Navigator.pop(ctx, AgendaYearlyDeleteScope.thisYearOnly),
-          child: Text('Só este ano${instanceYear != null ? ' ($instanceYear)' : ''}'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, AgendaYearlyDeleteScope.allYears),
-          style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFB91C1C),
-          ),
-          child: const Text('Todos os anos'),
-        ),
-      ],
-    ),
+      const EscolhaOpcao(
+        valor: AgendaYearlyDeleteScope.allYears,
+        titulo: 'Todos os anos',
+        subtitulo: 'Cancela a repetição: a série inteira sai da agenda.',
+        icone: Icons.delete_sweep_rounded,
+        cor: Color(0xFFB91C1C),
+        destaque: true,
+      ),
+      const EscolhaOpcao(
+        valor: AgendaYearlyDeleteScope.cancel,
+        titulo: 'Cancelar',
+        subtitulo: 'Não excluir nada',
+        icone: Icons.close_rounded,
+        cor: Color(0xFF475569),
+      ),
+    ],
   );
   return choice ?? AgendaYearlyDeleteScope.cancel;
 }
@@ -84,6 +92,7 @@ Future<bool> deleteAgendaReminderCore({
   required String reminderDocId,
   required bool isAudiencia,
   Map<String, dynamic>? beforeDataConhecido,
+  bool paraLixeira = false,
 }) async {
   if (userDocId.isEmpty || reminderDocId.isEmpty) return false;
   try {
@@ -100,6 +109,14 @@ Future<bool> deleteAgendaReminderCore({
                 .get())
             .data();
       } catch (_) {}
+    }
+    // Exclusão feita pela PESSOA: a cópia vai para a Lixeira (30 dias).
+    if (paraLixeira) {
+      await AgendaLixeiraService.guardar(
+        userDocId: userDocId,
+        reminderDocId: reminderDocId,
+        dados: antes,
+      );
     }
     unawaited(ExternalCalendarReminderHooks.beforeReminderDelete(
       userDocId: userDocId,
@@ -139,27 +156,17 @@ Future<int> deleteAgendaRemindersBatch({
   required String confirmMessage,
 }) async {
   if (items.isEmpty || userDocId.isEmpty) return 0;
-  final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(confirmTitle),
-          content: Text(confirmMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFB91C1C),
-              ),
-              child: const Text('Excluir'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  final ok = await confirmarTelaCheia(
+    context,
+    titulo: confirmTitle,
+    mensagem: confirmMessage,
+    rotuloConfirmar: items.length == 1
+        ? 'Excluir 1 compromisso'
+        : 'Excluir ${items.length} compromissos',
+    subConfirmar: 'Vão para a Lixeira da Agenda (30 dias).',
+    rodape: 'Compromissos comuns podem ser restaurados pela Lixeira. '
+        'Séries anuais são recriadas pela própria série.',
+  );
   if (!ok || !context.mounted) return 0;
 
   var n = 0;
@@ -232,6 +239,8 @@ Future<bool> _deleteOneInBatch({
     userDocId: userDocId,
     reminderDocId: reminderDocId,
     isAudiencia: isAudiencia,
+    beforeDataConhecido: data,
+    paraLixeira: true,
   );
 }
 
@@ -286,6 +295,7 @@ Future<bool?> excluirCompromissoComPrevia({
       reminderDocId: reminderDocId,
       isAudiencia: false,
       beforeDataConhecido: reminderData,
+      paraLixeira: true,
     );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -299,6 +309,17 @@ Future<bool?> excluirCompromissoComPrevia({
   }
 
   try {
+    // Série comum (não anual): cada compromisso que sai vai para a Lixeira.
+    // Série anual fica de fora — a própria série recria as ocorrências.
+    if (escolha.grupo!.tipo != 'a') {
+      for (final it in SerieExclusao.alvo(escolha.grupo!, escolha.modo, dia)) {
+        await AgendaLixeiraService.guardar(
+          userDocId: userDocId,
+          reminderDocId: it.id,
+          dados: it.data.isEmpty && it.id == reminderDocId ? reminderData : it.data,
+        );
+      }
+    }
     final n = await SerieExclusao.executarCompromissos(
       userDocId: userDocId,
       grupo: escolha.grupo!,
@@ -430,31 +451,15 @@ Future<bool> deleteAgendaReminder({
     }
   }
 
-  final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Excluir da Agenda?'),
-          content: Text(
-            isAudiencia
-                ? 'O compromisso e o espelho no calendário de Escalas serão removidos.'
-                : 'O compromisso e o espelho no calendário de Escalas serão removidos.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFB91C1C),
-              ),
-              child: const Text('Excluir'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  final ok = await confirmarTelaCheia(
+    context,
+    titulo: 'Excluir da Agenda?',
+    mensagem: isAudiencia
+        ? 'A audiência e o espelho no calendário de Escalas serão removidos.'
+        : 'O compromisso e o espelho no calendário de Escalas serão removidos.',
+    rotuloConfirmar: 'Excluir',
+    subConfirmar: 'Vai para a Lixeira da Agenda — dá para restaurar por 30 dias.',
+  );
   if (!ok || !context.mounted) return false;
 
   try {
@@ -462,6 +467,8 @@ Future<bool> deleteAgendaReminder({
       userDocId: userDocId,
       reminderDocId: reminderDocId,
       isAudiencia: isAudiencia,
+      beforeDataConhecido: data,
+      paraLixeira: true,
     );
     if (!okCore) throw Exception('Falha ao excluir');
 

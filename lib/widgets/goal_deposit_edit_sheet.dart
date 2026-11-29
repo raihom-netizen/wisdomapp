@@ -10,6 +10,7 @@ import '../utils/date_picker_a11y.dart';
 import '../utils/fifty_two_weeks_plan.dart';
 import 'goal_deposit_ui.dart';
 import 'goal_finance_account_field.dart';
+import 'goal_ui_moderno.dart';
 
 /// Edição moderna de depósito (paridade com lançamento financeiro).
 Future<bool> showGoalDepositEditSheet({
@@ -73,235 +74,168 @@ Future<bool> showGoalDepositEditSheet({
 
   if (!context.mounted) return false;
 
-  final saved = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) {
+  // PRÉVIA TELA CHEIA com «Retornar» no topo (padrão do módulo).
+  final saved = await abrirGoalTelaCheia<bool>(
+    context,
+    (ctx) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (focusNode.canRequestFocus) focusNode.requestFocus();
       });
       return StatefulBuilder(
         builder: (ctx, setState) {
           final amount = CurrencyFormats.parseBRLInput(amountCtrl.text) ?? 0;
-          final bottom = MediaQuery.viewPaddingOf(ctx).bottom;
-          return Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + bottom),
-              decoration: BoxDecoration(
-                color: ctx.isDarkMode ? ctx.appSurface : Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, -4),
+          Future<void> gravar() async {
+            setState(() => saving = true);
+            try {
+              await GoalDepositService.updateDeposit(
+                uid: uid,
+                goalRef: goalDoc.reference,
+                goalTitle: goalTitle,
+                contribDoc: contribDoc,
+                amount: amount,
+                date: date,
+                financeAccountId: financeAccountId,
+              );
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            } catch (e) {
+              if (ctx.mounted) {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Erro: ${e.toString().split('\n').first}',
+                    ),
                   ),
-                ],
+                );
+              }
+              setState(() => saving = false);
+            }
+          }
+
+          return GoalTelaCheia(
+            titulo: 'Editar depósito',
+            subtitulo: goalTitle,
+            icone: Icons.savings_rounded,
+            cor: GoalDepositUi.green,
+            rodape: GoalRodapeAcoes(
+              rotuloPrincipal: 'Gravar',
+              iconePrincipal: Icons.check_rounded,
+              cores: const [GoalDepositUi.green, GoalDepositUi.greenDark],
+              salvando: saving,
+              onCancelar: () => Navigator.pop(ctx, false),
+              onPrincipal: amount <= 0 ? null : gravar,
+            ),
+            children: [
+            GoalDepositAmountField(
+              controller: amountCtrl,
+              focusNode: focusNode,
+              label: 'Valor do depósito',
+              onChanged: (_) => recalcWeeks(setState),
+            ),
+            if (is52 && previewWeeks.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: GoalDepositUi.green.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: GoalDepositUi.green.withValues(alpha: 0.22)),
+                ),
+                child: Text(
+                  previewWeeks.length == 1
+                      ? 'Semana ${previewWeeks.first} será marcada automaticamente'
+                      : 'Semanas ${previewWeeks.join(', ')} serão marcadas automaticamente',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: GoalDepositUi.greenDark,
+                  ),
+                ),
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
+            ],
+            const SizedBox(height: 14),
+            GoalFinanceAccountField(
+              uid: uid,
+              selectedAccountId: financeAccountId,
+              onChanged: (v) async {
+                setState(() => financeAccountId = v);
+                await loadBalance(v, setState);
+              },
+            ),
+            if (accountBalance != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Saldo atual: ${CurrencyFormats.formatBRL(accountBalance!)}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: GoalDepositUi.greenDark,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: ctx.isDarkMode
+                    ? ctx.appInputFill
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: GoalDepositUi.gradient),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(Icons.savings_rounded, color: Colors.white, size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Editar depósito',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 18,
-                                  color: ctx.isDarkMode
-                                      ? ctx.appTextPrimary
-                                      : const Color(0xFF0F172A),
-                                ),
-                              ),
-                              Text(
-                                goalTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: ctx.isDarkMode
-                                      ? ctx.appTextSecondary
-                                      : Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          'Data do depósito',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: ctx.isDarkMode
+                                ? ctx.appTextPrimary
+                                : Colors.grey.shade800,
                           ),
                         ),
-                        IconButton(
-                          onPressed: saving ? null : () => Navigator.pop(ctx, false),
-                          icon: const Icon(Icons.close_rounded),
+                        const SizedBox(height: 4),
+                        Text(
+                          DateFormat('dd/MM/yyyy', 'pt_BR').format(date),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    GoalDepositAmountField(
-                      controller: amountCtrl,
-                      focusNode: focusNode,
-                      label: 'Valor do depósito',
-                      onChanged: (_) => recalcWeeks(setState),
-                    ),
-                    if (is52 && previewWeeks.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: GoalDepositUi.green.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: GoalDepositUi.green.withValues(alpha: 0.22)),
-                        ),
-                        child: Text(
-                          previewWeeks.length == 1
-                              ? 'Semana ${previewWeeks.first} será marcada automaticamente'
-                              : 'Semanas ${previewWeeks.join(', ')} serão marcadas automaticamente',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: GoalDepositUi.greenDark,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    GoalFinanceAccountField(
-                      uid: uid,
-                      selectedAccountId: financeAccountId,
-                      onChanged: (v) async {
-                        setState(() => financeAccountId = v);
-                        await loadBalance(v, setState);
-                      },
-                    ),
-                    if (accountBalance != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Saldo atual: ${CurrencyFormats.formatBRL(accountBalance!)}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: GoalDepositUi.greenDark,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: ctx.isDarkMode
-                            ? ctx.appInputFill
-                            : const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Data do depósito',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                    color: ctx.isDarkMode
-                                        ? ctx.appTextPrimary
-                                        : Colors.grey.shade800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  DateFormat('dd/MM/yyyy', 'pt_BR').format(date),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              final picked = await showDatePicker(
-                                context: ctx,
-                                initialDate: date,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime.now(),
-                              );
-                              if (picked != null) setState(() => date = picked);
-                            },
-                            child: const Text('Alterar'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    GoalDepositUi.depositPrimaryButton(
-                      onPressed: saving || amount <= 0
-                          ? null
-                          : () async {
-                              setState(() => saving = true);
-                              try {
-                                await GoalDepositService.updateDeposit(
-                                  uid: uid,
-                                  goalRef: goalDoc.reference,
-                                  goalTitle: goalTitle,
-                                  contribDoc: contribDoc,
-                                  amount: amount,
-                                  date: date,
-                                  financeAccountId: financeAccountId,
-                                );
-                                if (ctx.mounted) Navigator.pop(ctx, true);
-                              } catch (e) {
-                                if (ctx.mounted) {
-                                  ScaffoldMessenger.of(ctx).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Erro: ${e.toString().split('\n').first}',
-                                      ),
-                                    ),
-                                  );
-                                }
-                                setState(() => saving = false);
-                              }
-                            },
-                      label: saving ? 'Salvando...' : 'Salvar lançamento',
-                      icon: Icons.check_rounded,
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: saving ? null : () => Navigator.pop(ctx, false),
-                      child: const Text('Cancelar'),
-                    ),
-                  ],
-                ),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: date,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
+                      );
+                      if (picked != null) setState(() => date = picked);
+                    },
+                    child: const Text('Alterar'),
+                  ),
+                ],
               ),
             ),
+            ],
           );
         },
       );
     },
   );
 
-  amountCtrl.dispose();
-  focusNode.dispose();
+  // Espera a animação de saída da tela antes de liberar os campos.
+  Future<void>.delayed(const Duration(milliseconds: 700), () {
+    amountCtrl.dispose();
+    focusNode.dispose();
+  });
   return saved == true;
 }
 

@@ -7,6 +7,7 @@
 
 import '../../models/financial_goal.dart';
 import 'investimentos_calculo.dart';
+import 'investimentos_origem.dart';
 import 'investimentos_repo.dart';
 
 const String kChaveFonteInvestimentos = 'investimentos';
@@ -23,13 +24,13 @@ Stream<List<GoalProgressSource>> fontesDaMeta(String userDocId, String goalId) {
     final hoje = hojeBrasilia();
     return [
       for (final d in snap.docs)
-        if (d.data()['ativo'] != false)
+        if (d.data()['ativo'] != false && (d.data()['vinculadoA'] ?? '').toString().isEmpty)
           () {
             final inv = Investimento.fromMap(d.id, d.data());
             return GoalProgressSource(
               id: inv.id,
               label: inv.nomeExibicao,
-              amount: posicao(inv, idx, hoje).liquido,
+              amount: liquidoParaSomar(inv, posicao(inv, idx, hoje)),
               kind: 'investimento',
             );
           }(),

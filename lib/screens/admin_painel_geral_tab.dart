@@ -172,6 +172,9 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                   'Quem usa Financeiro, Agenda, Cursos… (servidor)',
                   Icons.dashboard_customize_rounded, _verde,
                   AdminMenuItem.usoModulos),
+              _kpi('Uso do Raio ⚡', '',
+                  'Quem conversa com o Assessor · Uso dos módulos › Raio',
+                  Icons.bolt_rounded, _ambar, AdminMenuItem.usoModulos),
             ]),
             const SizedBox(height: 12),
             _duasColunas(

@@ -12,13 +12,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../utils/firestore_user_doc_id.dart';
+import '../utils/firestore_offline_ext.dart';
 import '../constants/app_verse.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
-import '../services/user_backup_service.dart';
-import '../services/backup_save.dart';
 import 'system_info_screen.dart';
-import 'restore_data_screen.dart';
 import 'local_notification_settings_screen.dart';
 import '../services/biometric_auth_service.dart';
 import '../services/produtividade_config_service.dart';
@@ -38,6 +36,10 @@ import '../services/ios_payments_gate.dart';
 import '../services/user_settings_docs_cache.dart';
 import '../widgets/app_theme_mode_card.dart';
 import '../widgets/call_block_settings_card.dart';
+import '../widgets/modern_module_ui.dart';
+import '../widgets/conta_acao_tile.dart';
+import '../widgets/backup_dados_section.dart';
+import '../widgets/footer_modules_settings_card.dart';
 import '../services/call_block_service.dart';
 
 class _BiometricSwitchTile extends StatefulWidget {
@@ -94,21 +96,15 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: SwitchListTile(
-        secondary:
-            Icon(Icons.fingerprint_rounded, color: AppColors.primary, size: 26),
-        title: const Text('Acesso por digital ou facial',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          _enabled
-              ? 'Ativado. Sessão mantida no aparelho; após ${AppBusinessRules.inactivityTimeoutMinutes} min em segundo plano, pede digital de novo.'
-              : 'Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.',
-          style: TextStyle(fontSize: 12, color: context.appTextMuted),
-        ),
+    return _SettingsCardTile(
+      icon: Icons.fingerprint_rounded,
+      iconColor: const Color(0xFF0EA5E9),
+      title: 'Acesso por digital ou facial',
+      subtitle: _enabled
+          ? 'Ativado. Sessão mantida no aparelho; após ${AppBusinessRules.inactivityTimeoutMinutes} min em segundo plano, pede digital de novo.'
+          : 'Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.',
+      onTap: _busy ? null : () => _onToggle(!_enabled),
+      trailing: Switch.adaptive(
         value: _enabled,
         onChanged: _busy ? null : _onToggle,
       ),
@@ -694,12 +690,16 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.group_add_rounded,
-                    color: AppColors.primary, size: 26),
-                const SizedBox(width: 10),
+                ModernModuleUI.iconBadge(
+                  icon: Icons.group_add_rounded,
+                  gradient: const [Color(0xFF7C3AED), Color(0xFFEC4899)],
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Compartilhamento de dados',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -886,13 +886,6 @@ class SettingsScreen extends StatelessWidget {
 
   bool get _blocked => profile != null && !profile!.hasActiveLicense;
 
-  void _onConfigTap(BuildContext context, VoidCallback action) {
-    if (_blocked) {
-      mostrarAvisoSeLicencaInativa(context, profile!);
-      return;
-    }
-    action();
-  }
 
   /// Encerra a sessão e abre o login para escolher outro e-mail/conta.
   Future<void> _confirmarTrocarUsuario(BuildContext context) async {
@@ -908,28 +901,19 @@ class SettingsScreen extends StatelessWidget {
           .collection('settings')
           .doc('planning');
 
-  DocumentReference<Map<String, dynamic>> get _backupRef =>
-      FirebaseFirestore.instance
-          .collection('users')
-          .doc(_docUid)
-          .collection('settings')
-          .doc('backup');
-
   @override
   Widget build(BuildContext context) {
     final isNarrow = MediaQuery.sizeOf(context).width < 720;
     final embeddedInShell = shellScrollController != null;
     return Scaffold(
+      backgroundColor: ModernModuleUI.scaffoldBgOf(context),
       resizeToAvoidBottomInset: scaffoldKeyboardResizeToAvoidBottomInset(
         embeddedInHomeShell: embeddedInShell,
       ),
       appBar: showAppBar
-          ? AppBar(
-              title: const Text('Configurações do Sistema'),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+          ? ModernModuleUI.appBar(
+              context: context,
+              title: 'Configurações',
             )
           : null,
       // Topo: o shell já respeita status bar (barra gradiente + SafeArea). Evita
@@ -955,6 +939,7 @@ class SettingsScreen extends StatelessWidget {
             // licença. Fica sempre no topo (com ou sem AppBar) — a pedido do
             // usuário, ele precisa saber qual e-mail está usando para entrar.
             _userIdentityCard(context),
+            const SizedBox(height: 14),
             ListenableBuilder(
               listenable: DelegateAccessService.sessionRevision,
               builder: (context, _) {
@@ -964,13 +949,14 @@ class SettingsScreen extends StatelessWidget {
                 return const _DelegateRevokedNoticeCard();
               },
             ),
-            if (DelegateAccessService.canManageDelegateSharing())
+            if (DelegateAccessService.canManageDelegateSharing()) ...[
               _DelegateSharingCard(
                 principalUid: FirebaseAuth.instance.currentUser?.uid ?? uid,
                 principalEmail: userEmail ?? profile?.email ?? '',
                 initialAuthorizedEmail: profile?.authorizedDelegateEmail,
               ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
+            ],
             // Bloqueio de chamadas de desconhecidos — só no app Android (nem
             // card nem tela na web/iPhone). Mesma posição do Controle Total:
             // logo abaixo de «Compartilhamento de dados».
@@ -979,34 +965,17 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 14),
             ],
             if (!showAppBar) ...[
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.tune_rounded,
-                        color: AppColors.primary, size: 28),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Backup, notificações e preferências.',
-                        style: TextStyle(
-                            fontSize: 13,
-                            color: context.appTextPrimary,
-                            fontWeight: FontWeight.w500,
-                            height: 1.4),
-                      ),
-                    ),
-                  ],
-                ),
+              ModernModuleUI.infoBanner(
+                context: context,
+                icon: Icons.tune_rounded,
+                iconGradient: AppColors.logoGradient,
+                text:
+                    'Personalize o app: aparência, tela inicial, rodapé, notificações, agenda e backup.',
               ),
               const SizedBox(height: 20),
             ],
-            _sectionTitle('APARÊNCIA'),
+            _sectionTitle(context, 'APARÊNCIA E NAVEGAÇÃO',
+                accent: const Color(0xFF6366F1)),
             const AppThemeModeCard(),
             const SizedBox(height: 14),
             _PlanningSettingsSection(
@@ -1014,12 +983,18 @@ class SettingsScreen extends StatelessWidget {
               blocked: _blocked,
               planningRef: _planningRef,
             ),
+            const SizedBox(height: 4),
+            FooterModulesSettingsCard(
+              uid: _docUid,
+              blocked: _blocked,
+            ),
             const SizedBox(height: 24),
-            _sectionTitle('NOTIFICAÇÕES'),
+            _sectionTitle(context, 'NOTIFICAÇÕES E SEGURANÇA',
+                accent: const Color(0xFFF97316)),
             _tile(
               context,
               icon: Icons.notifications_active_rounded,
-              iconColor: Colors.orange,
+              iconColor: const Color(0xFFF97316),
               title: 'Notificações',
               subtitle:
                   'Financeiro, novos cursos — ativar ou não; 1 dia ou 1 hora antes',
@@ -1030,60 +1005,26 @@ class SettingsScreen extends StatelessWidget {
             ),
             _tileBiometria(context),
             const SizedBox(height: 24),
-            _sectionTitle('AGENDA'),
+            _sectionTitle(context, 'AGENDA E CALENDÁRIOS',
+                accent: const Color(0xFF2563EB)),
             ExternalCalendarIntegrationPanel(
               userDocId: _docUid,
               showChangeGoogleAccountAction: true,
             ),
             const SizedBox(height: 24),
-            _sectionTitle('BACKUP E DADOS'),
+            _sectionTitle(context, 'BACKUP E DADOS',
+                accent: const Color(0xFF0EA5E9)),
+            // Backup e dados padrão Controle Total (29/11/2026): destino
+            // (aparelho ou Google Drive), exportar, automático e restaurar.
             _DeferredSettingsSection(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildBackupDestinoCard(context),
-                  _tile(
-                    context,
-                    icon: Icons.save_rounded,
-                    iconColor: Colors.blue,
-                    title: 'Backup (Exportar Dados)',
-                    subtitle:
-                        'Salve localmente; recomendamos enviar para Google Drive ou nuvem',
-                    onTap: () => _onConfigTap(context, () => _doBackup(context)),
-                  ),
-                  _BackupAutoSettingsTile(
-                    uid: _docUid,
-                    blocked: _blocked,
-                    backupRef: _backupRef,
-                    onOpenSheet: (ctx, enabled, frequency, dailyHour, weeklyDays) {
-                      if (_blocked && profile != null) {
-                        mostrarAvisoSeLicencaInativa(ctx, profile!);
-                        return;
-                      }
-                      _openBackupAutoSheet(
-                        ctx,
-                        enabled,
-                        frequency,
-                        dailyHour,
-                        weeklyDays,
-                      );
-                    },
-                  ),
-                  _tile(
-                    context,
-                    icon: Icons.restore_rounded,
-                    iconColor: Colors.lightBlue,
-                    title: 'Restaurar Dados',
-                    subtitle:
-                        'Busque o arquivo de backup no dispositivo ou nuvem e restaure',
-                    onTap: () => _onConfigTap(
-                        context,
-                        () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => RestoreDataScreen(uid: _docUid)),
-                            )),
-                  ),
-                ],
+              child: BackupDadosSection(
+                uid: _docUid,
+                bloqueado: _blocked,
+                onBloqueado: (ctx) {
+                  if (profile != null) {
+                    mostrarAvisoSeLicencaInativa(ctx, profile!);
+                  }
+                },
               ),
             ),
             const SizedBox(height: 24),
@@ -1091,12 +1032,13 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _sectionTitle('SUPORTE E INFORMAÇÕES'),
+                  _sectionTitle(context, 'SUPORTE E INFORMAÇÕES',
+                      accent: const Color(0xFF7C3AED)),
                   if (!kIsWeb && showAndroidStoreUi)
                     _tile(
                       context,
                       icon: Icons.shop_rounded,
-                      iconColor: Colors.green,
+                      iconColor: const Color(0xFF16A34A),
                       title: 'Atualizar aplicativo',
                       subtitle:
                           'Abre a Google Play para instalar a versão mais recente',
@@ -1106,23 +1048,24 @@ class SettingsScreen extends StatelessWidget {
                     _tile(
                       context,
                       icon: Icons.apple_rounded,
-                      iconColor: Colors.blueGrey,
+                      iconColor: const Color(0xFF475569),
                       title: 'Atualizar aplicativo',
                       subtitle:
                           'Abre o TestFlight para instalar a versão mais recente',
                       onTap: () => launchControleTotalAppUpdate(context),
                     ),
-                  if (!kIsWeb && (showAndroidStoreUi || showIosStoreUi))
-                    const SizedBox(height: 12),
-                  // «Dicas financeiras diárias» removido (pedido do dono 02/10/2026):
-                  // as dicas já aparecem para todos no Início e no Financeiro.
+                  _PlanningFinanceTipsTile(
+                    uid: _docUid,
+                    blocked: _blocked,
+                    planningRef: _planningRef,
+                  ),
                   _tile(
                     context,
-                    icon: Icons.info_outline_rounded,
-                    iconColor: context.appTextMuted,
-                    title: 'Informações do Sistema',
+                    icon: Icons.tips_and_updates_rounded,
+                    iconColor: const Color(0xFF7C3AED),
+                    title: 'Informações e sugestões',
                     subtitle:
-                        'Resumo, créditos (Johnathan Tarley · Raihom Barbosa) e sugestões/críticas',
+                        'Sobre o app, versão, créditos e envie sua sugestão, elogio ou problema',
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => SystemInfoScreen(
@@ -1136,12 +1079,52 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
+            // «Sair da conta» no fim das Configurações (padrão Controle Total).
+            _sairDaContaCard(context),
+            const SizedBox(height: 22),
+            // Logo sem fundo no rodapé das Configurações.
+            Center(
+              child: Image.asset(
+                'assets/images/icon_no_bg.png',
+                height: 56,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            // Atalhos do rodapé: Termos, Privacidade e Suporte.
+            Wrap(
+              key: const ValueKey('config_rodape_atalhos'),
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (rotulo, icone, cor, rota) in const [
+                  ('Termos de uso', Icons.description_rounded, Color(0xFF4F46E5), '/termos'),
+                  ('Privacidade', Icons.shield_rounded, Color(0xFF0891B2), '/privacidade'),
+                  ('Suporte', Icons.support_agent_rounded, Color(0xFF16A34A), '/suporte'),
+                ])
+                  ActionChip(
+                    avatar: Icon(icone, size: 18, color: cor),
+                    label: Text(rotulo,
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: context.appTextPrimary)),
+                    side: BorderSide(color: cor.withValues(alpha: 0.45)),
+                    backgroundColor: cor.withValues(alpha: 0.08),
+                    shape: const StadiumBorder(),
+                    onPressed: () => Navigator.of(context).pushNamed(rota),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
                   'Versão ${AppVersion.current} · ${AppVersion.internalLabel}',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 13,
                       color: context.appTextMuted,
@@ -1156,41 +1139,62 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBackupDestinoCard(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: context.isDarkMode
-          ? context.appAccentSurface(Colors.blue)
-          : Colors.blue.shade50,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.cloud_upload_rounded,
-                    color: context.isDarkMode
-                        ? Colors.blue.shade300
-                        : Colors.blue.shade700,
-                    size: 28),
-                const SizedBox(width: 12),
-                const Text(
-                  'Destino do backup',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+  /// Card «Sair da conta» no fim das Configurações (padrão Controle Total).
+  Widget _sairDaContaCard(BuildContext context) {
+    const cores = [Color(0xFFF43F5E), Color(0xFFDC2626)];
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey('config_sair_da_conta'),
+        onTap: () => _confirmarTrocarUsuario(context),
+        borderRadius: BorderRadius.circular(18),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: cores.first.withValues(alpha: context.isDarkMode ? 0.18 : 0.07),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: cores.first.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            children: [
+              ModernModuleUI.iconBadge(
+                icon: Icons.power_settings_new_rounded,
+                gradient: cores,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sair da conta',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        color: context.isDarkMode
+                            ? const Color(0xFFFDA4AF)
+                            : const Color(0xFFB91C1C),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Encerra a sessão neste aparelho e volta à tela de login.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: context.appTextSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'O backup é salvo no seu aparelho (pasta Downloads ou compartilhamento). '
-              'Recomendamos enviar para Google Drive ou outra nuvem — é mais seguro e não ocupa espaço no celular.',
-              style: TextStyle(
-                  fontSize: 13, height: 1.5, color: context.appTextSecondary),
-            ),
-          ],
+              ),
+              const SizedBox(width: 6),
+              const Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
+            ],
+          ),
         ),
       ),
     );
@@ -1200,21 +1204,8 @@ class SettingsScreen extends StatelessWidget {
     return _PontuacaoParaFolgaCard(uid: _docUid, canEdit: !_blocked);
   }
 
-  Widget _sectionTitle(String label) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Builder(
-        builder: (context) => Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: context.appTextMuted,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-    );
+  Widget _sectionTitle(BuildContext context, String label, {Color? accent}) {
+    return ModernModuleUI.sectionTitle(context, label, accent: accent);
   }
 
   /// Card moderno no topo de Configurações: nome, e-mail usado pelo usuário e
@@ -1232,6 +1223,9 @@ class SettingsScreen extends StatelessWidget {
     final access = profile?.licenseAccessState ?? 'ATIVO';
     final planLabel =
         profile == null ? 'Plano —' : profile!.planDisplayLabelForUi;
+    final temSenha = FirebaseAuth.instance.currentUser?.providerData
+            .any((p) => p.providerId == 'password') ==
+        true;
 
     String? expText;
     if (exp != null) {
@@ -1476,74 +1470,25 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          // «Meu perfil» (igual ao Controle Total): trocar como quer ser
-          // chamado e criar/alterar a senha sem a senha antiga.
-          if (profile != null) ...[
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => showUserDisplayNameEditSheet(context, profile: profile!),
-                icon: Icon(
-                  FirebaseAuth.instance.currentUser?.providerData.any((p) => p.providerId == 'password') == true
-                      ? Icons.lock_reset_rounded
-                      : Icons.password_rounded,
-                  size: 22,
-                ),
-                label: Text(
-                  FirebaseAuth.instance.currentUser?.providerData.any((p) => p.providerId == 'password') == true
-                      ? 'Meu nome e alterar senha'
-                      : 'Meu nome e criar senha',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF0B1F4B),
-                  minimumSize: const Size(double.infinity, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => _confirmarTrocarUsuario(context),
-              icon: const Icon(Icons.switch_account_rounded,
-                  color: Colors.white, size: 22),
-              label: const Text(
-                '«Entrar com outra conta»',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: 0.28,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white, width: 1.25),
-                backgroundColor: Colors.white.withValues(alpha: 0.14),
-                minimumSize: const Size(double.infinity, 48),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
+          const SizedBox(height: 16),
+          // Ações da conta em vidro sobre o degradê (padrão Controle Total).
+          ContaAcaoTile(
+            icone: Icons.switch_account_rounded,
+            titulo: 'Entrar com outra conta',
+            texto: 'Encerra a sessão neste aparelho e volta à tela de login.',
+            onTap: () => _confirmarTrocarUsuario(context),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Encerra a sessão, apaga credenciais locais e abre login para outra conta.',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.88),
-                height: 1.35,
-                letterSpacing: 0.15,
-              ),
-            ),
+          const SizedBox(height: 10),
+          ContaAcaoTile(
+            destaque: true,
+            icone: temSenha ? Icons.lock_reset_rounded : Icons.password_rounded,
+            titulo: temSenha ? 'Meu nome e alterar senha' : 'Meu nome e criar senha',
+            texto: DelegateAccessService.isActingAsDelegate
+                ? 'Defina a senha deste acesso.'
+                : 'Defina sua senha e ajuste como quer ser chamado.',
+            onTap: profile == null
+                ? null
+                : () => showUserDisplayNameEditSheet(context, profile: profile!),
           ),
         ],
       ),
@@ -1552,22 +1497,12 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _tileBiometria(BuildContext context) {
     if (kIsWeb) {
-      return Card(
-        margin: const EdgeInsets.only(bottom: 8),
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: ListTile(
-          leading: Icon(Icons.lock_open_rounded, color: AppColors.primary, size: 26),
-          title: const Text(
-            'Sessão neste navegador',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(
-            'Permanece logada até «Entrar com outra conta». Com internet off, '
+      return const _SettingsCardTile(
+        icon: Icons.lock_open_rounded,
+        iconColor: Color(0xFF0EA5E9),
+        title: 'Sessão neste navegador',
+        subtitle: 'Permanece logada até «Sair da conta». Com internet off, '
             'continua a usar dados guardados no aparelho.',
-            style: TextStyle(fontSize: 12, color: context.appTextMuted),
-          ),
-        ),
       );
     }
     return const _BiometricSwitchTile();
@@ -1581,105 +1516,12 @@ class SettingsScreen extends StatelessWidget {
     String? subtitle,
     required VoidCallback onTap,
   }) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: Icon(icon, color: iconColor, size: 26),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: subtitle != null
-            ? Text(subtitle,
-                style: TextStyle(fontSize: 12, color: context.appTextMuted))
-            : null,
-        trailing:
-            Icon(Icons.chevron_right_rounded, color: context.appTextMuted),
-        onTap: onTap,
-      ),
-    );
-  }
-
-  void _openBackupAutoSheet(BuildContext context, bool enabled,
-      String frequency, int dailyHour, List<int> weeklyDays) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _BackupAutoSheet(
-        uid: _docUid,
-        backupRef: _backupRef,
-        initialEnabled: enabled,
-        initialFrequency: frequency,
-        initialDailyHour: dailyHour,
-        initialWeeklyDays: List<int>.from(weeklyDays),
-      ),
-    );
-  }
-
-  Future<void> _doBackup(BuildContext context) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => const Center(
-        child: Card(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text('Preparando seu backup...'),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    try {
-      final json = await UserBackupService().exportUserDataAsJson(_docUid);
-      final date = DateTime.now().toIso8601String().substring(0, 10);
-      final filename = 'controle-total-backup-$date.json';
-      if (!context.mounted) return;
-      Navigator.of(context).pop();
-      await saveBackupFile(filename, json);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Backup exportado. Envie para o seu Google Drive ou outra nuvem para não ocupar espaço no celular.'),
-          backgroundColor: AppColors.success,
-        ),
-      );
-      _showSaveToCloudReminder(context);
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('Erro ao exportar: $e'),
-              backgroundColor: AppColors.error),
-        );
-      }
-    }
-  }
-
-  void _showSaveToCloudReminder(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Salvar na nuvem'),
-        content: const Text(
-          'Recomendamos enviar o arquivo de backup para o seu Google Drive ou outro serviço na nuvem. '
-          'Assim você não ocupa espaço no celular e mantém uma cópia segura. O backup não fica armazenado no nosso servidor.',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendi')),
-        ],
-      ),
+    return _SettingsCardTile(
+      icon: icon,
+      iconColor: iconColor,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
     );
   }
 
@@ -2071,214 +1913,6 @@ class _WeeklySummarySettingsDialogState
   }
 }
 
-/// Dias da semana para backup semanal (1 = segunda, 7 = domingo).
-const Map<int, String> _backupWeekdayLabels = {
-  1: 'Seg',
-  2: 'Ter',
-  3: 'Qua',
-  4: 'Qui',
-  5: 'Sex',
-  6: 'Sáb',
-  7: 'Dom',
-};
-
-class _BackupAutoSheet extends StatefulWidget {
-  final String uid;
-  final DocumentReference<Map<String, dynamic>> backupRef;
-  final bool initialEnabled;
-  final String initialFrequency;
-  final int initialDailyHour;
-  final List<int> initialWeeklyDays;
-
-  const _BackupAutoSheet({
-    required this.uid,
-    required this.backupRef,
-    required this.initialEnabled,
-    required this.initialFrequency,
-    required this.initialDailyHour,
-    required this.initialWeeklyDays,
-  });
-
-  @override
-  State<_BackupAutoSheet> createState() => _BackupAutoSheetState();
-}
-
-class _BackupAutoSheetState extends State<_BackupAutoSheet> {
-  late bool _enabled;
-  late String _frequency;
-  late int _dailyHour;
-  late List<int> _weeklyDays;
-
-  @override
-  void initState() {
-    super.initState();
-    _enabled = widget.initialEnabled;
-    _frequency = widget.initialFrequency;
-    _dailyHour = widget.initialDailyHour.clamp(0, 23);
-    _weeklyDays = widget.initialWeeklyDays.isEmpty
-        ? [1]
-        : List<int>.from(widget.initialWeeklyDays)
-      ..sort();
-  }
-
-  void _toggleWeekDay(int day) {
-    setState(() {
-      if (_weeklyDays.contains(day)) {
-        _weeklyDays.remove(day);
-        if (_weeklyDays.isEmpty) _weeklyDays = [day];
-      } else {
-        _weeklyDays.add(day);
-        _weeklyDays.sort();
-      }
-    });
-  }
-
-  Future<void> _save() async {
-    try {
-      await widget.backupRef.set({
-        'enabled': _enabled,
-        'frequency': _frequency,
-        'dailyHour': _dailyHour,
-        'weeklyDays': _weeklyDays,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      if (mounted) {
-        UserSettingsDocsCache.put(widget.uid, 'backup', {
-          'enabled': _enabled,
-          'frequency': _frequency,
-          'dailyHour': _dailyHour,
-          'weeklyDays': _weeklyDays,
-        });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Configuração salva.')));
-        Navigator.pop(context);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content:
-                Text('Erro ao salvar: ${e.toString().split('\n').first}')));
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.isDarkMode ? context.appSurface : AppColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                      color: context.isDarkMode
-                          ? context.appChipIdleBorder
-                          : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text('Backup automático',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text(
-                'O backup é salvo no seu aparelho. Envie o arquivo para o seu Google Drive ou outra nuvem para não ocupar espaço e ter cópia segura. Não usamos nosso banco para guardar seu backup.',
-                style: TextStyle(fontSize: 13, color: context.appTextMuted),
-              ),
-              const SizedBox(height: 20),
-              SwitchListTile(
-                value: _enabled,
-                onChanged: (v) => setState(() => _enabled = v),
-                title: const Text('Ativar backup automático'),
-              ),
-              const SizedBox(height: 8),
-              const Text('Frequência',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              RadioListTile<String>(
-                value: 'daily',
-                groupValue: _frequency,
-                onChanged: (v) => setState(() => _frequency = v ?? 'daily'),
-                title: const Text('Diário'),
-              ),
-              if (_frequency == 'daily') ...[
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.only(left: 48),
-                  child: Row(
-                    children: [
-                      Text('Horário:',
-                          style: TextStyle(
-                              fontSize: 14, color: context.appTextSecondary)),
-                      const SizedBox(width: 12),
-                      DropdownButton<int>(
-                        value: _dailyHour.clamp(0, 23),
-                        items: List.generate(
-                            24,
-                            (i) => DropdownMenuItem(
-                                value: i,
-                                child: Text(
-                                    '${i.toString().padLeft(2, '0')}:00'))),
-                        onChanged: (v) => setState(() => _dailyHour = v ?? 0),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              RadioListTile<String>(
-                value: 'weekly',
-                groupValue: _frequency,
-                onChanged: (v) => setState(() => _frequency = v ?? 'weekly'),
-                title: const Text('Semanal'),
-              ),
-              if (_frequency == 'weekly') ...[
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Text('Dias da semana',
-                      style:
-                          TextStyle(fontSize: 13, color: context.appTextMuted)),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _backupWeekdayLabels.entries.map((e) {
-                    final selected = _weeklyDays.contains(e.key);
-                    return FilterChip(
-                      label: Text(e.value),
-                      selected: selected,
-                      onSelected: (_) => _toggleWeekDay(e.key),
-                    );
-                  }).toList(),
-                ),
-              ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _save,
-                  child: const Text('Salvar'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Monta seções abaixo da dobra no frame seguinte — 1º paint mais leve.
 class _DeferredSettingsSection extends StatefulWidget {
@@ -2345,30 +1979,19 @@ class _PlanningSettingsSectionState extends State<_PlanningSettingsSection> {
   Widget build(BuildContext context) {
     final raw = _data[kHomeDefaultStartModuleField];
     final selected = normalizeHomeStartModuleIndex(
-      raw is num ? raw.toInt() : 1,
+      raw is num ? raw.toInt() : kHomeStartModulePadrao,
     );
     final label = kHomeDefaultStartModuleLabels[selected] ??
-        kHomeDefaultStartModuleLabels[1]!;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: const Icon(Icons.home_max_rounded,
-            color: AppColors.primary, size: 26),
-        title: const Text('Tela inicial padrão',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          'Ao abrir o app: $label',
-          style: TextStyle(fontSize: 12, color: context.appTextMuted),
-        ),
-        trailing: Icon(Icons.chevron_right_rounded,
-            color: context.appTextMuted),
-        onTap: () => showHomeStartModulePickerSheet(
-          context,
-          uid: widget.uid,
-          initialSelected: selected,
-        ),
+        kHomeDefaultStartModuleLabels[kHomeStartModulePadrao]!;
+    return _SettingsCardTile(
+      icon: Icons.home_max_rounded,
+      iconColor: const Color(0xFF2563EB),
+      title: 'Tela inicial padrão',
+      subtitle: 'Ao abrir o app: $label',
+      onTap: () => showHomeStartModulePickerSheet(
+        context,
+        uid: widget.uid,
+        initialSelected: selected,
       ),
     );
   }
@@ -2390,145 +2013,150 @@ class _PlanningFinanceTipsTile extends StatefulWidget {
 }
 
 class _PlanningFinanceTipsTileState extends State<_PlanningFinanceTipsTile> {
-  bool _enabled = false;
+  // Padrão LIGADO: as dicas aparecem no Início até a pessoa desligar.
+  bool _enabled = true;
 
   @override
   void initState() {
     super.initState();
     final cached = UserSettingsDocsCache.peek(widget.uid, 'planning');
     if (cached != null) {
-      _enabled = cached['dailyTipsEnabled'] == true;
+      _enabled = cached['dailyTipsEnabled'] != false;
     }
     UserSettingsDocsCache.ensure(widget.uid, 'planning').then((d) {
       if (!mounted || d == null) return;
-      setState(() => _enabled = d['dailyTipsEnabled'] == true);
+      setState(() => _enabled = d['dailyTipsEnabled'] != false);
     });
+  }
+
+  Future<void> _alterar(bool v) async {
+    setState(() => _enabled = v);
+    final prev = UserSettingsDocsCache.peek(widget.uid, 'planning') ?? {};
+    UserSettingsDocsCache.put(widget.uid, 'planning', {
+      ...prev,
+      'dailyTipsEnabled': v,
+    });
+    try {
+      await widget.planningRef.set({
+        'dailyTipsEnabled': v,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).semEsperarServidor();
+    } catch (_) {
+      UserSettingsDocsCache.put(widget.uid, 'planning', prev);
+      if (mounted) setState(() => _enabled = !v);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: SwitchListTile(
-        secondary: Icon(Icons.lightbulb_outline_rounded,
-            color: AppColors.amber, size: 26),
-        title: const Text('Dicas financeiras diárias',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          'Dicas bíblicas sobre economia e planejamento no Início. Opcional.',
-          style: TextStyle(fontSize: 12, color: context.appTextMuted),
-        ),
+    return _SettingsCardTile(
+      icon: Icons.lightbulb_rounded,
+      iconColor: const Color(0xFFF59E0B),
+      title: 'Dicas financeiras diárias',
+      subtitle: _enabled
+          ? 'Ligado — dica bíblica sobre economia e planejamento no Início.'
+          : 'Desligado — o Início não mostra a dica do dia.',
+      onTap: widget.blocked ? null : () => _alterar(!_enabled),
+      trailing: Switch.adaptive(
         value: _enabled,
-        onChanged: widget.blocked
-            ? null
-            : (v) async {
-                setState(() => _enabled = v);
-                try {
-                  await widget.planningRef.set({
-                    'dailyTipsEnabled': v,
-                    'updatedAt': FieldValue.serverTimestamp(),
-                  }, SetOptions(merge: true));
-                  final prev =
-                      UserSettingsDocsCache.peek(widget.uid, 'planning') ?? {};
-                  UserSettingsDocsCache.put(widget.uid, 'planning', {
-                    ...prev,
-                    'dailyTipsEnabled': v,
-                  });
-                } catch (_) {
-                  if (mounted) setState(() => _enabled = !v);
-                }
-              },
+        onChanged: widget.blocked ? null : _alterar,
       ),
     );
   }
 }
 
-typedef _BackupAutoSheetOpener = void Function(
-  BuildContext context,
-  bool enabled,
-  String frequency,
-  int dailyHour,
-  List<int> weeklyDays,
-);
-
-class _BackupAutoSettingsTile extends StatefulWidget {
-  const _BackupAutoSettingsTile({
-    required this.uid,
-    required this.blocked,
-    required this.backupRef,
-    required this.onOpenSheet,
+/// Card de item das Configurações — padrão Controle Total: ícone colorido em
+/// degradê (cada item com a sua cor), título forte, explicação e seta (ou um
+/// controle à direita, ex.: chave liga/desliga). Texto quebra em linhas.
+class _SettingsCardTile extends StatelessWidget {
+  const _SettingsCardTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
   });
 
-  final String uid;
-  final bool blocked;
-  final DocumentReference<Map<String, dynamic>> backupRef;
-  final _BackupAutoSheetOpener onOpenSheet;
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
 
-  @override
-  State<_BackupAutoSettingsTile> createState() => _BackupAutoSettingsTileState();
-}
-
-class _BackupAutoSettingsTileState extends State<_BackupAutoSettingsTile> {
-  Map<String, dynamic>? _data;
-
-  @override
-  void initState() {
-    super.initState();
-    _data = UserSettingsDocsCache.peek(widget.uid, 'backup');
-    UserSettingsDocsCache.ensure(widget.uid, 'backup').then((d) {
-      if (!mounted) return;
-      setState(() => _data = d);
-    });
-  }
-
-  List<int> _weeklyDays(Map<String, dynamic>? data) {
-    final weeklyDaysRaw = data?['weeklyDays'];
-    List<int> weeklyDays = [1];
-    if (weeklyDaysRaw is List && weeklyDaysRaw.isNotEmpty) {
-      weeklyDays = weeklyDaysRaw
-          .map((e) => e is int ? e : (e is num ? e.toInt() : 1))
-          .where((d) => d >= 1 && d <= 7)
-          .toSet()
-          .toList()
-        ..sort();
-      if (weeklyDays.isEmpty) weeklyDays = [1];
-    }
-    return weeklyDays;
-  }
+  /// Substitui a seta (ex.: [Switch.adaptive]).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
-    final enabled = (data?['enabled'] ?? false) as bool;
-    final frequency = (data?['frequency'] ?? 'daily') as String;
-    final dailyHour = (data?['dailyHour'] is int) ? data!['dailyHour'] as int : 0;
-    final weeklyDays = _weeklyDays(data);
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: Icon(Icons.backup_rounded, color: Colors.teal, size: 26),
-        title: const Text('Backup automático',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          'Backup periódico no seu aparelho; salve no seu Google Drive ou nuvem.',
-          style: TextStyle(fontSize: 12, color: context.appTextMuted),
-        ),
-        trailing: Icon(Icons.chevron_right_rounded,
-            color: context.appTextMuted),
-        onTap: widget.blocked
-            ? null
-            : () => widget.onOpenSheet(
-                  context,
-                  enabled,
-                  frequency,
-                  dailyHour.clamp(0, 23),
-                  weeklyDays,
+    final gradient = [
+      iconColor,
+      Color.lerp(iconColor, AppColors.primary, 0.35) ?? iconColor,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: ModernModuleUI.cardBg(context),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: ModernModuleUI.subtleBorder(context)),
+              boxShadow: [
+                BoxShadow(
+                  color: iconColor.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                ModernModuleUI.iconBadge(icon: icon, gradient: gradient),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          color: context.appTextPrimary,
+                        ),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          subtitle!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.3,
+                            fontWeight: FontWeight.w600,
+                            color: context.appTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                trailing ??
+                    (onTap == null
+                        ? const SizedBox.shrink()
+                        : Icon(Icons.chevron_right_rounded,
+                            color: context.appTextMuted)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

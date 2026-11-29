@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../constants/currency_formats.dart';
+import '../services/compartilhar_item_service.dart';
 import '../models/user_profile.dart';
 import '../utils/fifty_two_weeks_plan.dart';
 import '../utils/goal_objective_visuals.dart';
@@ -13,6 +16,8 @@ import 'goal_52_weeks_summary_panel.dart';
 import 'goal_contributions_sheet.dart';
 import 'goal_deposit_ui.dart';
 import 'goal_withdraw_dialog.dart';
+import 'acoes_card.dart' show AcaoCardCores;
+import 'goal_ui_moderno.dart';
 import 'keyed_stream_builder.dart';
 import 'registrar_deposito_dialog.dart';
 
@@ -28,6 +33,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
     this.onEditGoal,
     this.onDeleteGoal,
     this.margin,
+    this.onSaldoCalculado,
   });
 
   final QueryDocumentSnapshot<Map<String, dynamic>> goalDoc;
@@ -38,6 +44,10 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
   final VoidCallback? onEditGoal;
   final VoidCallback? onDeleteGoal;
   final EdgeInsetsGeometry? margin;
+
+  /// Avisa o total guardado (soma dos depósitos) sempre que a escuta muda —
+  /// o módulo usa nos cards de resumo sem abrir outra consulta.
+  final void Function(String goalId, double guardado)? onSaldoCalculado;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +85,45 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
         final faltam = (target - current).clamp(0.0, double.infinity);
         final paidCount = paidWeeks.length;
         final remainingWeeks = (52 - paidCount).clamp(0, 52);
+        if (onSaldoCalculado != null && contribSnap.hasData) {
+          final cb = onSaldoCalculado!;
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => cb(goalDoc.id, current));
+        }
+
+        void compartilhar() {
+          unawaited(CompartilharItem.abrirPrevia(
+            context,
+            titulo: title,
+            texto: CompartilharItem.deMeta(
+              nome: title,
+              alvo: target,
+              guardado: current,
+              observacao: is52
+                  ? 'Desafio 52 semanas · $paidCount de 52 semanas pagas'
+                  : '',
+            ),
+            icone: Icons.savings_rounded,
+            cor: visual.color,
+          ));
+        }
+
+        void resgatar() {
+          if (!profile.hasActiveLicense) {
+            mostrarAvisoSeLicencaInativa(context, profile);
+            return;
+          }
+          showGoalWithdrawDialog(
+            context: context,
+            goalRef: goalDoc.reference,
+            goalTitle: title,
+            uid: uid,
+            savedAmount: current,
+            contribDocs: contribSnap.data?.docs ?? const [],
+            initialFinanceAccountId:
+                goalAccountId.isEmpty ? null : goalAccountId,
+          );
+        }
 
         return Container(
           margin: margin,
@@ -165,62 +214,6 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (onEditGoal != null || onDeleteGoal != null) ...[
-                    const SizedBox(width: 4),
-                    PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 22),
-                      color: Colors.white,
-                      onSelected: (v) {
-                        if (v == 'edit') onEditGoal?.call();
-                        if (v == 'delete') onDeleteGoal?.call();
-                        if (v == 'withdraw') {
-                          if (!profile.hasActiveLicense) {
-                            mostrarAvisoSeLicencaInativa(context, profile);
-                            return;
-                          }
-                          showGoalWithdrawDialog(
-                            context: context,
-                            goalRef: goalDoc.reference,
-                            goalTitle: title,
-                            uid: uid,
-                            savedAmount: current,
-                            contribDocs: contribSnap.data?.docs ?? const [],
-                            initialFinanceAccountId:
-                                goalAccountId.isEmpty ? null : goalAccountId,
-                          );
-                        }
-                      },
-                      itemBuilder: (_) => [
-                        if (onEditGoal != null)
-                          const PopupMenuItem(
-                            value: 'edit',
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.edit_rounded, size: 20),
-                              title: Text('Editar meta'),
-                            ),
-                          ),
-                        if (current > 0.004)
-                          const PopupMenuItem(
-                            value: 'withdraw',
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.undo_rounded, size: 20),
-                              title: Text('Resgatar / retirar da meta'),
-                            ),
-                          ),
-                        if (onDeleteGoal != null)
-                          const PopupMenuItem(
-                            value: 'delete',
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.delete_outline_rounded, size: 20, color: Colors.red),
-                              title: Text('Excluir meta', style: TextStyle(color: Colors.red)),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 12),
@@ -262,21 +255,31 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    CurrencyFormats.formatBRL(current),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
+                  Flexible(
+                    child: Text(
+                      CurrencyFormats.formatBRL(current),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                  Text(
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
                     'Meta ${CurrencyFormats.formatBRL(target)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
+                  ),
                   ),
                 ],
               ),
@@ -298,6 +301,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           children: [
                             Text(
                               'Esta semana (${DateFormat('dd/MM', 'pt_BR').format(weekEntry.dueDate)})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.9),
                                 fontSize: 11,
@@ -455,6 +460,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           children: [
                             Text(
                               'Evolução dos depósitos',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.95),
                                 fontWeight: FontWeight.w900,
@@ -596,6 +603,53 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       ? () => exportFiftyTwoWeeksGoalPdf(context: context, goalDoc: goalDoc)
                       : () => mostrarAvisoSeLicencaInativa(context, profile),
                   label: 'Exportar PDF',
+                ),
+              ],
+              if (onEditGoal != null || onDeleteGoal != null) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (onEditGoal != null)
+                      Expanded(
+                        child: GoalAcaoBotao(
+                          icone: Icons.edit_rounded,
+                          rotulo: 'Editar',
+                          cor: AcaoCardCores.editar,
+                          onTap: onEditGoal,
+                        ),
+                      ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: GoalAcaoBotao(
+                        icone: Icons.share_rounded,
+                        rotulo: 'Compartilhar',
+                        cor: AcaoCardCores.compartilhar,
+                        onTap: compartilhar,
+                      ),
+                    ),
+                    if (current > 0.004) ...[
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: GoalAcaoBotao(
+                          icone: Icons.undo_rounded,
+                          rotulo: 'Resgatar',
+                          cor: const Color(0xFFD97706),
+                          onTap: resgatar,
+                        ),
+                      ),
+                    ],
+                    if (onDeleteGoal != null) ...[
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: GoalAcaoBotao(
+                          icone: Icons.delete_outline_rounded,
+                          rotulo: 'Excluir',
+                          cor: AcaoCardCores.excluir,
+                          onTap: onDeleteGoal,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
               if (showModuleLink && onOpenModule != null) ...[

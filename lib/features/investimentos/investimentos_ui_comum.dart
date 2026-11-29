@@ -1,6 +1,6 @@
 // Peças visuais e diálogos compartilhados pelas telas da carteira.
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide showDatePicker;
 import 'package:flutter/services.dart';
 
 import '../../constants/currency_formats.dart';
@@ -9,6 +9,7 @@ import '../../services/finance_accounts_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import 'investimentos_calculo.dart';
+import '../../utils/date_picker_a11y.dart';
 
 const String kAvisoEstimativa =
     'Estimativa com as taxas oficiais do Banco Central; o valor do banco pode variar alguns centavos.';
@@ -150,11 +151,14 @@ Future<String?> escolherData(BuildContext context, String atual) async {
 
 /// Resultado do diálogo de aplicação/resgate.
 class MovimentoEscolhido {
-  MovimentoEscolhido(this.valor, this.data, this.conta, {this.tudo = false});
+  MovimentoEscolhido(this.valor, this.data, this.conta, {this.tudo = false, this.obs = ''});
   final double valor;
   final String data;
   final FinanceAccount? conta;
   final bool tudo;
+
+  /// Observação livre do movimento.
+  final String obs;
 }
 
 /// Diálogo de aplicar mais / resgatar. No resgate mostra a simulação
@@ -165,13 +169,20 @@ Future<MovimentoEscolhido?> dialogoMovimento(
   required Investimento inv,
   required bool resgate,
   IndicesBcb? idx,
+  double? valorInicial,
+  String? dataInicial,
+  String? contaIdInicial,
+  String? titulo,
 }) async {
   final contas = await contasParaInvestir(uid);
   if (!context.mounted) return null;
-  final ctrl = TextEditingController();
-  var data = hojeBrasilia();
-  FinanceAccount? conta = contas.where((c) => c.id == inv.contaId).firstOrNull ?? (contas.isEmpty ? null : contas.first);
-  var semConta = contas.isEmpty;
+  final ctrl = TextEditingController(
+      text: (valorInicial ?? 0) > 0 ? CurrencyFormats.formatBRLInput(valorInicial!) : '');
+  var data = dataInicial ?? hojeBrasilia();
+  FinanceAccount? conta = contas.where((c) => c.id == (contaIdInicial ?? inv.contaId)).firstOrNull ??
+      (contas.isEmpty || contaIdInicial != null ? null : contas.first);
+  // Edição de um movimento sem lançamento no Financeiro: começa em «Sem conta».
+  var semConta = contas.isEmpty || conta == null;
   var tudo = false;
   return showDialog<MovimentoEscolhido>(
     context: context,
@@ -182,7 +193,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
         sim = simularResgate(inv, idx, data, valor, tudo: tudo);
       }
       return AlertDialog(
-        title: Text(resgate ? 'Resgatar' : 'Aplicar mais'),
+        title: Text(titulo ?? (resgate ? 'Resgatar' : 'Aplicar mais')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -193,6 +204,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
               if (!tudo)
                 TextField(
                   controller: ctrl,
+                  autofocus: true,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: CurrencyFormats.brlInputFormatters,
                   decoration: InputDecoration(

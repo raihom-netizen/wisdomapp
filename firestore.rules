@@ -131,13 +131,16 @@ service cloud.firestore {
 
     // Plano/licença aceitos no cadastro feito pelo app: grátis, teste de 30
     // dias (+1 de folga) ou sub-login com compartilhamento ativo.
+    // 29/11/2026 (auditoria): `plan` é OBRIGATÓRIO — sem ele o app tratava o
+    // perfil como Premium sem validade (Premium vitalício de graça).
     function planoDeCadastroValido(d) {
-      let plano = d.get('plan', 'free');
-      return plano == 'free'
-        || (plano == 'premium'
-            && d.get('licenseExpiresAt', null) is timestamp
-            && d.licenseExpiresAt <= request.time + duration.value(31, 'd'))
-        || (plano == 'delegate' && delegateIndexAtivoParaMim());
+      let plano = d.get('plan', '');
+      return ('plan' in d)
+        && (plano == 'free'
+          || (plano == 'premium'
+              && d.get('licenseExpiresAt', null) is timestamp
+              && d.licenseExpiresAt <= request.time + duration.value(31, 'd'))
+          || (plano == 'delegate' && delegateIndexAtivoParaMim()));
     }
 
     // Corrida no cadastro: dois fluxos do app (cadastro + bootstrap do login)
@@ -155,13 +158,21 @@ service cloud.firestore {
              .hasOnly(['role', 'plan', 'planStatus', 'licenseExpiresAt', 'createdAt'])
         && depois.get('role', 'user') == 'user'
         && depois.get('planStatus', 'active') == 'active'
-        && (depois.get('createdAt', null) == antes.createdAt
-            || depois.get('createdAt', null) == request.time)
+        && depois.get('createdAt', null) == antes.createdAt
         && planoDeCadastroValido(depois);
     }
 
     // Perfil novo criado pelo próprio app: papel 'user', sem campos de
     // admin/pagamento, e no máximo o teste grátis de 30 dias (+1 de folga).
+    // 29/11/2026 (auditoria): o servidor confia em `email` (convênio,
+    // pagamentos): só pode ser o e-mail do próprio login.
+    function emailDoLogin(d) {
+      return !('email' in d)
+        || d.email == ''
+        || (d.email is string
+            && d.email.lower() == request.auth.token.get('email', '').lower());
+    }
+
     function perfilNovoValido(d) {
       let protegidosNoCadastro = [
         'adminLevel', 'adminCapability', 'isAdmin', 'plano', 'planCode',
@@ -177,6 +188,7 @@ service cloud.firestore {
         && !d.keys().hasAny(protegidosNoCadastro)
         && d.get('planStatus', 'active') == 'active'
         && (!('createdAt' in d) || d.createdAt == request.time)
+        && emailDoLogin(d)
         && planoDeCadastroValido(d);
     }
 
@@ -282,7 +294,11 @@ service cloud.firestore {
 
     match /cpf_index/{cpf} {
       allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdminGerente());
-      allow create, update: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      // 29/11/2026 (auditoria): ninguém sobrescreve o CPF de outra pessoa.
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.get('email', '').lower() == request.auth.token.get('email', '').lower();
+      allow update: if isSignedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
     }
     match /public_downloads/{docId} {
       allow read: if true;
@@ -293,7 +309,9 @@ service cloud.firestore {
       allow write: if canEditPublicContent();
     }
     match /app_config/{docId} {
-      allow read: if true;
+      // 29/11/2026 (auditoria): `pluggy` guarda o segredo do Pluggy — só o
+      // servidor e o master leem. O resto de app_config segue público.
+      allow read: if docId != 'pluggy' || isMaster();
       allow write: if isAdminOrMaster() || isSystemManager()
         || (isGestor() && docId == 'wisdom_courses_module')
         || ((canEditPublicContent() || isContentEditor()) && docId == 'financial_tips_home');
@@ -436,6 +454,30 @@ service cloud.firestore {
     match /mp_payments/{docId} {
       allow read: if isAdminPanelReader();
     }
+    // Uso do Raio ⚡ (29/11/2026): gravado SÓ pelo servidor dentro de
+    // wisdomAssessorIa / wisdomAssessorDados (functions/assessor_uso.js).
+    // Admin/master só leem (Admin › Uso dos módulos › Raio); app nunca grava.
+    match /assessor_uso/{uid} {
+      allow read: if isAdminOrMaster();
+      allow write: if false;
+    }
+    match /assessor_uso_dias/{dia} {
+      allow read: if isAdminOrMaster();
+      allow write: if false;
+    }
+    // «Vídeos — como usar» do Raio ⚡ (29/11/2026, mesmo esquema do Gestão
+    // YAHWEH): referências de vídeo/prints/texto por tema. Leitura pública
+    // (conteúdo de ajuda); escrita só master (Admin › Vídeos do Raio).
+    match /assessor_ajuda/{chave} {
+      allow read: if true;
+      allow write: if isMaster();
+    }
+    // Registro das entradas «Entrar como suporte» (ctSuporteEntrar): só os
+    // donos leem; ninguém grava pelo app.
+    match /suporte_acessos/{docId} {
+      allow read: if isMaster();
+      allow write: if false;
+    }
     // Sugestões: admin/master respondem, mudam status e excluem (o painel
     // tinha «Excluir» mas a regra não deixava — permission-denied calado).
     match /user_feedback/{docId} {
@@ -467,6 +509,8 @@ service cloud.firestore {
             && (!request.resource.data.diff(resource.data).affectedKeys()
                    .hasAny(camposProtegidosPerfil())
                 || reescritaDoCadastro())
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
+                || emailDoLogin(request.resource.data))
             && validDelegateList(request.resource.data));
       // Excluir usuário = só master.
       allow delete: if isMaster();
@@ -498,7 +542,7 @@ service cloud.firestore {
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn() && (
         (request.auth.uid == userId
-          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements']))
+          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments']))
         || isAdminGerente());
     }
     // Sub-login (e-mail autorizado pelo titular): demais dados do titular —
@@ -508,7 +552,7 @@ service cloud.firestore {
     // as pastas só do servidor ficam de fora.
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn()
-        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements'])
+        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments'])
         && isDelegateFor(userId);
     }
   }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/user_profile.dart';
 import '../constants/compromisso_despertador.dart';
 import '../screens/compromisso_form_page.dart';
+import 'agenda_lixeira_service.dart';
 import 'agenda_notification_reschedule_helper.dart';
 import 'agenda_notifications_refresher.dart';
 import 'agenda_reminder_delete_helper.dart';
@@ -444,6 +445,8 @@ class CompromissoReminderService {
         userDocId: userDocId,
         reminderDocId: doc.id,
         isAudiencia: false,
+        beforeDataConhecido: data,
+        paraLixeira: true,
       );
       if (ok) n++;
     }
@@ -483,6 +486,12 @@ class CompromissoReminderService {
           continue;
         }
 
+        // Limpeza pedida pela pessoa (com prévia): a cópia vai para a Lixeira.
+        unawaited(AgendaLixeiraService.guardar(
+          userDocId: userDocId,
+          reminderDocId: doc.id,
+          dados: data,
+        ));
         final gId = (data['googleEventId'] ?? '').toString().trim();
         if (gId.isNotEmpty) {
           googleTasks.add(

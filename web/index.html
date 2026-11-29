@@ -266,8 +266,8 @@
       justify-content: center;
       gap: 0;
       padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
-      background: radial-gradient(ellipse 120% 80% at 50% 0%, #1a3a7a 0%, transparent 55%),
-        linear-gradient(160deg, #061428 0%, #0A1F56 48%, #132D6B 100%);
+      /* Azul e dourado, padrão Controle Total (29/11/2026). */
+      background: radial-gradient(ellipse at 50% 35%, #0A2540 0%, #051937 45%, #020810 100%);
       transition: opacity 0.35s ease, visibility 0.35s ease;
       overflow: hidden;
     }
@@ -280,19 +280,49 @@
       min-height: 0;
     }
     #splash-icon-wrap {
-      width: min(120px, 30vw);
-      height: min(120px, 30vw);
-      margin-bottom: 14px;
+      width: min(168px, 40vw);
+      height: min(168px, 40vw);
+      margin-bottom: 6px;
+      perspective: 600px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.45));
-      animation: splash-float 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 26px rgba(212, 175, 55, 0.45)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+      animation: splash-float 3.2s ease-in-out infinite;
     }
+    /* Logo flutuando em 3D + sombra que respira (igual ao Controle Total). */
     @keyframes splash-float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      0%, 100% { transform: translateY(0) rotateY(-4deg); }
+      50% { transform: translateY(-12px) rotateY(4deg); }
+    }
+    #splash-sombra {
+      width: 96px; height: 12px; border-radius: 50%; margin-bottom: 18px;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.55), rgba(0,0,0,0));
+      animation: splash-sombra 3.2s ease-in-out infinite;
+    }
+    @keyframes splash-sombra {
+      0%, 100% { transform: scaleX(1); opacity: .55; }
+      50% { transform: scaleX(.8); opacity: .3; }
+    }
+    @media (prefers-reduced-motion: reduce) { #splash-icon-wrap, #splash-sombra { animation: none; } }
+    #splash-raio {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 4px 12px; margin: 14px 0 4px; font-family: system-ui, -apple-system, sans-serif;
+    }
+    #splash-raio img {
+      width: min(104px, 26vw); height: min(104px, 26vw); object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(212,175,55,0.35));
+    }
+    #splash-raio span {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+      background: linear-gradient(90deg, #08214F, #0C2D6B, #1E5BD6);
+      border: 1px solid rgba(232,197,71,0.7); color: #F8FAFC; font-size: 0.95rem; font-weight: 600;
+    }
+    #splash-raio b { color: #E8C547; font-weight: 800; }
+    #app-splash .splash-verso {
+      color: rgba(232, 197, 71, 0.9); font-size: 0.78rem; font-style: italic;
+      margin: 10px 0 0; max-width: 320px; text-align: center; line-height: 1.4;
     }
     #splash-app-icon {
       width: 100%;
@@ -324,8 +354,8 @@
       background-clip: text;
     }
     #app-splash .splash-credit {
-      color: rgba(255, 255, 255, 0.82);
-      font-size: 0.65rem;
+      color: #D4AF37;
+      font-size: 0.78rem;
       font-weight: 800;
       margin: 8px 0 0;
       letter-spacing: 0.24em;
@@ -417,9 +447,16 @@
           fetchpriority="high"
         />
       </div>
+      <div id="splash-sombra"></div>
       <p class="splash-tagline">SABEDORIA FINANCEIRA</p>
       <h1 class="splash-title">WISDOM APP</h1>
       <p class="splash-credit">Johnathan Tarley</p>
+      <!-- Raio ⚡ Assessor Digital solto, com a faixa ao lado (padrão dos 4 projetos, 29/11/2026) -->
+      <div id="splash-raio">
+        <img src="icons/assessor_digital_128.png?v=raio1" alt="Raio, seu Assessor Digital" width="104" height="104" decoding="async" onerror="this.style.display='none'">
+        <span>com <b>Raio ⚡ Assessor Digital</b></span>
+      </div>
+      <p class="splash-verso">«Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.» — Pv 16:3</p>
     </div>
     <p class="splash-status" id="splash-status">Abrindo…</p>
     <div id="splash-progress-track"><div id="splash-progress"></div></div>
@@ -556,7 +593,7 @@
       if (isIOS || inApp) return;
       if ("serviceWorker" in navigator && "PushManager" in window) {
         // Marcador de versao (scripts/sync_app_version.ps1): muda a cada release e atualiza o SW/PWA instalado.
-        var swVersion = "v=38";
+        var swVersion = "v=40";
         navigator.serviceWorker.register("/firebase-messaging-sw.js?" + swVersion)
           .then(function (swReg) { console.log("FCM Service Worker registrado.", swReg.scope); })
           .catch(function (err) { console.warn("Registro FCM Service Worker falhou:", err); });
@@ -739,6 +776,6 @@
       });
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=38" async></script>
+  <script src="flutter_bootstrap.js?v=40" async></script>
 </body>
 </html>

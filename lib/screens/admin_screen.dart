@@ -55,6 +55,10 @@ import 'admin/admin_usuarios_painel_tab.dart';
 import 'admin/emails_com_problema_page.dart';
 import 'admin/admin_notificacoes_tab.dart';
 import 'admin/admin_promover_admin_tab.dart';
+import 'admin/admin_usuarios_cadastros_panel.dart';
+import '../services/admin_usuarios_painel_service.dart';
+import '../widgets/admin/admin_suporte_acesso.dart';
+import '../widgets/admin/admin_notificacoes_diag_sheet.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import '../widgets/admin/admin_landing_editor.dart';
@@ -177,6 +181,14 @@ class _AdminScreenState extends State<AdminScreen> {
   /// BLINDAGEM: FocusNode persistente para SelectableRegion; não usar FocusNode() no build (ver blindagem-ux-menus-touch.mdc).
   final FocusNode _contentFocusNode = FocusNode();
   Future<_AdminStats>? _statsFuture;
+
+  /// Números do servidor (`ctAdminUsuariosPainel`) — cabeçalho moderno do
+  /// CT e chips de cada cartão (cadastro, plataforma, quanto pagou).
+  Future<AdminUsuariosPainel>? _painelFuture;
+  AdminUsuariosPainel? _painel;
+
+  /// Filtro por onde usam o app: todos | android | ios | web | outra | sem_ping.
+  String _userFilterPlataforma = 'todos';
   // Filtros da lista de usuários
   String _userFilterStatus = 'todos';
   String _userFilterPlan = 'todos';
@@ -334,6 +346,30 @@ class _AdminScreenState extends State<AdminScreen> {
     _usersListStreamBound = true;
     _usersPager.addListener(_onUsersPagerChanged);
     unawaited(_usersPager.reload());
+    if (_painelFuture == null) _carregarPainelUsuarios();
+  }
+
+  void _carregarPainelUsuarios({bool forcar = false}) {
+    final f = AdminUsuariosPainelService.carregar(forcar: forcar);
+    setState(() => _painelFuture = f);
+    unawaited(f.then<void>((p) {
+      if (mounted) setState(() => _painel = p);
+    }, onError: (Object e) {
+      debugPrint('ctAdminUsuariosPainel: $e');
+    }));
+  }
+
+  /// Plataforma do último ping do app (mesma régua do servidor).
+  String _userPlatformOf(Map<String, dynamic> d) {
+    final tel = d['clientTelemetry'];
+    final p = tel is Map ? (tel['platform'] ?? '').toString().toLowerCase() : '';
+    if (p.isEmpty) return 'sem_ping';
+    if (p.contains('android')) return 'android';
+    if (p.contains('ios') || p.contains('iphone') || p.contains('ipad')) {
+      return 'ios';
+    }
+    if (p.contains('web')) return 'web';
+    return 'outra';
   }
 
   void _onUsersPagerChanged() {
@@ -563,8 +599,31 @@ class _AdminScreenState extends State<AdminScreen> {
       _userFilterCadastroInicio = null;
       _userFilterCadastroFim = null;
       _userFilterComConvenio = false;
+      _userFilterPlataforma = 'todos';
       _activeFilterPresetId = presetId;
+      if (presetId.startsWith('plataforma_')) {
+        _userFilterPlataforma = presetId.substring('plataforma_'.length);
+        return;
+      }
       switch (presetId) {
+        case 'novos_7':
+        case 'novos_30':
+          final dias = presetId == 'novos_7' ? 7 : 30;
+          final hoje = DateTime.now();
+          _userFilterCadastroInicio = DateTime(hoje.year, hoje.month, hoje.day)
+              .subtract(Duration(days: dias - 1));
+          _userFilterCadastroFim = DateTime(hoje.year, hoje.month, hoje.day);
+          _userSortOrder = 'cadastro';
+          break;
+        case 'ativos':
+          _userFilterStatus = 'ativos';
+          break;
+        case 'free':
+          _userFilterPlan = 'free';
+          break;
+        case 'vencendo_30':
+          _userFilterVencimento = 'vence_30';
+          break;
         case 'vencidos':
           _userFilterStatus = 'vencidos';
           break;
@@ -2090,6 +2149,7 @@ class _AdminScreenState extends State<AdminScreen> {
       _userSortOrder = 'nome';
       _activeFilterPresetId = null;
       _userFilterComConvenio = false;
+      _userFilterPlataforma = 'todos';
     });
   }
 
@@ -2268,7 +2328,10 @@ class _AdminScreenState extends State<AdminScreen> {
       });
     }
     return RefreshIndicator(
-      onRefresh: () => _usersPager.reload(),
+      onRefresh: () async {
+        _carregarPainelUsuarios(forcar: true);
+        await _usersPager.reload();
+      },
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -2282,12 +2345,42 @@ class _AdminScreenState extends State<AdminScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ModuleHeaderPremium(
-                    title: 'Usuários',
-                    icon: Icons.people_rounded,
-                    subtitle:
-                        'Controle recebimentos (PIX/cartão), planos e vencimento da licença. Altere plano, prorrogue prazo, defina Free ou remova usuário. Use os filtros para buscar por ativos, plano ou vencimento.',
+                  // Base real, novos cadastros e receita × taxas (servidor) —
+                  // cabeçalho moderno igual ao Controle Total.
+                  AdminUsuariosCadastrosPanel(
+                    future: _painelFuture,
+                    onRecarregar: () =>
+                        _carregarPainelUsuarios(forcar: true),
+                    onFiltro: _applyFilterPreset,
+                    onAbrirUsuario: (r) => openAdminUser360Preview(
+                      context,
+                      uid: r.uid,
+                      displayName: r.nome,
+                      email: r.email,
+                      canEdit: canEdit,
+                    ),
                   ),
+                  if (_userFilterPlataforma != 'todos')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: InputChip(
+                          avatar: const Icon(Icons.devices_rounded, size: 16),
+                          label: Text('Onde usam: ${switch (_userFilterPlataforma) {
+                            'android' => 'Android',
+                            'ios' => 'iPhone',
+                            'web' => 'Web',
+                            'outra' => 'Outra',
+                            _ => 'Sem ping',
+                          }}'),
+                          onDeleted: () => setState(() {
+                            _userFilterPlataforma = 'todos';
+                            _activeFilterPresetId = null;
+                          }),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   AdminUserFilterPresetsBar(
                     activePresetId: _activeFilterPresetId,
@@ -2821,6 +2914,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           brandBlue,
                           brandTeal,
                           canEdit: canEdit,
+                          posicao: index,
                         ),
                       ),
                     );
@@ -3205,6 +3299,10 @@ class _AdminScreenState extends State<AdminScreen> {
           (d['partnershipId'] ?? '').toString().trim().isEmpty) {
         return false;
       }
+      if (_userFilterPlataforma != 'todos' &&
+          _userPlatformOf(d) != _userFilterPlataforma) {
+        return false;
+      }
 
       if (_userFilterVencimento != 'todos') {
         if (_userFilterVencimento == 'ativa' && !hasActiveLicense) return false;
@@ -3397,7 +3495,96 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   /// Avatar moderno: gradiente na cor do status + iniciais (substitui o ícone cinza).
-  Widget _buildAdminUserAvatar(String name, String email, Color statusColor) {
+  /// Chips do servidor no cartão: cadastro (novo?), onde usa e quanto pagou.
+  Widget _userCardServerChips(String uid) {
+    final l = _painel?.porUid[uid];
+    if (l == null) return const SizedBox.shrink();
+    final moeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+    final dias =
+        l.criado == null ? null : DateTime.now().difference(l.criado!).inDays;
+    final novo = dias != null && dias < 7;
+    final (icone, plat) = switch (l.plataforma) {
+      'android' => (Icons.android_rounded, 'Android'),
+      'ios' => (Icons.phone_iphone_rounded, 'iPhone'),
+      'web' => (Icons.language_rounded, 'Web'),
+      'outra' => (Icons.devices_other_rounded, 'Outra'),
+      _ => (Icons.signal_wifi_off_rounded, 'Sem ping'),
+    };
+    Widget chip(IconData i, String t, Color cor) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: context.appAccentSurface(cor),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: cor.withValues(alpha: 0.4)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(i, size: 13, color: cor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(t,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: context.appTextPrimary)),
+            ),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      child: Wrap(spacing: 6, runSpacing: 4, children: [
+        if (l.criado != null)
+          chip(
+              novo ? Icons.fiber_new_rounded : Icons.how_to_reg_rounded,
+              '${novo ? 'Novo · ' : ''}cadastro ${DateFormat('dd/MM/yy').format(l.criado!)}',
+              novo ? context.appNeon : const Color(0xFF64748B)),
+        chip(icone, plat, const Color(0xFF0EA5E9)),
+        if (l.pagamentos > 0)
+          chip(Icons.payments_rounded,
+              'Pagou ${moeda.format(l.pagoBruto)} (${l.pagamentos}x)',
+              const Color(0xFF16A34A))
+        else if (l.comercial == 'cortesia')
+          chip(Icons.card_giftcard_rounded, 'Cortesia', const Color(0xFFDB2777)),
+      ]),
+    );
+  }
+
+  Widget _buildAdminUserAvatar(String name, String email, Color statusColor,
+      {int? posicao}) {
+    final avatar = _buildAdminUserAvatarCirculo(name, email, statusColor);
+    if (posicao == null) return avatar;
+    // Número da posição na lista (igual ao Controle Total).
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(left: 0, top: 2, child: avatar),
+        Positioned(
+          right: -2,
+          top: -2,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: AppColors.deepBlueDark,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.amber, width: 1.2),
+            ),
+            child: Text('$posicao',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: AppColors.amber,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900)),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _buildAdminUserAvatarCirculo(
+      String name, String email, Color statusColor) {
     return Container(
       width: 46,
       height: 46,
@@ -3470,6 +3657,7 @@ class _AdminScreenState extends State<AdminScreen> {
     Color brandBlue,
     Color brandTeal, {
     bool canEdit = true,
+    int? posicao,
   }) {
     final d = doc.data();
     final uid = doc.id;
@@ -3654,6 +3842,38 @@ class _AdminScreenState extends State<AdminScreen> {
           canEdit: canEdit,
         );
 
+    // Suporte: entra na conta SEM senha (só raihom/isabelle — o servidor
+    // `ctSuporteEntrar` confere o e-mail verificado e registra a entrada).
+    final podeSuporte = _isMaster && !isRemoved && !isSelf && email.isNotEmpty;
+    Widget suporteButton() => Tooltip(
+          message: 'Entrar como suporte (sem mexer na senha do usuário)',
+          child: IconButton.filled(
+            onPressed: () => entrarComoSuporte(context,
+                uid: uid, nome: name, email: email, master: _isMaster),
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF7C3AED),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(44, 44),
+            ),
+            icon: const Icon(Icons.headset_mic_rounded, size: 22),
+          ),
+        );
+    Widget notifButton() => Tooltip(
+          message: 'Diagnóstico de notificações',
+          child: IconButton.filled(
+            onPressed: () => abrirDiagnosticoNotificacoes(context,
+                uid: uid,
+                nome: name.isNotEmpty ? name : email,
+                podeTestar: _isMaster),
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF0EA5E9),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(44, 44),
+            ),
+            icon: const Icon(Icons.notifications_active_rounded, size: 22),
+          ),
+        );
+
     Widget build360Button({bool iconOnly = false}) {
       if (iconOnly) {
         return Tooltip(
@@ -3740,7 +3960,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             }
                           }),
                         ),
-                      _buildAdminUserAvatar(name, email, statusColor),
+                      _buildAdminUserAvatar(name, email, statusColor, posicao: posicao),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -3860,12 +4080,15 @@ class _AdminScreenState extends State<AdminScreen> {
                   ),
                   // Resultado do mês desse usuário (receita × despesas).
                   AdminUserResultadoStrip(uid: uid),
+_userCardServerChips(uid),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
                     children: [
                       build360Button(),
+                      if (!isRemoved) notifButton(),
+                      if (podeSuporte) suporteButton(),
                       if (!isRemoved && plan != 'free')
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
@@ -4048,7 +4271,7 @@ class _AdminScreenState extends State<AdminScreen> {
               )
             : Row(
                 children: [
-                  _buildAdminUserAvatar(name, email, statusColor),
+                  _buildAdminUserAvatar(name, email, statusColor, posicao: posicao),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -4159,6 +4382,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         ),
                         // Resultado do mês desse usuário (receita × despesas).
                         AdminUserResultadoStrip(uid: uid),
+_userCardServerChips(uid),
                       ],
                     ),
                   ),
@@ -4166,6 +4390,16 @@ class _AdminScreenState extends State<AdminScreen> {
                     padding: const EdgeInsets.only(right: 4),
                     child: build360Button(iconOnly: true),
                   ),
+                  if (!isRemoved)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: notifButton(),
+                    ),
+                  if (podeSuporte)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: suporteButton(),
+                    ),
                   if (!isRemoved && plan != 'free')
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -6712,12 +6946,12 @@ class _MetricCard extends StatelessWidget {
 }
 
 /// Credenciais de produção Mercado Pago (Controle Total) — gravadas no banco e editáveis pelo admin.
-const String _mpDefaultPublicKey =
-    'APP_USR-c2f7c815-7bc1-4c48-940f-7ce963e4b481';
-const String _mpDefaultAccessToken =
-    'APP_USR-209346412583133-021110-d9359130d5fc0919bc8c4c860ff643b6-270646278';
-const String _mpDefaultClientId = '209346412583133';
-const String _mpDefaultClientSecret = 'LbxuyOhjHwUXJGLNhE9S0dk2eNNYNgHr';
+// 29/11/2026 (auditoria): credenciais do Mercado Pago NÃO ficam no código do app
+// (iam para o bundle e para o git). Sem valor salvo no painel = campos vazios.
+const String _mpDefaultPublicKey = '';
+const String _mpDefaultAccessToken = '';
+const String _mpDefaultClientId = '';
+const String _mpDefaultClientSecret = '';
 
 class _MercadoPagoTabContent extends StatefulWidget {
   final Color brandBlue;
@@ -6797,16 +7031,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                 .toString()
                 .trim();
       }
-      if (!hasStored && mounted) {
-        await _writeToFirestore(
-          _mpDefaultPublicKey,
-          _mpDefaultAccessToken,
-          _mpDefaultClientId,
-          _mpDefaultClientSecret,
-          '',
-          '',
-        );
-      }
+      // Sem configuração salva: NÃO grava nada sozinho (antes gravava as
+      // credenciais embutidas no código — removidas em 29/11/2026).
     } catch (_) {
       if (mounted) {
         _publicKeyCtrl.text = _mpDefaultPublicKey;

@@ -387,6 +387,8 @@ class PushNotificationService {
       final tab = NotificationNavigator.tabFromChannelKind(kind);
       // Android/iOS: o toque na notificação deve abrir o app nativo,
       // nunca o navegador. Na web mantemos o comportamento de abrir link.
+      // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
+      if (NotificationNavigator.openPlanosSeCobranca(d)) return;
       final link = linkFromRemoteMessage(message);
       if (link != null && !_isNativeMobile()) {
         openNotificationLinkIfPresent(message);
@@ -460,6 +462,8 @@ class PushNotificationService {
         unawaited(NotificationCenterStore.instance.recordPush(initial));
         NotificationSonecaService.encerrarAoAbrir(initial.data);
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
+          if (NotificationNavigator.openPlanosSeCobranca(initial.data)) return;
           final link = linkFromRemoteMessage(initial);
           // Android/iOS: ao tocar na notificação com app encerrado,
           // abrimos o app na Central de Notificações, não no navegador.

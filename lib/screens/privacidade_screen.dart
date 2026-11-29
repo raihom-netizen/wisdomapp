@@ -1,129 +1,52 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_brand.dart';
-import '../theme/app_colors.dart';
-import '../theme/theme_context.dart';
+import '../widgets/documento_legal_page.dart';
 
-/// Política de Privacidade do WISDOMAPP (Wisdom App).
+/// Política de Privacidade do WISDOMAPP (modelo moderno do Controle Total:
+/// `DocumentoLegalPage` — 29/11/2026).
 class PrivacidadeScreen extends StatelessWidget {
   const PrivacidadeScreen({super.key});
 
-  static List<_Section> _sectionsForApp() {
-    const compartilhamento =
-        'Não vendemos seus dados. Podemos compartilhar informações apenas quando exigido por lei ou para processar pagamentos via Mercado Pago.';
-    return [
-      const _Section('1. Informações que coletamos', [
-        'Coletamos os dados necessários para o funcionamento do app: nome, e-mail, CPF (opcional), dados financeiros (receitas, despesas, metas), compromissos de agenda, progresso em cursos e configurações que você informa. O login pode ser feito por e-mail e senha, conta Google ou, no iOS, Entrar com a Apple.',
-      ]),
-      _Section('2. Uso dos dados', [
-        'O ${AppBrand.name} (${AppBrand.legalName}) oferece ${AppBrand.tagline} Utilizamos seus dados exclusivamente para: prestar os serviços do ${AppBrand.legalName}; personalizar sua experiência; enviar comunicações sobre a conta e planos; melhorar o app e a segurança.',
-      ]),
-      const _Section('3. Armazenamento e segurança', [
-        'Os dados são armazenados em infraestrutura segura (Firebase/Google Cloud). Aplicamos medidas técnicas para proteger suas informações contra acesso não autorizado.',
-      ]),
-      const _Section('4. Compartilhamento', [compartilhamento]),
-      const _Section('5. Seus direitos', [
-        'Você pode solicitar acesso, correção ou exclusão dos seus dados. Para isso, entre em contato pelo e-mail ou WhatsApp indicados na página de Suporte.',
-      ]),
-      const _Section('6. Atualizações', [
-        'Esta política pode ser atualizada. Alterações significativas serão comunicadas no app ou por e-mail. O uso continuado após alterações indica aceitação.',
-      ]),
-      _Section('7. Biometria e reconhecimento facial (Face ID)', [
-        'O app não coleta, não armazena e não envia ao servidor imagens do rosto, mapas faciais ou templates biométricos.',
-        'O uso de Face ID ou impressão digital é opcional e serve apenas para desbloquear uma sessão já autenticada neste aparelho, por meio da API LocalAuthentication do sistema operacional (Apple). O processamento biométrico ocorre no dispositivo (Secure Enclave); nós não recebemos esses dados.',
-        'Não compartilhamos dados faciais com terceiros porque não temos acesso a eles. Podemos guardar apenas uma preferência sua (por exemplo, se o desbloqueio por biometria está ativado), sem dados biométricos.',
-        'Não há retenção de dados faciais por parte do ${AppBrand.legalName}, pois esses dados não são transmitidos aos nossos sistemas.',
-      ]),
-      _Section('8. Contato', [
-        'Dúvidas sobre privacidade: ${AppBrand.supportEmail} ou WhatsApp 62 9 9671-3032.',
-      ]),
-    ];
-  }
+  static const List<SecaoLegal> secoes = [
+    SecaoLegal('1. Informações que coletamos', [
+      'Coletamos os dados necessários para o funcionamento do app: nome, e-mail, CPF (opcional), dados financeiros (receitas, despesas, metas, investimentos), compromissos de agenda, progresso em cursos e configurações que você informa. O login pode ser feito por e-mail e senha, conta Google ou, no iOS, Entrar com a Apple.',
+    ], Icons.inventory_2_rounded, Color(0xFF2563EB)),
+    SecaoLegal('2. Uso dos dados', [
+      'Utilizamos seus dados exclusivamente para: prestar os serviços do Wisdom App; personalizar sua experiência; enviar comunicações sobre a conta e planos; melhorar o app e a segurança.',
+    ], Icons.insights_rounded, Color(0xFF7C3AED)),
+    SecaoLegal('3. Raio ⚡ Assessor Digital (IA)', [
+      'Quando você pergunta algo ao Raio, enviamos à inteligência artificial apenas a pergunta, as últimas mensagens da conversa e um RESUMO das suas finanças (totais e categorias) — nunca senha, CPF, dados bancários ou documentos. Para a previsão do tempo guardamos só a cidade que você informou.',
+    ], Icons.bolt_rounded, Color(0xFFD97706)),
+    SecaoLegal('4. Armazenamento e segurança', [
+      'Os dados são armazenados em infraestrutura segura (Firebase/Google Cloud). Aplicamos medidas técnicas para proteger suas informações contra acesso não autorizado.',
+    ], Icons.lock_rounded, Color(0xFF0891B2)),
+    SecaoLegal('5. Compartilhamento', [
+      'Não vendemos seus dados. Podemos compartilhar informações apenas quando exigido por lei ou para processar pagamentos via Mercado Pago.',
+    ], Icons.share_rounded, Color(0xFF16A34A)),
+    SecaoLegal('6. Seus direitos', [
+      'Você pode solicitar acesso, correção ou exclusão dos seus dados. Para isso, entre em contato pelo e-mail ou WhatsApp indicados na página de Suporte.',
+    ], Icons.verified_user_rounded, Color(0xFFCA8A04)),
+    SecaoLegal('7. Biometria e reconhecimento facial (Face ID)', [
+      'O app não coleta, não armazena e não envia ao servidor imagens do rosto, mapas faciais ou templates biométricos.',
+      'O uso de Face ID ou impressão digital é opcional e serve apenas para desbloquear uma sessão já autenticada neste aparelho, por meio da API do sistema operacional. O processamento biométrico ocorre no dispositivo; nós não recebemos esses dados.',
+    ], Icons.fingerprint_rounded, Color(0xFFEA580C)),
+    SecaoLegal('8. Atualizações', [
+      'Esta política pode ser atualizada. Alterações significativas serão comunicadas no app ou por e-mail. O uso continuado após alterações indica aceitação.',
+    ], Icons.update_rounded, Color(0xFFDB2777)),
+    SecaoLegal('9. Contato', [
+      'Dúvidas sobre privacidade: raihom@gmail.com ou WhatsApp 62 9 9671-3032.',
+    ], Icons.support_agent_rounded, Color(0xFF4F46E5)),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Política de Privacidade'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Política de Privacidade',
-                style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: context.appTextPrimary),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${AppBrand.name} — Última atualização: março de 2026',
-                style: TextStyle(
-                    fontSize: 13,
-                    color: context.isDarkMode
-                        ? context.appTextMuted
-                        : Colors.grey.shade600),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'O ${AppBrand.name} ("nós", "nosso") respeita sua privacidade. Esta política descreve como tratamos seus dados pessoais.',
-                style: TextStyle(
-                    fontSize: 14,
-                    color: context.isDarkMode
-                        ? context.appTextSecondary
-                        : Colors.grey.shade700,
-                    height: 1.6),
-              ),
-              const SizedBox(height: 28),
-              ..._sectionsForApp().map((s) => _buildSection(context, s)),
-            ],
-          ),
-        ),
-      ),
+    return const DocumentoLegalPage(
+      titulo: 'Política de Privacidade',
+      atualizacao: 'Última atualização: novembro de 2026',
+      introducao: 'Sua privacidade é importante. Veja como o WISDOMAPP trata os seus dados.',
+      secoes: secoes,
+      icone: Icons.shield_rounded,
+      cores: [Color(0xFF0B1F4B), Color(0xFF122B6B), Color(0xFF0E7490)],
     );
   }
-
-  Widget _buildSection(BuildContext context, _Section s) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            s.title,
-            style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary),
-          ),
-          const SizedBox(height: 8),
-          ...s.paragraphs.map((p) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(p,
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: context.isDarkMode
-                            ? context.appTextSecondary
-                            : Colors.grey.shade800,
-                        height: 1.6)),
-              )),
-        ],
-      ),
-    );
-  }
-}
-
-class _Section {
-  final String title;
-  final List<String> paragraphs;
-
-  const _Section(this.title, this.paragraphs);
 }

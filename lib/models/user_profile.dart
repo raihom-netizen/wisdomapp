@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 
 import '../constants/admin_content_editor_config.dart';
 import '../constants/admin_gestor_config.dart';
+import '../constants/admin_master_config.dart';
 import '../constants/admin_partner_config.dart';
 
 class UserProfile {
@@ -350,8 +351,11 @@ class UserProfile {
   }
 
   /// True quando a licença venceu e já passou dos 3 dias de carência — bloqueio total (tela "Sistema vencido").
+  /// Nunca bloqueiam: admin/master (papel ou e-mail de dono) e conta grátis
+  /// (plano `free` não tem o que renovar — fica no modo visualização).
   bool get isPastGracePeriod {
     if (licenseExpiresAt == null || isAdmin) return false;
+    if (AdminMasterConfig.isMasterEmail(email) || isFree) return false;
     final graceEnd = _graceEndDate!;
     final today =
         DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);

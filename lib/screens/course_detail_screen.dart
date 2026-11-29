@@ -13,6 +13,7 @@ import '../widgets/course_video/course_comments_section.dart';
 import '../widgets/course_video/course_video_controller.dart';
 import '../widgets/course_video/course_video_player_shell.dart';
 import '../widgets/course/course_yt_palette.dart';
+import '../widgets/course/curso_capa_automatica.dart';
 
 // Fundo/superfícies seguem o tema (claro = branco estilo YouTube; escuro = #0F0F0F)
 // via [CourseYt]. Só o player e a tela cheia continuam pretos.
@@ -821,11 +822,7 @@ class _LessonTile extends StatelessWidget {
                           lesson.thumbData,
                           fit: BoxFit.cover,
                           showPlayButton: false,
-                          fallback: ColoredBox(
-                            color: CourseYt.surfaceAlt(context),
-                            child: Icon(Icons.play_circle_outline_rounded,
-                                color: CourseYt.textMuted(context), size: 28),
-                          ),
+                          fallback: const CursoCapaAutomatica(),
                         ),
                         if (selected || done)
                           ColoredBox(

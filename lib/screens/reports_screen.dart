@@ -5,7 +5,6 @@ import 'package:flutter/material.dart' hide showDatePicker;
 import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:share_plus/share_plus.dart';
 import '../models/user_profile.dart';
 import '../services/user_categories_service.dart';
 import '../services/functions_service.dart';
@@ -18,6 +17,7 @@ import '../constants/currency_formats.dart';
 import '../widgets/brl_amount_text_field.dart';
 import '../models/scale_rates.dart';
 import '../services/relatorio_service.dart';
+import '../widgets/relatorio_previa_compartilhar.dart';
 import 'report_preview_screen.dart';
 import 'anexo_viewer_screen.dart';
 import '../utils/anexo_viewer_helper.dart';
@@ -1792,7 +1792,17 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       subject = 'RELATORIO BANCO DE HORAS WISDOMAPP';
     }
 
-    await Share.share(text.trim(), subject: subject);
+    if (!mounted) return;
+    // Prévia em tela cheia (padrão Controle Total): «Retornar» no topo,
+    // Copiar · WhatsApp · Compartilhar · PDF embaixo.
+    await relatorioAbrirPreviaTexto(
+      context,
+      titulo: 'Relatório',
+      texto: text.trim(),
+      assunto: subject,
+      cor: AppColors.deepBlue,
+      onPdf: _exportarOuImprimir,
+    );
   }
 
   Widget _chipResumoOcorrencias(String label, int total, Color color) {

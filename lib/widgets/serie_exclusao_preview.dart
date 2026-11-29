@@ -39,7 +39,8 @@ class SerieExclusaoTextos {
     singular: 'compromisso',
     plural: 'compromissos',
     rodape: 'Sai da Agenda, do Google Agenda, do calendário de Escalas e dos avisos. '
-        'Esta ação não tem reversão.',
+        'Compromissos comuns vão para a Lixeira da Agenda (30 dias); '
+        'série anual é recriada pela própria série.',
   );
 
   static const plantao = SerieExclusaoTextos(
@@ -67,24 +68,26 @@ Future<SerieExclusaoEscolha?> showSerieExclusaoPreview(
   IconData icon = Icons.event_note_rounded,
   SerieExclusaoTextos textos = SerieExclusaoTextos.compromisso,
 }) {
-  return showModalBottomSheet<SerieExclusaoEscolha>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    useRootNavigator: true,
-    barrierColor: Colors.black54,
-    backgroundColor: context.appScaffold,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (_) => SerieExclusaoPreview(
-      titulo: titulo,
-      hora: hora,
-      dia: dia,
-      carregar: carregar,
-      cor: cor,
-      icon: icon,
-      textos: textos,
+  // Tela cheia (padrão Controle Total): «Retornar» no topo, opções coloridas.
+  return Navigator.of(context, rootNavigator: true).push<SerieExclusaoEscolha>(
+    MaterialPageRoute<SerieExclusaoEscolha>(
+      fullscreenDialog: true,
+      builder: (ctx) => Scaffold(
+        backgroundColor: ctx.appScaffold,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: SerieExclusaoPreview(
+              titulo: titulo,
+              hora: hora,
+              dia: dia,
+              carregar: carregar,
+              cor: cor,
+              icon: icon,
+              textos: textos,
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

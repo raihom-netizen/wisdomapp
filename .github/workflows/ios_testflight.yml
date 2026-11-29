@@ -36,6 +36,11 @@ on:
         description: 'Subir o IPA para o site (Firebase Storage)'
         type: boolean
         default: true
+      xcode:
+        description: 'Xcode/SDK do iOS: 27 (imagem xcode-27; padrão em todos os projetos desde 22/11/2026 — a Apple exige o SDK 27 a partir de abril/2027, aviso 90725) ou 26 (imagem macos-26, só se o 27 falhar).'
+        type: choice
+        options: ['27', '26']
+        default: '27'
 
 concurrency:
   group: ios-release
@@ -43,7 +48,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Xcode 27 vem numa imagem própria (label `xcode-27`); a macos-26 só traz o 26.x.
+    runs-on: ${{ inputs.xcode == '26' && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -93,9 +99,13 @@ jobs:
       # A Apple so aceita upload de app construido com o SDK do iOS 26 (Xcode 26+).
       # A imagem traz varios Xcode 26.x, mas nem todos tem a plataforma iOS instalada
       # (o build morre em "iOS 26.0 is not installed"). Pega o mais novo que TENHA o SDK.
-      - name: Selecionar Xcode 26+ com SDK iOS instalado
+      - name: Selecionar Xcode com SDK iOS instalado (26+ ou 27+)
+        env:
+          # Mínimo pedido no disparo (27 por padrão). Escolhe pelo SDK, não pelo número do Xcode.
+          SDK_MIN: ${{ inputs.xcode || '27' }}
         run: |
           set -e
+          echo "SDK iOS mínimo: $SDK_MIN"
           LISTA=$(for app in /Applications/Xcode*.app; do
             [ -d "$app" ] || continue
             v=$(/usr/bin/defaults read "$app/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo "")
@@ -107,13 +117,13 @@ jobs:
           while IFS='|' read -r v app; do
             [ -n "$app" ] || continue
             case "${v%%.*}" in ''|*[!0-9]*) continue ;; esac
-            [ "${v%%.*}" -ge 26 ] || continue
+            [ "${v%%.*}" -ge "$SDK_MIN" ] || continue
             sdk=$(DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo "")
             echo "Xcode $v -> SDK iphoneos: ${sdk:-<plataforma iOS nao instalada>}"
-            if [ -n "$sdk" ] && [ "${sdk%%.*}" -ge 26 ]; then ESCOLHIDO="$app"; SDK_VER="$sdk"; break; fi
+            if [ -n "$sdk" ] && [ "${sdk%%.*}" -ge "$SDK_MIN" ]; then ESCOLHIDO="$app"; SDK_VER="$sdk"; break; fi
           done <<< "$LISTA"
           if [ -z "$ESCOLHIDO" ]; then
-            echo "::error::nenhum Xcode 26+ com SDK iOS 26 instalado neste runner."
+            echo "::error::nenhum Xcode ${SDK_MIN}+ com SDK iOS ${SDK_MIN} instalado neste runner."
             exit 1
           fi
           sudo xcode-select -s "$ESCOLHIDO/Contents/Developer"
@@ -129,6 +139,22 @@ jobs:
 
       - name: Get Flutter packages
         run: flutter pub get
+
+      # O pacote textify (OCR) declara assets/test/ com Arial, Helvetica e Times
+      # (fontes da Apple — aviso 91198, rejeição a partir de 01/10/2027) e imagens
+      # de teste. O app só usa assets/matrices.json; tira a pasta de teste do bundle.
+      - name: Tirar assets de teste do textify (fontes da Apple)
+        run: |
+          set -e
+          TXT=$(python3 -c "import json;p=[x for x in json.load(open('.dart_tool/package_config.json'))['packages'] if x['name']=='textify'];print(p[0]['rootUri'].replace('file://','') if p else '')")
+          if [ -n "$TXT" ] && [ -f "$TXT/pubspec.yaml" ]; then
+            sed -i.bak '/assets\/test/d' "$TXT/pubspec.yaml" && rm -f "$TXT/pubspec.yaml.bak"
+            echo "textify em $TXT — assets declarados agora:"
+            grep -n "assets/" "$TXT/pubspec.yaml" || true
+            if grep -q "assets/test" "$TXT/pubspec.yaml"; then echo "::error::assets/test ainda no pubspec do textify"; exit 1; fi
+          else
+            echo "textify nao encontrado — nada a fazer"
+          fi
 
       - name: Keychain para code signing
         run: keychain initialize

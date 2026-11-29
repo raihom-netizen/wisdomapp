@@ -10,7 +10,7 @@ import '../utils/premium_upgrade.dart';
 import '../utils/date_picker_a11y.dart';
 import 'goal_finance_account_field.dart';
 import 'brl_amount_text_field.dart';
-import 'sheet_voltar_controls.dart';
+import 'goal_ui_moderno.dart';
 
 /// Abre o diálogo «Registrar depósito» (meta clássica ou complemento).
 Future<bool> showRegistrarDepositoDialog({
@@ -28,10 +28,10 @@ Future<bool> showRegistrarDepositoDialog({
     mostrarAvisoSeLicencaInativa(context, profile);
     return false;
   }
-  final saved = await showDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    builder: (ctx) => _RegistrarDepositoDialogContent(
+  // Prévia em TELA CHEIA com «Retornar» no topo (padrão do módulo).
+  final saved = await abrirGoalTelaCheia<bool>(
+    context,
+    (ctx) => _RegistrarDepositoDialogContent(
       goalRef: goalRef,
       goalId: goalId,
       goalTitle: goalTitle,
@@ -188,107 +188,157 @@ class _RegistrarDepositoDialogContentState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF6366F1), Color(0xFF0D9488)]),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.savings_rounded, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text('Registrar depósito', style: TextStyle(fontWeight: FontWeight.w900)),
-          ),
-        ],
+    const verde = Color(0xFF059669);
+    const verdeFundo = Color(0xFF065F46);
+    final dark = context.isDarkMode;
+    final semanas = widget.weekNumbers;
+    return GoalTelaCheia(
+      titulo: 'Registrar depósito',
+      subtitulo: widget.goalTitle,
+      icone: Icons.savings_rounded,
+      cor: verde,
+      rodape: GoalRodapeAcoes(
+        rotuloPrincipal: 'Gravar depósito',
+        iconePrincipal: Icons.check_circle_rounded,
+        cores: const [verde, verdeFundo],
+        salvando: _saving,
+        onCancelar: () => Navigator.of(context).pop(false),
+        onPrincipal: _salvar,
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            sheetWideVoltarButton(
-              context,
-              onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-            ),
-            if (widget.weekNumbers != null && widget.weekNumbers!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  widget.weekNumbers!.length == 1
-                      ? 'Semana ${widget.weekNumbers!.first}'
-                      : '${widget.weekNumbers!.length} semanas: ${widget.weekNumbers!.join(', ')}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
-                    fontSize: 13,
+      children: [
+        if (semanas != null && semanas.isNotEmpty) ...[
+          goalSecaoCard(
+            context,
+            cor: const Color(0xFF6366F1),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.calendar_view_week_rounded,
+                    color: Color(0xFF6366F1), size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    semanas.length == 1
+                        ? 'Semana ${semanas.first}'
+                        : '${semanas.length} semanas: ${semanas.join(', ')}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: context.appTextPrimary,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
-              ),
-            BrlAmountTextField(
-              controller: _amountCtrl,
-              focusNode: _focusNode,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _salvar(),
-              decoration: const InputDecoration(
-                labelText: 'Valor (R\$)',
-                prefixText: 'R\$ ',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
+              ],
             ),
-            const SizedBox(height: 12),
-            GoalFinanceAccountField(
-              uid: widget.uid,
-              selectedAccountId: _financeAccountId,
-              onChanged: (v) {
-                setState(() => _financeAccountId = v);
-                _loadBalance(v);
-              },
+          ),
+          const SizedBox(height: 12),
+        ],
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                verde.withValues(alpha: dark ? 0.26 : 0.12),
+                verdeFundo.withValues(alpha: dark ? 0.18 : 0.06),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            if (_accountBalance != null) ...[
-              const SizedBox(height: 8),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: verde.withValues(alpha: dark ? 0.5 : 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'Saldo atual da conta: ${CurrencyFormats.formatBRL(_accountBalance!)}',
+                'VALOR DO DEPÓSITO',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: context.isDarkMode ? Colors.teal.shade300 : Colors.teal.shade700,
+                  fontSize: 11,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w900,
+                  color: dark ? context.appTextSecondary : verdeFundo,
+                ),
+              ),
+              BrlAmountTextField(
+                controller: _amountCtrl,
+                focusNode: _focusNode,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _salvar(),
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  color: dark ? Colors.white : verdeFundo,
+                ),
+                decoration: InputDecoration(
+                  hintText: '0,00',
+                  prefixText: 'R\$ ',
+                  prefixStyle: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: dark ? context.appTextSecondary : verde,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.only(top: 6, bottom: 2),
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text('Data do depósito'),
-              subtitle: Text(DateFormat('dd/MM/yyyy').format(_date)),
-              trailing: TextButton(
-                onPressed: _pickDate,
-                child: const Text('Alterar'),
-              ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        GoalFinanceAccountField(
+          uid: widget.uid,
+          selectedAccountId: _financeAccountId,
+          onChanged: (v) {
+            setState(() => _financeAccountId = v);
+            _loadBalance(v);
+          },
+        ),
+        if (_accountBalance != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Saldo atual da conta: ${CurrencyFormats.formatBRL(_accountBalance!)}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: dark ? Colors.teal.shade300 : Colors.teal.shade700,
             ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Voltar'),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _salvar,
-          child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Text('Salvar'),
+          ),
+        ],
+        const SizedBox(height: 14),
+        goalSecaoCard(
+          context,
+          cor: const Color(0xFF0EA5E9),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(Icons.event_rounded, color: Color(0xFF0EA5E9), size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Data do depósito: ${DateFormat('dd/MM/yyyy').format(_date)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.appTextPrimary,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _saving ? null : _pickDate,
+                icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                label: const Text('Alterar'),
+              ),
+            ],
+          ),
         ),
       ],
     );

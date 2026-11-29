@@ -30,6 +30,7 @@ const agendaDespertarItem = require("./agenda_despertar_item");
 const agendaAvisosExpirados = require("./agenda_avisos_expirados");
 const agendaPeriodSnapshot = require("./agendaPeriodSnapshot");
 const googleCalendarOAuth = require("./googleCalendarOAuth");
+const licenseRenewalAlerts = require("./license_renewal_alerts");
 // Permissões do Painel Admin (02/10/2026): master = só e-mail de dono
 // verificado no token; níveis admin/suporte/editor pelo users.adminLevel.
 const {
@@ -2720,6 +2721,9 @@ exports.ctUploadBudgetPdfToStorage = onCall(async (req) => {
 });
 
 exports.ctResolveCpfEmail = onCall(async (req) => {
+  // 29/11/2026 (auditoria): sem login por natureza (é o login por CPF), então
+  // limite por IP para não virar consulta em massa de e-mails por CPF.
+  _limitePublico(`cpf:${_ipDaReq(req)}`, 15);
   const cpf = (req.data?.cpf || "").toString().replace(/[^0-9]/g, "");
   if (cpf.length !== 11) {
     throw new functions.https.HttpsError("invalid-argument", "CPF inválido");
@@ -3859,7 +3863,9 @@ exports.ctCheckMyPayment = onCall(async (req) => {
   const uid = req.auth.uid;
   const pendingSnap = await admin.firestore().doc(`users/${uid}/pending_payment/current`).get();
   const pending = pendingSnap.exists ? pendingSnap.data() : null;
-  const paymentId = (pending?.paymentId || req.data?.paymentId || "").toString().trim();
+  // 29/11/2026 (auditoria): só o pagamento que o SERVIDOR gravou ao gerar o
+  // PIX/checkout — um paymentId vindo do aparelho podia «reivindicar» pagamento alheio.
+  const paymentId = (pending?.paymentId || "").toString().trim();
   if (!paymentId || !/^\d+$/.test(paymentId)) {
     return { checked: true, hasPending: false };
   }
@@ -3988,6 +3994,20 @@ exports.pluggyWebhook = onRequest({ cors: true, region: "us-central1" }, async (
     if (!itemId || !link) {
       console.warn("pluggyWebhook: transactions/created sem itemId ou createdTransactionsLink");
       res.status(200).json({ received: true, warn: "missing_item_or_link" });
+      return;
+    }
+    // 29/11/2026 (auditoria): só busca na API do Pluggy. Antes o link vinha do
+    // corpo (sem assinatura) e a X-API-KEY era enviada para qualquer endereço.
+    let linkOk = false;
+    try {
+      const u = new URL(link);
+      linkOk = u.protocol === "https:" && u.hostname === "api.pluggy.ai";
+    } catch (_) {
+      linkOk = false;
+    }
+    if (!linkOk) {
+      console.warn("pluggyWebhook: link fora da api.pluggy.ai — ignorado");
+      res.status(200).json({ received: true, warn: "link_invalido" });
       return;
     }
     const uid = await resolveUidByPluggyItemId(itemId);
@@ -4636,70 +4656,37 @@ exports.ctSyncMpPaymentByEmail = onCall(async (req) => {
   };
 });
 
-/** Scheduled: every day at 9:00 AM — envia e-mail para usuários com licença vencendo em 3 ou 7 dias. */
+/**
+ * Avisos de vencimento do plano (ver `license_renewal_alerts.js`, porte do
+ * Controle Total): push + e-mail, uma vez por marco — 7 dias (só e-mail),
+ * 5, 3, 1 dia antes, no dia, no dia seguinte (carência), no último dia da
+ * carência e no dia do bloqueio. De hora em hora das 9h às 20h (Brasília);
+ * `users/{uid}.licenseReminders` impede repetição.
+ */
 exports.mpLicenseReminderScheduled = onSchedule(
-  { schedule: "0 9 * * *", timeZone: "America/Sao_Paulo", region: "us-central1" },
+  {
+    schedule: "0 9-20 * * *",
+    timeZone: "America/Sao_Paulo",
+    region: "us-central1",
+    timeoutSeconds: 540,
+  },
   async () => {
     try {
-      await runLicenseReminderEmails();
+      await licenseRenewalAlerts.runLicenseRenewalAlerts({
+        admin,
+        getDatePartsBrasilia,
+        startOfDayBrasilia,
+        endOfDayBrasilia,
+        loadPrices: loadMpPriceByPlanMerged,
+        sendEmailHtml,
+        APP_DOMAIN,
+        APP_ICON_URL,
+      });
     } catch (e) {
       console.error("mpLicenseReminderScheduled:", e?.message || e);
     }
   }
 );
-
-async function runLicenseReminderEmails() {
-  const db = admin.firestore();
-  const now = new Date();
-  const todayStart = startOfDayBrasilia(now);
-  const in3DaysStart = new Date(todayStart.getTime());
-  in3DaysStart.setUTCDate(in3DaysStart.getUTCDate() + 3);
-  const startOfDay3 = startOfDayBrasilia(in3DaysStart);
-  const in3Days = endOfDayBrasilia(in3DaysStart);
-  const in7DaysStart = new Date(todayStart.getTime());
-  in7DaysStart.setUTCDate(in7DaysStart.getUTCDate() + 7);
-  const startOfDay7 = startOfDayBrasilia(in7DaysStart);
-  const in7Days = endOfDayBrasilia(in7DaysStart);
-
-  const snap3 = await db
-    .collection("users")
-    .where("licenseExpiresAt", ">=", admin.firestore.Timestamp.fromDate(startOfDay3))
-    .where("licenseExpiresAt", "<=", admin.firestore.Timestamp.fromDate(in3Days))
-    .get();
-  const snap7 = await db
-    .collection("users")
-    .where("licenseExpiresAt", ">=", admin.firestore.Timestamp.fromDate(startOfDay7))
-    .where("licenseExpiresAt", "<", admin.firestore.Timestamp.fromDate(startOfDay3))
-    .get();
-
-  let sent = 0;
-  for (const doc of [...snap3.docs, ...snap7.docs]) {
-    const d = doc.data();
-    const email = (d.email || "").toString().trim();
-    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) continue;
-    const role = (d.role || "").toString();
-    const plan = (d.plan || "").toString().toLowerCase();
-    if (role === "admin" || role === "master") continue;
-
-    const exp = d.licenseExpiresAt?.toDate?.() || null;
-    const name = (d.name || "").toString().trim() || "Usuário";
-    const dd = exp ? String(exp.getDate()).padStart(2, "0") : "";
-    const mm = exp ? String(exp.getMonth() + 1).padStart(2, "0") : "";
-    const yyyy = exp ? exp.getFullYear() : "";
-    const dias = snap3.docs.some((x) => x.id === doc.id) ? 3 : 7;
-
-    const body = `<p>Olá, <strong>${escapeHtml(name)}</strong>!</p>
-<p>Sua licença do <strong>Controle Total</strong> vence em <strong>${dias} dias</strong>.</p>
-<div class="alert"><strong>📅 Data de vencimento:</strong> ${dd}/${mm}/${yyyy}</div>
-<p>Renove seu plano pelo app para manter todas as funcionalidades:</p>
-<ul><li>Controle financeiro</li><li>Escalas e plantões</li><li>Agenda e compromissos</li></ul>
-<p><a href="${APP_DOMAIN}/escolha-plano" class="btn">Renovar licença</a></p>`;
-    const html = buildEmailBase("⚠️ Renovação da licença", body);
-    const res = await sendEmailHtml(email, `Controle Total — Licença vence em ${dias} dias`, html);
-    if (res.ok) sent++;
-  }
-  if (sent > 0) console.log(`[mpLicenseReminderScheduled] Enviados ${sent} e-mail(s) de renovação.`);
-}
 
 function escapeHtml(s) {
   return String(s || "")
@@ -8195,14 +8182,16 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
     throw new functions.https.HttpsError("invalid-argument", "Informe um e-mail válido.");
   }
 
-  await ensurePartnershipExists(pid, {
-    name: pid.toUpperCase(),
-    slug: pid,
-    durationDays: 365,
-    planCode: "premium_assego",
-  });
-
+  // 29/11/2026 (auditoria): o link PÚBLICO não cria convênio nem libera plano.
+  // Só registra o pré-cadastro («novo»); o admin confere e aprova no painel
+  // (ctImportPartnershipMembers). Antes qualquer pessoa ganhava 365 dias
+  // (acumulando a cada chamada) e criava convênios novos com qualquer id.
   const db = admin.firestore();
+  const parceria = await db.collection("partnerships").doc(pid).get();
+  if (!parceria.exists || parceria.data()?.active === false) {
+    throw new functions.https.HttpsError("not-found", "Convênio não encontrado.");
+  }
+  _limitePublico(req_ipChave(payload), 5);
   const submissionRef = db
     .collection("partnerships")
     .doc(pid)
@@ -8222,16 +8211,8 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
 
-  const applyRes = await upsertPartnershipMembers(pid, [email], `${pid}_public_form`);
-  const csvRes = await rebuildPartnershipMembersCsv(pid);
-
-  await submissionRef.set({
-    status: "processado",
-    partnershipApplied: true,
-    csvLatestPath: csvRes.latestPath,
-    processedAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, { merge: true });
+  const applyRes = { imported: 0, updatedUsers: 0 };
+  const csvRes = { latestPath: "(aguardando aprovação do admin)" };
 
   await db.collection("admin_notifications").add({
     type: "partnership_new_signup",
@@ -8247,14 +8228,14 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
   const convenioLabel = pid.toUpperCase();
   const html = buildEmailBase(
     `Novo cadastro ${convenioLabel}`,
-    `<p>Um novo cadastro foi enviado no link público do convênio ${escapeHtml(convenioLabel)}.</p>
+    `<p>Um novo cadastro foi enviado no link público do convênio ${escapeHtml(convenioLabel)}. Ele só ganha o plano depois que você aprovar no painel (Convênios › importar e-mails).</p>
      <div class="row-item"><strong>Nome:</strong> ${escapeHtml(name)}</div>
      <div class="row-item"><strong>E-mail:</strong> ${escapeHtml(email)}</div>
      <div class="row-item"><strong>Telefone:</strong> ${escapeHtml(phone || "-")}</div>
      <div class="row-item"><strong>CPF:</strong> ${escapeHtml(cpf || "-")}</div>
      <div class="row-item"><strong>Observações:</strong> ${escapeHtml(notes || "-")}</div>
      <div class="row-item"><strong>Convênio:</strong> ${escapeHtml(convenioLabel)}</div>
-     <p><strong>CSV atualizado:</strong> <code>${escapeHtml(csvRes.latestPath)}</code></p>`
+     `
   );
   const emailRes = await sendEmailHtml(
     "raihom@gmail.com",
@@ -8287,13 +8268,33 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
  */
 exports.ctPublicPartnershipSignup = onCall(async (req) => {
   const partnershipId = (req.data?.partnershipId || "").toString().trim().toLowerCase();
-  return publicPartnershipSignup(partnershipId, req.data || {});
+  return publicPartnershipSignup(partnershipId, { ...(req.data || {}), __ip: _ipDaReq(req) });
 });
 
 // Compatibilidade: link antigo da ASSEGO continua funcionando.
 exports.ctPublicAssegoSignup = onCall(async (req) => {
-  return publicPartnershipSignup("assego", req.data || {});
+  return publicPartnershipSignup("assego", { ...(req.data || {}), __ip: _ipDaReq(req) });
 });
+
+// Limite simples por IP (memória da instância) para os callables públicos.
+const _limitesPublicos = new Map();
+function _ipDaReq(req) {
+  const r = req && req.rawRequest;
+  const xff = r && r.headers && r.headers["x-forwarded-for"];
+  return String((xff && String(xff).split(",")[0]) || (r && r.ip) || "sem_ip").trim();
+}
+function req_ipChave(payload) {
+  return String((payload && payload.__ip) || "sem_ip");
+}
+function _limitePublico(chave, maxPorHora) {
+  const agora = Date.now();
+  const v = (_limitesPublicos.get(chave) || []).filter((t) => agora - t < 3600000);
+  if (v.length >= maxPorHora) {
+    throw new functions.https.HttpsError("resource-exhausted", "Muitas tentativas. Tente mais tarde.");
+  }
+  v.push(agora);
+  _limitesPublicos.set(chave, v);
+}
 
 exports.ctCreateOrUpdatePartnership = onCall(async (req) => {
   if (!req.auth) {
@@ -10024,7 +10025,9 @@ exports.ctGetDomainAccessStats = onCall({ cors: true }, async (req) => {
 
 // --- Apple In-App Purchase (3.1.1): valida recibo e atualiza licença no Firestore ---
 
-const IOS_BUNDLE_ID = "br.com.controletotalapp1.app";
+// 29/11/2026 (auditoria): bundle do WISDOMAPP (antes era o do Controle Total —
+// um recibo do CT liberava o Premium aqui).
+const IOS_BUNDLE_ID = "com.wisdomapp";
 const IOS_IAP_PRODUCT_IDS = new Set([
   "br.com.controletotalapp1.premium.monthly",
   "br.com.controletotalapp1.premium.annual",
@@ -10046,6 +10049,11 @@ async function appleVerifyReceiptHttp(receiptBase64, password) {
   };
   let j = await post("https://buy.itunes.apple.com/verifyReceipt");
   if (j.status === 21007) {
+    // Recibo de teste (TestFlight/sandbox): só com IOS_IAP_ACEITA_SANDBOX=1 —
+    // em produção compra de teste NÃO libera Premium (auditoria 29/11/2026).
+    if (process.env.IOS_IAP_ACEITA_SANDBOX !== "1") {
+      return { status: 21007, sandboxRecusado: true };
+    }
     j = await post("https://sandbox.itunes.apple.com/verifyReceipt");
   }
   return j;
@@ -10074,6 +10082,7 @@ function pickLatestIosSubscriptionExpiry(verifyJson) {
   }
   let bestMs = 0;
   let productId = "";
+  let originalTx = "";
   for (const t of latest) {
     const pid = (t.product_id || "").toString();
     if (!IOS_IAP_PRODUCT_IDS.has(pid)) continue;
@@ -10089,12 +10098,16 @@ function pickLatestIosSubscriptionExpiry(verifyJson) {
     if (ms > bestMs) {
       bestMs = ms;
       productId = pid;
+      originalTx = (t.original_transaction_id || t.transaction_id || "").toString();
     }
   }
   if (bestMs === 0) {
     return { error: "No active subscription for Controle Total products in receipt" };
   }
-  return { expiresMs: bestMs, productId };
+  if (bestMs <= Date.now()) {
+    return { error: "Assinatura expirada" };
+  }
+  return { expiresMs: bestMs, productId, originalTx };
 }
 
 /**
@@ -10132,6 +10145,20 @@ exports.ctVerifyIosReceipt = onCall({ cors: true }, async (req) => {
   const expDate = new Date(picked.expiresMs);
   const uid = req.auth.uid;
   const userRef = admin.firestore().doc(`users/${uid}`);
+  // 29/11/2026 (auditoria): uma compra da Apple vale para UMA conta — antes o
+  // mesmo recibo liberava Premium em quantas contas quisesse.
+  if (picked.originalTx) {
+    const donoRef = admin.firestore().doc(`ios_iap_owners/${picked.originalTx}`);
+    const ok = await admin.firestore().runTransaction(async (tx) => {
+      const d = await tx.get(donoRef);
+      if (d.exists && d.data().uid && d.data().uid !== uid) return false;
+      if (!d.exists) tx.set(donoRef, { uid, productId: picked.productId, em: admin.firestore.FieldValue.serverTimestamp() });
+      return true;
+    });
+    if (!ok) {
+      throw new functions.https.HttpsError("permission-denied", "Esta assinatura já está ligada a outra conta.");
+    }
+  }
 
   const novaDataExpiracao = admin.firestore.Timestamp.fromDate(endOfDayBrasilia(expDate));
   const graceDayStart = new Date(expDate.getTime());
@@ -10283,6 +10310,13 @@ exports.ctSendVerificationEmail = onCall(
     const email = (request.data?.email || "").toString().trim().toLowerCase();
     const name = (request.data?.name || "").toString().trim();
     if (!email) throw new functions.https.HttpsError("invalid-argument", "E-mail obrigatório.");
+    // 29/11/2026 (auditoria): logado = só para o próprio e-mail; sem login =
+    // limite por IP (evita disparo de e-mail com a marca para qualquer um).
+    const emailLogin = (request.auth?.token?.email || "").toString().toLowerCase();
+    if (emailLogin && emailLogin !== email) {
+      throw new functions.https.HttpsError("permission-denied", "Só é possível verificar o seu próprio e-mail.");
+    }
+    _limitePublico(`verif:${emailLogin ? `u:${request.auth.uid}` : _ipDaReq(request)}`, 4);
 
     let link;
     try {
@@ -10295,7 +10329,7 @@ exports.ctSendVerificationEmail = onCall(
       throw new functions.https.HttpsError("internal", "Não foi possível gerar o link de verificação.");
     }
 
-    const firstName = name.split(/\s+/)[0] || "usuário";
+    const firstName = escapeHtml(name.split(/\s+/)[0] || "usuário");
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -10727,8 +10761,30 @@ exports.ctDefinirMinhaSenha = require("./minha_senha").ctDefinirMinhaSenha;
  * `suporte_acessos`. Requer a conta de serviço das functions com «Criador de
  * token de conta de serviço» (signBlob) no projeto.
  */
+/**
+ * Quem pode dar suporte (decisão do dono, 29/11/2026): SÓ estes dois e-mails,
+ * com e-mail VERIFICADO no token — conferido aqui no servidor, além do
+ * `requireMaster`. Mudar a lista de masters não abre o suporte para mais ninguém.
+ */
+const SUPORTE_EMAILS = Object.freeze(["raihom@gmail.com", "isabelle.krdoso@gmail.com"]);
+
 exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30 }, async (req) => {
   await requireMaster(req, "Somente o master entra como suporte.");
+  const tokenAdmin = (req.auth && req.auth.token) || {};
+  const emailAdmin = String(tokenAdmin.email || "").trim().toLowerCase();
+  if (tokenAdmin.email_verified !== true || !SUPORTE_EMAILS.includes(emailAdmin)) {
+    throw new functions.https.HttpsError(
+      "permission-denied",
+      "Só raihom@gmail.com e isabelle.krdoso@gmail.com (e-mail verificado) entram como suporte.",
+    );
+  }
+  // Sessão de suporte não abre outra sessão de suporte (sem «pular» de conta).
+  if (tokenAdmin.suporte === true) {
+    throw new functions.https.HttpsError(
+      "failed-precondition",
+      "Você já está em modo suporte. Toque em «Sair do suporte» e entre com a sua conta.",
+    );
+  }
   const alvo = (req.data?.uid || "").toString().trim();
   if (!/^[A-Za-z0-9_-]{10,128}$/.test(alvo)) {
     throw new functions.https.HttpsError("invalid-argument", "Usuário inválido.");
@@ -10739,6 +10795,17 @@ exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30 }, 
   const db = admin.firestore();
   const u = await db.doc(`users/${alvo}`).get();
   if (!u.exists) throw new functions.https.HttpsError("not-found", "Usuário não encontrado.");
+  // Nunca entra na conta de outro dono/master (o token levaria o e-mail dele).
+  let emailAlvo = String((u.data() || {}).email || "").trim().toLowerCase();
+  try {
+    const rec = await admin.auth().getUser(alvo);
+    if (rec.email) emailAlvo = String(rec.email).trim().toLowerCase();
+  } catch (_) {
+    /* sem login no Auth: fica o e-mail do perfil */
+  }
+  if (MASTER_EMAILS.includes(emailAlvo) || SUPORTE_EMAILS.includes(emailAlvo)) {
+    throw new functions.https.HttpsError("permission-denied", "Não é possível entrar como suporte na conta de um master.");
+  }
   const motivo = (req.data?.motivo || "").toString().trim().slice(0, 200);
   let token;
   try {
@@ -10750,9 +10817,14 @@ exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30 }, 
       "O servidor ainda não pode gerar o acesso de suporte (falta a permissão «Criador de token» na conta de serviço).",
     );
   }
+  // Registro obrigatório (quem, quando, em quem, motivo). Se falhar, o token
+  // não sai: não existe entrada de suporte sem registro.
   await db.collection("suporte_acessos").add({
     adminUid: req.auth.uid,
+    adminEmail: emailAdmin,
     alvoUid: alvo,
+    alvoEmail: emailAlvo,
+    alvoNome: String((u.data() || {}).name || (u.data() || {}).displayName || "").slice(0, 120),
     motivo,
     em: admin.firestore.FieldValue.serverTimestamp(),
   });
@@ -10776,3 +10848,7 @@ exports.ctAdminNotificacoesTeste = require("./admin_notificacoes_diag").ctAdminN
 // `indices_bcb/{serie}` em dias úteis às 21h30 (Brasília). O app lê essa coleção
 // (nunca chama o BCB) para estimar o rendimento de CDB/Tesouro/poupança etc.
 exports.investimentosIndicesBcb = require("./investimentos_indices_bcb").investimentosIndicesBcb;
+
+// ── Raio ⚡ Assessor Digital (29/11/2026 — porte do MOOVAUP/Controle Total) ──
+exports.wisdomAssessorIa = require("./assessor_ia").wisdomAssessorIa;
+exports.wisdomAssessorDados = require("./assessor_dados").wisdomAssessorDados;

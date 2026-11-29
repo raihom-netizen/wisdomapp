@@ -10,8 +10,15 @@ import '../../constants/currency_formats.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import 'investimento_form_page.dart';
+import '../../widgets/finance_bank_brand_thumb.dart';
 import 'investimentos_calculo.dart';
+import 'investimentos_graficos.dart';
+import 'investimentos_movimento_item.dart';
+import 'investimentos_origem.dart';
+import 'investimentos_periodos.dart';
+import 'investimentos_rapido.dart';
 import 'investimentos_repo.dart';
+import 'investimentos_retirada.dart';
 import 'investimentos_ui_comum.dart';
 
 class InvestimentoDetalhePage extends StatefulWidget {
@@ -38,25 +45,76 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     });
   }
 
-  void _msg(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  Future<void> _movimento(Investimento inv, {required bool resgate}) =>
+      registrarMovimentoRapido(context, uid: widget.uid, uidDoc: widget.uidDoc, inv: inv, resgate: resgate, idx: _idx);
 
-  Future<void> _movimento(Investimento inv, {required bool resgate}) async {
-    final r = await dialogoMovimento(context, uid: widget.uid, inv: inv, resgate: resgate, idx: _idx);
-    if (r == null) return;
-    try {
-      if (resgate) {
-        final split = simularResgate(inv, _idx, r.data, r.valor);
-        final g = await _repo.resgatar(widget.uidDoc, inv, valor: r.valor, data: r.data, conta: r.conta, split: split);
-        _msg(g.rendimento > 0
-            ? 'Resgate registrado. Rendimento de ${brl(g.rendimento)} lançado como receita.'
-            : 'Resgate registrado.');
-      } else {
-        await _repo.aplicar(widget.uidDoc, inv, valor: r.valor, data: r.data, conta: r.conta);
-        _msg('Aplicação registrada.');
-      }
-    } catch (e) {
-      _msg('Não foi possível gravar: ${e.toString().split('\n').first}');
-    }
+  /// Automática: só apelido, meta e avisos (os valores vêm do banco).
+  Future<void> _editarAutomatica(Investimento inv) async {
+    final nome = TextEditingController(text: inv.nome);
+    var metaId = inv.metaId;
+    var avisos = inv.avisos;
+    final metas = await _repo.metasAtivas(widget.uidDoc).catchError((_) => <String, String>{});
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: const Text('Apelido e meta'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextField(controller: nome, decoration: InputDecoration(labelText: 'Apelido', hintText: inv.nomeBanco)),
+            if (metas.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: metas.containsKey(metaId) ? metaId : '',
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Conta para a meta'),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Nenhuma meta')),
+                  for (final e in metas.entries)
+                    DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (v) => setS(() => metaId = v ?? ''),
+              ),
+            ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: avisos,
+              title: const Text('Avisos'),
+              onChanged: (v) => setS(() => avisos = v),
+            ),
+            const Text('Valores, taxa e vencimento vêm do banco e se atualizam sozinhos.',
+                style: TextStyle(fontSize: 12)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salvar')),
+          ],
+        ),
+      ),
+    );
+    final apelido = nome.text.trim();
+    nome.dispose();
+    if (ok != true) return;
+    await _repo.salvarApelido(widget.uidDoc, inv,
+        nome: apelido.isEmpty ? inv.nomeBanco : apelido, metaId: metaId, avisos: avisos);
+  }
+
+  Future<void> _ocultar(Investimento inv) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tirar da carteira?'),
+        content: Text('«${inv.nomeExibicao}» deixa de aparecer e de somar. A sincronização com o banco respeita '
+            'e não traz de volta. Nada é apagado.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Tirar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _repo.ocultarAutomatica(widget.uidDoc, inv, ocultar: true);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _valorManual(Investimento inv) async {
@@ -116,19 +174,121 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  // Quantos lançamentos aparecem (o resto entra no «Mostrar mais»).
+  int _movsVisiveis = 15;
+
+  void _avisar(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
   Future<void> _excluirMovimento(Investimento inv, MovimentoInvestimento m) async {
+    final motivo = motivoBloqueioMovimento(inv, m);
+    if (motivo != null) return _avisar(motivo);
+    final hoje = hojeBrasilia();
+    final antes = posicao(inv, _idx, hoje).liquido;
+    final depois = posicao(investimentoSem(inv, m), _idx, hoje).liquido;
+    final cor = m.resgate ? kCorRetirada : AppColors.primary;
+    final nTx = m.transacoes.where((t) => t.trim().isNotEmpty).length;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(m.resgate ? 'Apagar resgate?' : 'Apagar aplicação?'),
-        content: Text('${brl(m.valor)} em ${dataBr(m.data)}. Os lançamentos ligados no Financeiro também saem.'),
+        title: Text(m.resgate ? 'Excluir retirada?' : 'Excluir aplicação?'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            MovimentoLinhaCard(
+              titulo: m.resgate ? 'Retirada (resgate)' : 'Aplicação',
+              valor: m.valor,
+              data: m.data,
+              detalhe: m.obs,
+              icone: m.resgate ? Icons.south_west_rounded : Icons.north_east_rounded,
+              cor: cor,
+            ),
+            const SizedBox(height: 4),
+            LinhaValor('Saldo da aplicação hoje', brl(antes)),
+            LinhaValor('Fica depois de excluir', brl(depois), cor: corDoValor(ctx, depois - antes), negrito: true),
+            const SizedBox(height: 8),
+            Text(
+              nTx == 0
+                  ? 'Este lançamento não tem nada ligado no Financeiro.'
+                  : nTx == 1
+                      ? 'O lançamento ligado no Financeiro também sai — o saldo da conta volta ao de antes.'
+                      : 'Os $nTx lançamentos ligados no Financeiro também saem — o saldo da conta volta ao de antes.',
+              style: TextStyle(fontSize: 12.5, color: ctx.appTextSecondary),
+            ),
+          ]),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Apagar')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Excluir'),
+          ),
         ],
       ),
     );
-    if (ok == true) await _repo.excluirMovimento(widget.uidDoc, inv, m);
+    if (ok != true) return;
+    try {
+      await _repo.excluirMovimento(widget.uidDoc, inv, m);
+      if (mounted) _avisar(m.resgate ? 'Retirada excluída.' : 'Aplicação excluída.');
+    } catch (e) {
+      if (mounted) _avisar('Não foi possível excluir: ${e.toString().split('\n').first}');
+    }
+  }
+
+  /// Editar: abre o formulário preenchido (retirada → folha nova; aplicação →
+  /// diálogo de sempre) e grava numa vez só pelo repo (Financeiro junto).
+  Future<void> _editarMovimento(Investimento inv, MovimentoInvestimento m) async {
+    final motivo = motivoBloqueioMovimento(inv, m);
+    if (motivo != null) return _avisar(motivo);
+    final contaId = await _repo.contaDoMovimento(widget.uidDoc, m);
+    if (!mounted) return;
+    final sem = investimentoSem(inv, m);
+    final r = m.resgate
+        ? await abrirRetirada(context, uid: widget.uid, inv: sem, idx: _idx, inicial: m, contaIdInicial: contaId)
+        : await dialogoMovimento(context,
+            uid: widget.uid,
+            inv: inv,
+            resgate: false,
+            idx: _idx,
+            valorInicial: m.valor,
+            dataInicial: m.data,
+            contaIdInicial: contaId,
+            titulo: 'Editar aplicação');
+    if (r == null) return;
+    try {
+      await _repo.editarMovimento(widget.uidDoc, inv, m,
+          valor: r.valor,
+          data: r.data,
+          conta: r.conta,
+          split: m.resgate ? simularResgate(sem, _idx, r.data, r.valor) : null,
+          obs: m.resgate ? r.obs : m.obs);
+      if (mounted) _avisar(m.resgate ? 'Retirada atualizada.' : 'Aplicação atualizada.');
+    } catch (e) {
+      if (mounted) _avisar('Não foi possível salvar: ${e.toString().split('\n').first}');
+    }
+  }
+
+  // Memo do cálculo (anda dia a dia): só refaz com doc novo, índices novos ou
+  // outro dia — nunca a cada rebuild.
+  DocumentSnapshot<Map<String, dynamic>>? _memoDoc;
+  IndicesBcb? _memoIdx;
+  String _memoHoje = '';
+  _DetalheCalc? _memo;
+
+  _DetalheCalc _calcular(DocumentSnapshot<Map<String, dynamic>> d, IndicesBcb idx, String hoje) {
+    final m = _memo;
+    if (m != null && identical(d, _memoDoc) && identical(idx, _memoIdx) && hoje == _memoHoje) return m;
+    final inv = Investimento.fromMap(d.id, d.data() ?? {});
+    final novo = _DetalheCalc(
+      inv,
+      resumo(inv, idx, hoje),
+      inv.manual ? const <PontoEvolucao>[] : evolucaoMensal(inv, idx, hoje),
+      movimentosOrdenados(inv).reversed.toList(),
+    );
+    _memoDoc = d;
+    _memoIdx = idx;
+    _memoHoje = hoje;
+    _memo = novo;
+    return novo;
   }
 
   @override
@@ -140,93 +300,103 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           return Scaffold(appBar: AppBar(), body: const Center(child: Text('Não foi possível abrir a aplicação.')));
         }
         final d = snap.data;
-        if (d == null || _idx == null) {
+        final idx = _idx;
+        if (d == null || idx == null) {
           return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
         }
         if (!d.exists) {
           return Scaffold(appBar: AppBar(), body: const Center(child: Text('Aplicação excluída.')));
         }
-        final inv = Investimento.fromMap(d.id, d.data() ?? {});
-        final hoje = hojeBrasilia();
-        final r = resumo(inv, _idx, hoje);
+        final c = _calcular(d, idx, hojeBrasilia());
+        final inv = c.inv;
+        final r = c.r;
         final p = r.posicao;
         final cor = kCorPorTipo[inv.tipo] ?? AppColors.primary;
-        final movs = movimentosOrdenados(inv).reversed.toList();
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(inv.nomeExibicao, overflow: TextOverflow.ellipsis),
-            actions: [
-              IconButton(
-                tooltip: 'Editar',
-                icon: const Icon(Icons.edit_rounded),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => InvestimentoFormPage(uid: widget.uid, uidDoc: widget.uidDoc, inicial: inv))),
-              ),
-              IconButton(tooltip: 'Excluir', icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _excluir(inv)),
-            ],
+
+        final hero = _hero(inv, r, cor);
+        final auto = inv.automatico;
+        final acoes = auto
+            ? _acoesAutomatica(inv)
+            : Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.icon(
+            onPressed: () => _movimento(inv, resgate: false),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Aplicar mais'),
           ),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: context.appPanelDecoration(radius: 18, borderAccent: cor),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      CircleAvatar(backgroundColor: cor.withValues(alpha: 0.15), child: Icon(iconeDoTipo(inv.tipo), color: cor)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          [infoTipo(inv.tipo).rotulo, rotuloTaxa(inv), if (inv.banco.isNotEmpty) inv.banco].join(' · '),
-                          style: TextStyle(color: context.appTextSecondary),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 12),
-                    Text(brl(p.bruto), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: context.appDeepTitle)),
-                    Text('valor bruto hoje', style: TextStyle(color: context.appTextMuted, fontSize: 12)),
-                    const Divider(height: 24),
-                    LinhaValor('Aplicado (ainda investido)', brl(p.investido)),
-                    LinhaValor('Rendimento bruto', brl(p.rendimento), cor: corDoValor(context, p.rendimento)),
-                    if (!infoTipo(inv.tipo).semImposto) ...[
-                      LinhaValor('IOF se resgatar hoje', brl(p.iof)),
-                      LinhaValor(inv.isentoIR ? 'IR (isento)' : 'IR se resgatar hoje', brl(p.ir)),
-                    ] else
-                      const LinhaValor('Impostos', 'não estimados'),
-                    LinhaValor('Líquido se resgatar hoje', brl(p.liquido), negrito: true),
-                    const Divider(height: 24),
-                    LinhaValor('Rendeu no último dia útil', r.rendDia == null ? '—' : brl(r.rendDia), cor: corDoValor(context, r.rendDia)),
-                    LinhaValor('Rendeu no mês', r.rendMes == null ? '—' : brl(r.rendMes), cor: corDoValor(context, r.rendMes)),
-                    LinhaValor('Rendimento acumulado', brl(r.rendAcumulado), cor: corDoValor(context, r.rendAcumulado)),
-                    if (inv.vencimento.isNotEmpty) LinhaValor('Vencimento', dataBr(inv.vencimento)),
-                    if (inv.manual && inv.valorAtualEm.isNotEmpty) LinhaValor('Valor informado em', dataBr(inv.valorAtualEm)),
-                    AvisoEstimativa(ultimaTaxa: _idx!.ultimaAtualizacao),
+          FilledButton.tonalIcon(
+            onPressed: p.investido > 0 ? () => _movimento(inv, resgate: true) : null,
+            icon: const Icon(Icons.south_west_rounded),
+            label: const Text('Resgatar'),
+          ),
+          if (inv.manual)
+            OutlinedButton.icon(
+              onPressed: () => _valorManual(inv),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Atualizar valor'),
+            ),
+          OutlinedButton.icon(
+            onPressed: () => configurarAporteMensal(context, uidDoc: widget.uidDoc, inv: inv),
+            icon: const Icon(Icons.event_repeat_rounded),
+            label: Text(inv.aporteMensal == null
+                ? 'Repetir aporte mensal'
+                : 'Aporte mensal: ${brl(inv.aporteMensal!.valor)} · dia ${inv.aporteMensal!.dia}'),
+          ),
+        ]);
+        final posicaoPainel = auto ? _posicaoBanco(inv, cor) : InvPainel(
+          icone: Icons.account_balance_wallet_rounded,
+          cor: cor,
+          titulo: 'Posição de hoje',
+          subtitulo: 'Quanto vale e quanto sobra se resgatar hoje.',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            LinhaValor('Aplicado (ainda investido)', brl(p.investido)),
+            LinhaValor('Rendimento bruto', brl(p.rendimento), cor: corDoValor(context, p.rendimento)),
+            if (!infoTipo(inv.tipo).semImposto) ...[
+              LinhaValor('IOF se resgatar hoje', brl(p.iof)),
+              LinhaValor(inv.isentoIR ? 'IR (isento)' : 'IR se resgatar hoje', brl(p.ir)),
+            ] else
+              const LinhaValor('Impostos', 'não estimados'),
+            LinhaValor('Líquido se resgatar hoje', brl(p.liquido), negrito: true),
+            const Divider(height: 24),
+            LinhaValor('Rendeu no último dia útil', r.rendDia == null ? '—' : brl(r.rendDia),
+                cor: corDoValor(context, r.rendDia)),
+            LinhaValor('Rendeu no mês', r.rendMes == null ? '—' : brl(r.rendMes), cor: corDoValor(context, r.rendMes)),
+            LinhaValor('Rendimento acumulado', brl(r.rendAcumulado), cor: corDoValor(context, r.rendAcumulado)),
+            if (inv.vencimento.isNotEmpty) LinhaValor('Vencimento', dataBr(inv.vencimento)),
+            if (inv.manual && inv.valorAtualEm.isNotEmpty) LinhaValor('Valor informado em', dataBr(inv.valorAtualEm)),
+            AvisoEstimativa(ultimaTaxa: idx.ultimaAtualizacao),
+          ]),
+        );
+        final evolucao = c.ev.length > 1 && c.ev.last.bruto > 0
+            ? InvPainel(
+                icone: Icons.show_chart_rounded,
+                cor: AppColors.primary,
+                titulo: 'Evolução mês a mês',
+                subtitulo: 'Valor bruto no fim de cada mês × o que está aplicado.',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Wrap(spacing: 8, runSpacing: 6, children: [
+                    InvLegenda(cor: AppColors.primary, rotulo: 'Bruto', valor: brl(c.ev.last.bruto)),
+                    InvLegenda(
+                        cor: const Color(0xFF94A3B8), rotulo: 'Aplicado', valor: brl(c.ev.last.investido), tracejado: true),
                   ]),
-                ),
-                const SizedBox(height: 12),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  FilledButton.icon(
-                    onPressed: () => _movimento(inv, resgate: false),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Aplicar mais'),
+                  const SizedBox(height: 12),
+                  InvLinhaChart(
+                    rotulos: [for (final e in c.ev) '${e.mes.substring(5, 7)}/${e.mes.substring(2, 4)}'],
+                    series: [
+                      InvSerieLinha('Bruto', AppColors.primary, [for (final e in c.ev) e.bruto], area: true),
+                      InvSerieLinha('Aplicado', const Color(0xFF94A3B8), [for (final e in c.ev) e.investido],
+                          tracejada: true),
+                    ],
                   ),
-                  FilledButton.tonalIcon(
-                    onPressed: p.investido > 0 ? () => _movimento(inv, resgate: true) : null,
-                    icon: const Icon(Icons.south_west_rounded),
-                    label: const Text('Resgatar'),
-                  ),
-                  if (inv.manual)
-                    OutlinedButton.icon(
-                      onPressed: () => _valorManual(inv),
-                      icon: const Icon(Icons.edit_note_rounded),
-                      label: const Text('Atualizar valor'),
-                    ),
                 ]),
-                if (r.marcos.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  Text('Próximos marcos de imposto', style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
-                  const SizedBox(height: 6),
+              )
+            : null;
+        final marcos = r.marcos.isEmpty
+            ? null
+            : InvPainel(
+                icone: Icons.event_note_rounded,
+                cor: AppColors.accent,
+                titulo: 'Próximos marcos de imposto',
+                child: Column(children: [
                   for (final m in r.marcos.take(6))
                     ListTile(
                       dense: true,
@@ -237,34 +407,283 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
                           ? 'IOF zera em ${dataBr(m.data)}'
                           : 'IR cai para ${m.aliquota!.toStringAsFixed(1).replaceAll('.', ',')}% em ${dataBr(m.data)}'),
                     ),
-                ],
-                if (p.lotes.length > 1) ...[
-                  const SizedBox(height: 12),
-                  Text('Lotes (o resgate sai do mais antigo)',
-                      style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
+                ]),
+              );
+        final lotes = p.lotes.length > 1
+            ? InvPainel(
+                icone: Icons.layers_rounded,
+                cor: const Color(0xFF8B5CF6),
+                titulo: 'Lotes (o resgate sai do mais antigo)',
+                child: Column(children: [
                   for (final l in p.lotes)
-                    LinhaValor('${dataBr(l.data)} · ${l.dias} dias · IR ${irAliquota(l.dias).toStringAsFixed(1).replaceAll('.', ',')}%',
+                    LinhaValor(
+                        '${dataBr(l.data)} · ${l.dias} dias · IR ${irAliquota(l.dias).toStringAsFixed(1).replaceAll('.', ',')}%',
                         brl(l.bruto)),
-                ],
-                const SizedBox(height: 18),
-                Text('Movimentos', style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
-                for (final m in movs)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(m.resgate ? Icons.south_west_rounded : Icons.north_east_rounded,
-                        color: m.resgate ? AppColors.financeReceita : AppColors.primary),
-                    title: Text('${m.resgate ? 'Resgate' : 'Aplicação'} · ${brl(m.valor)}'),
-                    subtitle: Text('${dataBr(m.data)}${m.transacoes.isEmpty ? ' · sem lançamento no Financeiro' : ''}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      onPressed: () => unawaited(_excluirMovimento(inv, m)),
+                ]),
+              )
+            : null;
+        final movimentos = auto ? _movimentosBanco(inv) : _movimentosManual(inv, c.movs);
+
+        List<Widget> espaco(List<Widget?> ws) => [
+              for (final w in ws.whereType<Widget>()) ...[w, const SizedBox(height: 12)],
+            ];
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(inv.nomeExibicao, overflow: TextOverflow.ellipsis),
+            actions: [
+              IconButton(
+                tooltip: auto ? 'Apelido e meta' : 'Editar',
+                icon: const Icon(Icons.edit_rounded),
+                onPressed: auto
+                    ? () => _editarAutomatica(inv)
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => InvestimentoFormPage(uid: widget.uid, uidDoc: widget.uidDoc, inicial: inv))),
+              ),
+              if (auto)
+                IconButton(
+                    tooltip: 'Tirar da carteira',
+                    icon: const Icon(Icons.visibility_off_rounded),
+                    onPressed: () => _ocultar(inv))
+              else
+                IconButton(
+                    tooltip: 'Excluir',
+                    icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                    onPressed: () => _excluir(inv)),
+            ],
+          ),
+          body: SafeArea(
+            child: LayoutBuilder(builder: (context, cons) {
+              if (cons.maxWidth >= 900) {
+                return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 10, 32),
+                      children: espaco([hero, acoes, posicaoPainel, marcos]),
                     ),
                   ),
-              ],
-            ),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(10, 16, 20, 32),
+                      children: espaco([evolucao, lotes, movimentos]),
+                    ),
+                  ),
+                ]);
+              }
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                children: espaco([hero, acoes, posicaoPainel, evolucao, marcos, lotes, movimentos]),
+              );
+            }),
           ),
         );
       },
     );
   }
+
+  /// Topo no padrão do Financeiro: degradê do banco (ou do tipo), valor bruto
+  /// em destaque e o líquido.
+  Widget _hero(Investimento inv, ResumoInvestimento r, Color corTipo) {
+    final preset = presetDoBancoPorNome(inv.banco.trim().isNotEmpty ? inv.banco : inv.contaNome);
+    final grad = preset != null
+        ? [preset.color1, preset.color2]
+        : [Color.lerp(corTipo, Colors.black, 0.15)!, Color.lerp(corTipo, const Color(0xFF0B1F4B), 0.55)!];
+    final p = r.posicao;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(colors: grad, begin: Alignment.topLeft, end: Alignment.bottomRight),
+        boxShadow: [BoxShadow(color: grad.first.withValues(alpha: 0.30), blurRadius: 16, offset: const Offset(0, 6))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration:
+                BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
+            alignment: Alignment.center,
+            child: preset != null
+                ? FinanceBankBrandThumb(preset: preset, size: 26, onBrandGradient: true, fallbackIcon: iconeDoTipo(inv.tipo))
+                : Icon(iconeDoTipo(inv.tipo), color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              [infoTipo(inv.tipo).rotulo, inv.rotuloTaxaExibicao, if (inv.banco.isNotEmpty) inv.banco].join(' · '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(brl(p.bruto), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
+        ),
+        Text(inv.automatico ? 'valor bruto no banco · ${rotuloAtualizadoBanco(inv.atualizadoBancoEm)}' : 'valor bruto hoje',
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          _pilula('Líquido', brl(liquidoParaSomar(inv, p))),
+          _pilula('Rendeu no mês', r.rendMes == null ? '—' : brl(r.rendMes)),
+          _pilula('Acumulado', brl(r.rendAcumulado)),
+        ]),
+      ]),
+    );
+  }
+
+  // ── Automática (Open Finance) ─────────────────────────────────────────────
+
+  Widget _acoesAutomatica(Investimento inv) {
+    final sug = inv.sugestaoVinculo;
+    const cor = Color(0xFF0EA5E9);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: cor.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: cor.withValues(alpha: 0.35)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.sync_rounded, color: cor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Automático pelo Open Finance · ${rotuloAtualizadoBanco(inv.atualizadoBancoEm)}. '
+              'Aplicações, resgates e o valor chegam do banco sozinhos.',
+              style: const TextStyle(fontSize: 12.5),
+            ),
+          ),
+        ]),
+      ),
+      if (inv.vinculoManualId.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _repo.desvincular(widget.uidDoc, inv, inv.vinculoManualId),
+          icon: const Icon(Icons.link_off_rounded),
+          label: const Text('Desvincular da aplicação manual'),
+        ),
+      ],
+      if (sug != null) ...[
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('Parece ser «${sug.nome}» (manual).'),
+          FilledButton.tonal(
+            onPressed: () => _repo.vincular(widget.uidDoc, inv, sug.id),
+            child: const Text('Vincular'),
+          ),
+          TextButton(onPressed: () => _repo.recusarVinculo(widget.uidDoc, inv, sug.id), child: const Text('Não é')),
+        ]),
+      ],
+    ]);
+  }
+
+  Widget _posicaoBanco(Investimento inv, Color cor) => InvPainel(
+        icone: Icons.account_balance_rounded,
+        cor: cor,
+        titulo: 'Posição no banco',
+        subtitulo: 'Valores informados pelo banco (Open Finance).',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LinhaValor('Valor bruto', brl(inv.valorBrutoBanco)),
+          if (inv.irBanco != null) LinhaValor('IR', brl(inv.irBanco)),
+          if (inv.iofBanco != null) LinhaValor('IOF', brl(inv.iofBanco)),
+          LinhaValor('Líquido', brl(inv.valorLiquidoBanco ?? inv.valorBrutoBanco), negrito: true),
+          const Divider(height: 24),
+          if (inv.rotuloTaxaBanco.isNotEmpty) LinhaValor('Rentabilidade', inv.rotuloTaxaBanco),
+          if (inv.vencimento.isNotEmpty) LinhaValor('Vencimento', dataBr(inv.vencimento)),
+          if ((inv.extras['emissor'] ?? '').toString().isNotEmpty) LinhaValor('Emissor', inv.extras['emissor'].toString()),
+          LinhaValor('Atualizado', rotuloAtualizadoBanco(inv.atualizadoBancoEm)),
+        ]),
+      );
+
+  /// Lançamentos da aplicação manual: cada um com «Editar» e «Excluir»
+  /// visíveis; lista curta com «Mostrar mais» (nada de montar centenas).
+  Widget _movimentosManual(Investimento inv, List<MovimentoInvestimento> movs) {
+    final n = movs.length;
+    final visiveis = n <= _movsVisiveis ? movs : movs.sublist(0, _movsVisiveis);
+    return InvPainel(
+      icone: Icons.swap_vert_rounded,
+      cor: AppColors.primary,
+      titulo: 'Lançamentos',
+      subtitulo: n == 0 ? 'Nenhum lançamento ainda.' : '$n ${n == 1 ? 'lançamento' : 'lançamentos'} · toque em Editar ou Excluir',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final m in visiveis)
+          MovimentoLinhaCard(
+            key: ValueKey('mov_${m.id}_${m.data}'),
+            titulo: m.resgate ? 'Retirada (resgate)' : 'Aplicação',
+            valor: m.valor,
+            data: m.data,
+            detalhe: [
+              if (m.obs.isNotEmpty) m.obs,
+              if (m.transacoes.isEmpty) 'sem lançamento no Financeiro',
+            ].join(' · '),
+            icone: m.resgate ? Icons.south_west_rounded : Icons.north_east_rounded,
+            cor: m.resgate ? kCorRetirada : AppColors.primary,
+            bloqueadoMotivo: motivoBloqueioMovimento(inv, m),
+            onEditar: () => unawaited(_editarMovimento(inv, m)),
+            onExcluir: () => unawaited(_excluirMovimento(inv, m)),
+          ),
+        if (n > visiveis.length)
+          TextButton.icon(
+            onPressed: () => setState(() => _movsVisiveis += 30),
+            icon: const Icon(Icons.expand_more_rounded),
+            label: Text('Mostrar mais (${n - visiveis.length})'),
+          ),
+      ]),
+    );
+  }
+
+  Widget _movimentosBanco(Investimento inv) {
+    final movs = inv.movimentosBanco;
+    const rotulos = {'aporte': 'Aplicação', 'resgate': 'Resgate', 'rendimento': 'Rendimento', 'outro': 'Movimento'};
+    return InvPainel(
+      icone: Icons.swap_vert_rounded,
+      cor: AppColors.primary,
+      titulo: 'Movimentações no banco',
+      subtitulo: movs.isEmpty
+          ? 'O banco ainda não enviou movimentações.'
+          : '${movs.length} mais recentes · vêm do banco e se atualizam sozinhas',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final m in movs.take(30))
+          MovimentoLinhaCard(
+            titulo: rotulos[m['tipo']] ?? 'Movimento',
+            valor: ((m['valor'] as num?) ?? 0).toDouble(),
+            data: (m['data'] ?? '').toString(),
+            icone: m['tipo'] == 'resgate'
+                ? Icons.south_west_rounded
+                : m['tipo'] == 'rendimento'
+                    ? Icons.payments_rounded
+                    : Icons.north_east_rounded,
+            cor: m['tipo'] == 'aporte'
+                ? AppColors.primary
+                : m['tipo'] == 'resgate'
+                    ? kCorRetirada
+                    : AppColors.financeReceita,
+            bloqueadoMotivo: kMotivoMovimentoDoBanco,
+          ),
+      ]),
+    );
+  }
+
+  Widget _pilula(String r, String v) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(r, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+          Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
+        ]),
+      );
+}
+
+class _DetalheCalc {
+  _DetalheCalc(this.inv, this.r, this.ev, this.movs);
+  final Investimento inv;
+  final ResumoInvestimento r;
+  final List<PontoEvolucao> ev;
+  final List<MovimentoInvestimento> movs;
 }

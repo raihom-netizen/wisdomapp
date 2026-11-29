@@ -29,6 +29,7 @@ import '../widgets/wisdomapp_hero_brand.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import '../assessor/raio_cartao.dart' show RaioAvatar, RaioFaixa;
 
 /// Página de divulgação do WISDOMAPP (hero, módulos, planos e rodapé).
 class LandingScreen extends StatefulWidget {
@@ -531,7 +532,7 @@ class _LandingScreenState extends State<LandingScreen>
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         try {
-          await user.reload();
+          if (!kIsWeb) await user.reload();
         } catch (_) {}
         final fresh = FirebaseAuth.instance.currentUser;
         final isPasswordUser =
@@ -1056,11 +1057,13 @@ class _LandingScreenState extends State<LandingScreen>
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
+          // Azul e dourado de ponta a ponta (padrão CT, 29/11/2026): sem a
+          // faixa branca no fim do topo.
+          colors: const [
             AppColors.deepBlueDark,
             AppColors.deepBlue,
-            AppColors.accent,
-            context.isDarkMode ? context.appScaffold : _scaffoldBg,
+            _lpNavyMid,
+            AppColors.deepBlueDark,
           ],
           stops: const [0.0, 0.4, 0.78, 1.0],
           begin: Alignment.topCenter,
@@ -1117,7 +1120,16 @@ class _LandingScreenState extends State<LandingScreen>
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withValues(alpha: 0.78)),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
+          // Raio ⚡ Assessor Digital solto, com a faixa ao lado (padrão dos 4 projetos).
+          const Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 6,
+            children: [RaioAvatar(tamanho: 96), RaioFaixa(fonte: 14)],
+          ),
+          const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => unawaited(_loginWithGoogle()),
             icon: Icon(Icons.rocket_launch_rounded,
@@ -2002,124 +2014,151 @@ class _LandingScreenState extends State<LandingScreen>
     );
   }
 
+  /// Rodapé azul e dourado (padrão Controle Total, 29/11/2026): logo + nome,
+  /// pílulas Privacidade · Termos · Suporte · WhatsApp · E-mail, o Raio ⚡,
+  /// pagamento seguro, versículo e «Desenvolvido por Raihom Barbosa».
   Widget _buildFooter(BuildContext context) {
     final email = _landing.t('homeFooterEmail');
+    const whatsapp = '5562991705247';
+    final pwaIos = kIsWeb && isPwaIos;
+    final pagamento = pwaIos
+        ? _landing.t('homeFooterPaymentIos')
+        : _landing.t('homeFooterPayment');
+    const muted = Color(0xFFB8C3D9);
+
+    Widget pilula(String rotulo, IconData icone, VoidCallback onTap) {
+      return Material(
+        color: Colors.white.withValues(alpha: 0.08),
+        shape: StadiumBorder(
+            side: BorderSide(color: _lpGold.withValues(alpha: 0.55))),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icone, size: 16, color: _lpGold),
+              const SizedBox(width: 6),
+              Text(rotulo,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13)),
+            ]),
+          ),
+        ),
+      );
+    }
+
     return Container(
+      key: const ValueKey('site_rodape'),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: context.isDarkMode
-              ? [context.appSurface, context.appScaffold]
-              : const [Color(0xFFF8FAFC), Color(0xFFEDF1F9)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          colors: [_lpNavyMid, _lpNavyDark],
         ),
-        border: Border(
-            top: BorderSide(color: _lpGold.withValues(alpha: 0.45), width: 2)),
+        border: Border(top: BorderSide(color: _lpGold, width: 3)),
       ),
-      child: Column(
-        children: [
-          Text(_landing.t('homeFooterLine1'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.appDeepTitle)),
-          const SizedBox(height: 4),
-          Text(_landing.t('homeFooterLine2'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: context.appDeepTitle)),
-          const SizedBox(height: 6),
-          Builder(
-            builder: (context) {
-              final pwaIos = kIsWeb && isPwaIos;
-              final String paymentFooter = pwaIos
-                  ? _landing.t('homeFooterPaymentIos')
-                  : _landing.t('homeFooterPayment');
-              return Text(
-                paymentFooter,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Column(children: [
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                Image.asset('assets/images/icon_no_bg.png',
+                    width: 46, height: 46, fit: BoxFit.contain),
+                const Text('WISDOMAPP',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2)),
+                const Text('Johnathan Tarley · Sabedoria financeira',
+                    style: TextStyle(
+                        color: _lpGold,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+                '${_landing.t('homeFooterLine1')} ${_landing.t('homeFooterLine2')}',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 13,
-                    color: context.isDarkMode
-                        ? context.appTextPrimary
-                        : Colors.black87),
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              _FooterLink(
-                  label: _landing.t('homeFooterPrivacy'),
-                  onTap: () => Navigator.of(context).pushNamed('/privacidade')),
-              Text('•',
-                  style: TextStyle(
-                      color: context.isDarkMode
-                          ? context.appTextMuted
-                          : Colors.grey.shade600,
-                      fontSize: 12)),
-              _FooterLink(
-                  label: _landing.t('homeFooterTerms'),
-                  onTap: () => Navigator.of(context).pushNamed('/termos')),
-              Text('•',
-                  style: TextStyle(
-                      color: context.isDarkMode
-                          ? context.appTextMuted
-                          : Colors.grey.shade600,
-                      fontSize: 12)),
-              _FooterLink(
-                  label: _landing.t('homeFooterSupport'),
-                  onTap: () => Navigator.of(context).pushNamed('/suporte')),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 16,
-            runSpacing: 8,
-            children: [
-              _FooterLink(
-                  label: email,
-                  onTap: () => _launch(Uri.parse('mailto:$email'))),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Text(_landing.t('homeFooterVerse'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 12,
-                  fontStyle: FontStyle.italic,
-                  color: context.isDarkMode
-                      ? context.appTextSecondary
-                      : Colors.grey.shade700)),
-          const SizedBox(height: 16),
-          Text(_landing.t('homeFooterDevBy'),
-              style: TextStyle(
-                  fontSize: 13,
-                  color: context.isDarkMode
-                      ? context.appTextSecondary
-                      : Colors.grey.shade600)),
-          const SizedBox(height: 4),
-          Text(_landing.t('homeFooterCopyright'),
-              style: TextStyle(
-                  fontSize: 12,
-                  color: context.isDarkMode
-                      ? context.appTextMuted
-                      : Colors.grey.shade500)),
-        ],
+                style: const TextStyle(color: muted, fontSize: 12.5)),
+            const SizedBox(height: 14),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                pilula(_landing.t('homeFooterPrivacy'), Icons.shield_rounded,
+                    () => Navigator.of(context).pushNamed('/privacidade')),
+                pilula(_landing.t('homeFooterTerms'),
+                    Icons.description_rounded,
+                    () => Navigator.of(context).pushNamed('/termos')),
+                pilula(_landing.t('homeFooterSupport'),
+                    Icons.support_agent_rounded,
+                    () => Navigator.of(context).pushNamed('/suporte')),
+                pilula('WhatsApp', Icons.chat_rounded,
+                    () => _launch(Uri.parse('https://wa.me/$whatsapp'))),
+                pilula('E-mail', Icons.mail_rounded,
+                    () => _launch(Uri.parse('mailto:$email'))),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 6,
+              children: [RaioAvatar(tamanho: 54), RaioFaixa(fonte: 13)],
+            ),
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.lock_rounded, size: 14, color: muted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(pagamento,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: muted, fontSize: 12.5)),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Text(_landing.t('homeFooterVerse'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: Color(0xFFFFE0A3),
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                    height: 1.4)),
+            const SizedBox(height: 12),
+            Container(height: 1, color: _lpGold.withValues(alpha: 0.25)),
+            const SizedBox(height: 12),
+            Text(
+                '${_landing.t('homeFooterCopyright')} · ${_landing.t('homeFooterDevBy')}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: muted, fontSize: 12, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Text('WhatsApp (62) 9 9170-5247 · $email',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: muted, fontSize: 12)),
+          ]),
+        ),
       ),
     );
   }
 }
 
+// Link do rodapé antigo (trocado pelas pílulas em 29/11/2026); fica de reserva.
+// ignore: unused_element
 class _FooterLink extends StatelessWidget {
   final String label;
   final VoidCallback onTap;

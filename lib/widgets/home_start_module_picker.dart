@@ -26,13 +26,16 @@ const Map<int, String> kHomeDefaultStartModuleLabels = {
 };
 
 /// Índices legados (Início, Minhas Anotações) não são opção do seletor (rótulo
-/// cai em Financeiro). Minhas Anotações (8) removida em 02/10/2026: o
+/// cai na Agenda, o padrão). Minhas Anotações (8) removida em 02/10/2026: o
 /// [HomeShell] abre no Início quando a preferência gravada ainda é 8.
 /// Índice 4 agora é Investimentos (opção válida do seletor).
+/// Tela inicial PADRÃO (pedido do dono, 29/11/2026): Agenda (índice 3).
+/// Quem já escolheu outra tela continua com a dela.
+const int kHomeStartModulePadrao = 3;
+
 int normalizeHomeStartModuleIndex(int idx) {
   if (kHomeDefaultStartModuleLabels.containsKey(idx)) return idx;
-  if (idx == 0 || idx == 8) return 1;
-  return 1;
+  return kHomeStartModulePadrao;
 }
 
 /// Metadados visuais do seletor (ícone + subtítulo). Ordem = ordem na lista.
@@ -108,12 +111,14 @@ Future<void> showHomeStartModulePickerSheet(
           .get(const GetOptions(source: Source.serverAndCache))
           .timeout(const Duration(seconds: 8));
       final raw = snap.data()?[kHomeDefaultStartModuleField];
-      current = raw is num ? normalizeHomeStartModuleIndex(raw.toInt()) : 1;
+      current = raw is num
+          ? normalizeHomeStartModuleIndex(raw.toInt())
+          : kHomeStartModulePadrao;
       if (!kHomeDefaultStartModuleLabels.containsKey(current)) {
-        current = 1;
+        current = kHomeStartModulePadrao;
       }
     } catch (_) {
-      current = 1;
+      current = kHomeStartModulePadrao;
     }
   }
 

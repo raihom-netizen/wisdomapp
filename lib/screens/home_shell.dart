@@ -1,3 +1,4 @@
+import '../core/firestore_network_toggle.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
@@ -21,8 +22,9 @@ import '../services/external_calendar_scheduled_sync.dart';
 import '../services/finance_instant_prefetch_service.dart';
 import '../services/scale_notifications_service.dart';
 import '../services/scale_auto_confirm_service.dart';
-import '../services/user_backup_service.dart';
-import '../services/backup_save.dart';
+import '../services/backup_automatico_service.dart';
+import '../services/backup_destino.dart';
+import 'backup/backup_exportar_screen.dart';
 import '../services/user_settings_docs_cache.dart';
 import '../services/functions_service.dart';
 import 'package:flutter/services.dart';
@@ -42,8 +44,11 @@ import '../services/home_start_module_cache.dart';
 import '../services/user_profile_startup_cache.dart';
 import '../widgets/home_start_module_picker.dart';
 import '../widgets/license_gate.dart' show PerfilCarregando;
+import '../widgets/license_renewal_banner.dart';
 import '../widgets/app_version_footer.dart';
 import '../widgets/floating_shell_banners.dart';
+import '../widgets/botao_topo_colorido.dart';
+import '../services/footer_visible_modules_service.dart';
 import '../utils/admin_panel_launch.dart';
 import 'dashboard_screen.dart';
 import 'finance_screen.dart';
@@ -61,6 +66,8 @@ import '../services/weekly_summary_in_app_coordinator.dart';
 import '../services/user_client_telemetry_service.dart';
 import 'cursos_videos_screen.dart';
 import 'wisdom_dashboard_screen.dart';
+import '../assessor/raio_cartao.dart' show RaioAvatar;
+import '../assessor/raio_chat_page.dart';
 
 class HomeShell extends StatefulWidget {
   final String uid;
@@ -192,7 +199,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _silentlySyncFirestoreAfterReconnect() async {
     try {
-      await FirebaseFirestore.instance.enableNetwork();
+      await FirestoreNetworkToggle.religar();
     } catch (_) {}
     try {
       await FirebaseFirestore.instance.waitForPendingWrites();
@@ -520,8 +527,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _autoConfirmarPlantaoesPassados(showFeedback: false);
       // Mantém sessão e dados atualizados ao voltar do multitarefa / reabrir o ícone (sem logout).
       final u = FirebaseAuth.instance.currentUser;
-      u?.getIdToken(true).then((_) {}, onError: (_) {});
-      FirebaseFirestore.instance.enableNetwork().catchError((_) {});
+      u?.getIdToken(!kIsWeb).then((_) {}, onError: (_) {});
+      FirestoreNetworkToggle.religar().catchError((_) {});
       if (!kIsWeb) {
         FirebaseFirestore.instance.waitForPendingWrites().catchError((_) {});
       }
@@ -668,7 +675,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         return;
       }
       final preferred = normalizeHomeStartModuleIndex(
-        raw is num ? raw.toInt() : 1,
+        raw is num ? raw.toInt() : kHomeStartModulePadrao,
       );
       if (!kHomeDefaultStartModuleLabels.containsKey(preferred)) return;
       if (!mounted) return;
@@ -681,7 +688,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
+  /// Raio ⚡ Assessor Digital: botão flutuante SOLTO (sem bolinha), acima do
+  /// rodapé e ACIMA do botão verde «voltar ao topo» (não tampa — dono,
+  /// 29/11/2026) — padrão de todos os projetos (27/11/2026).
+  Widget _raioFab(UserProfile profile) {
+    return Tooltip(
+      message: 'Raio ⚡ Assessor Digital',
+      child: GestureDetector(
+        onTap: () => abrirRaio(
+          context,
+          nome: profile.name,
+          onAbrirModulo: (m) {
+            const mapa = {
+              'inicio': 0,
+              'financeiro': 1,
+              'objetivos': 2,
+              'agenda': 3,
+              'investimentos': 4,
+              'cursos': 7,
+              'configuracoes': 9,
+            };
+            final i = mapa[m];
+            if (i != null) _setModuleIndex(i);
+          },
+        ),
+        child: const RaioAvatar(tamanho: 58),
+      ),
+    );
+  }
+
+  /// Preferências do rodapé (ordem/ocultos) lidas uma vez por sessão do shell.
+  String? _footerPrefsUid;
+
   Widget _buildFooterComAtalho() {
+    if (_footerPrefsUid != _userDocId && _userDocId.isNotEmpty) {
+      _footerPrefsUid = _userDocId;
+      unawaited(FooterVisibleModulesService.load(_userDocId));
+    }
     final width = MediaQuery.sizeOf(context).width;
     final footerNarrow = width <= _footerUltraNarrowWidth;
     // Tamanhos responsivos: cresce gradualmente com a largura, sem perder configuração.
@@ -886,48 +929,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ),
               ],
             ),
-            child: Row(
-              children: [
-                quickButton(
-                  icon: Icons.home_rounded,
-                  label: 'Início',
-                  index: 0,
-                  accent: const Color(0xFF3B82F6),
-                ),
-                quickButton(
-                  icon: Icons.account_balance_wallet_rounded,
-                  label: footerNarrow ? 'Financ.' : 'Financeiro',
-                  index: 1,
-                  accent: const Color(0xFF14B8A6),
-                ),
-                // Ordem visual (pedido do dono 02/10/2026): Agenda antes de Objetivo;
-                // cada botão continua abrindo o mesmo índice do shell.
-                quickButton(
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Agenda',
-                  index: 3,
-                  accent: const Color(0xFF6366F1),
-                ),
-                quickButton(
-                  icon: Icons.flag_rounded,
-                  label: 'Objetivo',
-                  index: 2,
-                  accent: const Color(0xFFEC4899),
-                ),
-                quickButton(
-                  icon: Icons.ondemand_video_rounded,
-                  label: 'Cursos',
-                  index: 7,
-                  accent: const Color(0xFF06B6D4),
-                ),
-                // Configurações depois de Cursos (pedido do dono 02/10/2026).
-                quickButton(
-                  icon: Icons.settings_rounded,
-                  label: footerNarrow ? 'Ajustes' : 'Configurações',
-                  index: 9,
-                  accent: const Color(0xFFF59E0B),
-                ),
-              ],
+            // Ordem e visibilidade escolhidas em Configurações (padrão CT,
+            // 29/11/2026): Início fixo; o resto na ordem salva, sem os ocultos.
+            child: ValueListenableBuilder<int>(
+              valueListenable: FooterVisibleModulesService.revision,
+              builder: (context, _, __) {
+                final ordem = FooterVisibleModulesService.footerFor(_userDocId);
+                return Row(
+                  children: [
+                    for (final i in ordem)
+                      if (kFooterModuleMeta[i] case final meta?)
+                        quickButton(
+                          icon: meta.icon,
+                          label: footerNarrow ? meta.narrowLabel : meta.label,
+                          index: i,
+                          accent: meta.accent,
+                        ),
+                  ],
+                );
+              },
             ),
           ),
           const AppVersionFooter(
@@ -1188,44 +1208,51 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Future<void> _checkAutoBackup() async {
+    // Agenda (diário/semanal + horário), trava e destino (pasta ou Google
+    // Drive): BackupAutomaticoService — igual ao Controle Total (29/11/2026).
     if (!_hasFirestoreUid) return;
+    final ResultadoAuto? r;
     try {
-      final ref = FirebaseFirestore.instance
-          .collection('users')
-          .doc(_userDocId)
-          .collection('settings')
-          .doc('backup');
-      final snap = await ref.get();
-      final data = Map<String, dynamic>.from(snap.data() ?? <String, dynamic>{});
-      final enabled = (data['enabled'] ?? false) as bool;
-      if (!enabled) return;
-      final frequency = (data['frequency'] ?? 'daily') as String;
-      final lastRun = (data['lastRunAt'] as Timestamp?)?.toDate();
-      final now = DateTime.now();
-      final due = lastRun == null ||
-          (frequency == 'daily' && now.difference(lastRun).inHours >= 24) ||
-          (frequency == 'weekly' && now.difference(lastRun).inDays >= 7);
-      if (!due) return;
-      final json = await UserBackupService().exportUserDataAsJson(_userDocId);
-      final date = now.toIso8601String().substring(0, 10);
-      final filename = 'controle-total-backup-$date.json';
-      await saveBackupFile(filename, json);
-      await ref.set({
-        'lastRunAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Backup automático feito. Envie o arquivo para o seu Google Drive ou nuvem.',
-          ),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      r = await BackupAutomaticoService.verificar(_userDocId);
     } catch (_) {
-      // ignora erros (ex.: sem permissão ou rede)
+      return; // sem permissão ou rede: tenta na próxima abertura
     }
+    if (r == null || !mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    if (!r.precisaToque) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('Backup automático salvo: ${r.caminho ?? ''}'),
+        backgroundColor: AppColors.success,
+      ));
+      return;
+    }
+    // Google Drive / iPhone: o sistema precisa de um toque para salvar.
+    var fez = false;
+    final ctrl = messenger.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 20),
+      content: const Text('Hora do seu backup automático.'),
+      action: SnackBarAction(
+        label: 'Fazer agora',
+        onPressed: () {
+          fez = true;
+          if (!mounted) return;
+          final destino = BackupAutomaticoService.ultimaConfig?.destino;
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => BackupExportarScreen(
+              uid: _userDocId,
+              iniciarJa: true,
+              destinoInicial: destino == DestinoBackup.drive
+                  ? DestinoExportacao.drive
+                  : DestinoExportacao.pasta,
+            ),
+          ));
+        },
+      ),
+    ));
+    await ctrl.closed;
+    // Ignorou o aviso: lembra de novo daqui a 6 h (não a cada abertura).
+    if (!fez) await BackupAutomaticoService.adiar(const Duration(hours: 6));
   }
 
   void _onDelegateSessionChanged() {
@@ -1630,13 +1657,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                           _paymentSuccessBannerDismissed = true,
                                     ),
                                   ),
-                                if (profile.isInGracePeriod)
+                                LicenseRenewalBanner(profile: profile),
+                                if (profile.isInGracePeriod &&
+                                    !LicenseRenewalBanner.cobreAgora(profile))
                                   const _GracePeriodBanner(),
                                 if (!profile.hasActiveLicense)
                                   _ReadOnlyBanner(
                                     isLicenseExpired: profile.isLicenseExpired,
                                   ),
                                 if (profile.licenseExpiresAt != null &&
+                                    !LicenseRenewalBanner.cobreAgora(profile) &&
                                     profile.licenseExpiresAt!.isAfter(
                                       DateTime.now(),
                                     ))
@@ -1750,18 +1780,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                                 profile: profile,
                                               ),
                                             ),
-                                          IconButton(
-                                            style: IconButton.styleFrom(
-                                              minimumSize: const Size(48, 48),
-                                              tapTargetSize:
-                                                  MaterialTapTargetSize.padded,
-                                            ),
-                                            icon: const Icon(
-                                              Icons.logout_rounded,
-                                              size: 22,
-                                              color: Colors.white,
-                                            ),
-                                            onPressed: () => AccountSwitchFlow
+                                          // Sair moderno (padrão Controle Total, 29/11/2026).
+                                          BotaoTopoColorido(
+                                            icone: Icons
+                                                .power_settings_new_rounded,
+                                            cores: BotaoTopoColorido.sair,
+                                            dica: 'Sair',
+                                            tamanho: 34,
+                                            onTap: () => AccountSwitchFlow
                                                 .confirmAndOpenLogin(
                                               context,
                                             ),
@@ -1787,6 +1813,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                   right: 8,
                                   bottom: padding.bottom + 72,
                                   child: const FloatingShellBanners(),
+                                ),
+                                Positioned(
+                                  right: 12,
+                                  bottom: padding.bottom + 168,
+                                  child: _raioFab(profile),
                                 ),
                               ],
                             );
@@ -1948,12 +1979,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                                 profile: profile,
                                               ),
                                             ),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.logout_rounded,
-                                              color: Colors.white,
-                                            ),
-                                            onPressed: () => AccountSwitchFlow
+                                          // Sair moderno: pílula vermelha com ícone + «Sair»
+                                          // (padrão Controle Total, 29/11/2026).
+                                          const SizedBox(width: 4),
+                                          _BotaoSairPilula(
+                                            onTap: () => AccountSwitchFlow
                                                 .confirmAndOpenLogin(
                                               context,
                                             ),
@@ -1985,11 +2015,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                           _paymentSuccessBannerDismissed = true,
                                     ),
                                   ),
+                                LicenseRenewalBanner(profile: profile),
                                 if (!profile.hasActiveLicense)
                                   _ReadOnlyBanner(
                                     isLicenseExpired: profile.isLicenseExpired,
                                   ),
                                 if (profile.licenseExpiresAt != null &&
+                                    !LicenseRenewalBanner.cobreAgora(profile) &&
                                     profile.licenseExpiresAt!.isAfter(
                                       DateTime.now(),
                                     ))
@@ -2022,6 +2054,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                             right: 16,
                             bottom: MediaQuery.paddingOf(context).bottom + 68,
                             child: const FloatingShellBanners(),
+                          ),
+                          Positioned(
+                            right: 20,
+                            bottom: MediaQuery.paddingOf(context).bottom + 172,
+                            child: _raioFab(profile),
                           ),
                         ],
                       ),
@@ -2906,6 +2943,68 @@ class _ShellModuleBootPlaceholder extends StatelessWidget {
           width: 32,
           height: 32,
           child: CircularProgressIndicator(strokeWidth: 3),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão «Sair» da barra superior larga: pílula em degradê vermelho com ícone
+/// e texto (padrão Controle Total, 29/11/2026).
+class _BotaoSairPilula extends StatelessWidget {
+  const _BotaoSairPilula({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const cores = BotaoTopoColorido.sair;
+    return Tooltip(
+      message: 'Sair da conta',
+      child: Semantics(
+        button: true,
+        label: 'Sair da conta',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(999),
+            child: Ink(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: cores,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
+                boxShadow: [
+                  BoxShadow(
+                    color: cores.last.withValues(alpha: 0.45),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.power_settings_new_rounded,
+                      color: Colors.white, size: 18),
+                  SizedBox(width: 6),
+                  Text(
+                    'Sair',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

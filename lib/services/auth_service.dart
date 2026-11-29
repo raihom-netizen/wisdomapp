@@ -67,12 +67,12 @@ class AuthService {
     final current = user ?? _auth.currentUser;
     if (current == null) return;
     try {
-      await current.getIdToken(true);
+      await current.getIdToken(!kIsWeb);
     } catch (_) {
       // Ignora: vamos tentar novamente a escrita para validar se a sessão recuperou.
     }
     try {
-      await current.reload();
+      if (!kIsWeb) await current.reload();
     } catch (_) {
       // Ignora erro de reload: em web/safari pode falhar intermitente.
     }
@@ -137,7 +137,7 @@ class AuthService {
   Future<void> refreshToken() async {
     final user = _auth.currentUser;
     if (user != null) {
-      await user.getIdToken(true);
+      await user.getIdToken(!kIsWeb);
     }
   }
 
@@ -486,7 +486,7 @@ class AuthService {
     var email = (user.email ?? '').trim();
     if (email.isEmpty && tryReload) {
       try {
-        await user.reload();
+        if (!kIsWeb) await user.reload();
       } catch (_) {}
     }
     final u = _auth.currentUser ?? user;
@@ -806,7 +806,7 @@ class AuthService {
   Future<bool> isEmailVerified() async {
     final user = _auth.currentUser;
     if (user == null) return false;
-    await user.reload();
+    if (!kIsWeb) await user.reload();
     return _auth.currentUser?.emailVerified ?? false;
   }
 

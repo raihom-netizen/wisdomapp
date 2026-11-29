@@ -6,33 +6,27 @@ import 'auth_service.dart';
 import 'delegate_access_service.dart';
 import 'login_preferences.dart';
 import 'session_restore_service.dart';
+import '../widgets/sair_conta_dialog.dart';
 
 /// Único fluxo de «sair / trocar conta»: encerra sessão e abre a landing com login expresso.
 class AccountSwitchFlow {
   AccountSwitchFlow._();
 
-  static Future<void> confirmAndOpenLogin(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Entrar com outra conta'),
-        content: const Text(
-          'Encerramos a sessão neste aparelho. '
-          'Na tela inicial, use Google ou Apple para entrar com outra conta.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Trocar conta'),
-          ),
-        ],
-      ),
+  static Future<void> confirmAndOpenLogin(
+    BuildContext context, {
+    String title = 'Sair da conta?',
+    String message = 'Encerramos a sessão neste aparelho. '
+        'Na tela inicial, use Google ou Apple para entrar de novo ou com outra conta.',
+    String confirmLabel = 'Sair',
+  }) async {
+    // Diálogo moderno (padrão Controle Total, 29/11/2026).
+    final ok = await mostrarDialogoSairConta(
+      context,
+      titulo: title,
+      mensagem: message,
+      confirmar: confirmLabel,
     );
-    if (ok != true || !context.mounted) return;
+    if (!ok || !context.mounted) return;
     try {
       await LoginPreferences.prepareForAccountSwitch(preferEmailForm: false);
       await AppSessionCache.clear();

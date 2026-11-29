@@ -18,6 +18,7 @@ import '../widgets/course_video/course_module_media_panel.dart';
 import '../widgets/course_video/course_youtube_feed_card.dart';
 import '../widgets/course/course_showcase_card.dart';
 import '../widgets/course/course_yt_palette.dart';
+import '../widgets/course/curso_capa_automatica.dart';
 import 'course_detail_screen.dart';
 
 /// Filtros da vitrine de cursos.
@@ -404,10 +405,24 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
   }
 
   Widget _buildHero(WisdomCoursesModuleConfig cfg, bool syncing) {
+    // Topo azul e dourado (padrão CT, 29/11/2026).
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       padding: const EdgeInsets.all(16),
-      decoration: CourseYt.cardDecoration(context, radius: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF061428), Color(0xFF0B1F4B), Color(0xFF1E5BD6)],
+        ),
+        border: Border.all(color: CourseYt.gold.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0B1F4B).withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -416,18 +431,18 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: CourseYt.red.withValues(alpha: 0.12),
+                  color: CourseYt.gold.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.play_circle_fill_rounded,
-                    color: CourseYt.red, size: 26),
+                    color: CourseYt.gold, size: 26),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   cfg.heroTitle,
                   style: TextStyle(
-                    color: CourseYt.text(context),
+                    color: Colors.white,
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                     height: 1.25,
@@ -441,7 +456,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           Text(
             cfg.heroMessage,
             style: TextStyle(
-              color: CourseYt.textSecondary(context),
+              color: Colors.white.withValues(alpha: 0.85),
               height: 1.35,
               fontWeight: FontWeight.w500,
               fontSize: 13,
@@ -451,8 +466,8 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
             const SizedBox(height: 10),
             LinearProgressIndicator(
               minHeight: 2,
-              color: CourseYt.red,
-              backgroundColor: CourseYt.track(context),
+              color: CourseYt.gold,
+              backgroundColor: Colors.white24,
             ),
           ],
         ],
@@ -1132,7 +1147,14 @@ class _YTPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: selected ? accent : Colors.transparent,
+            // Ativa: degradê azul com borda dourada (padrão CT, 29/11/2026).
+            gradient: selected
+                ? const LinearGradient(colors: [CourseYt.redDark, CourseYt.red])
+                : null,
+            border: selected
+                ? Border.all(color: CourseYt.gold.withValues(alpha: 0.8))
+                : null,
+            color: selected ? null : Colors.transparent,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1320,13 +1342,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
   }
 
   Widget _coverPlaceholder(BuildContext context) {
-    return Container(
-      color: CourseYt.surfaceAlt(context),
-      child: Center(
-        child: Icon(Icons.ondemand_video_rounded,
-            color: CourseYt.coverFallbackIcon(context), size: 48),
-      ),
-    );
+    return CursoCapaAutomatica(titulo: (data['title'] ?? '').toString());
   }
 }
 
@@ -1510,17 +1526,10 @@ class _ModernVideoCard extends StatelessWidget {
   }
 
   Widget _coverFallback(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: CourseYt.surfaceAlt(context),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.ondemand_video_rounded,
-          color: CourseYt.coverFallbackIcon(context),
-          size: 32,
-        ),
-      ),
+    // Capa automática com a logo do WISDOMAPP (dono, 29/11/2026).
+    return CursoCapaAutomatica(
+      titulo: (data['title'] ?? '').toString(),
+      dica: (data['type'] ?? '').toString() == 'dica',
     );
   }
 }
@@ -1671,14 +1680,6 @@ class _DicaGridCard extends StatelessWidget {
   }
 
   Widget _fallback(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: CourseYt.surfaceAlt(context),
-      ),
-      child: Center(
-        child: Icon(Icons.lightbulb_rounded,
-            color: CourseYt.coverFallbackIcon(context), size: 32),
-      ),
-    );
+    return CursoCapaAutomatica(titulo: (data['title'] ?? '').toString(), dica: true);
   }
 }

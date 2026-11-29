@@ -211,7 +211,7 @@ class UserMenuLateral extends StatelessWidget {
             final data = snap.data?.data() ?? <String, dynamic>{};
             final raw = data[kHomeDefaultStartModuleField];
             final sel = normalizeHomeStartModuleIndex(
-              raw is num ? raw.toInt() : 1,
+              raw is num ? raw.toInt() : kHomeStartModulePadrao,
             );
             final labelFull =
                 kHomeDefaultStartModuleLabels[sel] ??

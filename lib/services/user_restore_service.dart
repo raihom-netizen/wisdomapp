@@ -1,128 +1,262 @@
 import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../utils/date_utils_cordex.dart';
+import 'package:flutter/foundation.dart';
 
-/// Resultado da validação de um arquivo de backup.
+import 'package:controle_total_premium/utils/firestore_offline_ext.dart';
+import 'user_backup_format.dart';
+import 'user_backup_service.dart';
+
+/// Resultado da validação de um arquivo de backup (prévia).
 class BackupPreview {
-  final String exportedAt;
-  final String? backupUid;
-  final Map<String, int> collectionCounts;
-  final bool isValid;
-
   const BackupPreview({
     required this.exportedAt,
     this.backupUid,
     required this.collectionCounts,
     required this.isValid,
+    this.backup,
   });
+
+  final String exportedAt;
+  final String? backupUid;
+
+  /// chave → quantidade de itens (só o que esta versão restaura).
+  final Map<String, int> collectionCounts;
+  final bool isValid;
+  final BackupLido? backup;
 }
 
-/// Serviço para restaurar dados a partir do arquivo JSON de backup.
+/// Como tratar itens que já existem na conta.
+enum ModoRestauro {
+  /// Só grava o que falta: nada que já existe é alterado (padrão).
+  soFaltantes,
+
+  /// Atualiza: os campos do backup substituem os do item com o mesmo id
+  /// (merge — campos que o backup não tem continuam). Nada é apagado.
+  atualizar,
+}
+
+/// Resumo por coleção ao final da restauração.
+class ResumoColecaoRestauro {
+  int gravados = 0;
+  int jaExistiam = 0;
+  int falhas = 0;
+}
+
+class ResumoRestauro {
+  final Map<String, ResumoColecaoRestauro> porColecao = {};
+  bool perfilRestaurado = false;
+  String? perfilErro;
+  bool cancelado = false;
+
+  int get gravados =>
+      porColecao.values.fold(0, (s, r) => s + r.gravados);
+  int get jaExistiam =>
+      porColecao.values.fold(0, (s, r) => s + r.jaExistiam);
+  int get falhas => porColecao.values.fold(0, (s, r) => s + r.falhas);
+
+  ResumoColecaoRestauro de(String chave) =>
+      porColecao.putIfAbsent(chave, ResumoColecaoRestauro.new);
+}
+
+/// Restaura os dados a partir do arquivo JSON de backup.
+///
+/// - Lê o formato antigo (v1, datas ISO soltas) e o novo (v2, tipos marcados).
+/// - Nunca apaga nada: grava por id com merge (upsert). No modo
+///   [ModoRestauro.soFaltantes] (padrão) os itens que já existem nem são tocados.
+/// - Grava em lotes de no máximo [BackupFormato.tamanhoLote] operações, com
+///   progresso e cancelamento entre os lotes; se um lote é recusado, tenta item
+///   a item e conta as falhas, sem parar o resto.
 class UserRestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  UserRestoreService({FirebaseFirestore? db}) : _dbOpt = db;
 
-  /// Coleções que podem ser restauradas (mesma lista do backup).
-  static const List<String> restorableCollections = [
-    'settings',
-    'locations',
-    'reminders',
-    'transactions',
-    'scales',
-    'budgets',
-    'quotes',
-    'goals',
-    'payments',
-    'category_types',
-    'ocorrencias',
-  ];
+  final FirebaseFirestore? _dbOpt;
+  FirebaseFirestore get _db => _dbOpt ?? FirebaseFirestore.instance;
 
-  /// Valida o JSON e retorna prévia (data do backup, contagens). Retorna null se inválido.
+  /// Valida o JSON já decodificado e monta a prévia. `null` se inválido.
+  BackupPreview? previewFromDecoded(Object? decodificado) {
+    final backup = lerBackup(decodificado);
+    if (backup == null) return null;
+    return BackupPreview(
+      exportedAt: backup.exportadoEm,
+      backupUid: backup.uid,
+      collectionCounts: {
+        for (final c in backup.restauraveis) c.chave: backup.contagem(c.chave),
+      },
+      isValid: true,
+      backup: backup,
+    );
+  }
+
+  /// Chaves que esta versão restaura (compatibilidade com a API antiga).
+  static List<String> get restorableCollections => [
+        for (final c in kColecoesBackup)
+          if (c.restauravel) c.chave,
+      ];
+
+  /// Compatibilidade: prévia a partir do texto do arquivo. `null` se inválido.
   BackupPreview? previewFromJsonString(String jsonString) {
     try {
-      final data = json.decode(jsonString) as Map<String, dynamic>?;
-      if (data == null) return null;
-      final exportedAt = data['exportedAt']?.toString() ?? '';
-      final uid = data['uid']?.toString();
-      final collections = data['collections'] as Map<String, dynamic>?;
-      if (collections == null) return BackupPreview(exportedAt: exportedAt, collectionCounts: {}, isValid: false);
-
-      final counts = <String, int>{};
-      for (final col in restorableCollections) {
-        final list = collections[col];
-        if (list is List) counts[col] = list.length;
-      }
-      return BackupPreview(
-        exportedAt: exportedAt,
-        backupUid: uid,
-        collectionCounts: counts,
-        isValid: true,
-      );
+      return previewFromDecoded(jsonDecode(jsonString));
     } catch (_) {
       return null;
     }
   }
 
-  /// Restaura os dados do backup no Firestore do usuário [uid].
-  /// [jsonString] deve ser o conteúdo do arquivo de backup.
-  /// Substitui/merge nas coleções conforme os documentos do backup.
-  Future<void> restore(String uid, String jsonString) async {
-    final data = json.decode(jsonString) as Map<String, dynamic>;
-    final userRef = _db.collection('users').doc(uid);
-
-    // Perfil (dados do doc do usuário) — merge para não apagar auth/plan se vier vazio
-    final profile = data['profile'] as Map<String, dynamic>?;
-    if (profile != null && profile.isNotEmpty) {
-      final sanitized = _desanitizeMap(profile);
-      await userRef.set(sanitized, SetOptions(merge: true));
+  /// Compatibilidade: restaura TUDO do arquivo (perfil sem campos protegidos),
+  /// sem apagar nada. Itens que já existem recebem os valores do backup
+  /// (merge), como fazia a versão antiga.
+  Future<ResumoRestauro> restore(String uid, String jsonString) async {
+    final backup = lerBackup(jsonDecode(jsonString));
+    if (backup == null) {
+      throw const FormatException('Arquivo de backup inválido.');
     }
+    return restaurar(
+      uid,
+      backup,
+      chaves: {for (final c in backup.restauraveis) c.chave},
+      modo: ModoRestauro.atualizar,
+    );
+  }
 
-    final collections = data['collections'] as Map<String, dynamic>? ?? {};
-    for (final colName in restorableCollections) {
-      final list = collections[colName];
-      if (list is! List || list.isEmpty) continue;
-
-      final colRef = userRef.collection(colName);
-      const batchSize = 500;
-      for (var i = 0; i < list.length; i += batchSize) {
-        final batch = _db.batch();
-        final chunk = list.skip(i).take(batchSize).toList();
-        for (final item in chunk) {
-          if (item is! Map<String, dynamic>) continue;
-          final id = item['id']?.toString();
-          if (id == null || id.isEmpty) continue;
-          final docData = Map<String, dynamic>.from(item)..remove('id');
-          final docRef = colRef.doc(id);
-          batch.set(docRef, _desanitizeMap(docData), SetOptions(merge: true));
-        }
-        await batch.commit();
+  Future<ResumoRestauro> restaurar(
+    String uid,
+    BackupLido backup, {
+    required Set<String> chaves,
+    bool incluirPerfil = true,
+    ModoRestauro modo = ModoRestauro.soFaltantes,
+    void Function(BackupProgresso p)? onProgresso,
+    BackupCancelamento? cancelamento,
+  }) async {
+    final resumo = ResumoRestauro();
+    final userRef = _db.collection('users').doc(uid);
+    Object? resolver(String path) {
+      try {
+        return _db.doc(path);
+      } catch (_) {
+        return path;
       }
     }
-  }
 
-  /// Converte strings ISO de data de volta para Timestamp.
-  static Map<String, dynamic> _desanitizeMap(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final e in data.entries) {
-      result[e.key] = _desanitizeValue(e.value);
+    final ops = planejarRestauro(backup, chaves: chaves, resolverRef: resolver);
+
+    // Perfil: só campos livres (nome, preferências); plano/licença nunca.
+    if (incluirPerfil) {
+      final perfil = perfilParaRestaurar(backup, resolverRef: resolver);
+      if (perfil != null) {
+        try {
+          await userRef.set(perfil, SetOptions(merge: true)).semEsperarServidor();
+          resumo.perfilRestaurado = true;
+        } catch (e) {
+          resumo.perfilErro = e is FirebaseException ? e.code : '$e';
+        }
+      }
     }
-    return result;
+
+    // Agrupa por coleção (na ordem do catálogo) para o progresso.
+    final porChave = <String, List<OperacaoRestauro>>{};
+    for (final op in ops) {
+      porChave.putIfAbsent(op.chave, () => []).add(op);
+    }
+    final total = porChave.length;
+    var etapa = 0;
+    var itens = 0;
+
+    try {
+      for (final entrada in porChave.entries) {
+        etapa++;
+        final col = colecaoPorChave(entrada.key);
+        final rotulo = col?.rotulo ?? entrada.key;
+        final r = resumo.de(entrada.key);
+        var lista = entrada.value;
+
+        cancelamento?.checar();
+        onProgresso?.call(BackupProgresso(
+            etapa: etapa, total: total, rotulo: rotulo, itens: itens));
+
+        if (modo == ModoRestauro.soFaltantes) {
+          final existentes = await _idsExistentes(userRef, lista, cancelamento);
+          final antes = lista.length;
+          lista = lista
+              .where((o) => !existentes.contains(o.caminhoRelativo))
+              .toList();
+          r.jaExistiam += antes - lista.length;
+        }
+
+        for (final lote in dividirEmLotes(lista)) {
+          cancelamento?.checar();
+          final batch = _db.batch();
+          for (final op in lote) {
+            batch.set(_ref(userRef, op), op.dados, SetOptions(merge: true));
+          }
+          try {
+            await batch.commit().semEsperarServidor();
+            r.gravados += lote.length;
+          } catch (e) {
+            debugPrint('[Restaurar] lote recusado em ${entrada.key}: $e');
+            // Um item recusado derruba o lote inteiro: tenta um a um.
+            for (final op in lote) {
+              try {
+                await _ref(userRef, op)
+                    .set(op.dados, SetOptions(merge: true))
+                    .semEsperarServidor();
+                r.gravados++;
+              } catch (_) {
+                r.falhas++;
+              }
+            }
+          }
+          itens += lote.length;
+          onProgresso?.call(BackupProgresso(
+              etapa: etapa, total: total, rotulo: rotulo, itens: itens));
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+    } on BackupCanceladoException {
+      resumo.cancelado = true;
+    }
+    return resumo;
   }
 
-  static dynamic _desanitizeValue(dynamic v) {
-    if (v == null) return null;
-    if (v is Map) return _desanitizeMap(Map<String, dynamic>.from(v));
-    if (v is List) return v.map(_desanitizeValue).toList();
-    if (v is String && _looksLikeIso8601(v)) {
+  DocumentReference<Map<String, dynamic>> _ref(
+      DocumentReference<Map<String, dynamic>> userRef, OperacaoRestauro op) {
+    return userRef.collection(op.caminhoColecao.join('/')).doc(op.id);
+  }
+
+  /// Ids que já existem nas coleções tocadas por [ops] (caminho relativo).
+  /// Lê só os ids em páginas — nenhum documento é alterado.
+  Future<Set<String>> _idsExistentes(
+    DocumentReference<Map<String, dynamic>> userRef,
+    List<OperacaoRestauro> ops,
+    BackupCancelamento? cancelamento,
+  ) async {
+    final caminhos = <String>{for (final o in ops) o.caminhoColecao.join('/')};
+    final out = <String>{};
+    for (final caminho in caminhos) {
+      DocumentSnapshot<Map<String, dynamic>>? ultimo;
       try {
-        final dt = DateUtilsCordex.parseDateSafe(v);
-        return Timestamp.fromDate(dt);
-      } catch (_) {}
+        while (true) {
+          cancelamento?.checar();
+          Query<Map<String, dynamic>> q = userRef
+              .collection(caminho)
+              .orderBy(FieldPath.documentId)
+              .limit(BackupFormato.tamanhoPagina);
+          if (ultimo != null) q = q.startAfterDocument(ultimo);
+          final snap = await q.getOffline();
+          for (final d in snap.docs) {
+            out.add('$caminho/${d.id}');
+          }
+          await Future<void>.delayed(Duration.zero);
+          if (snap.docs.length < BackupFormato.tamanhoPagina) break;
+          ultimo = snap.docs.last;
+        }
+      } on BackupCanceladoException {
+        rethrow;
+      } catch (e) {
+        // Sem leitura: segue; a gravação dirá se a coleção aceita.
+        debugPrint('[Restaurar] não leu ids de $caminho: $e');
+      }
     }
-    return v;
-  }
-
-  static bool _looksLikeIso8601(String s) {
-    if (s.length < 20) return false;
-    return RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}').hasMatch(s);
+    return out;
   }
 }

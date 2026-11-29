@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide showDatePicker;
@@ -23,6 +25,7 @@ import '../widgets/agenda_form_validation_alert.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/commitment_description_picker.dart';
 import '../widgets/compromisso_schedule_personalize_sheet.dart';
+import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/multi_date_month_picker_dialog.dart';
 import '../utils/compromisso_schedule_dates.dart';
 import '../utils/premium_upgrade.dart';
@@ -590,10 +593,61 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       repeatYearlyConflict: _repeatYearly && _selectedDates.length > 1,
     );
     if (!canSave || !mounted) return;
+    var repetir = _repeatYearly;
+    var notas = _notesCtrl.text.trim();
+    final doc = widget.existingDoc;
+    if (doc != null && _repeatYearly) {
+      final d = doc.data();
+      final eraAnual = d['repeatYearly'] == true ||
+          d['isYearlyRepeatTemplate'] == true ||
+          (d['yearlyRepeatTemplateId'] ?? '').toString().trim().isNotEmpty;
+      final ano = YearlyCommitmentRepeatService.instanceYearFromData(d,
+          docId: doc.id);
+      final ehOcorrencia =
+          YearlyCommitmentRepeatService.isYearlyInstanceDocId(doc.id) ||
+              ano != null;
+      if (eraAnual && ehOcorrencia) {
+        final escolha = await mostrarEscolhaTelaCheia<String>(
+          context,
+          titulo: 'Alterar compromisso anual',
+          subtitulo: '«$title»',
+          icone: Icons.event_repeat_rounded,
+          cor: const Color(0xFF0F766E),
+          mensagem: 'Este compromisso faz parte de uma série que repete todo '
+              'ano. Onde aplicar a alteração?',
+          rodape: 'A série continua a mesma: nada é perdido.',
+          opcoes: [
+            EscolhaOpcao(
+              valor: 'este',
+              titulo: 'Só este ano${ano != null ? ' ($ano)' : ''}',
+              subtitulo:
+                  'Este vira um compromisso avulso com as mudanças; os outros anos ficam como estão.',
+              icone: Icons.event_rounded,
+              cor: const Color(0xFF0EA5E9),
+            ),
+            const EscolhaOpcao(
+              valor: 'todos',
+              titulo: 'Todos os anos',
+              subtitulo: 'Atualiza a série inteira (anos futuros recriados).',
+              icone: Icons.event_repeat_rounded,
+              cor: Color(0xFF15803D),
+              destaque: true,
+            ),
+          ],
+        );
+        if (escolha == null || !mounted) return;
+        if (escolha == 'este') {
+          repetir = false;
+          notas = YearlyCommitmentRepeatService.stripYearlyRepeatLines(notas)
+              .trim();
+        }
+      }
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(
       CompromissoFormResult(
         title: title,
-        notes: _notesCtrl.text.trim(),
+        notes: notas,
         linkLocalizacao: _linkLocalizacaoCtrl.text.trim(),
         contatoWhatsApp: _whatsAppCtrl.text.trim(),
         date: _date,
@@ -603,7 +657,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         reminderLeads: null,
         notificationSoundId: null,
         notificationDeliveryMode: null,
-        repeatYearly: _repeatYearly,
+        repeatYearly: repetir,
         yearlyRepeatWeekdays: null,
         targetDates: _selectedDates,
         despertador: _despertador,
@@ -1159,66 +1213,162 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     );
   }
 
+  void _definirRepeticao(String modo) {
+    setState(() {
+      if (modo == 'anual') {
+        if (_selectedDates.length > 1) return;
+        if (!_repeatYearly) {
+          _repeatYearly = true;
+          _applyYearlyNotesLine();
+        }
+        return;
+      }
+      if (_repeatYearly) {
+        _repeatYearly = false;
+        _notesCtrl.text =
+            YearlyCommitmentRepeatService.stripYearlyRepeatLines(_notesCtrl.text);
+      }
+      if (modo == 'nao' && _selectedDates.length > 1) {
+        final d = _selectedDates.first;
+        _selectedDates = [DateTime(d.year, d.month, d.day)];
+        _date = _selectedDates.first;
+      }
+    });
+    if (modo == 'varios') unawaited(_openPersonalizeDates());
+  }
+
+  /// Repetição em chips coloridos (padrão Controle Total). Mesmos dados de
+  /// antes: «Todo ano» = `repeatYearly`; «Vários dias» = datas escolhidas.
   Widget _buildRepeatYearlyCard() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Material(
-          color: context.isDarkMode ? context.appSurface : Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
+    final dark = context.isDarkMode;
+    final varios = _selectedDates.length > 1;
+    final atual = _repeatYearly ? 'anual' : (varios ? 'varios' : 'nao');
+    final podeVarios = _multiDateMode;
+    Widget chip(String modo, String rotulo, IconData ic, List<Color> cs,
+        {bool ativo = true}) {
+      final sel = atual == modo;
+      return Opacity(
+        opacity: ativo ? 1 : 0.45,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: _repeatYearly
-                  ? const Color(0xFF2E7D32).withValues(alpha: 0.45)
-                  : (context.isDarkMode
-                      ? context.appChipIdleBorder
-                      : Colors.grey.shade300),
-              width: _repeatYearly ? 2 : 1,
-            ),
-          ),
-          child: SwitchListTile(
-            value: _repeatYearly,
-            onChanged: _selectedDates.length > 1
-                ? null
-                : (v) {
-                    setState(() {
-                      _repeatYearly = v;
-                      if (v) {
-                        _applyYearlyNotesLine();
-                      } else {
-                        _notesCtrl.text = YearlyCommitmentRepeatService
-                            .stripYearlyRepeatLines(
-                          _notesCtrl.text,
-                        );
-                      }
-                    });
-                  },
-            activeThumbColor: const Color(0xFF2E7D32),
-            title: const Text(
-              'Repetir todo ano',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-            ),
-            subtitle: Text(
-              'Repete todo ano exatamente o título, horário e cor que você '
-              'escreveu — sem criar outro compromisso similar.',
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.3,
-                color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
-                fontWeight: FontWeight.w500,
+            onTap: ativo ? () => _definirRepeticao(modo) : null,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: sel ? LinearGradient(colors: cs) : null,
+                color: sel
+                    ? null
+                    : cs.last.withValues(alpha: dark ? 0.16 : 0.08),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: cs.last.withValues(alpha: sel ? 0 : 0.45)),
+                boxShadow: sel
+                    ? [
+                        BoxShadow(
+                          color: cs.last.withValues(alpha: 0.32),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(sel ? Icons.check_circle_rounded : ic,
+                      size: 17, color: sel ? Colors.white : cs.last),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      rotulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12.5,
+                        color: sel
+                            ? Colors.white
+                            : (dark ? Colors.white : cs.first),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            secondary: Icon(
-              Icons.event_repeat_rounded,
-              color:
-                  _repeatYearly ? const Color(0xFF2E7D32) : AppColors.primary,
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
         ),
-      ],
+      );
+    }
+
+    final explica = switch (atual) {
+      'anual' =>
+        'Repete todo ano exatamente o título, horário e cor que você escreveu.',
+      'varios' => 'Vários dias: ${_selectedDatesSummary()}',
+      _ => 'Acontece uma vez, na data escolhida.',
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: dark ? context.appSurface : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: _repeatYearly
+              ? const Color(0xFF2E7D32).withValues(alpha: 0.45)
+              : (dark ? context.appChipIdleBorder : Colors.grey.shade300),
+          width: _repeatYearly ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.event_repeat_rounded,
+                  size: 20,
+                  color: _repeatYearly
+                      ? const Color(0xFF2E7D32)
+                      : AppColors.primary),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Repetição',
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              chip('nao', 'Não repete', Icons.event_rounded,
+                  const [Color(0xFF334155), Color(0xFF64748B)]),
+              if (podeVarios)
+                chip('varios', 'Vários dias', Icons.date_range_rounded,
+                    const [Color(0xFFC2410C), Color(0xFFF97316)]),
+              chip('anual', 'Todo ano', Icons.event_repeat_rounded,
+                  const [Color(0xFF166534), Color(0xFF22C55E)],
+                  ativo: !varios),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            explica,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.3,
+              color: dark ? context.appTextSecondary : Colors.grey.shade700,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

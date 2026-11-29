@@ -1,3 +1,4 @@
+import '../core/firestore_network_toggle.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
@@ -106,7 +107,7 @@ class FirestoreWebGuard {
         }
         if (kIsWeb) {
           try {
-            await FirebaseFirestore.instance.enableNetwork();
+            await FirestoreNetworkToggle.religar();
           } catch (_) {}
         }
         await Future<void>.delayed(Duration(milliseconds: 180 * (attempt + 1)));
@@ -125,7 +126,7 @@ class FirestoreWebGuard {
       } catch (_) {}
     }
     try {
-      await FirebaseFirestore.instance.enableNetwork();
+      await FirestoreNetworkToggle.religar();
     } catch (_) {}
   }
 
@@ -133,7 +134,7 @@ class FirestoreWebGuard {
   static Future<void> prepareBeforeWebSignIn() async {
     if (!kIsWeb) return;
     try {
-      await FirebaseFirestore.instance.disableNetwork();
+      await FirestoreNetworkToggle.desligar();
     } catch (_) {}
     await Future<void>.delayed(const Duration(milliseconds: 48));
   }
@@ -144,14 +145,14 @@ class FirestoreWebGuard {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
-        await user.getIdToken(true);
+        await user.getIdToken(!kIsWeb);
       } catch (_) {}
       try {
-        await user.reload();
+        if (!kIsWeb) await user.reload();
       } catch (_) {}
     }
     try {
-      await FirebaseFirestore.instance.enableNetwork();
+      await FirestoreNetworkToggle.religar();
     } catch (_) {}
     await Future<void>.delayed(const Duration(milliseconds: 140));
   }
@@ -171,7 +172,7 @@ class FirestoreWebGuard {
   static Future<void> recoverFirestoreWebSession() async {
     if (!kIsWeb) return;
     try {
-      await FirebaseFirestore.instance.enableNetwork();
+      await FirestoreNetworkToggle.religar();
     } catch (_) {}
     await Future<void>.delayed(const Duration(milliseconds: 160));
     await stabilizeAfterWebSignIn();
@@ -215,7 +216,7 @@ class FirestoreWebGuard {
     } finally {
       _googleSignInFlowActive = false;
       try {
-        await FirebaseFirestore.instance.enableNetwork();
+        await FirestoreNetworkToggle.religar();
       } catch (_) {}
       await stabilizeAfterWebSignIn();
     }

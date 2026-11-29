@@ -4,7 +4,7 @@ import '../models/user_profile.dart';
 import '../services/account_switch_flow.dart';
 import '../services/mp_checkout_pricing_service.dart';
 import '../services/ios_payments_gate.dart';
-import 'payment_status_screen.dart';
+import 'planos/planos_page.dart';
 
 /// Tela de bloqueio quando a licença venceu e passou o período de carência (3 dias).
 /// Valores exibidos seguem `app_config/mp_checkout_prices` (fallback: tabela padrão do app).
@@ -37,93 +37,13 @@ class LicenseExpiredScreen extends StatelessWidget {
   static const _slate800 = Color(0xFF1e293b);
   static const _slate900 = Color(0xFF0f172a);
   static const _blue600 = Color(0xFF2563eb);
+  /// Renovar: pagamento em tela cheia (PIX/cartão dentro do app — padrão Controle Total).
   void _openCheckout(BuildContext context, String planCode) {
     if (IosPaymentsGate.shouldHidePayments && IosPaymentsGate.isIosNative) {
       IosPaymentsGate.openReaderPlansInSafari(source: 'license_expired_screen');
       return;
     }
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: _slate900,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        top: false,
-        bottom: true,
-        left: true,
-        right: true,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomPadding),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Forma de pagamento',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-              const SizedBox(height: 20),
-              _paymentOption(
-                ctx,
-                label: 'PIX (Aprovação Instantânea)',
-                icon: Icons.qr_code_2_rounded,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  if (context.mounted) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => CheckoutScreen(initialPlanCode: planCode, paymentMethod: 'pix'),
-                      ),
-                    );
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              _paymentOption(
-                ctx,
-                label: 'Cartão de crédito (Mercado Pago)',
-                icon: Icons.credit_card_rounded,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  if (context.mounted) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => CheckoutScreen(initialPlanCode: planCode, paymentMethod: 'cartao'),
-                      ),
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _paymentOption(BuildContext context, {required String label, required IconData icon, required VoidCallback onTap}) {
-    return Material(
-      color: _slate800,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                Icon(icon, color: _blue600, size: 28),
-                const SizedBox(width: 16),
-                Expanded(child: Text(label, style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w500))),
-                const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: _slate400),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    abrirPagamentoDoPlano(context, anual: planCode.toLowerCase().contains('annual'));
   }
 
   @override

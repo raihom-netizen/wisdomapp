@@ -74,7 +74,7 @@ class HomeStartModuleCache {
       );
       final raw = snap.data()?[kHomeDefaultStartModuleField];
       final preferred = normalizeHomeStartModuleIndex(
-        raw is num ? raw.toInt() : 1,
+        raw is num ? raw.toInt() : kHomeStartModulePadrao,
       );
       if (!kHomeDefaultStartModuleLabels.containsKey(preferred)) return;
       await save(clean, preferred);

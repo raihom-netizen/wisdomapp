@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../constants/currency_formats.dart';
 import '../models/user_profile.dart';
 import '../services/goal_52_weeks_pdf_service.dart';
+import '../services/compartilhar_item_service.dart'
+    show kCompartilharDourado, kCompartilharVerde;
 import '../services/goal_deposit_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
@@ -17,7 +19,6 @@ import '../widgets/keyed_stream_builder.dart';
 import '../widgets/goal_52_weeks_summary_panel.dart';
 import '../widgets/goal_finance_account_field.dart';
 import '../widgets/registrar_deposito_dialog.dart';
-import 'sheet_voltar_controls.dart';
 
 /// Exporta PDF depósitos × semanas (painel Início, módulo ou grade) — com preview.
 Future<void> exportFiftyTwoWeeksGoalPdf({
@@ -46,25 +47,179 @@ Future<void> showFiftyTwoWeeksScheduleSheet({
   required String uid,
   bool depositMode = false,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) => DraggableScrollableSheet(
-      initialChildSize: depositMode ? 0.88 : 0.9,
-      minChildSize: 0.55,
-      maxChildSize: 0.97,
-      expand: false,
-      builder: (ctx, scrollController) {
-        return _FiftyTwoWeeksScheduleBody(
-          goalDoc: goalDoc,
-          profile: profile,
-          uid: uid,
-          scrollController: scrollController,
-          depositMode: depositMode,
-        );
-      },
+  // PRÉVIA TELA CHEIA com «Retornar» no topo (antes era um sheet arrastável).
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => _FiftyTwoWeeksScheduleRoute(
+        goalDoc: goalDoc,
+        profile: profile,
+        uid: uid,
+        depositMode: depositMode,
+      ),
+    ),
+  );
+}
+
+/// Tela cheia das 52 semanas: dona do rolamento e do botão verde «subir ao
+/// topo».
+class _FiftyTwoWeeksScheduleRoute extends StatefulWidget {
+  const _FiftyTwoWeeksScheduleRoute({
+    required this.goalDoc,
+    required this.profile,
+    required this.uid,
+    required this.depositMode,
+  });
+
+  final QueryDocumentSnapshot<Map<String, dynamic>> goalDoc;
+  final UserProfile profile;
+  final String uid;
+  final bool depositMode;
+
+  @override
+  State<_FiftyTwoWeeksScheduleRoute> createState() =>
+      _FiftyTwoWeeksScheduleRouteState();
+}
+
+class _FiftyTwoWeeksScheduleRouteState
+    extends State<_FiftyTwoWeeksScheduleRoute> {
+  final _scroll = ScrollController();
+  bool _mostrarTopo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final v = _scroll.hasClients && _scroll.offset > 420;
+      if (v != _mostrarTopo) setState(() => _mostrarTopo = v);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor:
+          context.isDarkMode ? context.appScaffold : const Color(0xFFF8FAFC),
+      floatingActionButton: _mostrarTopo
+          ? Padding(
+              padding: EdgeInsets.only(bottom: widget.depositMode ? 150 : 0),
+              child: FloatingActionButton.small(
+                heroTag: 'metas_52_topo',
+                backgroundColor: kCompartilharVerde,
+                foregroundColor: Colors.white,
+                tooltip: 'Subir ao topo',
+                onPressed: () => _scroll.animateTo(0,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOut),
+                child: const Icon(Icons.keyboard_arrow_up_rounded),
+              ),
+            )
+          : null,
+      body: _FiftyTwoWeeksScheduleBody(
+        goalDoc: widget.goalDoc,
+        profile: widget.profile,
+        uid: widget.uid,
+        scrollController: _scroll,
+        depositMode: widget.depositMode,
+      ),
+    );
+  }
+}
+
+/// Cabeçalho em degradê da cor da meta, com «Retornar» no topo.
+Widget _cabecalho52(
+  BuildContext context, {
+  required List<Color> gradient,
+  required IconData icone,
+  required String titulo,
+  required String subtitulo,
+  required VoidCallback onRetornar,
+  Widget? trailing,
+}) {
+  return Container(
+    padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 6, 12, 18),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: [Color.lerp(gradient.first, Colors.black, 0.22)!, ...gradient],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: onRetornar,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.white.withValues(alpha: 0.14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: const Text('Retornar',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+            const Spacer(),
+            if (trailing != null) trailing,
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 0, 0),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                      color: kCompartilharDourado.withValues(alpha: 0.7),
+                      width: 1.2),
+                ),
+                child: Icon(icone, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titulo,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900),
+                    ),
+                    if (subtitulo.isNotEmpty)
+                      Text(
+                        subtitulo,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.88),
+                            fontSize: 12.5,
+                            height: 1.25),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -587,7 +742,6 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
   }
 
   static const Color _depositGreen = Color(0xFF16A34A);
-  static const Color _depositGreenDark = Color(0xFF15803D);
   static const List<Color> _depositGradient = [
     Color(0xFF22C55E),
     Color(0xFF16A34A),
@@ -694,11 +848,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          sheetWideVoltarButton(
-            context,
-            label: 'Voltar às semanas',
-            onPressed: _backToWeekSelection,
-          ),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -772,7 +922,6 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
             label: _saving ? 'Registrando...' : 'Depositar',
             icon: Icons.savings_rounded,
           ),
-          sheetWideVoltarButton(context, footer: true),
         ],
       ),
     );
@@ -825,27 +974,21 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
 
         if (inDepositForm) {
           return Container(
-            decoration: BoxDecoration(
-              color: context.isDarkMode
-                  ? context.appScaffold
-                  : const Color(0xFFF8FAFC),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
-            ),
+            color: context.isDarkMode
+                ? context.appScaffold
+                : const Color(0xFFF8FAFC),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.isDarkMode
-                        ? context.appBorderSubtle
-                        : Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                // «Retornar» aqui volta às semanas (não fecha a tela).
+                _cabecalho52(
+                  context,
+                  gradient: visual.gradient,
+                  icone: Icons.savings_rounded,
+                  titulo: 'Registrar depósito',
+                  subtitulo: title,
+                  onRetornar: _backToWeekSelection,
                 ),
-                previewSheetTopBar(context),
                 Expanded(
                   child: _depositFormPage(
                     schedule: schedule,
@@ -860,12 +1003,9 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
         }
 
         return Container(
-          decoration: BoxDecoration(
-            color: context.isDarkMode
-                ? context.appScaffold
-                : const Color(0xFFF8FAFC),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
+          color: context.isDarkMode
+              ? context.appScaffold
+              : const Color(0xFFF8FAFC),
           child: Stack(
             children: [
               CustomScrollView(
@@ -873,86 +1013,40 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: 10),
-                        Container(
-                          width: 44,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: context.isDarkMode
-                                ? context.appBorderSubtle
-                                : Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        previewSheetTopBar(context),
-                        sheetWideVoltarButton(context),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(colors: visual.gradient),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Icon(visual.icon, color: Colors.white, size: 22),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      widget.depositMode
-                                          ? 'Semanas para depositar'
-                                          : 'Projeto 52 semanas',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 17,
-                                        color: context.isDarkMode
-                                            ? context.appTextPrimary
-                                            : AppColors.deepBlueDark,
-                                      ),
-                                    ),
-                                    Text(
-                                      title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13,
-                                        color: context.isDarkMode
-                                            ? context.appTextSecondary
-                                            : Colors.grey.shade700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (_pdfLoading)
-                                const Padding(
-                                  padding: EdgeInsets.all(8),
+                        _cabecalho52(
+                          context,
+                          gradient: visual.gradient,
+                          icone: visual.icon,
+                          titulo: widget.depositMode
+                              ? 'Semanas para depositar'
+                              : 'Projeto 52 semanas',
+                          subtitulo: title,
+                          onRetornar: () => Navigator.of(context).maybePop(),
+                          trailing: _pdfLoading
+                              ? const Padding(
+                                  padding: EdgeInsets.all(10),
                                   child: SizedBox(
                                     width: 22,
                                     height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2, color: Colors.white),
                                   ),
                                 )
-                              else
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 4),
-                                  child: Goal52WeeksPdfButton(
-                                    expand: false,
-                                    loading: _pdfLoading,
-                                    label: 'PDF',
-                                    onPressed: _pdfLoading ? null : _exportPdf,
+                              : IconButton(
+                                  tooltip: 'Exportar PDF',
+                                  onPressed: _exportPdf,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor:
+                                        Colors.white.withValues(alpha: 0.14),
+                                    foregroundColor: Colors.white,
                                   ),
+                                  icon: const Icon(
+                                      Icons.picture_as_pdf_rounded),
                                 ),
-                            ],
-                          ),
                         ),
+                        const SizedBox(height: 14),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 18),
                           child: Goal52WeeksSummaryPanel(
@@ -1019,8 +1113,11 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                         padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
                         child: Row(
                           children: [
-                            Text(
+                            Expanded(
+                              child: Text(
                               group.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 14,
@@ -1029,7 +1126,8 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                                     : const Color(0xFF0B1B4B),
                               ),
                             ),
-                            const Spacer(),
+                            ),
+                            const SizedBox(width: 8),
                             Text(
                               '${group.weeks.length} sem. - ${CurrencyFormats.formatBRL(group.weeks.fold<double>(0, (s, e) => s + e.amount))}',
                               style: TextStyle(
@@ -1071,7 +1169,6 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                       ),
                     ),
                   ],
-                  SliverToBoxAdapter(child: sheetWideVoltarButton(context, footer: true)),
                   SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
                 ],
               ),

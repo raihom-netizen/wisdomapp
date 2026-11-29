@@ -838,3 +838,46 @@ class ReportFinanceBiCharts extends StatelessWidget {
     );
   }
 }
+
+/// Eixo com números «redondos»: topo e intervalo múltiplos de 1, 2, 2,5 ou 5.
+///
+/// Antes o topo era `máximo × 1,12` (ex.: 9,52 mil, 7,34 mi) e o rótulo do
+/// topo saía cortado na coluna estreita do eixo.
+({double maxY, double intervalo}) reportEixoBonito(double maximo,
+    {int divisoes = 4}) {
+  if (maximo <= 0 || maximo.isNaN || maximo.isInfinite) {
+    return (maxY: 100, intervalo: 25);
+  }
+  final bruto = maximo / divisoes;
+  final mag = math.pow(10, (math.log(bruto) / math.ln10).floor()).toDouble();
+  double passo = mag * 10;
+  for (final m in const [1.0, 2.0, 2.5, 5.0, 10.0]) {
+    if (mag * m >= bruto) {
+      passo = mag * m;
+      break;
+    }
+  }
+  var topo = passo * divisoes;
+  while (topo < maximo) {
+    topo += passo;
+  }
+  return (maxY: topo, intervalo: passo);
+}
+
+/// Rótulo curto do eixo em R$: «R$ 0», «R$ 950», «R$ 9,5 mil», «R$ 7,3 mi».
+String reportRotuloEixo(double v) {
+  final a = v.abs();
+  final sinal = v < 0 ? '-' : '';
+  String n(double x) {
+    final t = x == x.roundToDouble()
+        ? x.toStringAsFixed(0)
+        : x.toStringAsFixed(1);
+    return t.replaceAll('.', ',');
+  }
+
+  if (a >= 1e9) return 'R\$ $sinal${n(a / 1e9)} bi';
+  if (a >= 1e6) return 'R\$ $sinal${n(a / 1e6)} mi';
+  if (a >= 1e3) return 'R\$ $sinal${n(a / 1e3)} mil';
+  return 'R\$ $sinal${a.toStringAsFixed(0)}';
+}
+

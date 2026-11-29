@@ -4,6 +4,7 @@ import '../../services/course_progress_service.dart';
 import '../../utils/course_lessons.dart';
 import '../course_media_preview.dart';
 import 'course_yt_palette.dart';
+import 'curso_capa_automatica.dart';
 
 const _kRed = CourseYt.red;
 const _kGreen = Color(0xFF22C55E);
@@ -94,7 +95,7 @@ class CourseShowcaseCard extends StatelessWidget {
                       info.data,
                       fit: BoxFit.cover,
                       showPlayButton: false,
-                      fallback: const _CoverFallback(),
+                      fallback: CursoCapaAutomatica(titulo: info.title),
                     ),
                     const DecoratedBox(
                       decoration: BoxDecoration(
@@ -261,7 +262,7 @@ class CourseContinueCard extends StatelessWidget {
                         info.data,
                         fit: BoxFit.cover,
                         showPlayButton: false,
-                        fallback: const _CoverFallback(),
+                        fallback: CursoCapaAutomatica(titulo: info.title),
                       ),
                       const ColoredBox(color: Color(0x40000000)),
                       const Center(

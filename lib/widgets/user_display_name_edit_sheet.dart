@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -194,7 +195,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           await u.reauthenticateWithCredential(
             EmailAuthProvider.credential(email: email, password: senha),
           );
-          await u.reload();
+          if (!kIsWeb) await u.reload();
         } catch (_) {
           // Sem efeito na senha salva; no pior caso pede login mais tarde.
         }

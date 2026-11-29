@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../constants/commitment_symbols.dart';
+import '../services/compartilhar_item_service.dart';
 import '../services/yearly_commitment_repeat_service.dart';
 
 /// Compartilhar compromisso (WhatsApp, e-mail, etc.): título, data/hora, local
@@ -24,7 +24,7 @@ String compromissoShareText(Map<String, dynamic> data) {
   final symbol = CommitmentSymbol.fromData(data);
   final emoji = symbol?.emoji ?? suggestCommitmentEmoji(title) ?? '📌';
   final linhas = <String>[
-    '$emoji ${title.isEmpty ? 'Compromisso' : title}',
+    '$emoji *${title.isEmpty ? 'Compromisso' : title}*',
   ];
 
   final rawDate = data['date'];
@@ -59,20 +59,22 @@ String compromissoShareText(Map<String, dynamic> data) {
   return linhas.join('\n');
 }
 
-/// Abre a folha de compartilhar do sistema.
+/// Abre a prévia em TELA CHEIA (padrão Controle Total): «Retornar» no topo,
+/// texto colorido e Copiar · WhatsApp · Compartilhar embaixo. Nada sai do
+/// app sem a pessoa ver o texto.
 Future<void> shareCompromisso(
   BuildContext context,
-  Map<String, dynamic> data,
-) async {
+  Map<String, dynamic> data, {
+  Color? cor,
+}) async {
   final text = compromissoShareText(data);
-  final title = (data['title'] ?? 'Compromisso').toString();
-  Rect? origem;
-  // iPad exige a origem do popover.
-  final box = context.findRenderObject();
-  if (box is RenderBox && box.hasSize) {
-    origem = box.localToGlobal(Offset.zero) & box.size;
-  }
-  try {
-    await Share.share(text, subject: title, sharePositionOrigin: origem);
-  } catch (_) {}
+  final title = (data['title'] ?? '').toString().trim();
+  await CompartilharItem.abrirPrevia(
+    context,
+    titulo: title.isEmpty ? 'Compromisso' : title,
+    texto: text,
+    assunto: title.isEmpty ? 'Compromisso' : title,
+    icone: Icons.event_available_rounded,
+    cor: cor ?? const Color(0xFF0F766E),
+  );
 }

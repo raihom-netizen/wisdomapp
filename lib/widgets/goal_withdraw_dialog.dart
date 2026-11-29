@@ -9,6 +9,7 @@ import '../theme/theme_context.dart';
 import '../utils/date_picker_a11y.dart';
 import 'brl_amount_text_field.dart';
 import 'goal_finance_account_field.dart';
+import 'goal_ui_moderno.dart';
 
 /// «Resgatar / Retirar da meta»: tira dinheiro guardado da meta e (por
 /// padrão) devolve para a conta escolhida no Financeiro — como entrada fora
@@ -22,9 +23,10 @@ Future<bool> showGoalWithdrawDialog({
   required List<QueryDocumentSnapshot<Map<String, dynamic>>> contribDocs,
   String? initialFinanceAccountId,
 }) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => _GoalWithdrawDialog(
+  // Prévia em TELA CHEIA com «Retornar» no topo (padrão do módulo).
+  final ok = await abrirGoalTelaCheia<bool>(
+    context,
+    (ctx) => _GoalWithdrawDialog(
       goalRef: goalRef,
       goalTitle: goalTitle,
       uid: uid,
@@ -131,127 +133,148 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
 
   @override
   Widget build(BuildContext context) {
+    const ambar = Color(0xFFD97706);
+    const ambarFundo = Color(0xFF92400E);
     final muted =
         context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700;
-    return AlertDialog(
-      backgroundColor: context.isDarkMode ? context.appSurface : null,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.undo_rounded, color: AppColors.primary, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Resgatar da meta',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: context.appTextPrimary,
+    return GoalTelaCheia(
+      titulo: 'Resgatar da meta',
+      subtitulo: widget.goalTitle,
+      icone: Icons.undo_rounded,
+      cor: ambar,
+      rodape: GoalRodapeAcoes(
+        rotuloPrincipal: 'Gravar resgate',
+        iconePrincipal: Icons.undo_rounded,
+        cores: const [ambar, ambarFundo],
+        salvando: _saving,
+        onCancelar: () => Navigator.of(context).pop(false),
+        onPrincipal: _save,
+      ),
+      children: [
+        goalSecaoCard(
+          context,
+          cor: ambar,
+          child: Row(
+            children: [
+              const Icon(Icons.savings_rounded, color: ambar, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '«${widget.goalTitle}» tem '
+                  '${CurrencyFormats.formatBRL(widget.savedAmount)} guardado.',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      color: context.appTextPrimary,
+                      fontWeight: FontWeight.w700),
+                ),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        BrlAmountTextField(
+          controller: _amountCtrl,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _save(),
+          decoration: InputDecoration(
+            labelText: 'Valor a retirar (R\$)',
+            prefixText: 'R\$ ',
+            prefixIcon: const Icon(Icons.payments_rounded, color: ambar),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: ambar, width: 2),
             ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => _amountCtrl.text =
+                CurrencyFormats.formatBRLInput(widget.savedAmount),
+            icon: const Icon(Icons.select_all_rounded, size: 18),
+            label: const Text('Retirar tudo'),
+          ),
+        ),
+        goalSecaoCard(
+          context,
+          cor: AppColors.primary,
+          padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SwitchListTile.adaptive(
+                value: _backToAccount,
+                onChanged: (v) => setState(() => _backToAccount = v),
+                title: Text(
+                  'Devolver o valor para a conta',
+                  style: TextStyle(
+                      color: context.appTextPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(
+                  'Lança uma entrada no Financeiro (não conta como receita).',
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+              ),
+              if (widget.hasLegacyIncomeDeposits)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: Text(
+                    'Atenção: depósitos antigos desta meta entraram como receita '
+                    'e não saíram da conta. Se o dinheiro desses depósitos ainda '
+                    'está na conta, deixe desligado para não somar duas vezes.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: context.isDarkMode
+                          ? Colors.orange.shade200
+                          : Colors.orange.shade900,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (_backToAccount) ...[
+          const SizedBox(height: 14),
+          GoalFinanceAccountField(
+            uid: widget.uid,
+            selectedAccountId: _accountId,
+            onChanged: (v) => setState(() => _accountId = v),
           ),
         ],
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '«${widget.goalTitle}» tem '
-              '${CurrencyFormats.formatBRL(widget.savedAmount)} guardado.',
-              style: TextStyle(fontSize: 13, color: muted, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            BrlAmountTextField(
-              controller: _amountCtrl,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _save(),
-              decoration: const InputDecoration(
-                labelText: 'Valor a retirar (R\$)',
-                prefixText: 'R\$ ',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => _amountCtrl.text =
-                    CurrencyFormats.formatBRLInput(widget.savedAmount),
-                child: const Text('Retirar tudo'),
-              ),
-            ),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _backToAccount,
-              onChanged: (v) => setState(() => _backToAccount = v),
-              title: Text(
-                'Devolver o valor para a conta',
-                style: TextStyle(color: context.appTextPrimary, fontSize: 14),
-              ),
-              subtitle: Text(
-                'Lança uma entrada no Financeiro (não conta como receita).',
-                style: TextStyle(color: muted, fontSize: 12),
-              ),
-            ),
-            if (widget.hasLegacyIncomeDeposits)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+        const SizedBox(height: 14),
+        goalSecaoCard(
+          context,
+          cor: const Color(0xFF0EA5E9),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(Icons.event_rounded, color: Color(0xFF0EA5E9), size: 20),
+              const SizedBox(width: 10),
+              Expanded(
                 child: Text(
-                  'Atenção: depósitos antigos desta meta entraram como receita '
-                  'e não saíram da conta. Se o dinheiro desses depósitos ainda '
-                  'está na conta, deixe desligado para não somar duas vezes.',
+                  'Data do resgate: ${DateFormat('dd/MM/yyyy').format(_date)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
-                    height: 1.35,
-                    color: context.isDarkMode
-                        ? Colors.orange.shade200
-                        : Colors.orange.shade900,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.appTextPrimary,
                   ),
                 ),
               ),
-            if (_backToAccount)
-              GoalFinanceAccountField(
-                uid: widget.uid,
-                selectedAccountId: _accountId,
-                onChanged: (v) => setState(() => _accountId = v),
+              TextButton.icon(
+                onPressed: _saving ? null : _pickDate,
+                icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                label: const Text('Alterar'),
               ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: Text('Data do resgate',
-                  style: TextStyle(color: context.appTextPrimary)),
-              subtitle: Text(DateFormat('dd/MM/yyyy').format(_date),
-                  style: TextStyle(color: muted)),
-              trailing: TextButton(
-                onPressed: _pickDate,
-                child: const Text('Alterar'),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Voltar'),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Text('Resgatar'),
+            ],
+          ),
         ),
       ],
     );

@@ -419,7 +419,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     final u = fa.FirebaseAuth.instance.currentUser;
     if (u != null) {
       try {
-        await u.getIdToken(true);
+        await u.getIdToken(!kIsWeb);
       } catch (_) {
         // segue; o bump já força re-subscrição
       }

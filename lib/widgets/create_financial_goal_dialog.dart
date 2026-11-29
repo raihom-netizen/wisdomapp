@@ -20,12 +20,24 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/goal_form_validation_alert.dart';
 import '../widgets/goal_finance_account_field.dart';
 import '../widgets/fast_text_field.dart';
+import '../widgets/goal_ui_moderno.dart';
 
-/// Abre o formulário «Criar objetivo» (mesmo do módulo Objetivo Financeiro).
+/// Abre o formulário «Criar objetivo» (mesmo do módulo Objetivo Financeiro)
+/// em PRÉVIA TELA CHEIA com «Retornar» no topo.
 Future<void> showCreateFinancialGoalDialog(
   BuildContext context, {
   required UserProfile profile,
   required String uid,
+}) =>
+    showFinancialGoalFormPage(context, profile: profile, uid: uid);
+
+/// Formulário de objetivo em tela cheia — novo ([goalDoc] null) ou edição.
+/// Na edição só grava os mesmos campos que já existiam no documento.
+Future<void> showFinancialGoalFormPage(
+  BuildContext context, {
+  required UserProfile profile,
+  required String uid,
+  QueryDocumentSnapshot<Map<String, dynamic>>? goalDoc,
 }) async {
   if (!profile.hasActiveLicense) {
     mostrarAvisoSeLicencaInativa(context, profile);
@@ -48,24 +60,52 @@ Future<void> showCreateFinancialGoalDialog(
       .doc(userDocId)
       .collection('goals');
 
-  final titleCtrl = TextEditingController();
-  final targetCtrl = TextEditingController();
-  DateTime? dueDate;
-  var reminderAporte = false;
-  var category = GoalCategory.personalizada;
+  final isEdit = goalDoc != null;
+  final editData = goalDoc?.data() ?? const <String, dynamic>{};
+  final edit52 = isEdit && FiftyTwoWeeksPlan.is52WeeksGoal(editData);
+
+  final titleCtrl =
+      TextEditingController(text: (editData['title'] ?? '').toString());
+  final targetCtrl = TextEditingController(
+    text: isEdit && editData['targetAmount'] is num
+        ? CurrencyFormats.formatBRLInput(editData['targetAmount'] as num)
+        : '',
+  );
+  DateTime? dueDate = (editData['dueDate'] as Timestamp?)?.toDate();
+  var reminderAporte = editData['reminderAporte'] == true;
+  var category = isEdit
+      ? GoalCategory.fromId(editData['category'] as String?)
+      : GoalCategory.personalizada;
   var priority = GoalPriority.media;
-  final interestCtrl = TextEditingController(text: '0.5');
-  var hasInterest = false;
-  var use52WeeksPlan = true;
-  var selectedEmoji = '🎯';
-  String? financeAccountId;
+  for (final p in GoalPriority.values) {
+    if (p.name == (editData['priority'] ?? '')) priority = p;
+  }
+  final editRate = (editData['interestRateMonthly'] as num?)?.toDouble() ?? 0;
+  final interestCtrl = TextEditingController(
+      text: editRate > 0 ? editRate.toString() : '0.5');
+  var hasInterest = editRate > 0;
+  var use52WeeksPlan = isEdit ? edit52 : true;
+  var selectedEmoji = (editData['emoji'] ?? '🎯').toString();
+  final storedAccount = (editData['financeAccountId'] ?? '').toString().trim();
+  String? financeAccountId = storedAccount.isEmpty ? null : storedAccount;
   Timer? metaSuggestDebounce;
 
+  /// Tipo escolhido no grid. Na edição começa no tipo cujo nome é o título
+  /// (ou nenhum) — trocar o tipo regrava só `category`/`emoji`.
   String? atalhoSel;
+  var tipoMudou = false;
+  final editVisual = isEdit ? goalVisualForData(editData) : null;
+  if (isEdit) {
+    final t = titleCtrl.text.trim().toLowerCase();
+    for (final at in kGoalTiposFormulario) {
+      if (at.$3.toLowerCase() == t) atalhoSel = at.$3;
+    }
+  }
 
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
+  final ok = await Navigator.of(context).push<bool>(
+    MaterialPageRoute<bool>(
+      fullscreenDialog: true,
+      builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) {
         final target = CurrencyFormats.parseBRLInput(targetCtrl.text) ?? 0;
         var monthsLeft = 0;
@@ -89,18 +129,10 @@ Future<void> showCreateFinancialGoalDialog(
             suggestedMonthly = (target / monthsLeft).toStringAsFixed(2);
           }
         }
-        const atalhosMeta = [
-          (Icons.home_rounded, Color(0xFF0D9488), 'Compra Casa', 'casa'),
-          (Icons.build_rounded, Color(0xFFB45309), 'Reforma de Casa', 'casa'),
-          (Icons.flight_rounded, Color(0xFF2563EB), 'Viagem', 'viagem'),
-          (Icons.school_rounded, Color(0xFF7C3AED), 'Escola', 'estudo'),
-          (Icons.menu_book_rounded, Color(0xFF059669), 'Faculdade', 'estudo'),
-          (Icons.directions_car_rounded, Color(0xFFDC2626), 'Comprar um carro', 'veiculo'),
-          (Icons.edit_rounded, Color(0xFF64748B), 'Personalizado', 'personalizada'),
-        ];
+        const atalhosMeta = kGoalTiposFormulario;
         // Cor/ícone do tipo escolhido pintam o cabeçalho e o valor.
-        var accent = const Color(0xFF6366F1);
-        var accentIcon = Icons.savings_rounded;
+        var accent = editVisual?.color ?? kGoalNavy;
+        var accentIcon = editVisual?.icon ?? Icons.savings_rounded;
         for (final at in atalhosMeta) {
           if (at.$3 == atalhoSel) {
             accent = at.$2;
@@ -109,8 +141,6 @@ Future<void> showCreateFinancialGoalDialog(
         }
         final accentDeep = Color.lerp(accent, const Color(0xFF0F172A), 0.35)!;
         final dark = ctx.isDarkMode;
-        final screenW = MediaQuery.sizeOf(ctx).width;
-        final fullScreen = screenW < 640;
 
         Widget sectionCard({
           required Widget child,
@@ -160,71 +190,97 @@ Future<void> showCreateFinancialGoalDialog(
           duration: const Duration(milliseconds: 320),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.fromLTRB(
-            20,
-            fullScreen ? MediaQuery.paddingOf(ctx).top + 14 : 18,
-            10,
-            20,
+            8,
+            MediaQuery.paddingOf(ctx).top + 6,
+            16,
+            18,
           ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [accent, accentDeep],
+              colors: [accentDeep, accent],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: fullScreen
-                ? null
-                : const BorderRadius.vertical(top: Radius.circular(26)),
+            borderRadius:
+                const BorderRadius.vertical(bottom: Radius.circular(24)),
           ),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                child: Container(
-                  key: ValueKey(accentIcon),
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(ctx).maybePop(false),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.white.withValues(alpha: 0.14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: const Text('Retornar',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
                   ),
-                  child: Icon(accentIcon, color: Colors.white, size: 30),
-                ),
+                ],
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 0, 0),
+                child: Row(
                   children: [
-                    const Text(
-                      'Novo objetivo financeiro',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 20,
-                        height: 1.15,
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      transitionBuilder: (c, a) =>
+                          ScaleTransition(scale: a, child: c),
+                      child: Container(
+                        key: ValueKey(accentIcon),
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                              color: kGoalDourado.withValues(alpha: 0.75),
+                              width: 1.4),
+                        ),
+                        child: Icon(accentIcon, color: Colors.white, size: 30),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      target > 0
-                          ? 'Meta de ${CurrencyFormats.formatBRL(target)}'
-                          : 'Defina a meta e onde o dinheiro será guardado.',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.88),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isEdit
+                                ? 'Editar objetivo financeiro'
+                                : 'Novo objetivo financeiro',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              height: 1.15,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            target > 0
+                                ? 'Meta de ${CurrencyFormats.formatBRL(target)}'
+                                : 'Defina a meta e onde o dinheiro será guardado.',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              IconButton(
-                tooltip: 'Fechar',
-                onPressed: () => Navigator.pop(ctx, false),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
               ),
             ],
           ),
@@ -254,6 +310,7 @@ Future<void> showCreateFinancialGoalDialog(
                         final preset = presetForCategory(at.$4);
                         selectedEmoji = preset?.visual.emoji ?? '🎯';
                         atalhoSel = at.$3;
+                        tipoMudou = true;
                         setState(() {});
                       },
                     ),
@@ -508,8 +565,32 @@ Future<void> showCreateFinancialGoalDialog(
                 ),
               ),
             ],
-            const SizedBox(height: 14),
-            card52,
+            if (!isEdit) ...[
+              const SizedBox(height: 14),
+              card52,
+            ] else if (edit52) ...[
+              const SizedBox(height: 14),
+              sectionCard(
+                tint: c52,
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_view_week_rounded,
+                        color: c52, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Projeto 52 semanas — a programação semanal segue o valor alvo.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: ctx.appTextPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (!use52WeeksPlan) ...[
               const SizedBox(height: 12),
               sectionCard(
@@ -535,14 +616,17 @@ Future<void> showCreateFinancialGoalDialog(
                       onPressed: () async {
                         final picked = await showDatePicker(
                           context: ctx,
-                          initialDate: DateTime.now().add(const Duration(days: 365)),
+                          initialDate: dueDate != null &&
+                                  dueDate!.isAfter(DateTime.now())
+                              ? dueDate!
+                              : DateTime.now().add(const Duration(days: 365)),
                           firstDate: DateTime.now(),
                           lastDate: DateTime(2030, 12, 31),
                         );
                         if (picked != null) setState(() => dueDate = picked);
                       },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                      label: const Text('Definir prazo'),
+                      label: Text(dueDate == null ? 'Definir prazo' : 'Alterar'),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.accent.withValues(alpha: 0.16),
                         foregroundColor: AppColors.accent,
@@ -631,65 +715,34 @@ Future<void> showCreateFinancialGoalDialog(
           ],
         );
 
-        final footer = Container(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            12 + (fullScreen ? MediaQuery.paddingOf(ctx).bottom : 0),
-          ),
-          decoration: BoxDecoration(
-            color: dark ? ctx.appDarkModuleSurface : Colors.white,
-            border: Border(top: BorderSide(color: ctx.appBorderSubtle)),
-            borderRadius: fullScreen
-                ? null
-                : const BorderRadius.vertical(bottom: Radius.circular(26)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                  ),
-                  child: const Text('Cancelar',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: _gradientButton(
-                  colors: [accent, accentDeep],
-                  icon: Icons.rocket_launch_rounded,
-                  label: 'Criar meta',
-                  onTap: () async {
-                    final ok = await validateGoalFormOrShowAlert(
-                      ctx,
-                      title: titleCtrl.text,
-                      targetText: targetCtrl.text,
-                      financeAccountId: financeAccountId,
-                    );
-                    if (ok && ctx.mounted) Navigator.pop(ctx, true);
-                  },
-                ),
-              ),
-            ],
-          ),
+        final footer = GoalRodapeAcoes(
+          cores: [accent, accentDeep],
+          iconePrincipal:
+              isEdit ? Icons.save_rounded : Icons.rocket_launch_rounded,
+          rotuloPrincipal: isEdit ? 'Gravar alterações' : 'Criar meta',
+          onCancelar: () => Navigator.pop(ctx, false),
+          onPrincipal: () async {
+            final ok = await validateGoalFormOrShowAlert(
+              ctx,
+              title: titleCtrl.text,
+              targetText: targetCtrl.text,
+              financeAccountId: financeAccountId,
+            );
+            if (ok && ctx.mounted) Navigator.pop(ctx, true);
+          },
         );
 
         final layout = Column(
-          mainAxisSize: fullScreen ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
             Flexible(
-              fit: fullScreen ? FlexFit.tight : FlexFit.loose,
+              fit: FlexFit.tight,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: 1),
                   duration: const Duration(milliseconds: 360),
@@ -709,26 +762,12 @@ Future<void> showCreateFinancialGoalDialog(
           ],
         );
 
-        if (fullScreen) {
-          return Dialog.fullscreen(
-            backgroundColor: ctx.appScaffold,
-            child: layout,
-          );
-        }
-        return Dialog(
+        return Scaffold(
           backgroundColor: ctx.appScaffold,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 680,
-              maxHeight: MediaQuery.sizeOf(ctx).height * 0.92,
-            ),
-            child: layout,
-          ),
+          body: layout,
         );
       },
+    ),
     ),
   ).whenComplete(() => metaSuggestDebounce?.cancel());
 
@@ -740,6 +779,29 @@ Future<void> showCreateFinancialGoalDialog(
       return;
     }
 
+    if (goalDoc != null) {
+      final rate = double.tryParse(interestCtrl.text.replaceAll(',', '.')) ?? 0;
+      await goalDoc.reference.update({
+        'title': title,
+        'targetAmount': target,
+        if (!edit52)
+          'dueDate': dueDate != null ? Timestamp.fromDate(dueDate!) : null,
+        'priority': priority.name,
+        'financeAccountId': financeAccountId,
+        'reminderAporte': reminderAporte,
+        'interestRateMonthly': hasInterest ? rate : 0,
+        if (tipoMudou) ...{
+          'category': category.id,
+          'emoji': selectedEmoji,
+        },
+      });
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Meta atualizada.')),
+        );
+      }
+      return;
+    }
     final planStart = FiftyTwoWeeksPlan.normalizePlanStart(DateTime.now());
     await goals.add({
       'title': title,
@@ -777,15 +839,31 @@ Future<void> showCreateFinancialGoalDialog(
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao criar meta: ${e.toString().split('\n').first}')),
+        SnackBar(
+            content: Text(
+                '${isEdit ? 'Erro ao atualizar' : 'Erro ao criar meta'}: ${e.toString().split('\n').first}')),
       );
     }
   } finally {
-    titleCtrl.dispose();
-    targetCtrl.dispose();
-    interestCtrl.dispose();
+    // Espera a animação de saída da tela antes de liberar os campos.
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
+      titleCtrl.dispose();
+      targetCtrl.dispose();
+      interestCtrl.dispose();
+    });
   }
 }
+
+/// Tipos de meta do formulário (ícone, cor, nome, categoria gravada).
+const List<(IconData, Color, String, String)> kGoalTiposFormulario = [
+  (Icons.home_rounded, Color(0xFF0D9488), 'Compra Casa', 'casa'),
+  (Icons.build_rounded, Color(0xFFEA580C), 'Reforma de Casa', 'casa'),
+  (Icons.flight_rounded, Color(0xFF2563EB), 'Viagem', 'viagem'),
+  (Icons.school_rounded, Color(0xFF7C3AED), 'Escola', 'estudo'),
+  (Icons.menu_book_rounded, Color(0xFF059669), 'Faculdade', 'estudo'),
+  (Icons.directions_car_rounded, Color(0xFFDC2626), 'Comprar um carro', 'veiculo'),
+  (Icons.edit_rounded, Color(0xFF64748B), 'Personalizado', 'personalizada'),
+];
 
 InputDecoration _inputDecoration(
   BuildContext context, {
@@ -903,53 +981,6 @@ Widget _goalTypeTile(
               ),
             ),
           ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Botão principal com gradiente (Criar meta).
-Widget _gradientButton({
-  required List<Color> colors,
-  required IconData icon,
-  required String label,
-  required VoidCallback onTap,
-}) {
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(colors: colors),
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: colors.first.withValues(alpha: 0.35),
-          blurRadius: 14,
-          offset: const Offset(0, 5),
-        ),
-      ],
-    ),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 50,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     ),

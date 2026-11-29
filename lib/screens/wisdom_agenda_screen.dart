@@ -47,6 +47,10 @@ import '../widgets/agenda/agenda_bulk_clear_toolbar.dart';
 import '../widgets/shell_keyboard_bottom_pad.dart';
 import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
+import '../services/compartilhar_item_service.dart';
+import '../widgets/previa_lista_tela_cheia.dart';
+import 'agenda_lixeira_page.dart';
+import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/agenda_dia_resumo_card.dart';
 import '../utils/finance_shared_stream.dart';
 
@@ -185,6 +189,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   bool _bulkClearLoading = false;
   // Barra «FUNÇÕES CALENDÁRIO» recolhível (padrão Controle Total). Só layout.
   bool _funcoesExpanded = false;
+
+  /// Modo seleção (padrão CT): «Selecionar» ou pressionar e segurar um dia.
+  bool _modoSelecao = false;
+  final Set<DateTime> _diasSel = <DateTime>{};
   StartingDayOfWeek _calendarWeekStart =
       AgendaCalendarWeekStartPreferences.defaultValue;
 
@@ -236,7 +244,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       unawaited(_warmFinanceForAgenda());
       if (_userDocId.isNotEmpty) {
         unawaited(
-          ExternalCalendarScheduledSync.runCatchUpIfNeeded(_userDocId).then((_) {
+          ExternalCalendarScheduledSync.runCatchUpIfNeeded(_userDocId)
+              .then((_) {
             if (!mounted) return;
             unawaited(_refreshGoogleDays());
             unawaited(_refreshAppleDays());
@@ -454,6 +463,28 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
 
   DateTime _dayKey(DateTime d) => DateTime(d.year, d.month, d.day);
 
+  void _alternarModoSelecao() {
+    setState(() {
+      _modoSelecao = !_modoSelecao;
+      _diasSel.clear();
+      if (_modoSelecao && _selectedDay != null) {
+        _diasSel.add(_dayKey(_selectedDay!));
+      }
+    });
+  }
+
+  /// Toque longo num dia ou compromisso: entra na seleção com ele marcado.
+  void _entrarSelecaoCom(DateTime dia) {
+    final k = _dayKey(dia);
+    setState(() {
+      if (!_modoSelecao) {
+        _modoSelecao = true;
+        _diasSel.clear();
+      }
+      if (!_diasSel.remove(k)) _diasSel.add(k);
+    });
+  }
+
   (DateTime, DateTime) _weekBounds(DateTime anchor) {
     final d = _dayKey(anchor);
     final offset = _calendarWeekStart == StartingDayOfWeek.sunday
@@ -485,7 +516,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     try {
       // Prévia completa (dono 02/10/2026): compromissos do app/Google/Apple/anuais
       // + lançamentos financeiros que aparecem no calendário.
-      final res = await Future.wait<List<QueryDocumentSnapshot<Map<String, dynamic>>>>([
+      final res =
+          await Future.wait<List<QueryDocumentSnapshot<Map<String, dynamic>>>>([
         CompromissoReminderService.fetchCompromissosInRange(
           userDocId: _userDocId,
           start: start,
@@ -512,7 +544,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 ? 'anual'
                 : (d.data()['googleEventId'] ?? '').toString().trim().isNotEmpty
                     ? 'google'
-                    : (d.data()['appleEventId'] ?? '').toString().trim().isNotEmpty
+                    : (d.data()['appleEventId'] ?? '')
+                            .toString()
+                            .trim()
+                            .isNotEmpty
                         ? 'apple'
                         : 'app',
           ),
@@ -643,8 +678,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               .collection('users')
               .doc(_userDocId)
               .collection('reminders')
-              .where('date',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
               .where('date', isLessThanOrEqualTo: Timestamp.fromDate(end))
               .orderBy('date')
               .limit(2500)
@@ -1696,27 +1730,16 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     var removedGoogle = 0;
     if (items.isNotEmpty || googleEvents.isNotEmpty) {
       final total = items.length + googleEvents.length;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Limpar compromissos do dia?'),
-          content: Text(
-            total == 1
-                ? 'Remove 1 compromisso da Agenda neste dia (inclui Google Calendar se aplicável). Lançamentos do Financeiro não são alterados nesta etapa.'
-                : 'Remove $total compromissos da Agenda neste dia (inclui Google Calendar se aplicável). Lançamentos do Financeiro não são alterados nesta etapa.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Limpar compromissos'),
-            ),
-          ],
-        ),
+      final ok = await confirmarTelaCheia(
+        context,
+        titulo: 'Limpar compromissos do dia?',
+        icone: Icons.delete_sweep_rounded,
+        mensagem: total == 1
+            ? 'Remove 1 compromisso da Agenda neste dia (inclui Google Calendar se aplicável). Lançamentos do Financeiro não são alterados nesta etapa.'
+            : 'Remove $total compromissos da Agenda neste dia (inclui Google Calendar se aplicável). Lançamentos do Financeiro não são alterados nesta etapa.',
+        rotuloConfirmar: 'Limpar compromissos',
+        subConfirmar: 'Os compromissos do app vão para a Lixeira (30 dias).',
+        iconeConfirmar: Icons.delete_sweep_rounded,
       );
       if (ok != true || !mounted) return;
       if (items.isNotEmpty) {
@@ -2874,7 +2897,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
 
   /// Dia sem nada (padrão Controle Total): quadradinho claro; sábado,
   /// domingo e feriado em vermelho clarinho.
-  Widget _diaVazioCaixa(DateTime day, {required bool isHoliday, required bool isNarrow}) {
+  Widget _diaVazioCaixa(DateTime day,
+      {required bool isHoliday, required bool isNarrow}) {
     final red = isHoliday || _isWeekend(day);
     final corRed = context.appCalendarHoliday;
     final dark = context.isDarkMode;
@@ -2898,7 +2922,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         style: TextStyle(
           fontSize: _dayNumFontSize(isNarrow),
           fontWeight: red ? FontWeight.w900 : FontWeight.w700,
-          color: red ? corRed : (dark ? context.appTextPrimary : const Color(0xFF0F172A)),
+          color: red
+              ? corRed
+              : (dark ? context.appTextPrimary : const Color(0xFF0F172A)),
         ),
       ),
     );
@@ -2922,18 +2948,46 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       googleOnly: googleOnly,
       isNarrow: isNarrow,
     );
+    final marcado = _modoSelecao && _diasSel.contains(_dayKey(day));
     // Pontinhos no rodapé (um por cor do dia), como no Controle Total.
-    if (fillColors.isEmpty) return base;
+    if (fillColors.isEmpty && !marcado) return base;
     return Stack(
       fit: StackFit.expand,
       children: [
         base,
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 6,
-          child: Center(child: EscalaDiaPontos(cores: fillColors)),
-        ),
+        if (fillColors.isNotEmpty)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 6,
+            child: Center(child: EscalaDiaPontos(cores: fillColors)),
+          ),
+        if (marcado) ...[
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border:
+                      Border.all(color: const Color(0xFF7C3AED), width: 2.5),
+                  color: const Color(0xFF7C3AED).withValues(alpha: 0.12),
+                ),
+              ),
+            ),
+          ),
+          const Positioned(
+            top: 3,
+            left: 4,
+            child: IgnorePointer(
+              child: CircleAvatar(
+                radius: 8,
+                backgroundColor: Color(0xFF7C3AED),
+                child: Icon(Icons.check_rounded, size: 11, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -3250,7 +3304,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             child: Ink(
               height: h,
               width: width,
-              padding: EdgeInsets.symmetric(horizontal: width == null ? hPad : 0),
+              padding:
+                  EdgeInsets.symmetric(horizontal: width == null ? hPad : 0),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: colors,
@@ -3281,15 +3336,26 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           height: 1.0,
         );
 
+    Widget rotulo(IconData ic, String t) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(ic, size: iconSize, color: Colors.white),
+              const SizedBox(width: 4),
+              Text(t, maxLines: 1, style: labelStyle()),
+            ],
+          ),
+        );
+
+    // Barra padrão Controle Total: Sincronizar · Selecionar · Hoje ·
+    // Funções (engrenagem) · Lixeira — cada um com o seu degradê.
     final syncBtn = chip(
-      colors: const [Color(0xFF34A853), Color(0xFF0F9D58)],
+      colors: const [Color(0xFF2563EB), Color(0xFF10B981)],
       onTap: _calendarExtSyncBusy ? null : _onSyncCalendarioTap,
-      tooltip: 'Sincronizar Google/Apple',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_calendarExtSyncBusy)
-            SizedBox(
+      tooltip: 'Sincronizar Google / Apple',
+      child: _calendarExtSyncBusy
+          ? SizedBox(
               width: iconSize,
               height: iconSize,
               child: const CircularProgressIndicator(
@@ -3297,35 +3363,34 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 color: Colors.white,
               ),
             )
-          else
-            Icon(Icons.sync_rounded, size: iconSize, color: Colors.white),
-          const SizedBox(width: 4),
-          Text('Sync', style: labelStyle()),
-        ],
+          : rotulo(Icons.sync_rounded, 'Sincronizar'),
+    );
+
+    final selBtn = chip(
+      colors: _modoSelecao
+          ? const [Color(0xFF4C1D95), Color(0xFF6D28D9)]
+          : const [Color(0xFF7C3AED), Color(0xFFA855F7)],
+      onTap: _alternarModoSelecao,
+      tooltip: _modoSelecao
+          ? 'Sair da seleção'
+          : 'Selecionar vários dias (ou pressione e segure um dia)',
+      child: rotulo(
+        _modoSelecao ? Icons.close_rounded : Icons.checklist_rounded,
+        _modoSelecao ? 'Concluir' : 'Selecionar',
       ),
     );
 
     final hojeBtn = chip(
-      colors: AppColors.logoGradient,
+      colors: const [AppColors.deepBlueDark, Color(0xFF0D9488)],
       onTap: _applyTodaySelection,
       tooltip: 'Ir para hoje',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.today_rounded, size: iconSize, color: Colors.white),
-          const SizedBox(width: 4),
-          Text('Hoje', style: labelStyle()),
-        ],
-      ),
+      child: rotulo(Icons.today_rounded, 'Hoje'),
     );
 
     final configBtn = chip(
-      colors: [
-        AppColors.primary.withValues(alpha: 0.95),
-        AppColors.deepBlue.withValues(alpha: 0.90),
-      ],
-      onTap: _openCalendarWeekStartSettings,
-      tooltip: 'Início da semana',
+      colors: const [Color(0xFFEC4899), Color(0xFFF97316)],
+      onTap: () => setState(() => _funcoesExpanded = !_funcoesExpanded),
+      tooltip: 'Funções do calendário',
       width: h,
       child: Icon(
         Icons.settings_rounded,
@@ -3334,19 +3399,32 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       ),
     );
 
-    return Align(
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          syncBtn,
-          SizedBox(width: gap),
-          hojeBtn,
-          SizedBox(width: gap),
-          configBtn,
-        ],
+    final lixeiraBtn = chip(
+      colors: const [Color(0xFF1F2937), Color(0xFF475569)],
+      onTap: _userDocId.isEmpty
+          ? null
+          : () => unawaited(AgendaLixeiraPage.abrir(context, _userDocId)),
+      tooltip: 'Lixeira (compromissos excluídos)',
+      width: h,
+      child: Icon(
+        Icons.delete_outline_rounded,
+        size: iconSize + 1,
+        color: Colors.white,
       ),
+    );
+
+    return Row(
+      children: [
+        Expanded(flex: 13, child: syncBtn),
+        SizedBox(width: gap),
+        Expanded(flex: 12, child: selBtn),
+        SizedBox(width: gap),
+        Expanded(flex: 8, child: hojeBtn),
+        SizedBox(width: gap),
+        configBtn,
+        SizedBox(width: gap),
+        lixeiraBtn,
+      ],
     );
   }
 
@@ -3453,8 +3531,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             color: sheetContext.isDarkMode
                 ? sheetContext.appSurface
                 : const Color(0xFFF8FAFC),
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
             top: false,
@@ -3764,8 +3841,18 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         }
       },
       eventLoader: (day) => byDay[_dayKey(day)] ?? [],
+      onDayLongPressed: (selected, focused) {
+        _entrarSelecaoCom(selected);
+      },
       onDaySelected: (selected, focused) {
         final key = _dayKey(selected);
+        if (_modoSelecao) {
+          setState(() {
+            _focusedDay = focused;
+            if (!_diasSel.remove(key)) _diasSel.add(key);
+          });
+          return;
+        }
         final items = byDay[key] ?? [];
         final financeForDay =
             financeByDay[key] ?? const <AgendaFinancePendingItem>[];
@@ -3842,7 +3929,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         holidayBuilder: (context, day, _) {
           final visual = _dayVisualCombined(day, byDay, financeByDay);
           if (visual.colors.isNotEmpty || visual.googleOnly) return null;
-          if (!_isSameDay(DateTime.now(), day) && !_isSameDay(_selectedDay, day)) {
+          if (!_isSameDay(DateTime.now(), day) &&
+              !_isSameDay(_selectedDay, day)) {
             return _diaVazioCaixa(day, isHoliday: true, isNarrow: isNarrow);
           }
           return _dayCell(
@@ -3937,6 +4025,21 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Ver o dia em tela cheia',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => unawaited(_abrirPreviaDia(
+                    day,
+                    items,
+                    [...incomePending, ...expensePending],
+                  )),
+                  icon: Icon(
+                    Icons.open_in_full_rounded,
+                    color: context.isDarkMode
+                        ? context.appDeepTitle
+                        : AppColors.deepBlue,
+                  ),
+                ),
+                IconButton(
                   tooltip: 'Mais opções do dia',
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _mostrarMenuDiaAgenda(
@@ -3963,7 +4066,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+                    color: context.isDarkMode
+                        ? context.appTextSecondary
+                        : Colors.grey.shade700,
                     height: 1.35,
                   ),
                 )
@@ -3980,7 +4085,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+                    color: context.isDarkMode
+                        ? context.appTextSecondary
+                        : Colors.grey.shade700,
                     height: 1.35,
                   ),
                 )
@@ -3999,7 +4106,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+                    color: context.isDarkMode
+                        ? context.appTextSecondary
+                        : Colors.grey.shade700,
                     height: 1.35,
                   ),
                 )
@@ -4132,9 +4241,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
 
     return AgendaDiaResumoCard(
       cor: cor,
-      simbolo: Icon(isIncome
-          ? Icons.south_west_rounded
-          : Icons.north_east_rounded),
+      simbolo:
+          Icon(isIncome ? Icons.south_west_rounded : Icons.north_east_rounded),
       titulo: title,
       etiqueta: isIncome ? 'Receita pendente' : 'Despesa pendente',
       valor: CurrencyFormats.formatBRL(amount),
@@ -4157,6 +4265,70 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   }
 
   Widget _buildMesGridModerno(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+    Map<DateTime, List<AgendaFinancePendingItem>> financeByDay,
+  ) {
+    final filtro = switch (_mesAba) {
+      _AgendaMesAba.financeiro => 'Financeiro',
+      _AgendaMesAba.particular => 'Particular',
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () =>
+                unawaited(_abrirPreviaMes(docs, financeByDay, filtro: filtro)),
+            child: Ink(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.deepBlueDark, Color(0xFF0D9488)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.deepBlue.withValues(alpha: 0.22),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.open_in_full_rounded,
+                      color: Colors.white, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Resumo do mês em tela cheia · ${_focusedMonthTitle()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildMesGridConteudo(docs, financeByDay),
+      ],
+    );
+  }
+
+  Widget _buildMesGridConteudo(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
     Map<DateTime, List<AgendaFinancePendingItem>> financeByDay,
   ) {
@@ -4205,7 +4377,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+              color: context.isDarkMode
+                  ? context.appTextSecondary
+                  : Colors.grey.shade700,
             ),
           ),
         ),
@@ -4263,7 +4437,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+              color: context.isDarkMode
+                  ? context.appTextSecondary
+                  : Colors.grey.shade700,
               height: 1.35,
             ),
           ),
@@ -4321,9 +4497,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
-          color: context.isDarkMode
-              ? context.appTextMuted
-              : Colors.grey.shade600,
+          color:
+              context.isDarkMode ? context.appTextMuted : Colors.grey.shade600,
         ),
       ),
     );
@@ -4472,114 +4647,120 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final end = (data['endTime'] ?? '').toString();
     final notes = (data['notes'] ?? '').toString().trim();
     final horario = end.isNotEmpty ? '$time – $end' : time;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            context.isDarkMode ? context.appSurface : Colors.white,
-            accent.withValues(alpha: context.isDarkMode ? 0.12 : 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withValues(alpha: 0.28)),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.14),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+    final diaDoc = CompromissoReminderService.dateFromDoc(data);
+    return GestureDetector(
+      onLongPress: diaDoc == null ? null : () => _entrarSelecaoCom(diaDoc),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              context.isDarkMode ? context.appSurface : Colors.white,
+              accent.withValues(alpha: context.isDarkMode ? 0.12 : 0.06),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [accent, accent.withValues(alpha: 0.75)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.35),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: accent.withValues(alpha: 0.28)),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.14),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [accent, accent.withValues(alpha: 0.75)],
                       ),
-                    ],
-                  ),
-                  child: _simboloCompromisso(
-                    data,
-                    size: 18,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          color: context.appDeepTitle,
-                        ),
-                      ),
-                      if (horario.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Icon(Icons.schedule_rounded,
-                                size: 13, color: accent),
-                            const SizedBox(width: 4),
-                            Text(
-                              horario,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: accent,
-                              ),
-                            ),
-                          ],
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
                         ),
                       ],
-                    ],
+                    ),
+                    child: _simboloCompromisso(
+                      data,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                            color: context.appDeepTitle,
+                          ),
+                        ),
+                        if (horario.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(Icons.schedule_rounded,
+                                  size: 13, color: accent),
+                              const SizedBox(width: 4),
+                              Text(
+                                horario,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (notes.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  notes,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: context.isDarkMode
+                        ? context.appTextSecondary
+                        : Colors.grey.shade700,
+                    height: 1.35,
                   ),
                 ),
               ],
-            ),
-            if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                notes,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
-                  height: 1.35,
-                ),
+              const SizedBox(height: 12),
+              _mesCardRodapeAcoes(
+                onEditar: () => unawaited(
+                    _openAgendaReminderByDoc(context: context, doc: doc)),
+                onDetalhes: () => _mostrarDetalhesCompromisso(doc),
+                onExcluir: () => unawaited(_confirmDelete(doc)),
               ),
             ],
-            const SizedBox(height: 12),
-            _mesCardRodapeAcoes(
-              onEditar: () => unawaited(
-                  _openAgendaReminderByDoc(context: context, doc: doc)),
-              onDetalhes: () => _mostrarDetalhesCompromisso(doc),
-              onExcluir: () => unawaited(_confirmDelete(doc)),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -4869,7 +5050,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 if (horario.isNotEmpty)
                   _detalheLinha(
                       Icons.schedule_rounded, 'Horário', horario, accent),
-                if ((data['linkLocalizacao'] ?? '').toString().trim().isNotEmpty)
+                if ((data['linkLocalizacao'] ?? '')
+                    .toString()
+                    .trim()
+                    .isNotEmpty)
                   _detalheLinha(
                     Icons.place_rounded,
                     'Local',
@@ -5255,7 +5439,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+                              color: context.isDarkMode
+                                  ? context.appTextSecondary
+                                  : Colors.grey.shade700,
                               height: 1.35,
                             ),
                           ),
@@ -5433,6 +5619,351 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   /// azul arredondado com engrenagem e seta; expande para agrupar as funções do
   /// calendário (contadores do mês + limpeza em lote). Só layout — nada lê ou
   /// grava dados; agrupa widgets/handlers que já existiam.
+  // ── Prévias em tela cheia (padrão Controle Total) ─────────────────────────
+
+  /// Item da prévia a partir de um compromisso do calendário.
+  PreviaListaItem _previaItemCompromisso(
+    QueryDocumentSnapshot<Map<String, dynamic>> doc, {
+    bool comData = true,
+  }) {
+    final data = doc.data();
+    final cor = _colorFromHex(data['colorHex']?.toString());
+    final title = (data['title'] ?? '').toString().trim();
+    final time = (data['time'] ?? '').toString().trim();
+    final end = (data['endTime'] ?? '').toString().trim();
+    final date = CompromissoReminderService.dateFromDoc(data);
+    final horario = end.isNotEmpty && end != time ? '$time – $end' : time;
+    final symbol = CommitmentSymbol.fromData(data);
+    return PreviaListaItem(
+      titulo: title.isEmpty ? 'Compromisso' : title,
+      subtitulo: [
+        if (comData && date != null)
+          DateFormat('EEE, dd/MM', 'pt_BR').format(date),
+        if (horario.isNotEmpty) horario,
+      ].join(' · '),
+      detalhe: (data['notes'] ?? '').toString().trim(),
+      emoji: symbol?.emoji ?? suggestCommitmentEmoji(title),
+      icone: Icons.event_available_rounded,
+      cor: cor,
+      filtros: const {'Particular'},
+      textoCompartilhar: compromissoShareText(data),
+      onAbrir: () =>
+          unawaited(_openAgendaReminderByDoc(context: context, doc: doc)),
+      onDetalhes: () => _mostrarDetalhesCompromisso(doc),
+    );
+  }
+
+  /// Item da prévia a partir de um lançamento financeiro pendente.
+  PreviaListaItem _previaItemFinance(AgendaFinancePendingItem item,
+      {bool comData = true}) {
+    final data = item.data;
+    final isIncome = item.isIncome;
+    final cor = isIncome ? const Color(0xFF0284C7) : const Color(0xFFEA580C);
+    final desc =
+        (data['description'] ?? data['category'] ?? '').toString().trim();
+    final amount = ((data['amount'] ?? 0) as num).toDouble().abs();
+    final day = agendaFinanceEffectiveDay(data);
+    return PreviaListaItem(
+      titulo: desc.isEmpty
+          ? (isIncome ? 'Receita pendente' : 'Despesa pendente')
+          : desc,
+      subtitulo: [
+        if (comData && day != null)
+          DateFormat('EEE, dd/MM', 'pt_BR').format(day),
+        isIncome ? 'Receita a receber' : 'Despesa a pagar',
+      ].join(' · '),
+      valor: CurrencyFormats.formatBRL(amount),
+      icone: isIncome ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+      cor: cor,
+      filtros: {'Financeiro', isIncome ? 'Receitas' : 'Despesas'},
+      textoCompartilhar: CompartilharItem.deFinanceiro(data),
+      onAbrir: () => unawaited(_editFinancePending(item)),
+      onDetalhes: () => _mostrarDetalhesFinance(item),
+    );
+  }
+
+  /// Contadores / «Resumo do mês» → lista do mês em tela cheia (busca e chips).
+  Future<void> _abrirPreviaMes(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+    Map<DateTime, List<AgendaFinancePendingItem>> financeByDay, {
+    String? filtro,
+  }) {
+    final docsById = {for (final d in docs) d.id: d};
+    final itens = <PreviaListaItem>[
+      for (final row in _itemsForFocusedMonth(docs))
+        if (docsById[(row['id'] ?? '').toString()] != null)
+          _previaItemCompromisso(docsById[(row['id'] ?? '').toString()]!),
+    ];
+    final fin = <AgendaFinancePendingItem>[
+      for (final e in financeByDay.entries)
+        if (e.key.year == _focusedDay.year && e.key.month == _focusedDay.month)
+          ...e.value,
+    ]..sort((a, b) {
+        final da = agendaFinanceEffectiveDay(a.data);
+        final db = agendaFinanceEffectiveDay(b.data);
+        if (da == null || db == null) return 0;
+        return da.compareTo(db);
+      });
+    itens.addAll(fin.map(_previaItemFinance));
+    final mes = _focusedMonthTitle();
+    return PreviaListaTelaCheia.abrir(
+      context,
+      titulo: 'Resumo do mês',
+      subtitulo:
+          '$mes · ${itens.length} ${itens.length == 1 ? 'item' : 'itens'}',
+      icone: Icons.calendar_month_rounded,
+      cor: AppColors.deepBlue,
+      filtros: const ['Particular', 'Financeiro', 'Receitas', 'Despesas'],
+      filtroInicial: filtro,
+      vazio: 'Nada na agenda em $mes.',
+      cabecalhoCompartilhar: '🗓️ *Agenda — $mes*',
+      itens: itens,
+    );
+  }
+
+  /// «Resumo do dia» → os itens do dia em tela cheia.
+  Future<void> _abrirPreviaDia(
+    DateTime day,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> items,
+    List<AgendaFinancePendingItem> financePending,
+  ) {
+    final itens = <PreviaListaItem>[
+      for (final d in items) _previaItemCompromisso(d, comData: false),
+      for (final f in financePending) _previaItemFinance(f, comData: false),
+    ];
+    final dia = DateFormat('EEEE, dd/MM/yyyy', 'pt_BR').format(day);
+    return PreviaListaTelaCheia.abrir(
+      context,
+      titulo: 'Resumo do dia',
+      subtitulo: '${dia[0].toUpperCase()}${dia.substring(1)}',
+      icone: Icons.today_rounded,
+      cor: const Color(0xFF0F766E),
+      filtros: const ['Particular', 'Financeiro'],
+      vazio: 'Nada neste dia.',
+      cabecalhoCompartilhar:
+          '🗓️ *Agenda — ${DateFormat('dd/MM/yyyy', 'pt_BR').format(day)}*',
+      itens: itens,
+    );
+  }
+
+  /// Barra do modo seleção: contagem + Ver · Compartilhar · Excluir.
+  Widget _buildBarraSelecao(
+    Map<DateTime, List<QueryDocumentSnapshot<Map<String, dynamic>>>> byDay,
+    Map<DateTime, List<AgendaFinancePendingItem>> financeByDay,
+  ) {
+    final dias = _diasSel.toList()..sort();
+    final docs = <QueryDocumentSnapshot<Map<String, dynamic>>>[
+      for (final d in dias) ...(byDay[d] ?? const []),
+    ];
+    final fin = <AgendaFinancePendingItem>[
+      for (final d in dias) ...(financeByDay[d] ?? const []),
+    ];
+    final itens = <PreviaListaItem>[
+      ...docs.map(_previaItemCompromisso),
+      ...fin.map(_previaItemFinance),
+    ];
+    final textoDias = dias.isEmpty
+        ? 'Toque nos dias para marcar'
+        : '${dias.length} dia${dias.length == 1 ? '' : 's'} · '
+            '${itens.length} ${itens.length == 1 ? 'item' : 'itens'}';
+
+    Widget botao(String t, IconData ic, List<Color> cs, VoidCallback? f) =>
+        Expanded(
+          child: Opacity(
+            opacity: f == null ? 0.5 : 1,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: f,
+                child: Ink(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: cs),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(ic, color: Colors.white, size: 18),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(t,
+                            maxLines: 1,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11.5)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF4C1D95), Color(0xFF7C3AED)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.checklist_rounded,
+                  color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Modo seleção',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14)),
+                    Text(textoDias,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.88),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: _alternarModoSelecao,
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                child: const Text('Cancelar',
+                    style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              botao(
+                'Ver',
+                Icons.open_in_full_rounded,
+                const [Color(0xFF0F766E), Color(0xFF14B8A6)],
+                itens.isEmpty
+                    ? null
+                    : () => unawaited(PreviaListaTelaCheia.abrir(
+                          context,
+                          titulo: 'Selecionados',
+                          subtitulo: textoDias,
+                          icone: Icons.checklist_rounded,
+                          cor: const Color(0xFF6D28D9),
+                          filtros: const ['Particular', 'Financeiro'],
+                          cabecalhoCompartilhar: '🗓️ *Agenda — selecionados*',
+                          itens: itens,
+                        )),
+              ),
+              const SizedBox(width: 6),
+              botao(
+                'Compartilhar',
+                Icons.share_rounded,
+                const [Color(0xFF128C7E), Color(0xFF25D366)],
+                itens.isEmpty
+                    ? null
+                    : () => unawaited(CompartilharItem.abrirPrevia(
+                          context,
+                          titulo: 'Agenda — selecionados',
+                          texto: CompartilharItem.deVarios(
+                            '🗓️ *Agenda*',
+                            itens.map((e) => e.textoCompartilhar).toList(),
+                          ),
+                          icone: Icons.event_note_rounded,
+                          cor: const Color(0xFF6D28D9),
+                        )),
+              ),
+              const SizedBox(width: 6),
+              botao(
+                'Excluir',
+                Icons.delete_outline_rounded,
+                const [Color(0xFF991B1B), Color(0xFFEF4444)],
+                docs.isEmpty || _bulkClearLoading
+                    ? null
+                    : () => unawaited(_excluirSelecionados(docs)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Exclui os compromissos dos dias marcados — vão para a Lixeira (30 dias).
+  Future<void> _excluirSelecionados(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    if (docs.isEmpty || _userDocId.isEmpty) return;
+    DateTime? dt(Object? raw) => raw is Timestamp ? raw.toDate() : null;
+    final ok = await showAgendaBulkClearPreview(
+      context,
+      title: 'Excluir selecionados',
+      periodLabel:
+          '${_diasSel.length} dia${_diasSel.length == 1 ? '' : 's'} · vão para a Lixeira',
+      accent: const Color(0xFF7C3AED),
+      accent2: const Color(0xFFB91C1C),
+      icon: Icons.delete_outline_rounded,
+      itens: [
+        for (final d in docs)
+          AgendaBulkClearPreviewItem(
+            date: dt(d.data()['date']),
+            title: (d.data()['title'] ?? '').toString(),
+            origem: YearlyCommitmentRepeatService.isYearlyRepeatEntry(d.data())
+                ? 'anual'
+                : 'app',
+          ),
+      ],
+    );
+    if (!ok || !mounted) return;
+    setState(() => _bulkClearLoading = true);
+    try {
+      final n = await CompromissoReminderService.clearCompromissosBulk(
+        userDocId: _userDocId,
+        docs: docs,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(n == 0
+            ? 'Nada foi removido.'
+            : '$n compromisso${n == 1 ? '' : 's'} na Lixeira — dá para restaurar por 30 dias.'),
+        action: SnackBarAction(
+          label: 'Lixeira',
+          onPressed: () =>
+              unawaited(AgendaLixeiraPage.abrir(context, _userDocId)),
+        ),
+      ));
+      setState(() {
+        _modoSelecao = false;
+        _diasSel.clear();
+        _streamGeneration++;
+      });
+      unawaited(_refreshGoogleDays());
+    } finally {
+      if (mounted) setState(() => _bulkClearLoading = false);
+    }
+  }
+
   Widget _buildFuncoesCalendarioBar({
     required bool isNarrow,
     required Widget expandedChild,
@@ -5530,9 +6061,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     required String label,
     required int value,
     required Color color,
+    VoidCallback? onTap,
   }) {
     final dark = context.isDarkMode;
-    return Container(
+    final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
         color: color.withValues(alpha: dark ? 0.18 : 0.10),
@@ -5571,7 +6103,19 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               ],
             ),
           ),
+          if (onTap != null)
+            Icon(Icons.open_in_full_rounded,
+                size: 13, color: color.withValues(alpha: 0.8)),
         ],
+      ),
+    );
+    if (onTap == null) return chip;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: chip,
       ),
     );
   }
@@ -5663,7 +6207,11 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               Text(
                 'Toque abaixo para tentar novamente.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, fontSize: 13),
+                style: TextStyle(
+                    color: context.isDarkMode
+                        ? context.appTextSecondary
+                        : Colors.grey.shade700,
+                    fontSize: 13),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
@@ -5692,8 +6240,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         : <GoogleCalendarEventItem>[];
 
     // Contadores do mês (padrão CT pequeno) — reaproveitam dados já carregados.
-    final particularCount =
-        _itemsForFocusedMonth(docs).length + _googleParticularForMonth(docs).length;
+    final particularCount = _itemsForFocusedMonth(docs).length +
+        _googleParticularForMonth(docs).length;
     var financeCount = 0;
     for (final entry in financeByDay.entries) {
       final day = entry.key;
@@ -5732,6 +6280,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 icon: Icons.event_available_rounded,
                                 label: 'Particulares',
                                 value: particularCount,
+                                onTap: () => _abrirPreviaMes(docs, financeByDay,
+                                    filtro: 'Particular'),
                                 color: _corCompromisso,
                               ),
                             ),
@@ -5741,6 +6291,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 icon: Icons.payments_outlined,
                                 label: 'Financeiro',
                                 value: financeCount,
+                                onTap: () => _abrirPreviaMes(docs, financeByDay,
+                                    filtro: 'Financeiro'),
                                 color: const Color(0xFFF59E0B),
                               ),
                             ),
@@ -5750,6 +6302,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 icon: Icons.dashboard_rounded,
                                 label: 'Total',
                                 value: totalCount,
+                                onTap: () =>
+                                    _abrirPreviaMes(docs, financeByDay),
                                 color: AppColors.primary,
                               ),
                             ),
@@ -5767,10 +6321,60 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                           onClearMonth: _onClearMonth,
                           onClearPeriod: _onClearPeriod,
                         ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _openCalendarWeekStartSettings,
+                                icon: const Icon(Icons.view_week_rounded,
+                                    size: 18),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Início da semana',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w800)),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: _userDocId.isEmpty
+                                    ? null
+                                    : () => unawaited(AgendaLixeiraPage.abrir(
+                                        context, _userDocId)),
+                                icon: const Icon(Icons.delete_outline_rounded,
+                                    size: 18),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Lixeira',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w800)),
+                                ),
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                  backgroundColor: const Color(0xFF334155),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 10),
+                  if (_modoSelecao) ...[
+                    _buildBarraSelecao(byDay, financeByDay),
+                    const SizedBox(height: 10),
+                  ],
                   Container(
                     padding: EdgeInsets.fromLTRB(
                       isNarrow ? 10 : 14,
@@ -5867,7 +6471,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         financeByDay: financeByDay,
                       ),
                       label: 'Exportar PDF',
-                      subtitle: 'Agenda · ${DateFormat('MMMM yyyy', 'pt_BR').format(_focusedDay)}',
+                      subtitle:
+                          'Agenda · ${DateFormat('MMMM yyyy', 'pt_BR').format(_focusedDay)}',
                       compact: true,
                       minimumHeight: 46,
                     ),

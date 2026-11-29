@@ -6,9 +6,14 @@ import 'package:flutter/material.dart';
 /// suave, títulos pretos e detalhes em vermelho YouTube. Modo escuro: as cores
 /// escuras do YouTube. Nada aqui é fixo por tela — tudo vem do [Theme] atual.
 abstract final class CourseYt {
-  /// Vermelho YouTube — abas/chips ativos, ícone de play, progresso.
-  static const Color red = Color(0xFFFF0000);
-  static const Color redDark = Color(0xFFCC0000);
+  /// Cor de destaque (abas/chips ativos, play, progresso). 29/11/2026: era o
+  /// vermelho do YouTube; agora o AZUL do padrão Controle Total/WISDOMAPP
+  /// (o nome `red` ficou só por compatibilidade).
+  static const Color red = Color(0xFF1E5BD6);
+  static const Color redDark = Color(0xFF0C2D6B);
+
+  /// Dourado da marca (detalhes e selos).
+  static const Color gold = Color(0xFFD4AF37);
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
@@ -49,7 +54,7 @@ abstract final class CourseYt {
 
   /// Texto de destaque do progresso («35% assistido», «Continuar»).
   static Color progressText(BuildContext context) =>
-      isDark(context) ? const Color(0xFFFCA5A5) : const Color(0xFFCC0000);
+      isDark(context) ? const Color(0xFF93C5FD) : const Color(0xFF0C2D6B);
 
   /// Sombra suave dos cards (só no claro; no escuro não há sombra).
   static List<BoxShadow> cardShadow(BuildContext context) => isDark(context)

@@ -478,9 +478,13 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
               initialData: _ultimosDocs[_docsKey],
               builder: (context, txSnap) {
                 final docs = txSnap.data ?? const [];
-                final falhou = txSnap.data == null &&
-                    (txSnap.hasError || _demorou);
-                final carregando = txSnap.data == null && !falhou;
+                // Só é erro quando a leitura FALHOU. Demorar (conta nova, 1.º
+                // acesso na web) não é erro: mostra zero e atualiza sozinho
+                // quando os dados chegarem (antes aparecia «Não foi possível
+                // carregar o resumo» numa conta vazia — 29/11/2026).
+                final falhou = txSnap.data == null && txSnap.hasError;
+                final carregando =
+                    txSnap.data == null && !falhou && !_demorou;
                 double receitas = 0, despesas = 0, ajusteFora = 0;
                 final despesasPagas = <Map<String, dynamic>>[];
 
@@ -573,8 +577,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (falhou ||
-                          ((accSnap.hasError || _contasDemorou) &&
-                              accSnap.data == null)) ...[
+                          (accSnap.hasError && accSnap.data == null)) ...[
                         _cardErroCarga(context),
                         const SizedBox(height: 12),
                       ],

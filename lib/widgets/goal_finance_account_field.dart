@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../constants/finance_bank_presets.dart';
 import '../constants/finance_account_visuals.dart';
 import '../models/finance_account.dart';
 import '../services/finance_accounts_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_account_balance_utils.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
-import '../widgets/fast_text_field.dart';
+import '../screens/finance_accounts_screen.dart'
+    show cadastrarContaFinanceiraRetornandoId;
 
 /// Conta onde o dinheiro da meta será guardado — integrado ao Financeiro.
 class GoalFinanceAccountField extends StatelessWidget {
@@ -80,139 +80,29 @@ class GoalFinanceAccountField extends StatelessWidget {
     }
   }
 
+  /// Abre a MESMA tela de «Cadastrar banco» do Financeiro (tela cheia com
+  /// «Retornar», logos, Pix…). A conta gravada volta já selecionada na meta.
   Future<void> _openQuickBankSheet(BuildContext context) async {
-    final nickCtrl = TextEditingController();
-    var preset = kFinanceBankPresets.firstWhere((p) => p.id == 'nubank');
-    final created = await showModalBottomSheet<String?>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setLocal) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                decoration: BoxDecoration(
-                  color: ctx.isDarkMode ? ctx.appSurface : Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        'Cadastrar conta bancária',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'A conta aparece no Financeiro e recebe os depósitos desta meta.',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: ctx.isDarkMode
-                                ? ctx.appTextSecondary
-                                : Colors.grey.shade700,
-                            height: 1.35),
-                      ),
-                      const SizedBox(height: 14),
-                      FastTextField(
-                        controller: nickCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Apelido (opcional)',
-                          hintText: 'Ex: Nubank poupança',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text('Instituição',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: ctx.isDarkMode
-                                  ? ctx.appTextPrimary
-                                  : Colors.grey.shade800)),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final p in kFinanceBankPresets.where((e) =>
-                              e.id != 'outro_cartao' && e.id != 'caixa_pessoal'))
-                            Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () => setLocal(() => preset = p),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: preset.id == p.id
-                                        ? p.color1.withValues(alpha: 0.18)
-                                        : (ctx.isDarkMode
-                                            ? ctx.appChipIdleBg
-                                            : Colors.grey.shade100),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: preset.id == p.id
-                                          ? p.color1
-                                          : (ctx.isDarkMode
-                                              ? ctx.appChipIdleBorder
-                                              : Colors.grey.shade300),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    p.name,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: preset.id == p.id
-                                          ? p.color1
-                                          : (ctx.isDarkMode
-                                              ? ctx.appChipIdleLabel
-                                              : Colors.grey.shade800),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: () async {
-                          try {
-                            final id = await FinanceAccountsService().addAccount(
-                              uid: uid,
-                              presetId: preset.id,
-                              productType: FinanceAccount.kChecking,
-                              nickname: nickCtrl.text.trim().isEmpty ? null : nickCtrl.text.trim(),
-                            );
-                            if (ctx.mounted) Navigator.pop(ctx, id);
-                          } catch (e) {
-                            if (ctx.mounted) {
-                              ScaffoldMessenger.of(ctx).showSnackBar(
-                                SnackBar(content: Text('Erro: $e')),
-                              );
-                            }
-                          }
-                        },
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('Salvar conta'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-    nickCtrl.dispose();
-    if (created != null) onChanged(created);
+    final created =
+        await cadastrarContaFinanceiraRetornandoId(context, uid: uid);
+    if (created == null || created.isEmpty) return;
+    // Meta só guarda em conta bancária (ou caixa pessoal) — cartão não serve.
+    try {
+      final todas = await FinanceAccountsService().listOnce(uid);
+      final ok = goalEligibleAccounts(todas).any((a) => a.id == created);
+      if (!ok) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  'Conta salva no Financeiro. Para a meta, escolha um banco (conta corrente ou poupança), não cartão.'),
+            ),
+          );
+        }
+        return;
+      }
+    } catch (_) {}
+    onChanged(created);
   }
 
   Widget _accountDropdownItem(BuildContext context, FinanceAccount account) {
@@ -531,6 +421,8 @@ class GoalFinanceAccountField extends StatelessWidget {
                     children: [
                       Text(
                         title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: light ? Colors.white : borderColor,
                           fontWeight: FontWeight.w900,
@@ -539,6 +431,8 @@ class GoalFinanceAccountField extends StatelessWidget {
                       ),
                       Text(
                         subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: light
                               ? Colors.white70

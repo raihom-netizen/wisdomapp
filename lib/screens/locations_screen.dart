@@ -55,7 +55,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
     final u = fa.FirebaseAuth.instance.currentUser;
     if (u == null) return;
     try {
-      await u.getIdToken(true).timeout(const Duration(seconds: 8));
+      await u.getIdToken(!kIsWeb).timeout(const Duration(seconds: 8));
     } catch (_) {}
   }
 

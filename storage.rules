@@ -322,6 +322,20 @@ service firebase.storage {
 
     }
 
+    // Vídeos (em pé, 9:16) e prints do Raio ⚡ «Vídeos — como usar»
+    // (29/11/2026, igual ao Gestão YAHWEH): leitura pública; escrita/remoção
+    // só dos donos (master = e-mail verificado, como `isMaster()` do Firestore).
+    match /assessor_midia/{chave}/{arquivo} {
+
+      allow read: if true;
+
+      allow write: if isSystemManager() && underVideoLimit()
+        && (request.resource == null
+          || request.resource.contentType.matches('video/.*')
+          || request.resource.contentType.matches('image/.*'));
+
+    }
+
   }
 
 }

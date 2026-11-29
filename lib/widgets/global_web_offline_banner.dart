@@ -1,3 +1,4 @@
+import '../core/firestore_network_toggle.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -77,7 +78,7 @@ class _GlobalWebOfflineBannerState extends State<GlobalWebOfflineBanner> {
     if (!mounted) return;
     setState(() => _state = _SyncState.syncing);
     try {
-      await FirebaseFirestore.instance.enableNetwork();
+      await FirestoreNetworkToggle.religar();
     } catch (_) {}
     try {
       await FirebaseFirestore.instance.waitForPendingWrites();

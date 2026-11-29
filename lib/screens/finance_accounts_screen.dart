@@ -21,6 +21,7 @@ import '../utils/premium_upgrade.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/finance_delete_account_dialog.dart';
 import '../widgets/navy_back_app_bar.dart';
+import '../services/compartilhar_item_service.dart' show PreviaCabecalho;
 
 /// Aviso de lançamentos presos a bancos já excluídos, com limpeza confirmada.
 ///
@@ -250,13 +251,14 @@ class _AccountEditorSheet extends StatefulWidget {
   final String uid;
   final FinanceAccount? account;
 
-  static Future<void> open(
+  /// Devolve o id da conta gravada (null = cancelou).
+  static Future<String?> open(
     BuildContext context, {
     required String uid,
     FinanceAccount? account,
   }) {
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
+    return Navigator.of(context).push<String?>(
+      MaterialPageRoute<String?>(
         fullscreenDialog: true,
         builder: (_) => _AccountEditorSheet(uid: uid, account: account),
       ),
@@ -542,7 +544,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
       }
       if (mounted) {
         final sm = ScaffoldMessenger.of(context);
-        Navigator.pop(context);
+        Navigator.pop(context, savedAccountId);
         sm.showSnackBar(
           SnackBar(
             content: Text(
@@ -995,33 +997,6 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
     final safeBottom = MediaQuery.paddingOf(ctx).bottom;
     return Scaffold(
       backgroundColor: ModernModuleUI.scaffoldBgOf(context),
-      appBar: AppBar(
-        title: Text(
-          _isEdit ? 'Editar conta' : 'Nova conta',
-          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.3),
-        ),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.deepBlue.withValues(alpha: 0.92),
-                AppColors.primary.withValues(alpha: 0.88),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        leading: IconButton(
-          tooltip: 'Fechar',
-          icon: Icon(Icons.close_rounded),
-          onPressed: () => Navigator.maybePop(ctx),
-          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-        ),
-      ),
       // Footer fixo (Cancelar / Salvar) — visível sempre, separado do scroll.
       bottomNavigationBar: SafeArea(
         top: false,
@@ -1069,7 +1044,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   ),
                   icon: Icon(_isEdit ? Icons.save_rounded : Icons.add_rounded),
                   label: Text(
-                    _isEdit ? 'Salvar alterações' : 'Criar conta',
+                    _isEdit ? 'Gravar alterações' : 'Gravar',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                 ),
@@ -1078,7 +1053,23 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           ),
         ),
       ),
-      body: SafeArea(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Cabeçalho em degradê azul-marinho/dourado com «Retornar» no topo
+          // (padrão das prévias em tela cheia).
+          PreviaCabecalho(
+            titulo: _isEdit ? 'Editar conta' : 'Cadastrar banco',
+            subtitulo: _isEdit
+                ? 'Atualize os dados, o Pix e a cor do card.'
+                : 'Banco ou cartão com logo, Pix e dados da conta.',
+            icone: Icons.account_balance_rounded,
+            cor: AppColors.deepBlue,
+            topo: MediaQuery.paddingOf(ctx).top,
+          ),
+          Expanded(
+            child: SafeArea(
+        top: false,
         child: ListView(
           padding: EdgeInsets.fromLTRB(16, 14, 16, 16 + safeBottom),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1183,6 +1174,9 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
             ),
           ],
         ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2060,6 +2054,12 @@ class _AccountTile extends StatelessWidget {
 
 /// Abre o editor para cadastrar um banco/cartão novo (usado pelo «Meu Pix»).
 Future<void> abrirNovaContaFinanceira(BuildContext context, {required String uid}) =>
+    _AccountEditorSheet.open(context, uid: uid, account: null);
+
+/// Mesma tela de «Cadastrar bancos» do Financeiro, devolvendo o id da conta
+/// gravada (null = cancelou). Usada pelo formulário de Objetivos para a conta
+/// nova já voltar selecionada na meta.
+Future<String?> cadastrarContaFinanceiraRetornandoId(BuildContext context, {required String uid}) =>
     _AccountEditorSheet.open(context, uid: uid, account: null);
 
 /// Abre o editor completo do banco/cartão (mesma tela de «Cadastrar bancos»).

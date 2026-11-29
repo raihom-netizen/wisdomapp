@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
+import '../services/compartilhar_item_service.dart';
 import '../models/finance_account.dart';
 import '../models/user_profile.dart';
 import '../screens/finance_lancamento_detalhe_page.dart';
@@ -565,6 +568,25 @@ class FinanceTransactionListTile extends StatelessWidget {
                                                   'Não há comprovante anexado.')));
                                     }
                                   }
+                                  if (v == 'share') {
+                                    unawaited(CompartilharItem.abrirPrevia(
+                                      context,
+                                      titulo: description.trim().isEmpty
+                                          ? (isIncome ? 'Receita' : 'Despesa')
+                                          : description.trim(),
+                                      texto: CompartilharItem.deFinanceiro(
+                                        d,
+                                        contaNome: financeAccLabel ?? '',
+                                      ),
+                                      icone: isIncome
+                                          ? Icons.trending_up_rounded
+                                          : Icons.trending_down_rounded,
+                                      cor: isIncome
+                                          ? const Color(0xFF15803D)
+                                          : const Color(0xFFB91C1C),
+                                    ));
+                                    return;
+                                  }
                                   if (v == 'delete') {
                                     await onDelete(context, id);
                                   }
@@ -601,6 +623,13 @@ class FinanceTransactionListTile extends StatelessWidget {
                                             size: 20),
                                         SizedBox(width: 8),
                                         Text('Trocar comprovante')
+                                      ])),
+                                  PopupMenuItem(
+                                      value: 'share',
+                                      child: Row(children: [
+                                        Icon(Icons.share_rounded, size: 20),
+                                        SizedBox(width: 8),
+                                        Text('Compartilhar')
                                       ])),
                                   PopupMenuItem(
                                       value: 'delete',

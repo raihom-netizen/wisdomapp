@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/financial_tips_fullscreen_page.dart';
 import '../services/financial_tips_catalog_service.dart';
+import '../services/user_settings_docs_cache.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../utils/home_painel_resumo.dart';
 import '../utils/user_display_name.dart';
@@ -54,6 +55,19 @@ class _WisdomDashboardScreenState extends State<WisdomDashboardScreen> {
   });
 
   void _ir(int i) => widget.onNavigateTo?.call(i);
+
+  /// «Dicas financeiras diárias» em Configurações (padrão ligado).
+  bool get _mostrarDica =>
+      UserSettingsDocsCache.peek(widget.uid, 'planning')?['dailyTipsEnabled'] !=
+      false;
+
+  @override
+  void initState() {
+    super.initState();
+    UserSettingsDocsCache.ensure(widget.uid, 'planning').then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,8 +179,10 @@ class _WisdomDashboardScreenState extends State<WisdomDashboardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            dica,
-                            const SizedBox(height: 24),
+                            if (_mostrarDica) ...[
+                              dica,
+                              const SizedBox(height: 24),
+                            ],
                             objetivos,
                             const SizedBox(height: 24),
                             investimentos,
@@ -176,8 +192,10 @@ class _WisdomDashboardScreenState extends State<WisdomDashboardScreen> {
                     ],
                   )
                 else ...[
-                  dica,
-                  const SizedBox(height: 24),
+                  if (_mostrarDica) ...[
+                    dica,
+                    const SizedBox(height: 24),
+                  ],
                   financeiro,
                   const SizedBox(height: 24),
                   objetivos,

@@ -266,6 +266,7 @@ class MovimentoInvestimento {
     required this.valor,
     this.transacoes = const [],
     this.origem = '',
+    this.obs = '',
   });
   final String id;
 
@@ -276,6 +277,9 @@ class MovimentoInvestimento {
   final List<String> transacoes;
   final String origem;
 
+  /// Observação livre (só exibição; não entra em cálculo).
+  final String obs;
+
   bool get resgate => tipo == 'resgate';
 
   factory MovimentoInvestimento.fromMap(Map m) => MovimentoInvestimento(
@@ -285,6 +289,7 @@ class MovimentoInvestimento {
         valor: (m['valor'] is num) ? (m['valor'] as num).toDouble() : double.tryParse('${m['valor']}') ?? 0,
         transacoes: ((m['transacoes'] as List?) ?? const []).map((e) => e.toString()).toList(),
         origem: (m['origem'] ?? '').toString(),
+        obs: (m['obs'] ?? '').toString(),
       );
 
   Map<String, dynamic> toMap() => {
@@ -294,6 +299,7 @@ class MovimentoInvestimento {
         'valor': valor,
         'transacoes': transacoes,
         if (origem.isNotEmpty) 'origem': origem,
+        if (obs.trim().isNotEmpty) 'obs': obs.trim(),
       };
 }
 
@@ -316,6 +322,7 @@ class Investimento {
     this.avisos = true,
     this.isentoIRGravado,
     this.movimentos = const [],
+    this.extras = const {},
   });
 
   final String id, nome, tipo, indexadorGravado, banco, contaId, contaNome, vencimento, metaId, valorAtualEm;
@@ -323,6 +330,11 @@ class Investimento {
   final bool liquidezDiaria, ativo, avisos;
   final bool? isentoIRGravado;
   final List<MovimentoInvestimento> movimentos;
+
+  /// Doc inteiro como veio do Firestore (campos que o cálculo não usa: origem
+  /// Open Finance, valor do banco, vínculo…). Leitura via
+  /// `investimentos_origem.dart`; não entra em nenhuma fórmula.
+  final Map<String, dynamic> extras;
 
   String get indexador => kIndexadores.contains(indexadorGravado) ? indexadorGravado : infoTipo(tipo).indexador;
   bool get isentoIR => isentoIRGravado ?? infoTipo(tipo).isentoIR;
@@ -353,6 +365,7 @@ class Investimento {
           .whereType<Map>()
           .map(MovimentoInvestimento.fromMap)
           .toList(),
+      extras: m,
     );
   }
 
@@ -411,6 +424,7 @@ class Investimento {
         avisos: avisos ?? this.avisos,
         isentoIRGravado: isentoIR ?? isentoIRGravado,
         movimentos: movimentos ?? this.movimentos,
+        extras: extras,
       );
 }
 

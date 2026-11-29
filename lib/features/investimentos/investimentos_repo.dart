@@ -18,6 +18,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/finance_account.dart';
 import '../../utils/finance_fora_dos_totais.dart';
 import 'investimentos_calculo.dart';
+import 'investimentos_movimento_item.dart';
+import 'investimentos_origem.dart';
+import 'package:controle_total_premium/utils/firestore_offline_ext.dart';
 
 class InvestimentosRepo {
   InvestimentosRepo._();
@@ -54,7 +57,7 @@ class InvestimentosRepo {
     final docs = <int, Map<String, dynamic>?>{};
     await Future.wait(SeriesBcb.todas.map((s) async {
       try {
-        final snap = await _db.collection('indices_bcb').doc('$s').get();
+        final snap = await _db.collection('indices_bcb').doc('$s').getOffline();
         docs[s] = snap.data();
       } catch (_) {
         docs[s] = null; // sem a série: cálculo cai no calendário/padrão
@@ -122,7 +125,7 @@ class InvestimentosRepo {
       await col(uidDoc).doc(inv.id).set(
         {...inv.cadastroMap(), 'atualizadoEm': FieldValue.serverTimestamp()},
         SetOptions(merge: true),
-      );
+      ).semEsperarServidor();
       return inv.id;
     }
     final ref = col(uidDoc).doc();
@@ -163,51 +166,89 @@ class InvestimentosRepo {
       'criadoEm': FieldValue.serverTimestamp(),
       'atualizadoEm': FieldValue.serverTimestamp(),
     });
-    await batch.commit();
+    await batch.commit().semEsperarServidor();
     return ref.id;
   }
 
   /// Aplicação adicional (aporte) — saída da conta, fora dos totais.
   Future<void> aplicar(String uidDoc, Investimento inv,
-      {required double valor, required String data, FinanceAccount? conta}) async {
+      {required double valor,
+      required String data,
+      FinanceAccount? conta,
+      String? mesDoAporteMensal,
+      String obs = ''}) async {
     final ref = col(uidDoc).doc(inv.id);
     final movId = novoIdMovimento();
     final batch = _db.batch();
-    final tx = conta != null ? _db.collection('users').doc(uidDoc).collection('transactions').doc() : null;
+    final ids = _txAplicacao(batch, uidDoc, inv, movId: movId, valor: valor, data: data, conta: conta);
     final mov = MovimentoInvestimento(
-        id: movId, tipo: 'aporte', data: data, valor: valor, transacoes: tx == null ? const [] : [tx.id], origem: 'app');
+        id: movId, tipo: 'aporte', data: data, valor: valor, transacoes: ids, origem: 'app', obs: obs);
     batch.update(ref, {
       'movimentos': FieldValue.arrayUnion([mov.toMap()]),
       'ativo': true,
       if (inv.manual) 'valorAtual': FieldValue.increment(valor),
+      // Aporte mensal programado: o deste mês está feito.
+      if (mesDoAporteMensal != null) 'aporteMensal.ultimoMes': mesDoAporteMensal,
       'atualizadoEm': FieldValue.serverTimestamp(),
     });
-    if (tx != null) {
-      batch.set(
-          tx,
-          _lancamento(
-            type: 'expense',
-            amount: valor,
-            data: data,
-            contaId: conta!.id,
-            descricao: 'Aplicação • ${inv.nomeExibicao}',
-            invId: inv.id,
-            movId: movId,
-            movimento: 'aplicacao',
-          ));
-    }
-    await batch.commit();
+    await batch.commit().semEsperarServidor();
+  }
+
+  /// Lançamento da aplicação no Financeiro (saída da conta, fora dos totais).
+  List<String> _txAplicacao(WriteBatch batch, String uidDoc, Investimento inv,
+      {required String movId, required double valor, required String data, FinanceAccount? conta}) {
+    if (conta == null) return const [];
+    final tx = _db.collection('users').doc(uidDoc).collection('transactions').doc();
+    batch.set(
+        tx,
+        _lancamento(
+          type: 'expense',
+          amount: valor,
+          data: data,
+          contaId: conta.id,
+          descricao: 'Aplicação • ${inv.nomeExibicao}',
+          invId: inv.id,
+          movId: movId,
+          movimento: 'aplicacao',
+        ));
+    return [tx.id];
   }
 
   /// Resgate (valor LÍQUIDO que caiu na conta). `split` = [simularResgate].
   Future<({double principal, double rendimento})> resgatar(String uidDoc, Investimento inv,
-      {required double valor, required String data, FinanceAccount? conta, required ResultadoResgate split}) async {
+      {required double valor,
+      required String data,
+      FinanceAccount? conta,
+      required ResultadoResgate split,
+      String obs = ''}) async {
     final comoReceita = await rendimentoComoReceita(uidDoc);
-    final rend = comoReceita ? (split.rendimentoLiquido * 100).round() / 100 : 0.0;
     final valorR = (valor * 100).round() / 100;
-    final principal = ((valorR - rend) * 100).round() / 100;
     final movId = novoIdMovimento();
     final batch = _db.batch();
+    final g = _txResgate(batch, uidDoc, inv,
+        movId: movId, valorR: valorR, data: data, conta: conta, split: split, comoReceita: comoReceita);
+    final mov = MovimentoInvestimento(
+        id: movId, tipo: 'resgate', data: data, valor: valorR, transacoes: g.ids, origem: 'app', obs: obs);
+    batch.update(col(uidDoc).doc(inv.id), {
+      'movimentos': FieldValue.arrayUnion([mov.toMap()]),
+      if (inv.manual) 'valorAtual': math.max(0, inv.valorAtual - valorR),
+      'atualizadoEm': FieldValue.serverTimestamp(),
+    });
+    await batch.commit().semEsperarServidor();
+    return (principal: g.principal, rendimento: g.rendimento);
+  }
+
+  /// Lançamentos do resgate no Financeiro: devolução do aplicado (entrada fora
+  /// dos totais) + rendimento como receita comum (se ligado).
+  ({List<String> ids, double principal, double rendimento}) _txResgate(WriteBatch batch, String uidDoc, Investimento inv,
+      {required String movId,
+      required double valorR,
+      required String data,
+      FinanceAccount? conta,
+      required ResultadoResgate split,
+      required bool comoReceita}) {
+    final rend = comoReceita ? (split.rendimentoLiquido * 100).round() / 100 : 0.0;
+    final principal = ((valorR - rend) * 100).round() / 100;
     final txCol = _db.collection('users').doc(uidDoc).collection('transactions');
     final ids = <String>[];
     if (conta != null && principal > 0) {
@@ -244,26 +285,85 @@ class InvestimentosRepo {
             categoria: categoriaRendimento,
           ));
     }
-    final mov = MovimentoInvestimento(id: movId, tipo: 'resgate', data: data, valor: valorR, transacoes: ids, origem: 'app');
-    batch.update(col(uidDoc).doc(inv.id), {
-      'movimentos': FieldValue.arrayUnion([mov.toMap()]),
-      if (inv.manual) 'valorAtual': math.max(0, inv.valorAtual - valorR),
-      'atualizadoEm': FieldValue.serverTimestamp(),
-    });
-    await batch.commit();
-    return (principal: principal, rendimento: rend);
+    return (ids: ids, principal: principal, rendimento: rend);
   }
 
-  /// Apaga um movimento e os lançamentos dele no Financeiro.
-  Future<void> excluirMovimento(String uidDoc, Investimento inv, MovimentoInvestimento mov) async {
-    final batch = _db.batch();
-    final restantes = inv.movimentos.where((m) => m.id != mov.id || m.data != mov.data).map((m) => m.toMap()).toList();
-    batch.update(col(uidDoc).doc(inv.id), {'movimentos': restantes, 'atualizadoEm': FieldValue.serverTimestamp()});
+  void _apagarTransacoes(WriteBatch batch, String uidDoc, MovimentoInvestimento mov) {
     for (final t in mov.transacoes) {
       if (t.trim().isEmpty) continue;
       batch.delete(_db.collection('users').doc(uidDoc).collection('transactions').doc(t));
     }
-    await batch.commit();
+  }
+
+  /// Apaga um movimento e os lançamentos dele no Financeiro. Na aplicação de
+  /// valor informado, o `valorAtual` desfaz o que a aplicação/resgate somou.
+  Future<void> excluirMovimento(String uidDoc, Investimento inv, MovimentoInvestimento mov) async {
+    if (motivoBloqueioMovimento(inv, mov) != null) {
+      throw StateError(kMotivoMovimentoDoBanco);
+    }
+    final batch = _db.batch();
+    final restantes = movimentosSem(inv, mov).map((m) => m.toMap()).toList();
+    batch.update(col(uidDoc).doc(inv.id), {
+      'movimentos': restantes,
+      if (inv.manual) 'valorAtual': valorAtualSemMovimento(inv, mov),
+      'atualizadoEm': FieldValue.serverTimestamp(),
+    });
+    _apagarTransacoes(batch, uidDoc, mov);
+    await batch.commit().semEsperarServidor();
+  }
+
+  /// Conta do Financeiro onde o movimento caiu/saiu ('' = sem lançamento).
+  Future<String> contaDoMovimento(String uidDoc, MovimentoInvestimento mov) async {
+    for (final t in mov.transacoes) {
+      if (t.trim().isEmpty) continue;
+      try {
+        final d = await _db.collection('users').doc(uidDoc).collection('transactions').doc(t).getOffline();
+        final c = (d.data()?['financeAccountId'] ?? '').toString();
+        if (c.isNotEmpty) return c;
+      } catch (_) {}
+    }
+    return '';
+  }
+
+  /// Edita um movimento numa gravação só: apaga os lançamentos antigos do
+  /// Financeiro, grava os novos (mesma regra de aplicar/resgatar), troca o
+  /// movimento na lista (mesmo id) e acerta o `valorAtual` da manual.
+  /// Resgate: `split` = [simularResgate] na aplicação SEM o movimento antigo.
+  Future<void> editarMovimento(String uidDoc, Investimento inv, MovimentoInvestimento antigo,
+      {required double valor,
+      required String data,
+      FinanceAccount? conta,
+      ResultadoResgate? split,
+      String obs = ''}) async {
+    if (motivoBloqueioMovimento(inv, antigo) != null) {
+      throw StateError(kMotivoMovimentoDoBanco);
+    }
+    final resgate = antigo.resgate;
+    if (resgate && split == null) throw ArgumentError('split obrigatório no resgate');
+    final comoReceita = resgate ? await rendimentoComoReceita(uidDoc) : false;
+    final batch = _db.batch();
+    _apagarTransacoes(batch, uidDoc, antigo);
+    final valorR = resgate ? (valor * 100).round() / 100 : valor;
+    final ids = resgate
+        ? _txResgate(batch, uidDoc, inv,
+                movId: antigo.id, valorR: valorR, data: data, conta: conta, split: split!, comoReceita: comoReceita)
+            .ids
+        : _txAplicacao(batch, uidDoc, inv, movId: antigo.id, valor: valorR, data: data, conta: conta);
+    final novo = MovimentoInvestimento(
+      id: antigo.id,
+      tipo: antigo.tipo,
+      data: data,
+      valor: valorR,
+      transacoes: ids,
+      origem: antigo.origem.isEmpty ? 'app' : antigo.origem,
+      obs: obs,
+    );
+    batch.update(col(uidDoc).doc(inv.id), {
+      'movimentos': movimentosTrocando(inv, antigo, novo).map((m) => m.toMap()).toList(),
+      if (inv.manual) 'valorAtual': valorAtualAposTrocar(inv, antigo, resgate: resgate, valor: valorR),
+      'atualizadoEm': FieldValue.serverTimestamp(),
+    });
+    await batch.commit().semEsperarServidor();
   }
 
   /// Exclui a aplicação. `apagarLancamentos` também remove os lançamentos
@@ -279,15 +379,87 @@ class InvestimentosRepo {
       }
     }
     batch.delete(col(uidDoc).doc(inv.id));
-    await batch.commit();
+    await batch.commit().semEsperarServidor();
   }
+
+  // ── Open Finance (aplicações automáticas) ─────────────────────────────────
+
+  /// Liga a manual à posição do banco: a manual sai das somas (`vinculadoA`)
+  /// e nada é apagado. A meta da manual passa para a automática se ela não
+  /// tiver uma.
+  Future<void> vincular(String uidDoc, Investimento auto, String manualId) async {
+    final manual = await col(uidDoc).doc(manualId).getOffline();
+    final metaManual = (manual.data()?['metaId'] ?? '').toString();
+    final batch = _db.batch();
+    batch.set(col(uidDoc).doc(manualId), {'vinculadoA': auto.id, 'atualizadoEm': FieldValue.serverTimestamp()},
+        SetOptions(merge: true));
+    batch.set(
+        col(uidDoc).doc(auto.id),
+        {
+          'vinculoManualId': manualId,
+          'sugestaoVinculo': FieldValue.delete(),
+          if (auto.metaId.isEmpty && metaManual.isNotEmpty) 'metaId': metaManual,
+          'atualizadoEm': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true));
+    await batch.commit().semEsperarServidor();
+  }
+
+  /// «Não é a mesma»: o servidor não sugere essa manual de novo.
+  Future<void> recusarVinculo(String uidDoc, Investimento auto, String manualId) => col(uidDoc).doc(auto.id).set({
+        'vinculoRecusado': FieldValue.arrayUnion([manualId]),
+        'sugestaoVinculo': FieldValue.delete(),
+      }, SetOptions(merge: true)).semEsperarServidor();
+
+  /// Desfaz o vínculo: a manual volta a somar.
+  Future<void> desvincular(String uidDoc, Investimento auto, String manualId) async {
+    final batch = _db.batch();
+    batch.set(col(uidDoc).doc(manualId), {'vinculadoA': FieldValue.delete()}, SetOptions(merge: true));
+    batch.set(col(uidDoc).doc(auto.id), {'vinculoManualId': FieldValue.delete()}, SetOptions(merge: true));
+    await batch.commit().semEsperarServidor();
+  }
+
+  /// Tira a posição automática da carteira (a sincronização respeita) ou volta.
+  Future<void> ocultarAutomatica(String uidDoc, Investimento auto, {required bool ocultar}) =>
+      col(uidDoc).doc(auto.id).set({
+        'ignoradoPeloUsuario': ocultar,
+        'ativo': !ocultar,
+        'atualizadoEm': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).semEsperarServidor();
+
+  /// Automática: só apelido, meta e avisos (os valores são do banco).
+  Future<void> salvarApelido(String uidDoc, Investimento auto,
+          {required String nome, required String metaId, required bool avisos}) =>
+      col(uidDoc).doc(auto.id).set({
+        'nome': nome,
+        'metaId': metaId,
+        'avisos': avisos,
+        'atualizadoEm': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).semEsperarServidor();
+
+  /// Aporte mensal programado (lembrete no app + aviso do servidor no dia).
+  /// `valor` 0 desliga.
+  Future<void> definirAporteMensal(String uidDoc, Investimento inv,
+          {required double valor, required int dia, String contaId = ''}) =>
+      col(uidDoc).doc(inv.id).set({
+        'aporteMensal': valor <= 0
+            ? FieldValue.delete()
+            : {'valor': (valor * 100).round() / 100, 'dia': dia.clamp(1, 28), 'contaId': contaId, 'ativo': true},
+        'atualizadoEm': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).semEsperarServidor();
+
+  /// Marca o aporte mensal do mês como feito (sem aplicar).
+  Future<void> marcarAporteMensal(String uidDoc, Investimento inv, String mes) =>
+      col(uidDoc).doc(inv.id).set({
+        'aporteMensal': {'ultimoMes': mes}
+      }, SetOptions(merge: true)).semEsperarServidor();
 
   Future<void> atualizarValorManual(String uidDoc, Investimento inv, double valor) =>
       col(uidDoc).doc(inv.id).set({
         'valorAtual': valor,
         'valorAtualEm': hojeBrasilia(),
         'atualizadoEm': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)).semEsperarServidor();
 
   // ── Configuração ──────────────────────────────────────────────────────────
 
@@ -296,7 +468,7 @@ class InvestimentosRepo {
 
   Future<bool> rendimentoComoReceita(String uidDoc) async {
     try {
-      final s = await _settings(uidDoc).get();
+      final s = await _settings(uidDoc).getOffline();
       return s.data()?['rendimentoComoReceita'] != false;
     } catch (_) {
       return true;
@@ -304,7 +476,7 @@ class InvestimentosRepo {
   }
 
   Future<void> definirRendimentoComoReceita(String uidDoc, bool v) =>
-      _settings(uidDoc).set({'rendimentoComoReceita': v}, SetOptions(merge: true));
+      _settings(uidDoc).set({'rendimentoComoReceita': v}, SetOptions(merge: true)).semEsperarServidor();
 
   // ── Metas ─────────────────────────────────────────────────────────────────
 
@@ -314,15 +486,15 @@ class InvestimentosRepo {
   Map<String, double> liquidoPorMeta(List<Investimento> lista, IndicesBcb idx, String hoje) {
     final out = <String, double>{};
     for (final i in lista) {
-      if (i.metaId.isEmpty || !i.ativo) continue;
-      out[i.metaId] = (out[i.metaId] ?? 0) + posicao(i, idx, hoje).liquido;
+      if (i.metaId.isEmpty || !i.contaNaCarteira) continue;
+      out[i.metaId] = (out[i.metaId] ?? 0) + liquidoParaSomar(i, posicao(i, idx, hoje));
     }
     return out;
   }
 
   /// Metas ativas (id → título) para o seletor do cadastro.
   Future<Map<String, String>> metasAtivas(String uidDoc) async {
-    final snap = await _db.collection('users').doc(uidDoc).collection('goals').where('status', isEqualTo: 'active').get();
+    final snap = await _db.collection('users').doc(uidDoc).collection('goals').where('status', isEqualTo: 'active').getOffline();
     return {for (final d in snap.docs) d.id: (d.data()['title'] ?? 'Meta').toString()};
   }
 
@@ -338,7 +510,7 @@ class InvestimentosRepo {
         .collection('transactions')
         .where('effectiveDate', isGreaterThanOrEqualTo: Timestamp.fromDate(ini))
         .where('effectiveDate', isLessThan: Timestamp.fromDate(fim))
-        .get();
+        .getOffline();
     var total = 0.0;
     for (final d in snap.docs) {
       final m = d.data();
