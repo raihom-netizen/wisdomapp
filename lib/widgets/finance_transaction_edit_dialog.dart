@@ -37,6 +37,7 @@ import 'finance_category_picker.dart';
 import 'finance_premium_ui.dart';
 import 'finance_transfer_bottom_sheet.dart';
 import 'goal_deposit_ui.dart';
+import 'finance/regra_categoria_previa.dart';
 
 typedef FinanceTxEditOnSaved = void Function(
   String docId,
@@ -1242,6 +1243,7 @@ Future<bool> showFinanceTransactionEditDialog({
   // escolha do usuário e, depois de salvar, o app oferece aplicar nos iguais.
   final categoriaAnterior = (current['category'] ?? '').toString().trim();
   final veioDoBanco = current['source'] == 'open_finance' ||
+      current['source'] == 'mercadopago_extrato' ||
       (current['openFinanceExternalId'] ?? '').toString().trim().isNotEmpty;
   final categoriaMudou = categoryFinal != categoriaAnterior;
 
@@ -1368,6 +1370,17 @@ Future<bool> showFinanceTransactionEditDialog({
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: const Text('Lançamento atualizado.')));
+    }
+    // Categoria trocada num lançamento que veio do banco/Mercado Pago:
+    // prévia «Aplicar aos próximos de …?» (regra aprendida).
+    if (veioDoBanco && categoriaMudou && context.mounted) {
+      await oferecerRegraCategoria(
+        context,
+        uid: uid,
+        docId: docId,
+        current: current,
+        novaCategoria: categoryFinal,
+      );
     }
     unawaited(
       LogsService()

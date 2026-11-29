@@ -1,25 +1,20 @@
 import 'dart:async';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide showDatePicker;
 import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_profile.dart';
-import '../services/user_categories_service.dart';
-import '../services/functions_service.dart';
 import '../services/logs_service.dart';
 import '../models/scale_entry.dart';
 import '../theme/app_colors.dart';
 import '../widgets/skeleton_loader.dart';
 import '../constants/date_time_formats.dart';
 import '../constants/currency_formats.dart';
-import '../widgets/brl_amount_text_field.dart';
 import '../models/scale_rates.dart';
 import '../services/relatorio_service.dart';
 import '../widgets/relatorio_previa_compartilhar.dart';
 import 'report_preview_screen.dart';
-import 'anexo_viewer_screen.dart';
 import '../utils/anexo_viewer_helper.dart';
 import '../utils/receipt_attachment_utils.dart';
 import '../services/scale_rates_service.dart';
@@ -46,6 +41,19 @@ import '../services/express_compromisso_agenda_sync.dart';
 import '../services/compromisso_reminder_service.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../widgets/finance_confirm_payment_sheet.dart';
+import '../widgets/report_modern_ui.dart';
+import '../widgets/previa_lista_tela_cheia.dart';
+import '../widgets/acoes_card.dart';
+import '../widgets/finance_transaction_edit_dialog.dart';
+import '../widgets/serie_exclusao_preview.dart' show serieExclusaoCorDoHex;
+import '../services/compartilhar_item_service.dart';
+import '../services/transaction_save_service.dart';
+import '../services/agenda_reminder_edit_service.dart';
+import '../services/agenda_reminder_delete_helper.dart';
+import '../constants/finance_category_visuals.dart';
+import '../constants/commitment_symbols.dart';
+import '../utils/compromisso_share.dart';
+import 'compromisso_form_page.dart';
 /// Relatórios — Clean Premium (PADRAO_VISUAL_CLEAN_PREMIUM.md).
 /// Apenas filtro de período; abaixo aparecem os dados da consulta.
 /// Funções mantidas: Imprimir, Exportar PDF, Compartilhar (WhatsApp).
@@ -109,6 +117,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Future<List<Map<String, dynamic>>>? _compromissosFuture;
   String _txPairKey = '';
   Future<Map<String, List<Map<String, dynamic>>>>? _txPairFuture;
+  final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> _compromissoDocs = {};
   final Map<String, Uint8List> _pdfBytesCache = {};
   final Map<String, DateTime> _pdfCacheTime = {};
   static const Duration _pdfCacheTtl = Duration(minutes: 5);
@@ -1033,6 +1042,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
               docId: d.id,
             ))
         .toList();
+    // Docs guardados para EDITAR na mesma tela da Agenda (CompromissoFormPage).
+    _compromissoDocs
+      ..clear()
+      ..addAll({for (final d in docs) d.id: d});
     final items = <Map<String, dynamic>>[
       for (final d in docs) {...d.data(), 'id': d.id},
     ];
@@ -1097,102 +1110,96 @@ class _ReportsScreenState extends State<ReportsScreen> {
           return _reportLoadingSkeleton(itemCount: 5);
         }
         final items = snap.data!;
-        final porDia = <DateTime, List<Map<String, dynamic>>>{};
-        for (final e in items) {
-          final d = CompromissoReminderService.dateFromDoc(e);
-          if (d == null) continue;
-          porDia.putIfAbsent(DateTime(d.year, d.month, d.day), () => []).add(e);
+        final comData = items
+            .where((e) => CompromissoReminderService.dateFromDoc(e) != null)
+            .toList();
+        String diaKey(Map<String, dynamic> e) {
+          final d = CompromissoReminderService.dateFromDoc(e)!;
+          return DateTimeFormats.dateBR.format(d);
         }
+
+        final nDias = {for (final e in comData) diaKey(e)}.length;
+        final nPassados = items.where(_compromissoPassou).length;
+        final nProximos = items.length - nPassados;
+        String qtd(int n) => '$n ${n == 1 ? 'compromisso' : 'compromissos'}';
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _sectionTitle('Relatório de Compromissos'),
             const SizedBox(height: 8),
             Text(
-              '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}',
+              '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}'
+              ' · toque num card para abrir a lista',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _chipResumoOcorrencias('Compromissos', items.length, AppColors.primary),
-                _chipResumoOcorrencias('Dias com agenda', porDia.length, AppColors.accent),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (items.isEmpty)
+            ReportKpiGrid(cards: [
+              ReportKpiCard(
+                icone: Icons.event_note_rounded,
+                rotulo: 'Compromissos',
+                valor: '${items.length}',
+                cores: ReportKpiCores.agenda,
+                detalhe: 'No período',
+                onTap: () => _abrirPreviaCompromissos(items,
+                    titulo: 'Compromissos do período',
+                    cor: const Color(0xFF1D4ED8),
+                    icone: Icons.event_note_rounded),
+              ),
+              ReportKpiCard(
+                icone: Icons.upcoming_rounded,
+                rotulo: 'Próximos',
+                valor: '$nProximos',
+                cores: ReportKpiCores.acumulado,
+                detalhe: 'De hoje em diante',
+                onTap: () => _abrirPreviaCompromissos(items,
+                    titulo: 'Próximos compromissos',
+                    cor: AppColors.deepBlue,
+                    icone: Icons.upcoming_rounded,
+                    filtroInicial: 'Próximos'),
+              ),
+              ReportKpiCard(
+                icone: Icons.history_rounded,
+                rotulo: 'Já passaram',
+                valor: '$nPassados',
+                cores: ReportKpiCores.cinza,
+                detalhe: 'Antes de hoje',
+                onTap: () => _abrirPreviaCompromissos(items,
+                    titulo: 'Compromissos que já passaram',
+                    cor: const Color(0xFF334155),
+                    icone: Icons.history_rounded,
+                    filtroInicial: 'Já passaram'),
+              ),
+              ReportKpiCard(
+                icone: Icons.calendar_month_rounded,
+                rotulo: 'Dias com agenda',
+                valor: '$nDias',
+                cores: ReportKpiCores.ciano,
+                detalhe: qtd(comData.length),
+                onTap: () => _abrirPreviaCompromissos(items,
+                    titulo: 'Compromissos do período',
+                    cor: const Color(0xFF0E7490),
+                    icone: Icons.calendar_month_rounded),
+              ),
+            ]),
+            const SizedBox(height: 18),
+            if (comData.isEmpty)
               _emptyCard('Nenhum compromisso na Agenda neste período.')
             else
-              for (final dia in porDia.entries)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(_paddingCard),
-                  decoration: BoxDecoration(
-                    color: _reportSurfaceContainer,
-                    borderRadius: BorderRadius.circular(_radiusCard),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${DateTimeFormats.dateBR.format(dia.key)} · ${dia.value.length} '
-                        '${dia.value.length == 1 ? 'compromisso' : 'compromissos'}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: _reportOnSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      for (final e in dia.value)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                width: 96,
-                                child: Text(
-                                  _compromissoHorario(e),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.accent,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      (e['title'] ?? 'Compromisso').toString(),
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: _reportOnSurface,
-                                      ),
-                                    ),
-                                    if (_compromissoDetalhe(e).isNotEmpty)
-                                      Text(
-                                        _compromissoDetalhe(e),
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: _reportOnSurfaceVar,
-                                          height: 1.3,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+              ReportGradeCards<Map<String, dynamic>>(
+                itens: comData,
+                grupo: diaKey,
+                cabecalho: (g, doDia) => _cabecalhoDia(
+                  _rotuloDia(CompromissoReminderService.dateFromDoc(doDia.first)!),
+                  doDia.length,
+                  null,
+                  AppColors.primary,
+                  'compromisso',
+                  'compromissos',
                 ),
+                item: _compromissoCard,
+              ),
             const SizedBox(height: 32),
           ],
         );
@@ -2172,100 +2179,183 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         }
         final evolucao = _evolucaoMemo;
 
+        final expenseRaw = (data['expenseRaw'] as List<Map<String, dynamic>>?) ??
+            const <Map<String, dynamic>>[];
+        final incomeRaw = (data['incomeRaw'] as List<Map<String, dynamic>>?) ??
+            const <Map<String, dynamic>>[];
+        final contas = (data['accountLabels'] as Map<String, String>?) ??
+            const <String, String>{};
+        final pendentes = [
+          ...expenseRaw.where(_txPendente),
+          ...incomeRaw.where(_txPendente),
+        ];
+        final totalPendentes = _somaValores(pendentes);
+        final somaCat = <String, double>{};
+        for (final e in expenseList) {
+          final c = _txCategoria(e, 'expense');
+          somaCat[c] = (somaCat[c] ?? 0) + _toDoubleDynamic(e['amount']).abs();
+        }
+        final nCategorias = {
+          ...somaCat.keys,
+          for (final e in incomeList) _txCategoria(e, 'income'),
+        }.length;
+        String? maiorCategoria;
+        for (final c in somaCat.entries) {
+          if (maiorCategoria == null || c.value > somaCat[maiorCategoria]!) {
+            maiorCategoria = c.key;
+          }
+        }
+        String qtd(int n) => '$n ${n == 1 ? 'lançamento' : 'lançamentos'}';
+        void recarregar() => unawaited(_recarregarFinanceiro());
+        List<Map<String, dynamic>> todos(Map<String, dynamic> d) => [
+              ...((d['incomeList'] as List<Map<String, dynamic>>?) ?? const []),
+              ...((d['expenseList'] as List<Map<String, dynamic>>?) ?? const []),
+            ];
+
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _sectionTitle('Resumo do período'),
-            const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (_, c) {
-                final narrow = c.maxWidth < kReportGridBreakpointCompact;
-                final mov = narrow
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ReportFinanceStatCard(title: 'Receitas', value: totalReceitas, color: const Color(0xFF16A34A)),
-                          const SizedBox(height: 10),
-                          ReportFinanceStatCard(title: 'Despesas', value: totalDespesas, color: const Color(0xFFDC2626)),
-                          const SizedBox(height: 10),
-                          ReportFinanceStatCard(
-                            title: 'Saldo no período',
-                            value: saldoPeriodo,
-                            color: saldoPeriodo >= 0 ? const Color(0xFF0D9488) : const Color(0xFFB91C1C),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: ReportFinanceStatCard(title: 'Receitas', value: totalReceitas, color: const Color(0xFF16A34A))),
-                          const SizedBox(width: 8),
-                          Expanded(child: ReportFinanceStatCard(title: 'Despesas', value: totalDespesas, color: const Color(0xFFDC2626))),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ReportFinanceStatCard(
-                              title: 'Saldo no período',
-                              value: saldoPeriodo,
-                              color: saldoPeriodo >= 0 ? const Color(0xFF0D9488) : const Color(0xFFB91C1C),
-                            ),
-                          ),
-                        ],
-                      );
-                final saldo = narrow
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ReportFinanceStatCard(
-                            title: 'Saldo de abertura',
-                            value: saldoAbertura,
-                            color: saldoAbertura >= 0 ? AppColors.saldoPositive : AppColors.saldoNegative,
-                          ),
-                          const SizedBox(height: 10),
-                          ReportFinanceStatCard(
-                            title: 'Saldo (acum.)',
-                            value: saldoAcumulado,
-                            color: saldoAcumulado >= 0 ? AppColors.saldoPositive : AppColors.saldoNegative,
-                          ),
-                        ],
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: ReportFinanceStatCard(
-                              title: 'Saldo de abertura',
-                              value: saldoAbertura,
-                              color: saldoAbertura >= 0 ? AppColors.saldoPositive : AppColors.saldoNegative,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ReportFinanceStatCard(
-                              title: 'Saldo (acum.)',
-                              value: saldoAcumulado,
-                              color: saldoAcumulado >= 0 ? AppColors.saldoPositive : AppColors.saldoNegative,
-                            ),
-                          ),
-                        ],
-                      );
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    mov,
-                    const SizedBox(height: 10),
-                    saldo,
-                  ],
-                );
-              },
+            const SizedBox(height: 4),
+            Text(
+              'Toque num card para abrir a lista em tela cheia.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar),
             ),
+            const SizedBox(height: 10),
+            ReportKpiGrid(cards: [
+              ReportKpiCard(
+                icone: Icons.south_west_rounded,
+                rotulo: 'Receitas',
+                valor: CurrencyFormats.formatBRL(totalReceitas),
+                cores: ReportKpiCores.receitas,
+                detalhe: qtd(incomeList.length),
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Receitas do período',
+                  cor: const Color(0xFF16A34A),
+                  icone: Icons.south_west_rounded,
+                  selecionar: (d) =>
+                      (d['incomeList'] as List<Map<String, dynamic>>?) ?? const [],
+                ),
+              ),
+              ReportKpiCard(
+                icone: Icons.north_east_rounded,
+                rotulo: 'Despesas',
+                valor: CurrencyFormats.formatBRL(totalDespesas),
+                cores: ReportKpiCores.despesas,
+                detalhe: qtd(expenseList.length),
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Despesas do período',
+                  cor: const Color(0xFFDC2626),
+                  icone: Icons.north_east_rounded,
+                  selecionar: (d) =>
+                      (d['expenseList'] as List<Map<String, dynamic>>?) ?? const [],
+                ),
+              ),
+              ReportKpiCard(
+                icone: saldoPeriodo >= 0
+                    ? Icons.trending_up_rounded
+                    : Icons.trending_down_rounded,
+                rotulo: 'Saldo no período',
+                valor: CurrencyFormats.formatBRL(saldoPeriodo),
+                cores: saldoPeriodo >= 0
+                    ? ReportKpiCores.saldoPositivo
+                    : ReportKpiCores.saldoNegativo,
+                detalhe: 'Receitas − despesas',
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Lançamentos do período',
+                  cor: saldoPeriodo >= 0
+                      ? const Color(0xFF0F766E)
+                      : const Color(0xFFC2410C),
+                  icone: Icons.swap_vert_rounded,
+                  selecionar: todos,
+                ),
+              ),
+              ReportKpiCard(
+                icone: Icons.schedule_rounded,
+                rotulo: 'Pendentes',
+                valor: CurrencyFormats.formatBRL(totalPendentes),
+                cores: ReportKpiCores.pendentes,
+                detalhe: '${pendentes.length} a pagar/receber',
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Pendentes do período',
+                  cor: const Color(0xFFD97706),
+                  icone: Icons.schedule_rounded,
+                  selecionar: (d) => [
+                    ...((d['expenseRaw'] as List<Map<String, dynamic>>?) ??
+                            const <Map<String, dynamic>>[])
+                        .where(_txPendente),
+                    ...((d['incomeRaw'] as List<Map<String, dynamic>>?) ??
+                            const <Map<String, dynamic>>[])
+                        .where(_txPendente),
+                  ],
+                ),
+              ),
+              ReportKpiCard(
+                icone: Icons.donut_large_rounded,
+                rotulo: 'Por categoria',
+                valor: '$nCategorias ${nCategorias == 1 ? 'categoria' : 'categorias'}',
+                cores: ReportKpiCores.categorias,
+                detalhe: maiorCategoria == null
+                    ? 'Sem despesas no período'
+                    : 'Maior: $maiorCategoria',
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Por categoria',
+                  cor: const Color(0xFF7C3AED),
+                  icone: Icons.donut_large_rounded,
+                  selecionar: todos,
+                  chipsCategoria: true,
+                  filtroInicial: maiorCategoria,
+                ),
+              ),
+              ReportKpiCard(
+                icone: Icons.account_balance_rounded,
+                rotulo: 'Saldo de abertura',
+                valor: CurrencyFormats.formatBRL(saldoAbertura),
+                cores: ReportKpiCores.abertura,
+                detalhe: 'Antes de ${DateTimeFormats.dateBR.format(_dateStart)}',
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Lançamentos do período',
+                  cor: AppColors.deepBlue,
+                  icone: Icons.account_balance_rounded,
+                  selecionar: todos,
+                ),
+              ),
+              ReportKpiCard(
+                icone: Icons.savings_rounded,
+                rotulo: 'Saldo (acum.)',
+                valor: CurrencyFormats.formatBRL(saldoAcumulado),
+                cores: saldoAcumulado >= 0
+                    ? ReportKpiCores.acumulado
+                    : ReportKpiCores.saldoNegativo,
+                detalhe: 'Abertura + período',
+                onTap: () => _abrirPreviaLancamentos(
+                  data,
+                  titulo: 'Lançamentos do período',
+                  cor: AppColors.deepBlue,
+                  icone: Icons.savings_rounded,
+                  selecionar: todos,
+                ),
+              ),
+            ]),
             const SizedBox(height: 24),
             _sectionTitle('Painel visual'),
             const SizedBox(height: 8),
-            ReportFinanceEvolucaoLineChart(data: evolucao),
-            if (porConta.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              ReportFinancePorContaPanel(rows: porConta),
-            ],
+            if (porConta.isNotEmpty)
+              ReportDuasColunas(
+                quebra: 1000,
+                esquerda: ReportFinanceEvolucaoLineChart(data: evolucao),
+                direita: ReportFinancePorContaPanel(rows: porConta),
+              )
+            else
+              ReportFinanceEvolucaoLineChart(data: evolucao),
             const SizedBox(height: 16),
             ReportFinanceBiCharts(
               totalReceitas: totalReceitas,
@@ -2276,11 +2366,11 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             const SizedBox(height: 28),
             _sectionTitle('Despesas'),
             const SizedBox(height: 12),
-            _transactionList(expenseList, AppColors.error, 'expense', () => setState(() { _reportDataFuture = _loadAllReportData(); })),
+            _transactionList(expenseList, AppColors.error, 'expense', recarregar, contas),
             const SizedBox(height: 28),
             _sectionTitle('Receitas'),
             const SizedBox(height: 12),
-            _transactionList(incomeList, AppColors.success, 'income', () => setState(() { _reportDataFuture = _loadAllReportData(); })),
+            _transactionList(incomeList, AppColors.success, 'income', recarregar, contas),
             if (horasData != null && _toDoubleDynamic(horasData['totalHoras']) > 0) ...[
               const SizedBox(height: 28),
               _sectionTitle('Horas e Valores'),
@@ -2367,6 +2457,10 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       'porConta': porConta,
       'gastosPorCategoria': gastosPorCategoria,
       'receitasPorCategoria': receitasPorCategoria,
+      // Brutos (sem o filtro Pagas/Pendentes) — card «Pendentes» e prévias.
+      'expenseRaw': expenseListRaw,
+      'incomeRaw': incomeListRaw,
+      'accountLabels': accountLabels,
     };
   }
 
@@ -2450,179 +2544,214 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     );
   }
 
-  Widget _transactionList(List<Map<String, dynamic>> items, Color accentColor, String type, VoidCallback? onRefresh) {
-    if (items.isEmpty) {
-      return _emptyCard('Nenhum lançamento no período.');
-    }
-    final byPeriod = _groupByPeriod(items, (e) {
-      final ts = e['date'];
-      return ts is Timestamp ? ts.toDate() : DateTime.now();
-    });
-    final periodEntries = byPeriod.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
-    return LayoutBuilder(
-      builder: (context, c) {
-        final stackSub = c.maxWidth < kReportSubtotalStackBreakpoint;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (periodEntries.isNotEmpty) ...[
-              ...periodEntries.map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: stackSub
-                        ? Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: accentColor.withValues(alpha: 0.18)),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  e.key,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: _reportOnSurfaceVar,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  CurrencyFormats.formatBRL(e.value),
-                                  textAlign: TextAlign.end,
-                                  style: TextStyle(fontWeight: FontWeight.w900, color: accentColor, fontSize: 16),
-                                ),
-                              ],
-                            ),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(e.key, style: TextStyle(fontWeight: FontWeight.w600, color: _reportOnSurfaceVar, fontSize: 14)),
-                              Text(
-                                CurrencyFormats.formatBRL(e.value),
-                                style: TextStyle(fontWeight: FontWeight.w800, color: accentColor, fontSize: 15),
-                              ),
-                            ],
-                          ),
-                  )),
-              const SizedBox(height: 16),
-            ],
-            _ReportPaginatedTiles(
-              items: items,
-              itemBuilder: (e) => _transactionTile(e, accentColor, type, onRefresh),
+  static bool _txPendente(Map<String, dynamic> e) =>
+      (e['status'] ?? 'paid').toString() != 'paid';
+
+  static String _txTipo(Map<String, dynamic> e) =>
+      (e['type'] ?? '').toString() == 'income' ? 'income' : 'expense';
+
+  static String _txCategoria(Map<String, dynamic> e, String type) {
+    final c = (e['category'] ?? '').toString().trim();
+    return c.isNotEmpty ? c : (type == 'income' ? 'Receita' : 'Despesa');
+  }
+
+  static DateTime _txData(Map<String, dynamic> e) {
+    final ts = e['date'];
+    return ts is Timestamp ? ts.toDate() : DateTime.now();
+  }
+
+  static const _diasSemanaCurtos = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+
+  static String _rotuloDia(DateTime d) =>
+      '${_diasSemanaCurtos[d.weekday - 1]}, ${DateTimeFormats.dateBR.format(d)}';
+
+  /// Cabeçalho de dia da grade (data + quantidade à esquerda, subtotal à direita).
+  Widget _cabecalhoDia(String rotulo, int qtd, double? subtotal, Color cor,
+      String singular, String plural) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.calendar_today_rounded, size: 15, color: cor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$rotulo · $qtd ${qtd == 1 ? singular : plural}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: _reportOnSurface,
+              ),
+            ),
+          ),
+          if (subtotal != null) ...[
+            const SizedBox(width: 8),
+            Text(
+              CurrencyFormats.formatBRL(subtotal),
+              maxLines: 1,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: cor),
             ),
           ],
-        );
-      },
+        ],
+      ),
     );
   }
 
-  Widget _transactionTile(Map<String, dynamic> e, Color accentColor, String type, VoidCallback? onRefresh) {
-    final ts = e['date'];
-    final date = ts is Timestamp ? ts.toDate() : DateTime.now();
-    final cat = (e['category'] ?? '').toString().trim();
+  /// Grade moderna dos lançamentos (1 coluna no celular, 2–3 na tela larga),
+  /// agrupada por dia com subtotal; editar/excluir em cada card.
+  Widget _transactionList(List<Map<String, dynamic>> items, Color accentColor, String type,
+      VoidCallback? onRefresh, [Map<String, String> contas = const {}]) {
+    if (items.isEmpty) {
+      return _emptyCard('Nenhum lançamento no período.');
+    }
+    final byPeriod = _groupByPeriod(items, _txData);
+    final total = _somaValores(items);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: _reportSurface,
+        borderRadius: BorderRadius.circular(_radiusCard),
+        border: Border.all(color: accentColor.withValues(alpha: 0.16)),
+        boxShadow: _cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${items.length} ${items.length == 1 ? 'lançamento' : 'lançamentos'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _reportOnSurfaceVar,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Total ${CurrencyFormats.formatBRL(total)}',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ReportGradeCards<Map<String, dynamic>>(
+            itens: items,
+            grupo: (e) => _periodKey(_txData(e)),
+            cabecalho: (g, doDia) => _cabecalhoDia(
+              _rotuloDia(_txData(doDia.first)),
+              doDia.length,
+              byPeriod[g],
+              accentColor,
+              'lançamento',
+              'lançamentos',
+            ),
+            item: (e) => _transactionTile(e, accentColor, type, onRefresh, contas),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _transactionTile(Map<String, dynamic> e, Color accentColor, String type,
+      VoidCallback? onRefresh, [Map<String, String> contas = const {}]) {
+    final date = _txData(e);
+    final catLabel = _txCategoria(e, type);
     final desc = (e['description'] ?? '').toString().trim();
-    final catLabel = cat.isNotEmpty ? cat : (type == 'income' ? 'Receita' : 'Despesa');
     final amount = _toDoubleDynamic(e['amount']);
     final receipt = Map<String, dynamic>.from(e['receipt'] ?? {});
     final hasReceiptView = ReceiptAttachmentUtils.hasViewableReceipt(receipt);
     final docId = (e['id'] ?? '').toString();
-    final isPending = (e['status'] ?? 'paid').toString() != 'paid';
-    // Layout em coluna para Android/iPhone: conteúdo com largura total e ações abaixo, evita texto espremido
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: _reportSurface,
-        borderRadius: BorderRadius.circular(_radiusCard),
-        boxShadow: _cardShadow,
-        border: _reportDark ? Border.all(color: _cs.outline.withValues(alpha: 0.28)) : null,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  backgroundColor: accentColor.withValues(alpha: 0.12),
-                  radius: 22,
-                  child: Icon(Icons.receipt_long_rounded, color: accentColor, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Categoria: $catLabel',
-                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: _reportOnSurface),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (desc.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'Descrição: $desc',
-                          style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar),
-                          maxLines: 5,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 6),
-                      Text(
-                        '${CurrencyFormats.formatBRL(amount)} · ${DateTimeFormats.dateBR.format(date)}',
-                        style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (isPending && docId.isNotEmpty)
-                  FilledButton.tonalIcon(
-                    onPressed: () => _confirmarPagamentoTx(context, docId, onRefresh),
-                    icon: const Icon(Icons.check_circle_rounded, size: 18),
-                    label: const Text('Confirmar pagamento', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      backgroundColor: AppColors.success.withValues(alpha: 0.15),
-                      foregroundColor: AppColors.success,
-                    ),
-                  ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.attach_file_rounded, size: 22),
-                  onPressed: () => mostrarComprovanteReceipt(context, receipt),
-                  tooltip: 'Ver anexo',
-                ),
-                IconButton(
-                  icon: Icon(Icons.edit_outlined, size: 22, color: AppColors.primary),
-                  onPressed: docId.isEmpty ? null : () => _showEditTxDialog(context, e, type, onRefresh),
-                  tooltip: 'Editar',
-                ),
-                IconButton(
-                  icon: Icon(Icons.delete_outline_rounded, size: 22, color: Colors.red.shade400),
-                  onPressed: docId.isEmpty ? null : () => _confirmDeleteTx(context, docId, type, onRefresh),
-                  tooltip: 'Excluir',
-                ),
-              ],
-            ),
-          ],
+    final isPending = _txPendente(e);
+    final income = type == 'income';
+    final conta = contas[(e['financeAccountId'] ?? '').toString().trim()] ?? '';
+    final visual = financeCategoryVisualFor(catLabel, isIncome: income);
+    Future<void> editar() async {
+      if (await _editarTx(e, type)) onRefresh?.call();
+    }
+
+    Future<void> excluir() async {
+      if (await _excluirTx(e, type)) onRefresh?.call();
+    }
+
+    return ReportItemCard(
+      titulo: desc.isNotEmpty ? desc : catLabel,
+      subtitulo: desc.isNotEmpty ? catLabel : (income ? 'Receita' : 'Despesa'),
+      detalhe: [
+        DateTimeFormats.dateBR.format(date),
+        if (conta.isNotEmpty) conta,
+      ].join(' · '),
+      valor: CurrencyFormats.formatBRL(amount),
+      icone: visual.icon,
+      cor: accentColor,
+      status: isPending
+          ? (income ? 'A receber' : 'A pagar')
+          : (income ? 'Recebido' : 'Pago'),
+      corStatus: isPending ? const Color(0xFFD97706) : AppColors.success,
+      onTap: docId.isEmpty ? null : () => unawaited(editar()),
+      acoes: [
+        if (isPending && docId.isNotEmpty)
+          AcaoCard(
+            icone: Icons.check_circle_rounded,
+            cor: AppColors.success,
+            dica: income ? 'Confirmar recebimento' : 'Confirmar pagamento',
+            tamanho: 36,
+            onPressed: () => _confirmarPagamentoTx(context, docId, onRefresh),
+          ),
+        if (hasReceiptView)
+          AcaoCard(
+            icone: Icons.attach_file_rounded,
+            cor: AcaoCardCores.ver,
+            dica: 'Ver anexo',
+            tamanho: 36,
+            onPressed: () => mostrarComprovanteReceipt(context, receipt),
+          ),
+        AcaoCard.compartilhar(
+          tamanho: 36,
+          onPressed: () => unawaited(_compartilharTx(e, conta)),
         ),
-      ),
+        AcaoCard.editar(
+          tamanho: 36,
+          onPressed: docId.isEmpty ? null : () => unawaited(editar()),
+        ),
+        AcaoCard.excluir(
+          tamanho: 36,
+          onPressed: docId.isEmpty ? null : () => unawaited(excluir()),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _compartilharTx(Map<String, dynamic> e, String conta) {
+    final income = _txTipo(e) == 'income';
+    return CompartilharItem.abrirPrevia(
+      context,
+      titulo: income ? 'Receita' : 'Despesa',
+      texto: CompartilharItem.deFinanceiro(e, contaNome: conta),
+      cor: income ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+      icone: Icons.receipt_long_rounded,
     );
   }
 
@@ -2677,341 +2806,356 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     }
   }
 
-  Future<void> _verAnexo(String url, [String? fileName]) async {
-    if (!mounted) return;
-    mostrarAnexoNaMesmaTela(context, url: url, fileName: fileName ?? 'Anexo');
+  /// Relê o financeiro do período (depois de editar/excluir) — sem cache.
+  Future<Map<String, dynamic>> _recarregarFinanceiro() {
+    _txPairKey = '';
+    _txPairFuture = null;
+    _exportFinanceKey = '';
+    _exportFinanceFuture = null;
+    _pdfBytesCache.clear();
+    _pdfCacheTime.clear();
+    final f = _loadAllReportData();
+    if (mounted) setState(() => _reportDataFuture = f);
+    return f;
   }
 
-  Future<void> _confirmDeleteTx(BuildContext context, String docId, String type, VoidCallback? onRefresh) async {
+  /// EDITAR = a MESMA tela do Financeiro (`showFinanceTransactionEditDialog`,
+  /// usada por `finance_screen.dart` `_editTx`): mesmo formato de dados,
+  /// transferência abre a edição de transferência. `true` = salvou/excluiu.
+  Future<bool> _editarTx(Map<String, dynamic> e, String type) async {
     if (!widget.profile.hasActiveLicense) {
       mostrarAvisoSeLicencaInativa(context, widget.profile);
-      return;
+      return false;
     }
-    final confirm = await showDialog<bool>(
+    final docId = (e['id'] ?? '').toString();
+    if (docId.isEmpty) return false;
+    var mudou = false;
+    final saved = await showFinanceTransactionEditDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamento?'),
-        content: const Text('Esta ação não pode ser desfeita.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)), child: const Text('Excluir')),
-        ],
-      ),
+      uid: widget.uid,
+      profile: widget.profile,
+      docId: docId,
+      current: e,
+      type: type,
+      logModulo: 'Relatórios',
+      onSaved: (_, __, ___) => mudou = true,
+      onDeleted: (_, __) => mudou = true,
     );
-    if (confirm != true) return;
-    final snap = await _tx.doc(docId).get();
-    final data = snap.data() ?? {};
-    final amount = (data['amount'] ?? 0).toDouble();
-    final category = (data['category'] ?? '').toString();
-    await _tx.doc(docId).delete();
-    await LogsService().saveLog(
-      modulo: 'Relatórios',
-      acao: type == 'income' ? 'Excluiu receita' : 'Excluiu despesa',
-      detalhes: '${category.isEmpty ? 'Categoria' : category} · ${CurrencyFormats.formatBRL(amount)}',
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lançamento excluído.')));
-      onRefresh?.call();
-    }
+    return saved || mudou;
   }
 
-  /// Igual ao módulo Financeiro (`finance_screen.dart` `_editTx`): status Pago/Pendente, conta e comprovante.
-  Future<void> _showEditTxDialog(BuildContext context, Map<String, dynamic> current, String type, VoidCallback? onRefresh) async {
+  /// EXCLUIR com a confirmação padrão do app; transferência leva as duas
+  /// pernas (igual ao Financeiro). Local primeiro (offline sincroniza depois).
+  Future<bool> _excluirTx(Map<String, dynamic> e, String type) async {
     if (!widget.profile.hasActiveLicense) {
       mostrarAvisoSeLicencaInativa(context, widget.profile);
-      return;
+      return false;
     }
-    final docId = (current['id'] ?? '').toString();
-    if (docId.isEmpty) return;
-    final loaded = await UserCategoriesService().load(_userDocId);
-    final categories = type == 'income' ? loaded.income : loaded.expense;
-    if (!context.mounted) return;
-    final amountCtrl = TextEditingController(
-      text: CurrencyFormats.formatBRLInput((current['amount'] ?? 0).toDouble()),
+    final docId = (e['id'] ?? '').toString();
+    if (docId.isEmpty) return false;
+    final amount = _toDoubleDynamic(e['amount']).abs();
+    final category = (e['category'] ?? '').toString().trim();
+    final desc = (e['description'] ?? '').toString().trim();
+    final pairId = (e['transferPairId'] ?? '').toString().trim();
+    final nome = desc.isNotEmpty ? desc : (category.isEmpty ? 'Lançamento' : category);
+    final ok = await confirmarExclusaoPadrao(
+      context,
+      titulo: type == 'income' ? 'Excluir receita?' : 'Excluir despesa?',
+      mensagem: '$nome · ${CurrencyFormats.formatBRL(amount)}\n\n'
+          '${pairId.isNotEmpty ? 'É uma transferência: as duas partes serão excluídas.\n\n' : ''}'
+          'Esta ação não pode ser desfeita.',
     );
-    final descCtrl = TextEditingController(text: (current['description'] ?? '').toString());
-    final currentCat = (current['category'] ?? '').toString().trim();
-    final catCtrl = TextEditingController(text: currentCat.isEmpty ? (categories.isNotEmpty ? categories.first : '') : currentCat);
-    String selectedCategory = (currentCat.isEmpty || categories.contains(currentCat)) ? (currentCat.isEmpty ? (categories.isNotEmpty ? categories.first : '__outra__') : currentCat) : '__outra__';
-    if (selectedCategory.isEmpty) selectedCategory = categories.isNotEmpty ? categories.first : '__outra__';
-    String status = (current['status'] ?? 'paid').toString();
-    DateTime date = (current['date'] is Timestamp) ? (current['date'] as Timestamp).toDate() : DateTime.now();
-
-    final receipt = Map<String, dynamic>.from(current['receipt'] ?? {});
-    final hasExistingReceiptLink = ReceiptAttachmentUtils.hasViewableReceipt(receipt);
-    bool removeReceipt = false;
-    Uint8List? newReceiptBytes;
-    String newReceiptName = '';
-    String? newReceiptMime;
-
-    final financeAccounts = await FinanceAccountsService().listOnce(_userDocId);
-    final rawAid = (current['financeAccountId'] ?? '').toString().trim();
-    var selectedFinanceAccountId = rawAid.isEmpty ? null : rawAid;
-    if (type == 'expense' &&
-        financeAccounts.isNotEmpty &&
-        (selectedFinanceAccountId == null || selectedFinanceAccountId.trim().isEmpty)) {
-      selectedFinanceAccountId = financeAccounts.first.id;
-    }
-    if (!context.mounted) return;
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setState) {
-          final hasExistingReceipt = hasExistingReceiptLink && !removeReceipt && newReceiptBytes == null;
-          final hasNewReceipt = newReceiptBytes != null;
-          final showComprovante = widget.profile.temAcessoPremium;
-          final orphan = selectedFinanceAccountId != null &&
-              selectedFinanceAccountId!.isNotEmpty &&
-              !financeAccounts.any((a) => a.id == selectedFinanceAccountId);
-
-          return AlertDialog(
-            title: Text(type == 'income' ? 'Editar Receita' : 'Editar Despesa'),
-            content: RepaintBoundary(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BrlAmountTextField(
-                      controller: amountCtrl,
-                      decoration: const InputDecoration(labelText: 'Valor', isDense: true),
-                    ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedCategory,
-                    decoration: const InputDecoration(labelText: 'Categoria'),
-                    items: [
-                      ...categories.map((c) => DropdownMenuItem(value: c, child: Text(c))),
-                      const DropdownMenuItem(value: '__outra__', child: Text('Outra (digite abaixo)')),
-                    ],
-                    onChanged: (v) {
-                      setState(() {
-                        selectedCategory = v ?? categories.first;
-                        if (selectedCategory != '__outra__') catCtrl.text = selectedCategory;
-                      });
-                    },
-                  ),
-                  if (selectedCategory == '__outra__') ...[
-                    const SizedBox(height: 8),
-                    FastTextField(controller: catCtrl, decoration: const InputDecoration(labelText: 'Nome da categoria')),
-                  ],
-                  const SizedBox(height: 10),
-                  FastTextField(controller: descCtrl, decoration: const InputDecoration(labelText: 'Descrição')),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(child: Text('Data: ${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}')),
-                      TextButton(
-                        onPressed: () async {
-                          final picked = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2020), lastDate: DateTime(2100));
-                          if (picked != null) setState(() => date = picked);
-                        },
-                        child: const Text('Alterar'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: status,
-                    decoration: const InputDecoration(labelText: 'Status'),
-                    items: const [
-                      DropdownMenuItem(value: 'paid', child: Text('Pago')),
-                      DropdownMenuItem(value: 'pending', child: Text('Pendente')),
-                    ],
-                    onChanged: (v) => setState(() => status = v ?? 'paid'),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text('Conta', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  if (financeAccounts.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        rawAid.isNotEmpty
-                            ? 'Esta movimentação está vinculada a uma conta removida. Cadastre uma conta em Bancos e cartões e selecione-a abaixo, ou use “Remover vínculo” se for receita.'
-                            : 'Cadastre ao menos uma conta em Financeiro → Bancos e cartões. Despesas exigem conta vinculada.',
-                        style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar, height: 1.35),
-                      ),
-                    )
-                  else
-                    DropdownButtonFormField<String?>(
-                      initialValue: selectedFinanceAccountId,
-                      decoration: const InputDecoration(labelText: 'Conta do lançamento', isDense: true),
-                      items: [
-                        if (type == 'income')
-                          const DropdownMenuItem<String?>(value: null, child: Text('Sem conta vinculada (opcional)')),
-                        ...financeAccounts.map(
-                          (a) => DropdownMenuItem<String?>(value: a.id, child: Text(a.displayName, overflow: TextOverflow.ellipsis)),
-                        ),
-                        if (orphan)
-                          DropdownMenuItem<String?>(value: rawAid, child: const Text('Manter vínculo antigo')),
-                      ],
-                      onChanged: (v) => setState(() => selectedFinanceAccountId = v),
-                    ),
-                  if (financeAccounts.isEmpty && rawAid.isNotEmpty)
-                    TextButton(
-                      onPressed: () => setState(() => selectedFinanceAccountId = null),
-                      child: const Text('Remover vínculo (só use se for receita)'),
-                    ),
-                  if (showComprovante) ...[
-                    const SizedBox(height: 16),
-                    const Divider(),
-                    const Text('Comprovante', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    if (hasExistingReceipt)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.visibility_rounded, size: 18),
-                              label: const Text('Ver anexo'),
-                              onPressed: () async {
-                                if (!hasExistingReceiptLink) return;
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => AnexoViewerScreen(
-                                      url: ReceiptAttachmentUtils.viewUrl(receipt),
-                                      fileName: ReceiptAttachmentUtils.fileName(receipt),
-                                      storagePath: ReceiptAttachmentUtils.storagePath(receipt),
-                                      mimeType: ReceiptAttachmentUtils.mimeType(receipt),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          OutlinedButton.icon(
-                            icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                            label: const Text('Remover'),
-                            style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                            onPressed: () => setState(() { removeReceipt = true; newReceiptBytes = null; }),
-                          ),
-                        ],
-                      ),
-                    if (hasNewReceipt)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            Icon(Icons.check_circle_rounded, color: Colors.green, size: 20),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(newReceiptName, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis)),
-                            TextButton(
-                              onPressed: () => setState(() { newReceiptBytes = null; newReceiptName = ''; newReceiptMime = null; removeReceipt = false; }),
-                              child: const Text('Remover'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    OutlinedButton.icon(
-                      icon: Icon(hasExistingReceipt || hasNewReceipt ? Icons.swap_horiz_rounded : Icons.attach_file_rounded, size: 18),
-                      label: Text(hasExistingReceipt || hasNewReceipt ? 'Trocar comprovante' : 'Anexar comprovante'),
-                      onPressed: () async {
-                        final pick = await FilePicker.platform.pickFiles(withData: true);
-                        if (pick == null || pick.files.isEmpty) return;
-                        final f = pick.files.first;
-                        final bytes = f.bytes ?? Uint8List(0);
-                        final ext = (f.extension ?? '').toLowerCase();
-                        if (!['pdf','png','jpg','jpeg'].contains(ext)) {
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Use PDF, PNG ou JPG.')));
-                          return;
-                        }
-                        if (bytes.lengthInBytes > 5 * 1024 * 1024) {
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Arquivo grande. Máx. 5 MB.')));
-                          return;
-                        }
-                        setState(() {
-                          removeReceipt = false;
-                          newReceiptBytes = bytes;
-                          newReceiptName = f.name;
-                          newReceiptMime = ext == 'pdf' ? 'application/pdf' : (ext == 'png' ? 'image/png' : 'image/jpeg');
-                        });
-                      },
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-              ElevatedButton(
-                onPressed: () {
-                  if (type == 'expense' &&
-                      financeAccounts.isNotEmpty &&
-                      (selectedFinanceAccountId == null || selectedFinanceAccountId!.trim().isEmpty)) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      const SnackBar(content: Text('Selecione a conta da despesa.')),
-                    );
-                    return;
-                  }
-                  if (type == 'expense' && financeAccounts.isEmpty) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      const SnackBar(content: Text('Cadastre uma conta em Bancos e cartões antes de salvar a despesa.')),
-                    );
-                    return;
-                  }
-                  Navigator.pop(ctx, true);
-                },
-                child: const Text('Salvar'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-
-    if (ok != true || !context.mounted) return;
-    final amount = CurrencyFormats.parseBRLInput(amountCtrl.text) ?? 0;
-    String categoryFinal = catCtrl.text.trim();
-    if (categoryFinal.isEmpty || categoryFinal == '__outra__') categoryFinal = type == 'income' ? 'Receita' : 'Despesa';
-    if (amount.isNaN || amount.isInfinite || amount <= 0) return;
-
-    final updateData = <String, dynamic>{
-      'amount': amount,
-      'category': categoryFinal,
-      'description': descCtrl.text.trim(),
-      'status': status,
-      'date': Timestamp.fromDate(date),
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-
-    final aid = selectedFinanceAccountId?.trim() ?? '';
-    if (aid.isEmpty) {
-      updateData['financeAccountId'] = FieldValue.delete();
-    } else {
-      updateData['financeAccountId'] = aid;
-    }
-
-    if (widget.profile.temAcessoPremium) {
-      if (removeReceipt) {
-        updateData['receipt'] = FieldValue.delete();
-      } else if (newReceiptBytes != null && newReceiptBytes!.isNotEmpty && newReceiptName.isNotEmpty && newReceiptMime != null) {
-        try {
-          final fn = FunctionsService();
-          final txPath = 'users/$_userDocId/transactions/$docId';
-          await fn.uploadReceiptToStorage(txPath: txPath, filename: newReceiptName, bytes: newReceiptBytes!, mimeType: newReceiptMime!);
-        } catch (e) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao anexar comprovante: $e')));
-          }
+    if (!ok || !mounted) return false;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      if (pairId.isNotEmpty) {
+        final pairSnap = await _tx.where('transferPairId', isEqualTo: pairId).get();
+        final batch = FirebaseFirestore.instance.batch();
+        var incluiuEste = false;
+        for (final d in pairSnap.docs) {
+          batch.delete(d.reference);
+          if (d.id == docId) incluiuEste = true;
         }
+        if (!incluiuEste) batch.delete(_tx.doc(docId));
+        await TransactionSaveService.writeLocalFirst(
+          () => batch.commit(),
+          messenger: messenger,
+          failureMessage: 'Não foi possível excluir no servidor',
+        );
+      } else {
+        await TransactionSaveService.writeLocalFirst(
+          () => _tx.doc(docId).delete(),
+          messenger: messenger,
+          failureMessage: 'Não foi possível excluir no servidor',
+        );
       }
+    } catch (err) {
+      messenger?.showSnackBar(SnackBar(
+        content: Text('Erro ao excluir: ${err.toString().split('\n').first}'),
+        backgroundColor: AppColors.error,
+      ));
+      return false;
+    }
+    HapticFeedback.lightImpact();
+    unawaited(LogsService()
+        .saveLog(
+          modulo: 'Relatórios',
+          acao: type == 'income' ? 'Excluiu receita' : 'Excluiu despesa',
+          detalhes: '${category.isEmpty ? 'Categoria' : category} · ${CurrencyFormats.formatBRL(amount)}',
+        )
+        .catchError((_) {}));
+    messenger?.showSnackBar(const SnackBar(content: Text('Lançamento excluído.')));
+    return true;
+  }
+
+  /// Item da prévia em tela cheia a partir de um lançamento.
+  PreviaListaItem _previaItemTx(Map<String, dynamic> e, Map<String, String> contas) {
+    final type = _txTipo(e);
+    final income = type == 'income';
+    final cat = _txCategoria(e, type);
+    final desc = (e['description'] ?? '').toString().trim();
+    final pend = _txPendente(e);
+    final conta = contas[(e['financeAccountId'] ?? '').toString().trim()] ?? '';
+    final docId = (e['id'] ?? '').toString();
+    return PreviaListaItem(
+      titulo: desc.isNotEmpty ? desc : cat,
+      subtitulo: [
+        if (desc.isNotEmpty) cat,
+        DateTimeFormats.dateBR.format(_txData(e)),
+      ].join(' · '),
+      detalhe: [
+        pend ? (income ? 'A receber' : 'A pagar') : (income ? 'Recebido' : 'Pago'),
+        if (conta.isNotEmpty) conta,
+      ].join(' · '),
+      valor: CurrencyFormats.formatBRL(_toDoubleDynamic(e['amount'])),
+      icone: financeCategoryVisualFor(cat, isIncome: income).icon,
+      cor: income ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+      filtros: {income ? 'Receitas' : 'Despesas', pend ? 'Pendentes' : 'Pagos', cat},
+      textoCompartilhar: CompartilharItem.deFinanceiro(e, contaNome: conta),
+      onEditar: docId.isEmpty ? null : () => _editarTx(e, type),
+      onExcluir: docId.isEmpty ? null : () => _excluirTx(e, type),
+    );
+  }
+
+  /// Card de resumo → prévia em TELA CHEIA (Retornar, busca, chips, grade,
+  /// subir ao topo, Copiar · WhatsApp · Compartilhar · PDF). Editar/excluir
+  /// lá dentro relê o período e o relatório atualiza junto.
+  Future<void> _abrirPreviaLancamentos(
+    Map<String, dynamic> dados, {
+    required String titulo,
+    required Color cor,
+    required IconData icone,
+    required List<Map<String, dynamic>> Function(Map<String, dynamic> d) selecionar,
+    bool chipsCategoria = false,
+    String? filtroInicial,
+  }) async {
+    List<PreviaListaItem> montar(Map<String, dynamic> d) {
+      final contas = (d['accountLabels'] as Map<String, String>?) ??
+          const <String, String>{};
+      return [for (final e in selecionar(d)) _previaItemTx(e, contas)];
     }
 
-    await _tx.doc(docId).update(updateData);
-    await LogsService().saveLog(
-      modulo: 'Relatórios',
-      acao: type == 'income' ? 'Editou receita' : 'Editou despesa',
-      detalhes: '$categoryFinal · ${CurrencyFormats.formatBRL(amount)}',
-    );
-    if (context.mounted) {
-      HapticFeedback.lightImpact();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lançamento atualizado.')));
-      onRefresh?.call();
+    final lista = selecionar(dados);
+    final filtros = <String>[
+      if (lista.any((e) => _txTipo(e) == 'income')) 'Receitas',
+      if (lista.any((e) => _txTipo(e) == 'expense')) 'Despesas',
+      if (lista.any(_txPendente)) 'Pendentes',
+      if (lista.any((e) => !_txPendente(e))) 'Pagos',
+    ];
+    if (chipsCategoria) {
+      final soma = <String, double>{};
+      for (final e in lista) {
+        final c = _txCategoria(e, _txTipo(e));
+        soma[c] = (soma[c] ?? 0) + _toDoubleDynamic(e['amount']).abs();
+      }
+      final cats = soma.keys.toList()..sort((a, b) => soma[b]!.compareTo(soma[a]!));
+      filtros.addAll(cats.where((c) => !filtros.contains(c)));
     }
+    final periodo =
+        '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}';
+    await PreviaListaTelaCheia.abrir(
+      context,
+      titulo: titulo,
+      subtitulo: periodo,
+      icone: icone,
+      cor: cor,
+      itens: montar(dados),
+      filtros: filtros,
+      filtroInicial: filtroInicial,
+      vazio: 'Nenhum lançamento no período.',
+      cabecalhoCompartilhar: '📊 *$titulo* · $periodo',
+      recarregar: () async => montar(await _recarregarFinanceiro()),
+      onPdf: _exportarOuImprimir,
+    );
+  }
+
+  // ── Compromissos: editar (tela da Agenda), excluir (Lixeira), prévias ──
+
+  static bool _compromissoPassou(Map<String, dynamic> e) {
+    final d = CompromissoReminderService.dateFromDoc(e);
+    if (d == null) return false;
+    final agora = DateTime.now();
+    return DateTime(d.year, d.month, d.day)
+        .isBefore(DateTime(agora.year, agora.month, agora.day));
+  }
+
+  static Color _compromissoCor(Map<String, dynamic> e) =>
+      serieExclusaoCorDoHex((e['colorHex'] ?? e['color'])?.toString()) ??
+      AppColors.primary;
+
+  static String? _compromissoEmoji(Map<String, dynamic> e) {
+    final title = (e['title'] ?? '').toString().trim();
+    return CommitmentSymbol.fromData(e)?.emoji ?? suggestCommitmentEmoji(title);
+  }
+
+  Future<List<Map<String, dynamic>>> _recarregarCompromissos() {
+    _compromissosKey = '';
+    _compromissosFuture = null;
+    _pdfBytesCache.clear();
+    _pdfCacheTime.clear();
+    final f = _getCompromissosCached();
+    if (mounted) setState(() {});
+    return f;
+  }
+
+  /// EDITAR = a MESMA tela da Agenda (CompromissoFormPage + persistCompromissoEdit).
+  Future<bool> _editarCompromisso(Map<String, dynamic> e) async {
+    if (!widget.profile.hasActiveLicense) {
+      mostrarAvisoSeLicencaInativa(context, widget.profile);
+      return false;
+    }
+    final doc = _compromissoDocs[(e['id'] ?? '').toString()];
+    if (doc == null) return false;
+    final result = await Navigator.of(context).push<CompromissoFormResult?>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => CompromissoFormPage(
+          profile: widget.profile,
+          hasActiveLicense: widget.profile.hasActiveLicense,
+          existingDoc: doc,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return false;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final msg = await AgendaReminderEditService.persistCompromissoEdit(
+        doc: doc,
+        result: result,
+        userDocId: _userDocId,
+      );
+      messenger?.showSnackBar(SnackBar(content: Text(msg)));
+      return true;
+    } catch (err) {
+      messenger?.showSnackBar(SnackBar(
+        content: Text('Erro ao atualizar: ${err.toString().split('\n').first}'),
+        backgroundColor: AppColors.error,
+      ));
+      return false;
+    }
+  }
+
+  /// EXCLUIR com a prévia moderna da Agenda; a cópia vai para a Lixeira (30 dias).
+  Future<bool> _excluirCompromisso(Map<String, dynamic> e) async {
+    if (!widget.profile.hasActiveLicense) {
+      mostrarAvisoSeLicencaInativa(context, widget.profile);
+      return false;
+    }
+    final id = (e['id'] ?? '').toString();
+    if (id.isEmpty) return false;
+    final dados = Map<String, dynamic>.from(e)..remove('id');
+    return deleteAgendaReminder(
+      context: context,
+      userDocId: _userDocId,
+      reminderDocId: id,
+      isAudiencia: false,
+      reminderData: dados,
+    );
+  }
+
+  PreviaListaItem _previaItemCompromisso(Map<String, dynamic> e) {
+    final d = CompromissoReminderService.dateFromDoc(e);
+    final title = (e['title'] ?? '').toString().trim();
+    return PreviaListaItem(
+      titulo: title.isEmpty ? 'Compromisso' : title,
+      subtitulo: [
+        if (d != null) _rotuloDia(d),
+        _compromissoHorario(e),
+      ].join(' · '),
+      detalhe: _compromissoDetalhe(e),
+      emoji: _compromissoEmoji(e),
+      icone: Icons.event_available_rounded,
+      cor: _compromissoCor(e),
+      filtros: {_compromissoPassou(e) ? 'Já passaram' : 'Próximos'},
+      textoCompartilhar: compromissoShareText(e),
+      onEditar: () => _editarCompromisso(e),
+      onExcluir: () => _excluirCompromisso(e),
+    );
+  }
+
+  Future<void> _abrirPreviaCompromissos(
+    List<Map<String, dynamic>> items, {
+    required String titulo,
+    required Color cor,
+    required IconData icone,
+    String? filtroInicial,
+  }) {
+    final periodo =
+        '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}';
+    List<PreviaListaItem> montar(List<Map<String, dynamic>> l) =>
+        [for (final e in l) _previaItemCompromisso(e)];
+    return PreviaListaTelaCheia.abrir(
+      context,
+      titulo: titulo,
+      subtitulo: periodo,
+      icone: icone,
+      cor: cor,
+      itens: montar(items),
+      filtros: const ['Próximos', 'Já passaram'],
+      filtroInicial: filtroInicial,
+      vazio: 'Nenhum compromisso na Agenda neste período.',
+      cabecalhoCompartilhar: '📅 *$titulo* · $periodo',
+      recarregar: () async => montar(await _recarregarCompromissos()),
+      onPdf: _exportarOuImprimir,
+    );
+  }
+
+  Widget _compromissoCard(Map<String, dynamic> e) {
+    final title = (e['title'] ?? '').toString().trim();
+    final passou = _compromissoPassou(e);
+    Future<void> editar() async {
+      if (await _editarCompromisso(e)) unawaited(_recarregarCompromissos());
+    }
+
+    Future<void> excluir() async {
+      if (await _excluirCompromisso(e)) unawaited(_recarregarCompromissos());
+    }
+
+    return ReportItemCard(
+      titulo: title.isEmpty ? 'Compromisso' : title,
+      subtitulo: _compromissoHorario(e),
+      detalhe: _compromissoDetalhe(e),
+      emoji: _compromissoEmoji(e),
+      icone: Icons.event_available_rounded,
+      cor: _compromissoCor(e),
+      status: passou ? 'Já passou' : 'Próximo',
+      corStatus: passou ? const Color(0xFF64748B) : const Color(0xFF2563EB),
+      onTap: () => unawaited(editar()),
+      acoes: [
+        AcaoCard.compartilhar(
+          tamanho: 36,
+          onPressed: () => unawaited(CompartilharItem.abrirPrevia(
+            context,
+            titulo: title.isEmpty ? 'Compromisso' : title,
+            texto: compromissoShareText(e),
+            cor: _compromissoCor(e),
+            icone: Icons.event_available_rounded,
+          )),
+        ),
+        AcaoCard.editar(tamanho: 36, onPressed: () => unawaited(editar())),
+        AcaoCard.excluir(tamanho: 36, onPressed: () => unawaited(excluir())),
+      ],
+    );
   }
 
   /// Tile de um plantão no detalhamento do Relatório Banco de Horas: data, label, Nº escala, Observação (abaixo), valor, Editar e Remover (com confirmação).
@@ -3946,60 +4090,5 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         'resumoBancoPdf': const <String, dynamic>{},
       };
     }
-  }
-}
-
-/// Lista de lançamentos do relatório renderizada em blocos (paginação leve).
-/// Evita construir centenas de cartões de uma vez (jank no Android), mostrando
-/// um lote inicial e ampliando com "Carregar mais". Cada instância é isolada.
-class _ReportPaginatedTiles extends StatefulWidget {
-  final List<Map<String, dynamic>> items;
-  final Widget Function(Map<String, dynamic> item) itemBuilder;
-
-  const _ReportPaginatedTiles({
-    required this.items,
-    required this.itemBuilder,
-  });
-
-  @override
-  State<_ReportPaginatedTiles> createState() => _ReportPaginatedTilesState();
-}
-
-class _ReportPaginatedTilesState extends State<_ReportPaginatedTiles> {
-  static const int _pageSize = 60;
-  int _limit = _pageSize;
-
-  @override
-  void didUpdateWidget(covariant _ReportPaginatedTiles oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Período/filtro mudou: volta ao primeiro lote.
-    if (!identical(oldWidget.items, widget.items)) {
-      _limit = _pageSize;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final total = widget.items.length;
-    final shown = total < _limit ? total : _limit;
-    final remaining = total - shown;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < shown; i++)
-          RepaintBoundary(child: widget.itemBuilder(widget.items[i])),
-        if (remaining > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 4),
-            child: Center(
-              child: TextButton.icon(
-                onPressed: () => setState(() => _limit += _pageSize),
-                icon: const Icon(Icons.expand_more_rounded, size: 20),
-                label: Text('Carregar mais ($remaining restantes)'),
-              ),
-            ),
-          ),
-      ],
-    );
   }
 }

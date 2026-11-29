@@ -43,6 +43,7 @@ class LicenseRenewalBanner extends StatefulWidget {
   static bool _elegivel(UserProfile p) {
     if (DelegateAccessService.isActingAsDelegate) return false;
     if (p.isAdmin || p.isFree) return false;
+    if (p.isPartnershipOrAssegoRetailTier) return false; // convênio não é cobrado
     if (AdminMasterConfig.isMasterEmail(p.email)) return false;
     final status = p.planStatus.trim().toLowerCase();
     if (status != 'active' && status != 'ativo') return false;

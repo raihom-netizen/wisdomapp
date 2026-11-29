@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
 import '../theme/app_colors.dart';
 import '../utils/finance_vencimento.dart';
+import '../utils/whatsapp_link.dart';
 
 /// Compartilhar um item — **sempre com prévia em tela cheia** (padrão
 /// Controle Total, adaptado ao WISDOMAPP).
@@ -216,11 +216,8 @@ class PreviaCompartilharScreen extends StatelessWidget {
   }
 
   Future<void> _whatsApp(BuildContext context) async {
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(texto)}');
-    var ok = false;
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
+    // Link central (web/Windows → WhatsApp Web; sem «�» em acento/emoji).
+    final ok = await WhatsAppLink.abrirTexto(texto);
     if (!ok && context.mounted) await _sistema(context);
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../constants/notification_branding.dart';
 import '../utils/agenda_delivery_channel_prefs.dart';
 import '../utils/agenda_notification_plan.dart';
 import '../utils/agenda_reminder_end_of_day.dart';
@@ -190,7 +191,8 @@ class ScaleNotificationsService {
       try {
         tz.setLocalLocation(tz.getLocation('America/Sao_Paulo'));
       } catch (_) {}
-      final android = AndroidInitializationSettings('@mipmap/ic_launcher');
+      final android = AndroidInitializationSettings(
+          NotificationBranding.androidSmallIcon);
       final ios = DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: true,

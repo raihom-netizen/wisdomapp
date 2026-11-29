@@ -31,6 +31,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/pwa_install_helper.dart';
 import '../utils/firestore_user_doc_id.dart';
+import '../utils/finance_shell_navigation.dart';
 import '../utils/shell_lazy_module_policy.dart';
 import '../pwa_install/install_card.dart';
 import '../theme/app_colors.dart';
@@ -351,6 +352,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     DelegateAccessService.sessionRevision.addListener(
       _onDelegateSessionChanged,
     );
+    FinanceShellNavigation.openShellRequests
+        .addListener(_onFinanceOpenFromOutside);
+    if (FinanceShellNavigation.outsideOpenPending) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _onFinanceOpenFromOutside());
+    }
     WidgetsBinding.instance.addObserver(this);
     _applyCachedPreferredStartModule();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -618,6 +625,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
   }
 
+  /// Push «💰 Nova venda» (`mp_sale`): abre o Financeiro (módulo 1).
+  void _onFinanceOpenFromOutside() {
+    if (!mounted) return;
+    FinanceShellNavigation.outsideOpenPending = false;
+    _setModuleIndex(1);
+  }
+
   void _onMenuSelected(int i) {
     _setModuleIndex(i);
   }
@@ -698,6 +712,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onTap: () => abrirRaio(
           context,
           nome: profile.name,
+          profile: profile,
           onAbrirModulo: (m) {
             const mapa = {
               'inicio': 0,
@@ -1072,6 +1087,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         return InvestimentosPage(
           uid: _userDocId,
           profile: profile,
+          embutido: true,
         );
       case 8: // Minhas Anotações removida (02/10/2026) — nunca materializa.
         return const SizedBox.shrink();
@@ -1093,6 +1109,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         return CursosVideosScreen(
           uid: _userDocId,
           shellScrollController: _shellModuleScrollControllers[7],
+          // Abas «Gerenciar» e «Acessos»: dono ou editor de conteúdo.
+          role: profile.role,
+          adminLevel: profile.adminLevel,
+          adminCapability: profile.adminCapability,
         );
       case 9:
         return SettingsScreen(
@@ -1330,6 +1350,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     DelegateAccessService.sessionRevision.removeListener(
       _onDelegateSessionChanged,
     );
+    FinanceShellNavigation.openShellRequests
+        .removeListener(_onFinanceOpenFromOutside);
     _weeklySummaryRebindDebounce?.cancel();
     _shellAuthSub?.cancel();
     _weeklySummarySub?.cancel();

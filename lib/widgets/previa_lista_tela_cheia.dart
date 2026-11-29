@@ -19,6 +19,8 @@ class PreviaListaItem {
     this.textoCompartilhar = '',
     this.onAbrir,
     this.onDetalhes,
+    this.onEditar,
+    this.onExcluir,
   });
 
   final String titulo;
@@ -47,6 +49,13 @@ class PreviaListaItem {
   /// «Detalhes» — abre por cima da prévia (não fecha).
   final VoidCallback? onDetalhes;
 
+  /// «Editar» — abre por cima da prévia (não fecha). `true` = salvou: a
+  /// prévia recarrega a lista (ver [PreviaListaTelaCheia.recarregar]).
+  final Future<bool> Function()? onEditar;
+
+  /// «Excluir» (quem chama confirma). `true` = excluiu: o item sai da prévia.
+  final Future<bool> Function()? onExcluir;
+
   String get _busca =>
       '$titulo $subtitulo $detalhe $valor ${filtros.join(' ')}'.toLowerCase();
 }
@@ -69,6 +78,8 @@ class PreviaListaTelaCheia extends StatefulWidget {
     this.filtroInicial,
     this.vazio = 'Nada por aqui.',
     this.cabecalhoCompartilhar,
+    this.recarregar,
+    this.onPdf,
   });
 
   final String titulo;
@@ -85,6 +96,12 @@ class PreviaListaTelaCheia extends StatefulWidget {
   /// Cabeçalho do «Compartilhar tudo» (null = usa o título).
   final String? cabecalhoCompartilhar;
 
+  /// Relê os itens depois de editar/excluir (null = só tira o excluído).
+  final Future<List<PreviaListaItem>> Function()? recarregar;
+
+  /// Botão PDF no topo e na prévia do «Compartilhar tudo».
+  final Future<void> Function()? onPdf;
+
   static Future<void> abrir(
     BuildContext context, {
     required String titulo,
@@ -96,6 +113,8 @@ class PreviaListaTelaCheia extends StatefulWidget {
     String? filtroInicial,
     String vazio = 'Nada por aqui.',
     String? cabecalhoCompartilhar,
+    Future<List<PreviaListaItem>> Function()? recarregar,
+    Future<void> Function()? onPdf,
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -109,6 +128,8 @@ class PreviaListaTelaCheia extends StatefulWidget {
           filtroInicial: filtroInicial,
           vazio: vazio,
           cabecalhoCompartilhar: cabecalhoCompartilhar,
+          recarregar: recarregar,
+          onPdf: onPdf,
         ),
       ),
     );
@@ -124,6 +145,33 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
   String _busca = '';
   late String _filtro;
   bool _mostrarTopo = false;
+  late List<PreviaListaItem> _itens = widget.itens;
+  bool _recarregando = false;
+
+  /// Depois de editar/excluir: relê a lista (ou só tira o item excluído).
+  Future<void> _aposMudanca(PreviaListaItem e, {required bool excluiu}) async {
+    void tirar() {
+      if (excluiu && mounted) {
+        setState(
+            () => _itens = _itens.where((x) => !identical(x, e)).toList());
+      }
+    }
+
+    final f = widget.recarregar;
+    if (f == null) {
+      tirar();
+      return;
+    }
+    if (mounted) setState(() => _recarregando = true);
+    try {
+      final novos = await f();
+      if (mounted) setState(() => _itens = novos);
+    } catch (_) {
+      tirar();
+    } finally {
+      if (mounted) setState(() => _recarregando = false);
+    }
+  }
 
   @override
   void initState() {
@@ -146,7 +194,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
 
   List<PreviaListaItem> get _visiveis {
     final q = _busca.trim().toLowerCase();
-    return widget.itens.where((e) {
+    return _itens.where((e) {
       if (_filtro != _todos && !e.filtros.contains(_filtro)) return false;
       if (q.isNotEmpty && !e._busca.contains(q)) return false;
       return true;
@@ -154,8 +202,8 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
   }
 
   int _contar(String f) => f == _todos
-      ? widget.itens.length
-      : widget.itens.where((e) => e.filtros.contains(f)).length;
+      ? _itens.length
+      : _itens.where((e) => e.filtros.contains(f)).length;
 
   void _compartilharTudo(List<PreviaListaItem> itens) {
     final textos = itens
@@ -170,6 +218,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
       texto: CompartilharItem.deVarios(cab, textos),
       cor: widget.cor,
       icone: widget.icone,
+      onPdf: widget.onPdf,
     ));
   }
 
@@ -207,21 +256,39 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
               icone: widget.icone,
               cor: widget.cor,
               topo: topo,
-              trailing: podeCompartilhar
-                  ? IconButton(
-                      tooltip: 'Compartilhar a lista',
-                      onPressed: () => _compartilharTudo(itens),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.14),
-                        foregroundColor: Colors.white,
-                      ),
-                      icon: const Icon(Icons.ios_share_rounded),
+              trailing: (podeCompartilhar || widget.onPdf != null)
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.onPdf != null)
+                          IconButton(
+                            tooltip: 'PDF',
+                            onPressed: () => unawaited(widget.onPdf!()),
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.14),
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.picture_as_pdf_rounded),
+                          ),
+                        if (podeCompartilhar)
+                          IconButton(
+                            tooltip: 'Compartilhar a lista',
+                            onPressed: () => _compartilharTudo(itens),
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.14),
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.ios_share_rounded),
+                          ),
+                      ],
                     )
                   : null,
             ),
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
+                constraints: const BoxConstraints(maxWidth: 1200),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
                   child: Column(
@@ -233,6 +300,11 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                         _chips(dark),
                       ],
                       const SizedBox(height: 12),
+                      if (_recarregando)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 8),
+                          child: LinearProgressIndicator(minHeight: 3),
+                        ),
                       Text(
                         '${itens.length} ${itens.length == 1 ? 'item' : 'itens'}',
                         style: TextStyle(
@@ -247,7 +319,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                       if (itens.isEmpty)
                         _vazio(dark)
                       else
-                        for (final e in itens) _card(e, dark),
+                        _grade(itens, dark),
                     ],
                   ),
                 ),
@@ -313,6 +385,29 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
         ],
       ),
     );
+  }
+
+  /// Grade moderna: 1 coluna no celular, 2 no tablet, 3 na tela larga.
+  Widget _grade(List<PreviaListaItem> itens, bool dark) {
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth;
+      final cols = w >= 1000 ? 3 : (w >= 640 ? 2 : 1);
+      if (cols == 1) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final e in itens) _card(e, dark)],
+        );
+      }
+      const gap = 10.0;
+      final largura = (w - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        children: [
+          for (final e in itens)
+            SizedBox(width: largura, child: _card(e, dark)),
+        ],
+      );
+    });
   }
 
   Widget _vazio(bool dark) => Container(
@@ -452,6 +547,8 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                 ),
                 if (e.onAbrir != null ||
                     e.onDetalhes != null ||
+                    e.onEditar != null ||
+                    e.onExcluir != null ||
                     e.textoCompartilhar.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
@@ -465,6 +562,18 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                       if (e.onDetalhes != null)
                         _acao(Icons.visibility_rounded, 'Detalhes',
                             const Color(0xFF8B5CF6), e.onDetalhes!),
+                      if (e.onEditar != null)
+                        _acao(Icons.edit_rounded, 'Editar',
+                            const Color(0xFF2563EB), () async {
+                          final ok = await e.onEditar!();
+                          if (ok) await _aposMudanca(e, excluiu: false);
+                        }),
+                      if (e.onExcluir != null)
+                        _acao(Icons.delete_outline_rounded, 'Excluir',
+                            const Color(0xFFDC2626), () async {
+                          final ok = await e.onExcluir!();
+                          if (ok) await _aposMudanca(e, excluiu: true);
+                        }),
                       if (e.textoCompartilhar.isNotEmpty)
                         _acao(Icons.share_rounded, 'Compartilhar',
                             kCompartilharVerde, () {

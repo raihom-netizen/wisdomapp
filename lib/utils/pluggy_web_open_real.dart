@@ -14,12 +14,14 @@ bool startPluggyConnectInWebPopup(
   String connectToken,
   bool includeSandbox, {
   required void Function(Map<String, dynamic>?) onDone,
+  Map<String, dynamic>? extraOptions,
 }) {
   final opId = 'pluggy_${DateTime.now().microsecondsSinceEpoch}_'
       '${math.Random().nextInt(0x7fffffff).toString()}';
 
   final tokenJson = jsonEncode(connectToken);
   final sandbox = includeSandbox ? 'true' : 'false';
+  final extrasJson = jsonEncode(extraOptions ?? const <String, dynamic>{});
   final page = '''
 <!DOCTYPE html>
 <html>
@@ -55,13 +57,13 @@ bool startPluggyConnectInWebPopup(
           send('error', { message: 'Script Pluggy Connect não carregou. Verifique rede e tente de novo.' });
           return;
         }
-        var pc = new PluggyConnect({
-          connectToken: token,
-          includeSandbox: includeSandbox,
-          onSuccess: function(data) { send('success', data); },
-          onError: function(err) { send('error', { message: String(err && err.message || err) }); },
-          onClose: function() { send('close', {}); }
-        });
+        var opts = $extrasJson;
+        opts.connectToken = token;
+        opts.includeSandbox = includeSandbox;
+        opts.onSuccess = function(data) { send('success', data); };
+        opts.onError = function(err) { send('error', { message: String(err && err.message || err) }); };
+        opts.onClose = function() { send('close', {}); };
+        var pc = new PluggyConnect(opts);
         pc.init();
       } catch (e) {
         send('error', { message: String(e) });

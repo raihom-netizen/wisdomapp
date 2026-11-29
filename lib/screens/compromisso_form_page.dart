@@ -140,6 +140,7 @@ class CompromissoFormPage extends StatefulWidget {
     required this.hasActiveLicense,
     this.existingDoc,
     this.initialDate,
+    this.initialDates,
     this.googleEventSeed,
   });
 
@@ -149,6 +150,10 @@ class CompromissoFormPage extends StatefulWidget {
 
   /// Dia pré-selecionado ao abrir pelo calendário da Agenda.
   final DateTime? initialDate;
+
+  /// Vários dias já escolhidos (seleção do calendário da Agenda) — entra
+  /// como «Vários dias» no cadastro novo.
+  final List<DateTime>? initialDates;
 
   /// Pré-preenche formulário ao editar evento que veio só do Google Calendar.
   final GoogleCalendarEventItem? googleEventSeed;
@@ -261,6 +266,13 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       _selectedDates = [
         DateTime(_date.year, _date.month, _date.day),
       ];
+      final varios = widget.initialDates;
+      if (varios != null && varios.isNotEmpty) {
+        _selectedDates = CompromissoScheduleDates.uniqueSorted([
+          for (final d in varios) DateTime(d.year, d.month, d.day),
+        ]);
+        _date = _selectedDates.first;
+      }
     }
   }
 

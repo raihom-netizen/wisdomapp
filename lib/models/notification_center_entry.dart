@@ -37,6 +37,7 @@ class NotificationCenterEntry {
     this.sourceType = '',
     this.sourceId = '',
     this.financeType = '',
+    this.pushType = '',
   });
 
   /// Chave estável para dismiss local (`agenda:…`, `finance:…`, `push:…`).
@@ -59,6 +60,13 @@ class NotificationCenterEntry {
 
   /// `expense` ou `income` (só financeiro).
   final String financeType;
+
+  /// `data.type` do push recebido (`mp_sale`, `mp_refund`, …) — só push.
+  final String pushType;
+
+  /// Venda/estorno do Mercado Pago (push do servidor).
+  bool get isVendaMp => pushType == 'mp_sale';
+  bool get isEstornoMp => pushType == 'mp_refund';
 
   /// Aviso de financeiro/compromisso some da central 24 h após o evento.
   static const Duration expiraAposEvento = Duration(hours: 24);
@@ -197,6 +205,7 @@ class NotificationCenterEntry {
       isPending: false,
       linkLocalizacao: (m['linkLocalizacao'] ?? '').toString().trim(),
       contatoWhatsApp: (m['contatoWhatsApp'] ?? '').toString().trim(),
+      pushType: (m['type'] ?? '').toString().trim(),
     );
   }
 
@@ -208,5 +217,6 @@ class NotificationCenterEntry {
         if (notifiedAt != null) 'notifiedAt': notifiedAt!.toIso8601String(),
         if (linkLocalizacao.isNotEmpty) 'linkLocalizacao': linkLocalizacao,
         if (contatoWhatsApp.isNotEmpty) 'contatoWhatsApp': contatoWhatsApp,
+        if (pushType.isNotEmpty) 'type': pushType,
       };
 }

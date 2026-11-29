@@ -9,10 +9,15 @@ class PluggyConnectWebViewScreen extends StatefulWidget {
   final String connectToken;
   final bool includeSandbox;
 
+  /// Opções extras do widget (ex.: `connectorIds`, `selectedConnectorId`,
+  /// `updateItem`) — docs.pluggy.ai › Environments and Configurations.
+  final Map<String, dynamic>? extraOptions;
+
   const PluggyConnectWebViewScreen({
     super.key,
     required this.connectToken,
     this.includeSandbox = true,
+    this.extraOptions,
   });
 
   @override
@@ -28,6 +33,7 @@ class _PluggyConnectWebViewScreenState extends State<PluggyConnectWebViewScreen>
     super.initState();
     final tokenJson = jsonEncode(widget.connectToken);
     final sandbox = widget.includeSandbox ? 'true' : 'false';
+    final extrasJson = jsonEncode(widget.extraOptions ?? const <String, dynamic>{});
     final html = '''
 <!DOCTYPE html>
 <html>
@@ -56,13 +62,13 @@ class _PluggyConnectWebViewScreenState extends State<PluggyConnectWebViewScreen>
           send('error', { message: 'Script Pluggy Connect não carregou. Verifique rede e tente de novo.' });
           return;
         }
-        var pc = new PluggyConnect({
-          connectToken: token,
-          includeSandbox: includeSandbox,
-          onSuccess: function(data) { send('success', data); },
-          onError: function(err) { send('error', { message: String(err && err.message || err) }); },
-          onClose: function() { send('close', {}); }
-        });
+        var opts = $extrasJson;
+        opts.connectToken = token;
+        opts.includeSandbox = includeSandbox;
+        opts.onSuccess = function(data) { send('success', data); };
+        opts.onError = function(err) { send('error', { message: String(err && err.message || err) }); };
+        opts.onClose = function() { send('close', {}); };
+        var pc = new PluggyConnect(opts);
         pc.init();
       } catch (e) {
         send('error', { message: String(e) });

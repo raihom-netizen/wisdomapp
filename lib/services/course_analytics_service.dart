@@ -115,7 +115,22 @@ class CourseAnalyticsService {
   final _db = FirebaseFirestore.instance;
   final Set<String> _viewCountedLocal = {};
   final Set<String> _dailyCountedLocal = {};
-  DateTime? _lastWatchReport;
+
+  /// Nome por uid (antes: 1 leitura de `users/{uid}` a CADA relato, ~3/min).
+  final Map<String, String> _nameCache = {};
+
+  /// `uid|curso` → último `lastDailyKey` conhecido do viewer. Com isso só o
+  /// 1.º relato da sessão lê o doc do viewer (antes: 1 leitura por relato).
+  final Map<String, String> _viewerDayKnown = {};
+
+  /// Tempo assistido (29/11/2026): último relato por `uid|curso`
+  /// (instante + posição) — o próximo soma o trecho realmente tocado.
+  final Map<String, ({DateTime at, double pos})> _lastWatchMark = {};
+
+  /// Último progresso recebido por curso e ainda não relatado (o relato é
+  /// espaçado); [flushPendingWatch] envia ao pausar/sair.
+  final Map<String, ({String uid, double pos, double dur, String? title, String? type})>
+      _pendingWatch = {};
 
   CollectionReference<Map<String, dynamic>> get _stats =>
       _db.collection('course_stats');
@@ -156,6 +171,14 @@ class CourseAnalyticsService {
   }
 
   Future<String> _resolveUserName(String uid) async {
+    final hit = _nameCache[uid];
+    if (hit != null) return hit;
+    final name = await _resolveUserNameUncached(uid);
+    _nameCache[uid] = name;
+    return name;
+  }
+
+  Future<String> _resolveUserNameUncached(String uid) async {
     try {
       final authName = FirebaseAuth.instance.currentUser?.displayName?.trim();
       if (authName != null && authName.isNotEmpty) return authName;
@@ -251,14 +274,24 @@ class CourseAnalyticsService {
     String? type,
   }) async {
     if (uid.isEmpty || courseId.isEmpty) return;
+    _pendingWatch.remove(courseId);
     if (positionSeconds < 8) return;
 
     final now = DateTime.now();
-    if (_lastWatchReport != null &&
-        now.difference(_lastWatchReport!) < const Duration(seconds: 8)) {
-      // ainda permite like; aqui só reduz spam de watch
+
+    // Tempo assistido: trecho tocado desde o último relato (posição avançou e
+    // o relógio confirma — pausa, pulo para frente ou outra aba não contam).
+    final markKey = '$uid|$courseId';
+    final mark = _lastWatchMark[markKey];
+    var watchedDelta = 0;
+    if (mark != null) {
+      final wall = now.difference(mark.at).inMilliseconds / 1000.0;
+      final advanced = positionSeconds - mark.pos;
+      if (wall > 0 && wall <= 120 && advanced > 0) {
+        watchedDelta = (advanced < wall + 3 ? advanced : wall).round();
+      }
     }
-    _lastWatchReport = now;
+    _lastWatchMark[markKey] = (at: now, pos: positionSeconds);
 
     final name = await _resolveUserName(uid);
     final day = _dayKey(now);
@@ -268,10 +301,18 @@ class CourseAnalyticsService {
     final statsRef = _stats.doc(courseId);
 
     try {
-      final viewerSnap = await viewerRef.get();
-      final exists = viewerSnap.exists;
-      final data = viewerSnap.data() ?? {};
-      final lastDaily = (data['lastDailyKey'] ?? '').toString();
+      // Leitura do viewer só no 1.º relato da sessão (ou na virada do dia).
+      final known = _viewerDayKnown[localViewKey];
+      bool exists;
+      String lastDaily;
+      if (known != null) {
+        exists = true;
+        lastDaily = known;
+      } else {
+        final viewerSnap = await viewerRef.get();
+        exists = viewerSnap.exists;
+        lastDaily = (viewerSnap.data()?['lastDailyKey'] ?? '').toString();
+      }
       final isNewViewer = !exists && !_viewCountedLocal.contains(localViewKey);
       final isNewDay = lastDaily != day && !_dailyCountedLocal.contains(localDailyKey);
 
@@ -288,6 +329,10 @@ class CourseAnalyticsService {
         // Mapa aninhado: no set()+merge a chave 'daily.<dia>' NÃO é caminho
         // (virava campo literal com ponto e o gráfico por dia ficava em 0).
         if (isNewDay) 'daily': {day: FieldValue.increment(1)},
+        if (watchedDelta > 0) ...{
+          'watchSeconds': FieldValue.increment(watchedDelta),
+          'dailyWatchSeconds': {day: FieldValue.increment(watchedDelta)},
+        },
       };
 
       await statsRef.set(updates, SetOptions(merge: true));
@@ -299,12 +344,53 @@ class CourseAnalyticsService {
         'lastWatchedAt': FieldValue.serverTimestamp(),
         'lastDailyKey': day,
         'watchCount': FieldValue.increment(1),
+        if (watchedDelta > 0) 'watchSeconds': FieldValue.increment(watchedDelta),
         if (!exists) 'firstWatchedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+      _viewerDayKnown[localViewKey] = day;
     } catch (e) {
       // Antes era calado: a regra negava a leitura do próprio viewer e o
       // painel ficava em 0 sem ninguém saber (02/10/2026).
       debugPrint('CourseAnalytics.reportWatch falhou ($courseId): $e');
+    }
+  }
+
+  /// Guarda o último progresso de [courseId] que ficou de fora do relato
+  /// espaçado — [flushPendingWatch] envia ao pausar/sair do player.
+  void notePendingWatch({
+    required String uid,
+    required String courseId,
+    required double positionSeconds,
+    double durationSeconds = 0,
+    String? title,
+    String? type,
+  }) {
+    if (uid.isEmpty || courseId.isEmpty) return;
+    _pendingWatch[courseId] = (
+      uid: uid,
+      pos: positionSeconds,
+      dur: durationSeconds,
+      title: title,
+      type: type,
+    );
+  }
+
+  /// Envia o relato pendente de [courseId] (ou de todos, se nulo).
+  Future<void> flushPendingWatch([String? courseId]) async {
+    final ids = courseId == null
+        ? _pendingWatch.keys.toList()
+        : [if (_pendingWatch.containsKey(courseId)) courseId];
+    for (final id in ids) {
+      final p = _pendingWatch.remove(id);
+      if (p == null) continue;
+      await reportWatch(
+        uid: p.uid,
+        courseId: id,
+        positionSeconds: p.pos,
+        durationSeconds: p.dur,
+        title: p.title,
+        type: p.type,
+      );
     }
   }
 

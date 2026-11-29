@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Os toques são referenciados só por nome (canal «ct_som_<id>» e push do
-     servidor). Sem isto o encolhimento de recursos do release os apagaria. -->
+     servidor). Sem isto o encolhimento de recursos do release os apagaria.
+     O mesmo vale para o ícone pequeno e o ícone grande da notificação, que o
+     app (flutter_local_notifications) pede pelo nome. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/*" />
+    tools:keep="@raw/*,@drawable/ic_stat_wisdomapp,@drawable/ic_notification_large" />

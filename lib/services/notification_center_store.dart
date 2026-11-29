@@ -192,6 +192,9 @@ class NotificationCenterStore {
         'linkLocalizacao': (d['linkLocalizacao'] ?? '').toString().trim(),
       if ((d['contatoWhatsApp'] ?? '').toString().trim().isNotEmpty)
         'contatoWhatsApp': (d['contatoWhatsApp'] ?? '').toString().trim(),
+      // Tipo do push (venda/estorno do Mercado Pago…): cor e rótulo na central.
+      if ((d['type'] ?? '').toString().trim().isNotEmpty)
+        'type': (d['type'] ?? '').toString().trim(),
     };
 
     _pushInbox.removeWhere((e) => e['id'] == id);

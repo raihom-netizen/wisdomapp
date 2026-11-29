@@ -4,7 +4,10 @@ import 'backup_save_web.dart' as web_save;
 /// downloads do navegador (ou ele pergunta onde salvar, conforme o ajuste).
 bool get backupPodeEscolherPasta => false;
 
-bool get backupPastaSalvaSozinha => true;
+/// Na web NÃO exporta sozinho ao abrir: juntar todas as coleções e baixar o
+/// arquivo trava o navegador do celular (relato do dono, 10.05+40). Mostra o
+/// aviso «Fazer agora» e o backup só roda com o toque da pessoa.
+bool get backupPastaSalvaSozinha => false;
 
 /// Na web o «Salvar no Drive» é feito baixando e enviando em drive.google.com.
 bool get backupDriveDisponivel => false;

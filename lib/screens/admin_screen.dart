@@ -93,6 +93,7 @@ import '../widgets/admin/admin_revenue_forecast_panel.dart';
 import '../widgets/admin/admin_system_health_panel.dart';
 import '../widgets/admin/admin_user_compare_sheet.dart';
 import '../widgets/admin/admin_mercado_pago_tab.dart';
+import '../widgets/admin/admin_mp_split_card.dart';
 import '../widgets/admin/admin_partner_resumo_tab.dart';
 import '../widgets/admin/admin_partner_receipts_tab.dart';
 import '../widgets/admin/admin_page_shell.dart';
@@ -6253,6 +6254,9 @@ _userCardServerChips(uid),
             brandBlue: brandBlue,
             brandTeal: brandTeal,
           ),
+          const SizedBox(height: 24),
+          // Divisão automática REAL (OAuth do sócio) — 29/11/2026.
+          const AdminMpSplitCard(),
           const SizedBox(height: 24),
           _ZonaEmergenciaMpCard(),
           const SizedBox(height: 20),

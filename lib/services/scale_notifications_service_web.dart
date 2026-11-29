@@ -124,7 +124,8 @@ class ScaleNotificationsService {
     try {
       if (!html.Notification.supported) return;
       if (html.Notification.permission != 'granted') return;
-      html.Notification(title, body: body, icon: 'icons/Icon-192.png');
+      html.Notification(title,
+          body: body, icon: 'icons/wisdomapp-push-logo-128.png');
     } catch (_) {}
   }
 

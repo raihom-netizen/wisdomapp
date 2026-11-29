@@ -1,31 +1,49 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../models/user_profile.dart';
+import '../screens/compromisso_form_page.dart';
+import '../services/compromisso_reminder_service.dart';
+import '../utils/premium_upgrade.dart';
+import '../widgets/fifty_two_weeks_schedule_sheet.dart';
+import 'raio_acoes.dart';
 import 'raio_cartao.dart';
+import 'raio_intencao.dart';
 import 'raio_modelo.dart';
+import 'raio_previa.dart';
+import 'raio_videos_catalogo.dart';
 import 'raio_videos_ui.dart';
 
 /// Abre a conversa com o Raio ⚡ em tela cheia.
 Future<void> abrirRaio(
   BuildContext context, {
   String nome = '',
+  UserProfile? profile,
   void Function(String modulo)? onAbrirModulo,
 }) {
   return Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => RaioChatPage(nome: nome, onAbrirModulo: onAbrirModulo),
+    builder: (_) => RaioChatPage(nome: nome, profile: profile, onAbrirModulo: onAbrirModulo),
   ));
 }
 
 /// Conversa do Raio ⚡ Assessor Digital (padrão de todos os projetos):
 /// Raio SOLTO no topo (sem bolinha), boas-vindas «👋 Bom dia, Fulano! Eu sou o
 /// Raio ⚡, seu Assessor Digital.», respostas em CARTÃO colorido com Copiar ·
-/// WhatsApp · Compartilhar e, no fim de toda resposta, ✔️ Finalizar conversa ·
+/// WhatsApp · Compartilhar e, no fim de TODA resposta, ✔️ Finalizar conversa ·
 /// 🧹 Limpar conversa · ✨ Nova conversa (voltam ao topo, nas boas-vindas).
+///
+/// Desde 29/11/2026 o Raio também FAZ (igual ao Controle Total): agenda,
+/// lançamentos, fixas, duplicar, cor, Lixeira, metas e 52 semanas — sempre com
+/// PRÉVIA (Confirmar · Editar · Cancelar) antes de gravar.
 class RaioChatPage extends StatefulWidget {
-  const RaioChatPage({super.key, this.nome = '', this.onAbrirModulo});
+  const RaioChatPage({super.key, this.nome = '', this.profile, this.onAbrirModulo});
 
   final String nome;
+
+  /// Perfil logado: licença (gravar) e formulário do compromisso / 52 semanas.
+  final UserProfile? profile;
   final void Function(String modulo)? onAbrirModulo;
 
   @override
@@ -43,15 +61,20 @@ class _RaioChatPageState extends State<RaioChatPage> {
   final _msgs = <RaioMensagem>[];
   bool _pensando = false;
 
+  /// Prévias de ação ainda não confirmadas (não vão para o histórico salvo).
+  final _previas = Map<RaioMensagem, RaioIntencao>.identity();
+  final _estados = Map<RaioMensagem, RaioPreviaEstado>.identity();
+  final _svc = RaioAcoesService.instance;
+
   String get _primeiroNome {
     final n = widget.nome.trim();
     if (n.isEmpty || n.contains('@')) return '';
     return n.split(RegExp(r'\s+')).first;
   }
 
+  /// Saudação pelo relógio de Brasília (nunca pelo fuso do aparelho/web).
   String get _saudacao {
-    final h = DateTime.now().hour;
-    final s = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+    final s = raioSaudacaoBrasilia();
     return _primeiroNome.isEmpty ? s : '$s, $_primeiroNome';
   }
 
@@ -59,7 +82,12 @@ class _RaioChatPageState extends State<RaioChatPage> {
     ('🌤️', 'Previsão do tempo em Goiânia'),
     ('📊', 'Meu resumo do mês'),
     ('🧾', 'Contas a pagar'),
-    ('💸', 'Quanto gastei com mercado esse mês?'),
+    ('💸', 'Quanto gastei essa semana com combustível?'),
+    ('💰', 'Quanto recebi de licença esse ano?'),
+    ('📌', 'Marca dentista sexta 15h'),
+    ('⛽', 'Gastei 80 de combustível hoje'),
+    ('🏦', 'Meus bancos e saldos'),
+    ('🐷', 'Depositar 100 na meta viagem'),
     ('🎯', 'Como estão meus objetivos?'),
     ('📅', 'O que tenho na agenda essa semana?'),
     ('🙏', 'Me dê uma dica financeira com versículo'),
@@ -69,6 +97,8 @@ class _RaioChatPageState extends State<RaioChatPage> {
   @override
   void initState() {
     super.initState();
+    // Catálogo «como fazer» já em memória: resposta na hora, sem IA.
+    unawaited(RaioVideosService.instance.carregar());
     RaioService.instance.carregar().then((l) {
       if (!mounted || l.isEmpty) return;
       setState(() => _msgs.addAll(l));
@@ -104,14 +134,28 @@ class _RaioChatPageState extends State<RaioChatPage> {
     final texto = (pronto ?? _ctrl.text).trim();
     if (texto.isEmpty || _pensando) return;
     _ctrl.clear();
-    final historico = List<RaioMensagem>.of(_msgs);
+    final historico = [for (final m in _msgs) if (!_previas.containsKey(m)) m];
     setState(() {
       _msgs.add(RaioMensagem(deMim: true, texto: texto, em: DateTime.now()));
       _pensando = true;
     });
     _rolarParaFim();
 
-    RaioCard? resposta = _local(texto);
+    RaioCard? resposta = _local(texto) ?? _ajuda(texto);
+    if (resposta == null) {
+      final intencao = raioInterpretarAcao(texto);
+      if (intencao != null) {
+        await _tratarIntencao(intencao);
+        return;
+      }
+    }
+    if (resposta == null && raioPedeBancos(texto)) {
+      try {
+        resposta = await _svc.cardBancos();
+      } catch (_) {
+        resposta = null;
+      }
+    }
     if (resposta == null) {
       final acao = raioDetectarAcao(texto);
       if (acao != null) resposta = await RaioService.instance.dados(acao, texto);
@@ -127,13 +171,30 @@ class _RaioChatPageState extends State<RaioChatPage> {
             )
           : RaioCard.texto(t);
     }
+    _responder(resposta);
+  }
+
+  /// Põe a resposta no chat (no lugar da prévia, quando [noLugarDe]).
+  void _responder(RaioCard card, {RaioMensagem? noLugarDe}) {
     if (!mounted) return;
     setState(() {
-      _msgs.add(RaioMensagem(deMim: false, card: resposta, em: DateTime.now()));
+      final m = RaioMensagem(deMim: false, card: card, em: DateTime.now());
+      final k = noLugarDe == null ? -1 : _msgs.indexOf(noLugarDe);
+      if (k >= 0) {
+        _msgs[k] = m;
+        _previas.remove(noLugarDe);
+        _estados.remove(noLugarDe);
+      } else {
+        _msgs.add(m);
+      }
       _pensando = false;
     });
-    unawaited(RaioService.instance.salvar(_msgs));
+    _salvar();
     _rolarParaFim();
+  }
+
+  void _salvar() {
+    unawaited(RaioService.instance.salvar([for (final m in _msgs) if (!_previas.containsKey(m)) m]));
   }
 
   /// Respostas instantâneas (sem rede).
@@ -142,8 +203,8 @@ class _RaioChatPageState extends State<RaioChatPage> {
     if (RegExp(r'^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)[!. ]*$').hasMatch(t)) {
       return RaioCard.texto(
         '👋 $_saudacao! Eu sou o Raio ⚡, seu Assessor Digital.\n\n'
-        'Pergunte o que quiser: previsão do tempo, seu resumo do mês, contas a pagar, quanto gastou com algo, '
-        'sua agenda, seus objetivos — ou qualquer dúvida do dia a dia.',
+        'Pergunte ou peça o que quiser: previsão do tempo, resumo do mês, contas a pagar, quanto gastou com algo, '
+        'sua agenda, seus objetivos — e eu também lanço despesas, receitas e compromissos para você.',
         titulo: 'Olá!',
         emoji: '👋',
         cor: const Color(0xFF16A34A),
@@ -153,9 +214,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
       return RaioCard.texto(
         'Eu sou o Raio ⚡, o Assessor Digital do WisdomApp. 🤖\n\n'
         '• Busco a previsão do tempo da sua cidade\n'
-        '• Mostro seu resumo do mês, contas a pagar e a receber\n'
-        '• Digo quanto você gastou com cada coisa\n'
-        '• Vejo sua agenda e seus objetivos\n'
+        '• Mostro seu resumo do mês, contas a pagar e a receber, bancos e saldos\n'
+        '• Digo quanto você gastou com cada coisa, no período que quiser\n'
+        '• E quanto você recebeu, por categoria, descrição ou banco: «quanto entrou no Mercado Pago esse mês?»\n'
+        '• Lanço despesas, receitas e fixas: «gastei 80 de combustível hoje»\n'
+        '• Marco compromissos: «marca dentista sexta 15h», «aniversário da Ana todo ano 12/03»\n'
+        '• Duplico, troco a cor e limpo a agenda (vai para a Lixeira)\n'
+        '• Guardo dinheiro nos objetivos e no Projeto 52 semanas\n'
         '• E respondo qualquer pergunta, com sabedoria bíblica quando couber 🙏',
         titulo: 'Raio ⚡ Assessor Digital',
         emoji: '⚡',
@@ -168,8 +233,272 @@ class _RaioChatPageState extends State<RaioChatPage> {
     return null;
   }
 
+  // ── «Como faço…?» na hora (catálogo de vídeos, sem IA) ──
+
+  RaioCard? _ajuda(String texto) {
+    if (!raioEhPerguntaDeAjuda(texto)) return null;
+    final temas = RaioVideosService.instance.temasAtuais.map(raioTemaParaPlataforma).toList();
+    final tema = raioTemaDaPergunta(texto, temas);
+    if (tema == null) return null;
+    const numeros = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+    return RaioCard(
+      tipo: 'ajuda',
+      titulo: tema.titulo,
+      emoji: tema.emoji,
+      cor: tema.moduloInfo.cor,
+      subtitulo: '${tema.moduloInfo.emoji} ${tema.moduloInfo.titulo} · passo a passo',
+      linhas: [
+        for (var k = 0; k < tema.passos.length; k++)
+          RaioCardLinha(emoji: k < numeros.length ? numeros[k] : '•', texto: tema.passos[k]),
+      ],
+      dicas: [if (tema.dica.isNotEmpty) '💡 ${tema.dica}'],
+      botoes: [
+        RaioBotao(
+          rotulo: tema.temVideo ? 'Ver vídeo e prints' : 'Abrir o tema',
+          emoji: tema.temVideo ? '▶️' : '📖',
+          comando: 'tema:${tema.chave}',
+          cor: tema.moduloInfo.cor,
+        ),
+        if (tema.modulo != 'raio' && tema.modulo != 'planos')
+          RaioBotao(rotulo: 'Abrir ${tema.moduloInfo.titulo}', emoji: '⚡', comando: tema.modulo, cor: _azul),
+      ],
+    );
+  }
+
+  // ── ações (prévia → confirmar → gravar) ──
+
+  Future<void> _tratarIntencao(RaioIntencao i) async {
+    await _svc.resolver(i);
+    if (!mounted) return;
+    // «editar o dentista»: cartão com os botões + formulário já preenchido.
+    if (i.acao == RaioAcao.editarCompromisso) {
+      final a = i.alvo;
+      if (a == null) {
+        _responder(RaioCard.texto(i.aviso.isEmpty ? 'Não achei esse compromisso.' : i.aviso,
+            titulo: 'Agenda', emoji: '📅', cor: const Color(0xFFD97706)));
+        return;
+      }
+      _responder(_svc.cardCompromisso(a,
+          titulo: i.alvos.length > 1 ? 'Achei ${i.alvos.length} — este é o mais próximo' : 'Achei este compromisso'));
+      await _editarCompromisso(a);
+      return;
+    }
+    // «muda a cor do dentista» sem dizer a cor: paleta em tela cheia já.
+    if (i.acao == RaioAcao.corCompromisso && i.alvo != null && (i.corHex ?? '').isEmpty) {
+      setState(() => _pensando = false);
+      final hex = await abrirRaioPaleta(context, titulo: '${i.alvo!.data()['title'] ?? ''}');
+      if (!mounted) return;
+      if (hex == null) {
+        _responder(RaioCard.texto('Tudo bem, a cor continua a mesma.', titulo: 'Cancelado', emoji: '🎨', cor: const Color(0xFF64748B)));
+        return;
+      }
+      i.corHex = hex;
+      setState(() => _pensando = true);
+      await _gravar(i, null);
+      return;
+    }
+    _mostrarPrevia(i);
+  }
+
+  void _mostrarPrevia(RaioIntencao i) {
+    final m = RaioMensagem(deMim: false, em: DateTime.now());
+    setState(() {
+      _msgs.add(m);
+      _previas[m] = i;
+      _estados[m] = RaioPreviaEstado.pendente;
+      _pensando = false;
+    });
+    _rolarParaFim();
+  }
+
+  bool _licencaOk() {
+    final p = widget.profile;
+    if (p == null || p.hasActiveLicense) return true;
+    mostrarAvisoSeLicencaInativa(context, p);
+    return false;
+  }
+
+  Future<void> _confirmar(RaioMensagem m) async {
+    final i = _previas[m];
+    if (i == null || _estados[m] != RaioPreviaEstado.pendente) return;
+    if (i.acao == RaioAcao.abrir52) {
+      await _abrir52(i.meta!.id);
+      return;
+    }
+    if (!_licencaOk()) return;
+    if (i.acao == RaioAcao.limparAgenda && i.alvos.length > 1) {
+      final ok = await abrirRaioListaLimpar(context, i);
+      if (!ok || !mounted) return;
+    }
+    await _gravar(i, m);
+  }
+
+  Future<void> _gravar(RaioIntencao i, RaioMensagem? m) async {
+    if (!_licencaOk()) {
+      setState(() => _pensando = false);
+      return;
+    }
+    if (m != null) setState(() => _estados[m] = RaioPreviaEstado.gravando);
+    RaioCard card;
+    try {
+      card = await _svc.executar(context, i);
+    } catch (e) {
+      card = RaioCard.texto('Não consegui gravar: ${e.toString().split('\n').first}\n\nConfira a internet e tente de novo.',
+          titulo: 'Não gravou', emoji: '⚠️', cor: const Color(0xFFDC2626));
+    }
+    _responder(card, noLugarDe: m);
+  }
+
+  Future<void> _editarPrevia(RaioMensagem m) async {
+    final i = _previas[m];
+    if (i == null) return;
+    final receitaAntes = i.receita;
+    final diaAntes = i.periodoDe;
+    final mudou = await editarRaioIntencao(context, i);
+    if (!mudou || !mounted) return;
+    // Trocou receita/despesa ou o dia a limpar: refaz categorias / lista.
+    if ((i.acao == RaioAcao.lancamento && i.receita != receitaAntes) ||
+        (i.acao == RaioAcao.limparAgenda && i.periodoDe != diaAntes)) {
+      final novo = RaioIntencao(i.acao, i.frase)
+        ..titulo = i.titulo
+        ..valor = i.valor
+        ..data = i.data
+        ..receita = i.receita
+        ..pendente = i.pendente
+        ..fixaMensal = i.fixaMensal
+        ..diaDoMes = i.diaDoMes
+        ..anualFinanceiro = i.anualFinanceiro
+        ..categoria = raioCategoriaDoTexto(i.frase, receita: i.receita)
+        ..periodoDe = i.periodoDe
+        ..periodoAte = i.periodoAte
+        ..periodoRotulo = i.periodoRotulo
+        ..busca = i.busca;
+      await _svc.resolver(novo);
+      if (!mounted) return;
+      setState(() => _previas[m] = novo);
+      return;
+    }
+    setState(() {});
+  }
+
+  void _cancelar(RaioMensagem m) {
+    _responder(
+      RaioCard.texto('Tudo bem, não gravei nada. 👍', titulo: 'Cancelado', emoji: '✋', cor: const Color(0xFF64748B)),
+      noLugarDe: m,
+    );
+  }
+
+  Future<void> _corDaPrevia(RaioMensagem m) async {
+    final i = _previas[m];
+    if (i == null) return;
+    final hex = await abrirRaioPaleta(context, selecionada: i.corHex, titulo: i.titulo);
+    if (hex == null || !mounted) return;
+    setState(() {
+      i.corHex = hex;
+      i.corNome = '';
+    });
+  }
+
+  // ── comandos dos botões dos cartões ──
+
+  Future<void> _comando(String c) async {
+    final k = c.indexOf(':');
+    final tipo = k < 0 ? c : c.substring(0, k);
+    final arg = k < 0 ? '' : c.substring(k + 1);
+    switch (tipo) {
+      case 'tema':
+        final temas = await RaioVideosService.instance.carregar();
+        final t = temas.where((x) => x.chave == arg).firstOrNull;
+        if (t != null && mounted) await abrirRaioVideoTema(context, raioTemaParaPlataforma(t));
+      case 'editar':
+      case 'cor':
+      case 'duplicar':
+      case 'excluir':
+        QueryDocumentSnapshot<Map<String, dynamic>>? d;
+        try {
+          d = await _svc.compromissoPorId(arg);
+        } catch (_) {
+          d = null;
+        }
+        if (!mounted) return;
+        if (d == null) {
+          _responder(RaioCard.texto('Esse compromisso não existe mais (pode ter ido para a Lixeira).',
+              titulo: 'Agenda', emoji: '📅', cor: const Color(0xFFD97706)));
+          return;
+        }
+        if (tipo == 'editar') {
+          await _editarCompromisso(d);
+        } else if (tipo == 'cor') {
+          final hex = await abrirRaioPaleta(context, selecionada: '${d.data()['colorHex'] ?? ''}', titulo: '${d.data()['title'] ?? ''}');
+          if (hex == null || !mounted) return;
+          final i = RaioIntencao(RaioAcao.corCompromisso, '')
+            ..alvo = d
+            ..alvos = [d]
+            ..corHex = hex
+            ..resolvido = true;
+          setState(() => _pensando = true);
+          await _gravar(i, null);
+        } else {
+          final dia = CompromissoReminderService.dateFromDoc(d.data()) ?? DateTime.now();
+          final i = RaioIntencao(tipo == 'duplicar' ? RaioAcao.duplicarCompromisso : RaioAcao.excluirCompromisso, '')
+            ..alvo = d
+            ..alvos = [d]
+            ..titulo = '${d.data()['title'] ?? ''}'
+            ..data = tipo == 'duplicar' ? DateTime(dia.year, dia.month, dia.day + 7) : null
+            ..resolvido = true;
+          _mostrarPrevia(i);
+        }
+      case 'semanas52':
+        await _abrir52(arg);
+      default:
+        _abrirModuloDoApp(c);
+    }
+  }
+
+  Future<void> _editarCompromisso(QueryDocumentSnapshot<Map<String, dynamic>> d) async {
+    final p = widget.profile;
+    if (p == null) {
+      _abrirModuloDoApp('agenda');
+      return;
+    }
+    final r = await Navigator.of(context).push<CompromissoFormResult?>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => CompromissoFormPage(profile: p, hasActiveLicense: p.hasActiveLicense, existingDoc: d),
+    ));
+    if (r == null || !mounted) return;
+    setState(() => _pensando = true);
+    RaioCard card;
+    try {
+      card = await _svc.salvarEdicao(d, r);
+    } catch (e) {
+      card = RaioCard.texto('Não consegui salvar a edição: ${e.toString().split('\n').first}',
+          titulo: 'Não gravou', emoji: '⚠️', cor: const Color(0xFFDC2626));
+    }
+    _responder(card);
+  }
+
+  Future<void> _abrir52(String goalId) async {
+    final p = widget.profile;
+    QueryDocumentSnapshot<Map<String, dynamic>>? g;
+    try {
+      g = await _svc.metaPorId(goalId);
+    } catch (_) {
+      g = null;
+    }
+    if (!mounted) return;
+    if (g == null || p == null) {
+      _abrirModuloDoApp('objetivos');
+      return;
+    }
+    await showFiftyTwoWeeksScheduleSheet(context: context, goalDoc: g, profile: p, uid: _svc.uid);
+  }
+
   void _finalizar() {
-    setState(_msgs.clear);
+    setState(() {
+      _msgs.clear();
+      _previas.clear();
+      _estados.clear();
+    });
     unawaited(RaioService.instance.salvar(_msgs));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('✔️ Conversa finalizada. Até a próxima!'), duration: Duration(seconds: 2)),
@@ -178,7 +507,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
   }
 
   void _limpar() {
-    setState(_msgs.clear);
+    setState(() {
+      _msgs.clear();
+      _previas.clear();
+      _estados.clear();
+    });
     unawaited(RaioService.instance.salvar(_msgs));
     _voltarAoTopo();
   }
@@ -188,7 +521,16 @@ class _RaioChatPageState extends State<RaioChatPage> {
     _foco.requestFocus();
   }
 
+  /// Botão de cartão: comando (`tema:`, `editar:`…) ou módulo do app.
   void _abrirModulo(String modulo) {
+    if (modulo.contains(':')) {
+      unawaited(_comando(modulo));
+      return;
+    }
+    _abrirModuloDoApp(modulo);
+  }
+
+  void _abrirModuloDoApp(String modulo) {
     final f = widget.onAbrirModulo;
     if (f == null) return;
     Navigator.of(context).maybePop();
@@ -204,7 +546,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
       const RaioVideosCard(),
       for (var i = 0; i < _msgs.length; i++) ...[
         _bolha(_msgs[i]),
-        if (!_msgs[i].deMim && i == _msgs.length - 1 && !_pensando) _botoesFim(),
+        // Padrão do dono (igual ao CT): TODA resposta do Raio — ação, prévia,
+        // consulta, IA, passo a passo, saudação, erro — termina com
+        // ✔️ Finalizar · 🧹 Limpar · ✨ Nova conversa.
+        if (!_msgs[i].deMim) _botoesFim(),
       ],
       if (_pensando) _digitando(),
     ];
@@ -251,7 +596,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                Text('Tempo · suas finanças · qualquer pergunta',
+                Text('Consulta e faz: agenda · finanças · objetivos',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Color(0xFFFFE08A), fontSize: 12.5, fontWeight: FontWeight.w600)),
@@ -285,7 +630,9 @@ class _RaioChatPageState extends State<RaioChatPage> {
               const Text('Eu sou o Raio ⚡, seu Assessor Digital.',
                   style: TextStyle(color: Color(0xFFFFE08A), fontWeight: FontWeight.w800, fontSize: 14.5)),
               const SizedBox(height: 6),
-              Text('Pergunte sobre o tempo, suas finanças, agenda e objetivos — ou qualquer dúvida. Toque numa sugestão:',
+              Text(
+                  'Pergunte sobre o tempo, suas finanças, agenda e objetivos — ou peça para eu lançar, marcar e guardar. '
+                  'Toque numa sugestão:',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13.5, height: 1.35)),
             ]),
           ),
@@ -299,6 +646,8 @@ class _RaioChatPageState extends State<RaioChatPage> {
               side: BorderSide(color: _ouro.withValues(alpha: 0.6)),
               shape: const StadiumBorder(),
               label: Text('$e $s',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: _azul, fontWeight: FontWeight.w700, fontSize: 12.5)),
             ),
         ]),
@@ -326,13 +675,31 @@ class _RaioChatPageState extends State<RaioChatPage> {
         ),
       );
     }
-    final card = m.card ?? RaioCard.texto(m.texto);
+    final previa = _previas[m];
+    final Widget corpo;
+    if (previa != null) {
+      corpo = RaioPreviaCartao(
+        intencao: previa,
+        estado: _estados[m] ?? RaioPreviaEstado.pendente,
+        onConfirmar: () => _confirmar(m),
+        onEditar: () => _editarPrevia(m),
+        onCancelar: () => _cancelar(m),
+        onMudou: () => setState(() {}),
+        onEscolherCor: () => _corDaPrevia(m),
+        onVerLista: () async {
+          final ok = await abrirRaioListaLimpar(context, previa);
+          if (ok && mounted && _licencaOk()) await _gravar(previa, m);
+        },
+      );
+    } else {
+      corpo = RaioCartao(card: m.card ?? RaioCard.texto(m.texto), onAbrirModulo: _abrirModulo);
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(padding: EdgeInsets.only(top: 2), child: RaioAvatar(tamanho: 34)),
         const SizedBox(width: 8),
-        Expanded(child: RaioCartao(card: card, onAbrirModulo: widget.onAbrirModulo == null ? null : _abrirModulo)),
+        Expanded(child: corpo),
       ]),
     );
   }
@@ -351,11 +718,14 @@ class _RaioChatPageState extends State<RaioChatPage> {
         );
     return Padding(
       padding: const EdgeInsets.only(top: 10, left: 42),
-      child: Wrap(spacing: 8, runSpacing: 8, children: [
-        b('✔️ Finalizar conversa', const Color(0xFF16A34A), _finalizar),
-        b('🧹 Limpar conversa', const Color(0xFF64748B), _limpar),
-        b('✨ Nova conversa', const Color(0xFF2563EB), _nova),
-      ]),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(spacing: 8, runSpacing: 8, children: [
+          b('✔️ Finalizar conversa', const Color(0xFF16A34A), _finalizar),
+          b('🧹 Limpar conversa', const Color(0xFF64748B), _limpar),
+          b('✨ Nova conversa', const Color(0xFF2563EB), _nova),
+        ]),
+      ),
     );
   }
 
@@ -365,14 +735,21 @@ class _RaioChatPageState extends State<RaioChatPage> {
       child: Row(children: [
         const RaioAvatar(tamanho: 34),
         const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: _azul)),
-            SizedBox(width: 10),
-            Text('Raio está pensando…', style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600)),
-          ]),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: _azul)),
+              SizedBox(width: 10),
+              Flexible(
+                child: Text('Raio está pensando…',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600)),
+              ),
+            ]),
+          ),
         ),
       ]),
     );
@@ -401,7 +778,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _enviar(),
                     decoration: InputDecoration(
-                      hintText: 'Pergunte ao Raio ⚡…',
+                      hintText: 'Pergunte ou peça ao Raio ⚡…',
                       filled: true,
                       fillColor: const Color(0xFFF1F5F9),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

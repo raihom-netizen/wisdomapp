@@ -51,18 +51,26 @@ const ALLOWED_MIME = new Set([
 /** Domínio de produção WISDOMAPP (checkout / back_urls Mercado Pago). */
 const APP_DOMAIN = "https://wisdomapp-b9e98.web.app";
 
-/** Ícone premium (miniatura) — hosting público do PWA. */
-const APP_ICON_URL = `${APP_DOMAIN}/icons/Icon-192.png`;
+/**
+ * Ícones do push — MESMO padrão (e tamanho) do Controle Total:
+ * - `APP_ICON_URL`: logo REDUZIDO do WisdomApp (128 px, fundo transparente,
+ *   ~6 KB) — `icon` do web push e ícone dos e-mails/avisos.
+ * - `APP_BADGE_URL`: selo monocromático (branco, 96 px) — `badge` do web push.
+ * - Android: ícone pequeno `ic_stat_wisdomapp` (AndroidManifest) + cor; SEM
+ *   imagem grande (no CT ela virava um banner gigante). iOS: ícone do app.
+ * Arquivos em web/icons/ (hosting). Trocou o arquivo → mude o `?v=`.
+ */
+const APP_ICON_URL = `${APP_DOMAIN}/icons/wisdomapp-push-logo-128.png?v=20261129`;
+const APP_BADGE_URL = `${APP_DOMAIN}/icons/wisdomapp-notification-badge.png?v=20261129`;
 
-/** Web + iOS (APNs) + Android: link ao tocar + ícone do app em miniatura. */
+/** Web + iOS (APNs) + Android: link ao tocar + ícone do app (padrão CT). */
 function multicastWebPushApnsLink(link) {
   const iconBlock = {
     webpush: {
-      notification: { icon: APP_ICON_URL, badge: APP_ICON_URL },
+      notification: { icon: APP_ICON_URL, badge: APP_BADGE_URL },
     },
-    android: { notification: { imageUrl: APP_ICON_URL } },
+    android: { notification: {} },
     apns: {
-      fcmOptions: { image: APP_ICON_URL },
       payload: { aps: { "mutable-content": 1 } },
     },
   };
@@ -70,13 +78,13 @@ function multicastWebPushApnsLink(link) {
   return {
     webpush: {
       fcmOptions: { link },
-      notification: { icon: APP_ICON_URL, badge: APP_ICON_URL },
+      notification: { icon: APP_ICON_URL, badge: APP_BADGE_URL },
     },
     apns: {
-      fcmOptions: { link, image: APP_ICON_URL },
+      // APNs/FCM não aceita `link` em fcmOptions; o link vai em `data.url`.
       payload: { aps: { "mutable-content": 1 } },
     },
-    android: { notification: { imageUrl: APP_ICON_URL } },
+    android: { notification: {} },
   };
 }
 
@@ -95,8 +103,8 @@ function agendaReminderMulticastOptions(link, channelKind, alert, templatesOpt) 
   const templates = templatesOpt || {};
   const channelId = androidChannelForAgendaKind(channelKind);
   const theme = notifTpl.mergeChannelTheme(agendaMsg.channelTheme(channelKind), templates, channelKind);
-  const richImage =
-    notifTpl.richPushImageUrl(channelKind, APP_DOMAIN, templates) || APP_ICON_URL;
+  // Imagem grande só se o admin religar (`richPushBigImage`); padrão = nenhuma.
+  const richImage = notifTpl.richPushImageUrl(channelKind, APP_DOMAIN, templates);
   const base = multicastWebPushApnsLink(link);
   const apsAlert =
     alert && alert.title
@@ -112,8 +120,8 @@ function agendaReminderMulticastOptions(link, channelKind, alert, templatesOpt) 
       notification: {
         ...(base.webpush?.notification || {}),
         icon: APP_ICON_URL,
-        badge: APP_ICON_URL,
-        image: richImage,
+        badge: APP_BADGE_URL,
+        // Web sem `image`: a imagem grande vira um hero gigante no Windows.
       },
     },
     android: {
@@ -127,9 +135,9 @@ function agendaReminderMulticastOptions(link, channelKind, alert, templatesOpt) 
         defaultVibrateTimings: true,
         visibility: "public",
         color: theme.androidColor,
-        imageUrl: richImage,
         ...(base.android?.notification || {}),
-        // Ícone pequeno = launcher do app (AndroidManifest); imagem grande = banner do tipo.
+        ...(richImage ? { imageUrl: richImage } : {}),
+        // Ícone pequeno = ic_stat_wisdomapp (AndroidManifest); sem imagem grande.
       },
     },
     apns: {
@@ -150,7 +158,7 @@ function agendaReminderMulticastOptions(link, channelKind, alert, templatesOpt) 
           ...(apsAlert ? { alert: apsAlert } : {}),
         },
       },
-      fcmOptions: { ...(base.apns?.fcmOptions || {}), image: richImage },
+      ...(richImage ? { fcmOptions: { ...(base.apns?.fcmOptions || {}), image: richImage } } : {}),
     },
   };
 }
@@ -226,8 +234,8 @@ function defaultPushMulticastOptions(link, channelKind, templatesOpt) {
   const templates = templatesOpt || {};
   const channelId = androidChannelForAgendaKind(channelKind || "escala");
   const theme = notifTpl.mergeChannelTheme(agendaMsg.channelTheme(channelKind), templates, channelKind);
-  const richImage =
-    notifTpl.richPushImageUrl(channelKind, APP_DOMAIN, templates) || APP_ICON_URL;
+  // Imagem grande só se o admin religar (`richPushBigImage`); padrão = nenhuma.
+  const richImage = notifTpl.richPushImageUrl(channelKind, APP_DOMAIN, templates);
   const base = multicastWebPushApnsLink(link);
   return {
     webpush: {
@@ -235,8 +243,8 @@ function defaultPushMulticastOptions(link, channelKind, templatesOpt) {
       notification: {
         ...(base.webpush?.notification || {}),
         icon: APP_ICON_URL,
-        badge: APP_ICON_URL,
-        image: richImage,
+        badge: APP_BADGE_URL,
+        // Web sem `image`: a imagem grande vira um hero gigante no Windows.
       },
     },
     android: {
@@ -250,8 +258,8 @@ function defaultPushMulticastOptions(link, channelKind, templatesOpt) {
         defaultVibrateTimings: true,
         visibility: "public",
         color: theme.androidColor,
-        imageUrl: richImage,
         ...(base.android?.notification || {}),
+        ...(richImage ? { imageUrl: richImage } : {}),
       },
     },
     apns: {
@@ -267,7 +275,7 @@ function defaultPushMulticastOptions(link, channelKind, templatesOpt) {
           "thread-id": theme.threadId,
         },
       },
-      fcmOptions: { ...(base.apns?.fcmOptions || {}), image: richImage },
+      ...(richImage ? { fcmOptions: { ...(base.apns?.fcmOptions || {}), image: richImage } } : {}),
     },
   };
 }
@@ -676,6 +684,36 @@ function buildMpSplitForRequest(amount, mpCfg) {
 
 function buildPaymentSplitSnapshot(payment, mpCfg) {
   const meta = getPaymentMetadata(payment);
+  // 29/11/2026: divisão real por OAuth (pagamento criado com o token do sócio).
+  // A tarifa do MP sai do vendedor (sócio); o dono recebe o application_fee.
+  if (String(meta.split_account || meta.splitAccount || "") === "partner") {
+    const l = mpSplitOAuth.buildLedgerFromPayment(payment, "partner", {
+      ownerNetPercent: meta.split_owner_net_percent ?? mpCfg?.split?.ownerSharePercent ?? 50,
+    });
+    const g = roundMoney(payment?.transaction_amount || 0);
+    const estOwner = roundMoney(toNumberSafe(meta.split_owner_fee, 0));
+    const ownerNet = l.ownerNetReal ?? estOwner;
+    const partnerNet = l.partnerNetReal ?? roundMoney(toNumberSafe(meta.split_partner_net_estimate, 0));
+    const ownerPct = clampPercent(meta.split_owner_net_percent ?? 50, 50);
+    return {
+      splitEnabled: true,
+      splitMode: "oauth_net",
+      splitAccount: "partner",
+      splitOwnerLabel: (mpCfg?.split?.ownerLabel || "Raihom Barbosa").toString(),
+      splitPartnerLabel: (mpCfg?.split?.partnerLabel || "Johnathan Tarley").toString(),
+      splitCollectorId: (meta.split_partner_user_id || "").toString().trim() || null,
+      splitOwnerSharePercent: ownerPct,
+      splitPartnerSharePercent: roundMoney(100 - ownerPct),
+      splitOwnerShareGross: ownerNet,
+      splitPartnerShareGross: roundMoney(g - ownerNet),
+      splitOwnerShareNet: ownerNet,
+      splitPartnerShareNet: partnerNet,
+      transactionAmountGross: g,
+      transactionFeeAmount: l.mpFeeReal ?? roundMoney(toNumberSafe(meta.split_fee_estimate, 0)),
+      transactionAmountNet: l.netTotalReal ?? roundMoney(ownerNet + partnerNet),
+      splitFeeIsReal: l.mpFeeReal != null,
+    };
+  }
   const gross = roundMoney(payment?.transaction_amount || 0);
   const mpFee = roundMoney((Array.isArray(payment?.fee_details) ? payment.fee_details : [])
     .reduce((sum, fee) => sum + toNumberSafe(fee?.amount, 0), 0));
@@ -1068,8 +1106,26 @@ const CT_MP_METADATA_INTEGRATION = {
   ct_integration: "wisdomapp",
   appId: "wisdomapp",
   integration: "wisdomapp",
+  // Marcador inequívoco (29/11/2026): a conta MP do dono recebe de outros
+  // projetos; venda só vai ao Financeiro com prova de origem WISDOMAPP.
+  app: "wisdomapp",
 };
 const MP_APP_ID = "wisdomapp";
+
+/**
+ * Divisão automática por OAuth (marketplace do MP) — 29/11/2026.
+ * Ver `mp_split_oauth.js` e `docs/MERCADO_PAGO_SPLIT.md`.
+ */
+const mpSplitOAuth = require("./mp_split_oauth");
+const mpSplit = mpSplitOAuth.createMpSplit({ loadMpAdminConfigFromDb });
+
+/** Venda aprovada → receita no Financeiro do dono e do sócio + push (29/11/2026). */
+const mpSaleFinance = require("./mp_sale_finance").createMpSaleFinance({
+  mpSplit,
+  getPaymentMetadata,
+  inferPlanCodeFromAmount,
+  loadMpPriceByPlanMerged,
+});
 
 /** Fallback quando `app_config/mp_checkout_prices` não existe ou campo ausente. */
 const MP_PRICE_BY_PLAN_DEFAULT = {
@@ -3030,7 +3086,7 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
     throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
   }
 
-  const { accessToken, publicKey, webhookUrl, split } = await getMpConfig();
+  const { accessToken, publicKey, webhookUrl } = await getMpConfig();
   if (!accessToken) {
     throw new functions.https.HttpsError("failed-precondition", "Mercado Pago não configurado.");
   }
@@ -3122,21 +3178,47 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
     notification_url: webhookUrl || MP_WISDOMAPP_WEBHOOK_URL,
   };
 
-  const splitReq = buildMpSplitForRequest(unitPrice, { split });
-  if (splitReq.enabled) {
-    preference.collector_id = splitReq.collectorId;
-    preference.marketplace_fee = splitReq.marketplaceFee;
-    preference.metadata = {
-      ...preference.metadata,
-      ...splitReq.metadata,
+  // Divisão automática (29/11/2026): com o sócio conectado por OAuth a
+  // preferência é criada com o token DELE e `marketplace_fee` = parte do dono,
+  // calculada para o LÍQUIDO ficar na proporção (tarifa do MP sai do sócio).
+  // Sem sócio conectado / erro → cobra só na conta do dono (nunca bloquear).
+  const splitPlan = await mpSplit.resolveSplitForCreation(
+    unitPrice,
+    premiumAnnualSix ? "card_installments" : "card_upfront",
+  );
+  const ownerPreference = {
+    ...preference,
+    metadata: { ...preference.metadata, ...(splitPlan.use ? splitPlan.fallbackMetadata : splitPlan.metadata) },
+  };
+  let splitApplied = false;
+  let res = null;
+  if (splitPlan.use) {
+    const partnerPreference = {
+      ...preference,
+      marketplace_fee: splitPlan.calc.marketplaceFee,
+      metadata: { ...preference.metadata, ...splitPlan.metadata },
     };
+    res = await fetch("https://api.mercadopago.com/checkout/preferences", {
+      method: "POST",
+      headers: mpHeaders(splitPlan.accessToken),
+      body: JSON.stringify(partnerPreference),
+    });
+    if (res.ok) {
+      splitApplied = true;
+    } else {
+      const t = (await res.text()).slice(0, 160);
+      console.error("ctCreateMpCheckout: preferência com divisão recusada — cobrando só na conta do dono:", res.status);
+      await mpSplit.raiseAlert("split_preference_failed", `O MP recusou a preferência com divisão (HTTP ${res.status}): ${t}`);
+      res = null;
+    }
   }
-
-  const res = await fetch("https://api.mercadopago.com/checkout/preferences", {
-    method: "POST",
-    headers: mpHeaders(accessToken),
-    body: JSON.stringify(preference),
-  });
+  if (!res) {
+    res = await fetch("https://api.mercadopago.com/checkout/preferences", {
+      method: "POST",
+      headers: mpHeaders(accessToken),
+      body: JSON.stringify(ownerPreference),
+    });
+  }
 
   if (!res.ok) {
     const errorText = await res.text();
@@ -3161,9 +3243,9 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
     sandbox_init_point: dataRes.sandbox_init_point,
     public_key: publicKey || null,
     max_installments: maxInst,
-    split_enabled: splitReq.enabled,
-    split_owner_amount: splitReq.ownerShareAmount ?? null,
-    split_partner_amount: splitReq.partnerShareAmount ?? null,
+    split_enabled: splitApplied,
+    split_owner_amount: splitApplied ? splitPlan.calc.ownerNetEst : null,
+    split_partner_amount: splitApplied ? splitPlan.calc.partnerNetEst : null,
   };
 });
 
@@ -3173,7 +3255,7 @@ exports.ctCreateMpPixPayment = onCall(async (req) => {
     throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
   }
 
-  const { accessToken, webhookUrl, split } = await getMpConfig();
+  const { accessToken, webhookUrl } = await getMpConfig();
   if (!accessToken) {
     throw new functions.https.HttpsError("failed-precondition", "Mercado Pago não configurado.");
   }
@@ -3237,24 +3319,46 @@ exports.ctCreateMpPixPayment = onCall(async (req) => {
     description: title,
   };
 
-  const splitReq = buildMpSplitForRequest(transactionAmount, { split });
-  if (splitReq.enabled) {
-    paymentBody.collector_id = splitReq.collectorId;
-    paymentBody.application_fee = splitReq.applicationFee;
-    paymentBody.metadata = {
-      ...paymentBody.metadata,
-      ...splitReq.metadata,
-    };
+  // Divisão automática (29/11/2026): PIX criado com o token OAuth do sócio e
+  // `application_fee` = parte do dono (líquido meio a meio). Falhou → dono.
+  const splitPlan = await mpSplit.resolveSplitForCreation(transactionAmount, "pix");
+  let splitApplied = false;
+  let payRes = null;
+  if (splitPlan.use) {
+    payRes = await fetch("https://api.mercadopago.com/v1/payments", {
+      method: "POST",
+      headers: {
+        ...mpHeaders(splitPlan.accessToken),
+        "X-Idempotency-Key": `${idempotencyKey}-split`,
+      },
+      body: JSON.stringify({
+        ...paymentBody,
+        application_fee: splitPlan.calc.marketplaceFee,
+        metadata: { ...paymentBody.metadata, ...splitPlan.metadata },
+      }),
+    });
+    if (payRes.ok) {
+      splitApplied = true;
+    } else {
+      const t = (await payRes.text()).slice(0, 160);
+      console.error("ctCreateMpPixPayment: PIX com divisão recusado — cobrando só na conta do dono:", payRes.status);
+      await mpSplit.raiseAlert("split_pix_failed", `O MP recusou o PIX com divisão (HTTP ${payRes.status}): ${t}`);
+      payRes = null;
+    }
   }
-
-  const payRes = await fetch("https://api.mercadopago.com/v1/payments", {
-    method: "POST",
-    headers: {
-      ...mpHeaders(accessToken),
-      "X-Idempotency-Key": idempotencyKey,
-    },
-    body: JSON.stringify(paymentBody),
-  });
+  if (!payRes) {
+    payRes = await fetch("https://api.mercadopago.com/v1/payments", {
+      method: "POST",
+      headers: {
+        ...mpHeaders(accessToken),
+        "X-Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({
+        ...paymentBody,
+        metadata: { ...paymentBody.metadata, ...(splitPlan.use ? splitPlan.fallbackMetadata : splitPlan.metadata) },
+      }),
+    });
+  }
 
   if (!payRes.ok) {
     const errText = await payRes.text();
@@ -3271,9 +3375,18 @@ exports.ctCreateMpPixPayment = onCall(async (req) => {
   await admin.firestore().doc(`users/${uid}/pending_payment/current`).set({
     paymentId: String(payment.id),
     planCode,
+    // Qual conta MP criou o PIX — a verificação consulta com o token certo.
+    mpAccount: splitApplied ? "partner" : "owner",
     ...(promoId ? { promoId } : {}),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
+  if (splitApplied || splitPlan.metadata?.split_fallback || splitPlan.use) {
+    await mpSplit.recordCreationEstimate(
+      payment.id,
+      splitApplied ? splitPlan : { use: false, reason: splitPlan.reason || "partner_failed" },
+      { uid, planCode, method: "pix", gross: Number(transactionAmount) },
+    );
+  }
 
   return {
     payment_id: payment.id,
@@ -3283,9 +3396,9 @@ exports.ctCreateMpPixPayment = onCall(async (req) => {
     ticket_url: txData.ticket_url || qrCode,
     transaction_amount: Number(transactionAmount),
     plan_code: planCode,
-    split_enabled: splitReq.enabled,
-    split_owner_amount: splitReq.ownerShareAmount ?? null,
-    split_partner_amount: splitReq.partnerShareAmount ?? null,
+    split_enabled: splitApplied,
+    split_owner_amount: splitApplied ? splitPlan.calc.ownerNetEst : null,
+    split_partner_amount: splitApplied ? splitPlan.calc.partnerNetEst : null,
     ...(promoId ? { promo_id: promoId } : {}),
   };
 });
@@ -3320,11 +3433,21 @@ exports.mpWebhook = onRequest(async (req, res) => {
     const signature = (req.header("x-signature") || "").toString();
     const requestId = (req.header("x-request-id") || "").toString();
     if (signature && requestId && dataId) {
+      // Formato oficial do MP: x-signature = "ts=<ts>,v1=<hmac>" e o HMAC é
+      // sobre "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" (29/11/2026 —
+      // antes usava "requestId.dataId" e rejeitava todo webhook legítimo).
+      const partes = {};
+      signature.split(",").forEach((p) => {
+        const i = p.indexOf("=");
+        if (i > 0) partes[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+      });
+      const idManifest = String(dataId).toLowerCase();
+      const manifest = `id:${idManifest};request-id:${requestId};ts:${partes.ts || ""};`;
       const expected = crypto
         .createHmac("sha256", webhookSecret)
-        .update(`${requestId}.${dataId}`)
+        .update(manifest)
         .digest("hex");
-      if (!signature.includes(expected)) {
+      if (!partes.v1 || partes.v1 !== expected) {
         console.warn("mpWebhook: assinatura inválida — rejeitando. Possível tentativa de burlar o sistema.");
         return res.status(401).json({ ok: false, error: "invalid_signature" });
       }
@@ -3345,14 +3468,13 @@ exports.mpWebhook = onRequest(async (req, res) => {
 
   (async () => {
     try {
-      const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${dataId}`, {
-        headers: mpHeaders(accessToken),
-      });
-      if (!paymentRes.ok) {
-        console.error(`mpWebhook: GET payment ${dataId} falhou: ${await paymentRes.text()}`);
+      // Token certo: pagamento da divisão pertence à conta do sócio (29/11/2026).
+      const got = await mpSplit.fetchPaymentAnyAccount(dataId, accessToken);
+      if (!got.ok) {
+        console.error(`mpWebhook: GET payment ${dataId} falhou: HTTP ${got.status} ${got.errText || ""}`);
         return;
       }
-      const payment = await paymentRes.json();
+      const payment = got.payment;
       console.log(`mpWebhook: processando payment ${payment.id}, status=${payment.status}, external_reference=${payment.external_reference || "(vazio)"}`);
       await processMpPayment(payment);
     } catch (e) {
@@ -3382,10 +3504,13 @@ async function isMercadoPagoPaymentFromControleTotalApp(payment) {
   if (!payment) return false;
   const meta = getPaymentMetadata(payment);
   const low = (v) => (v || "").toString().trim().toLowerCase();
-  const integ = low(meta.ct_integration) || low(meta.appId) || low(meta.integration);
-  // Outro projeto (ex.: Controle Total) — nunca ativar licença aqui.
-  if (integ === "controletotal") return false;
-  if (integ === MP_APP_ID || integ === "wisdom" || integ === "wisdom_app") {
+  const wisdomMarks = new Set([MP_APP_ID, "wisdom", "wisdom_app"]);
+  const marks = [meta.app, meta.ct_integration, meta.appId, meta.app_id, meta.integration]
+    .map(low)
+    .filter(Boolean);
+  // Outro projeto (Controle Total, Gestão Yahweh, MoovaUp…) — nunca ativar licença aqui.
+  if (marks.some((m) => !wisdomMarks.has(m))) return false;
+  if (marks.some((m) => wisdomMarks.has(m))) {
     return true;
   }
   const paymentId = String(payment.id || "").trim();
@@ -3402,7 +3527,13 @@ async function isMercadoPagoPaymentFromControleTotalApp(payment) {
   const extRef = (payment.external_reference || "").toString().trim();
   const hasPlanMeta = !!(low(meta.planCode) || low(meta.plan));
   if (metaUid && hasPlanMeta && extRef && extRef === metaUid) {
-    return true;
+    // Sem marcador: só se o uid for de um usuário DESTE projeto.
+    try {
+      const u = await admin.firestore().doc(`users/${extRef}`).get();
+      return u.exists;
+    } catch (_) {
+      return false;
+    }
   }
   return false;
 }
@@ -3486,6 +3617,9 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
     }
   }
 
+  // Divisão (29/11/2026): tarifa e líquido REAIS para relatório/acerto.
+  await mpSplit.recordLedgerFromPayment(payment, options.mpAccount || null);
+
   if (status !== "approved") {
     await admin.firestore().collection("mp_payments").doc(String(payment.id)).set(
       {
@@ -3499,6 +3633,8 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
       },
       { merge: true }
     );
+    // Estorno/chargeback de venda já lançada no Financeiro (nunca lança erro).
+    await mpSaleFinance.handlePayment(payment, {});
     return;
   }
 
@@ -3675,6 +3811,15 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
         }
       }
     }
+
+    // Venda → Financeiro (dono + sócio) e push. Depois da licença, idempotente
+    // (`mp_<id>`), roda também em reprocessamento; nunca lança erro.
+    await mpSaleFinance.handlePayment(payment, {
+      uid,
+      planCode: finalPlanCode,
+      mpAccount: options.mpAccount || null,
+      isOutgoing,
+    });
   }
 }
 
@@ -3692,15 +3837,11 @@ exports.ctFetchMpPaymentById = onCall(async (req) => {
   if (!accessToken) {
     throw new functions.https.HttpsError("failed-precondition", "Mercado Pago não configurado.");
   }
-  const res = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-    method: "GET",
-    headers: mpHeaders(accessToken),
-  });
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new functions.https.HttpsError("not-found", `Pagamento não encontrado no MP: ${errText.slice(0, 200)}`);
+  const got = await mpSplit.fetchPaymentAnyAccount(paymentId, accessToken);
+  if (!got.ok) {
+    throw new functions.https.HttpsError("not-found", `Pagamento não encontrado no MP: ${(got.errText || "").slice(0, 200)}`);
   }
-  const payment = await res.json();
+  const payment = got.payment;
   const fromCt = await isMercadoPagoPaymentFromControleTotalApp(payment);
   if (!fromCt) {
     await processMpPayment(payment);
@@ -3773,6 +3914,14 @@ exports.mpSyncPaymentsScheduled = onSchedule(
 async function runMpSyncPayments({ soAlterados = false } = {}) {
   const { accessToken } = await getMpConfig();
   if (!accessToken) return { ok: false, error: "Mercado Pago não configurado." };
+  // 29/11/2026: pagamentos da divisão ficam na conta do SÓCIO — varrer as duas.
+  const contas = [{ account: "owner", token: accessToken }];
+  try {
+    const partner = await mpSplit.getPartnerAccess();
+    if (partner?.accessToken) contas.push({ account: "partner", token: partner.accessToken });
+  } catch (e) {
+    console.warn("runMpSyncPayments: token do sócio indisponível:", e?.message || e);
+  }
   let processed = 0;
   const processedIds = new Set();
   let offset = 0;
@@ -3784,6 +3933,7 @@ async function runMpSyncPayments({ soAlterados = false } = {}) {
       { range: "date_last_updated", begin: "NOW-7DAYS", end: "NOW" },
       { range: "date_approved", begin: "NOW-7DAYS", end: "NOW" },
     ];
+  for (const conta of contas) {
   for (const { range, begin, end } of ranges) {
     offset = 0;
     for (;;) {
@@ -3797,7 +3947,7 @@ async function runMpSyncPayments({ soAlterados = false } = {}) {
         offset: String(offset),
       });
       const url = `https://api.mercadopago.com/v1/payments/search?${params}`;
-      const res = await fetch(url, { headers: mpHeaders(accessToken) });
+      const res = await fetch(url, { headers: mpHeaders(conta.token) });
       if (!res.ok) {
         const errText = await res.text();
         console.warn("runMpSyncPayments API error:", res.status, errText);
@@ -3810,7 +3960,7 @@ async function runMpSyncPayments({ soAlterados = false } = {}) {
         if (!payment.id) continue;
         if (processedIds.has(String(payment.id))) continue;
         processedIds.add(String(payment.id));
-        await processMpPayment(payment);
+        await processMpPayment(payment, null, { mpAccount: conta.account === "partner" ? "partner" : null });
         processed++;
       }
       if (results.length < limit) break;
@@ -3818,8 +3968,18 @@ async function runMpSyncPayments({ soAlterados = false } = {}) {
       if (offset >= 1000) break;
     }
   }
+  }
   return { ok: true, processed };
 }
+
+// Divisão automática por OAuth (29/11/2026) — ver mp_split_oauth.js.
+exports.ctMpPartnerOAuthLink = mpSplit.exports.ctMpPartnerOAuthLink;
+exports.mpPartnerOAuthCallback = mpSplit.exports.mpPartnerOAuthCallback;
+exports.ctMpPartnerDisconnect = mpSplit.exports.ctMpPartnerDisconnect;
+exports.ctMpSplitSaveConfig = mpSplit.exports.ctMpSplitSaveConfig;
+exports.ctMpSplitStatus = mpSplit.exports.ctMpSplitStatus;
+exports.ctMpPartnerSplitStatus = mpSplit.exports.ctMpPartnerSplitStatus;
+exports.mpPartnerOAuthRefreshScheduled = mpSplit.exports.mpPartnerOAuthRefreshScheduled;
 
 exports.ctSyncAllMpPayments = onCall(async (req) => {
   if (!req.auth) throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
@@ -3871,14 +4031,13 @@ exports.ctCheckMyPayment = onCall(async (req) => {
   }
   const { accessToken } = await getMpConfig();
   if (!accessToken) return { checked: false, error: "Mercado Pago não configurado." };
-  const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-    headers: mpHeaders(accessToken),
-  });
-  if (!paymentRes.ok) {
+  // 29/11/2026: PIX da divisão é da conta do sócio — consulta com o token certo.
+  const got = await mpSplit.fetchPaymentAnyAccount(paymentId, accessToken);
+  if (!got.ok) {
     return { checked: true, hasPending: true, status: "unknown", error: "Pagamento não encontrado no Mercado Pago." };
   }
-  const payment = await paymentRes.json();
-  await processMpPayment(payment);
+  const payment = got.payment;
+  await processMpPayment(payment, null, { mpAccount: got.account === "partner" ? "partner" : null });
   const status = payment.status;
   if (status === "approved") {
     await admin.firestore().doc(`users/${uid}/pending_payment/current`).delete();
@@ -4192,6 +4351,22 @@ exports.pluggyScheduledItemsSync = onSchedule(
   }
 );
 
+/** «Conectar ao meu Mercado Pago» (OAuth oficial do MP, sem custo): despesas + conciliação. Ver mp_extrato_oauth.js. */
+const mpExtrato = require("./mp_extrato_oauth")({
+  admin,
+  functions,
+  onCall,
+  onRequest,
+  onSchedule,
+  loadMpAdminConfigFromDb,
+  ensureUserCustomCategoryIfNeeded,
+});
+exports.ctMpExtratoConectar = mpExtrato.exports.ctMpExtratoConectar;
+exports.mpExtratoRetorno = mpExtrato.exports.mpExtratoRetorno;
+exports.ctMpExtratoSincronizar = mpExtrato.exports.ctMpExtratoSincronizar;
+exports.ctMpExtratoDesconectar = mpExtrato.exports.ctMpExtratoDesconectar;
+exports.mpExtratoRotina = mpExtrato.exports.mpExtratoRotina;
+
 /** Sincroniza manualmente um pagamento do Mercado Pago. Útil quando o webhook não disparou.
  *  Chame com o ID numérico do pagamento (ex.: 147204656312). Apenas admin. */
 exports.ctSyncMpPayment = onCall(async (req) => {
@@ -4210,21 +4385,17 @@ exports.ctSyncMpPayment = onCall(async (req) => {
     throw new functions.https.HttpsError("failed-precondition", "Mercado Pago não configurado.");
   }
 
-  const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-    headers: mpHeaders(accessToken),
-  });
-
-  if (!paymentRes.ok) {
-    const errText = await paymentRes.text();
+  const got = await mpSplit.fetchPaymentAnyAccount(paymentId, accessToken);
+  if (!got.ok) {
     let msg = "Pagamento não encontrado. Verifique o ID no Mercado Pago.";
     try {
-      const err = JSON.parse(errText);
+      const err = JSON.parse(got.errText || "");
       if (err.message) msg = err.message;
     } catch (_) {}
     throw new functions.https.HttpsError("not-found", msg);
   }
 
-  const payment = await paymentRes.json();
+  const payment = got.payment;
   const force = req.data?.force === true || req.data?.forcar === true;
   const fromCt = await isMercadoPagoPaymentFromControleTotalApp(payment);
   if (!fromCt && !force) {
@@ -4518,21 +4689,17 @@ exports.sincronizarManual = onCall(async (req) => {
       return { success: false, message: "Mercado Pago não configurado." };
     }
 
-    const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-      headers: mpHeaders(accessToken),
-    });
-
-    if (!paymentRes.ok) {
-      const errText = await paymentRes.text();
+    const got = await mpSplit.fetchPaymentAnyAccount(paymentId, accessToken);
+    if (!got.ok) {
       let msg = "Erro ao consultar Mercado Pago. Verifique o ID.";
       try {
-        const err = JSON.parse(errText);
+        const err = JSON.parse(got.errText || "");
         if (err.message) msg = err.message;
       } catch (_) {}
       return { success: false, message: msg };
     }
 
-    const payment = await paymentRes.json();
+    const payment = got.payment;
 
     if (payment.status !== "approved") {
       return {
@@ -4625,17 +4792,13 @@ exports.ctSyncMpPaymentByEmail = onCall(async (req) => {
   const { accessToken } = await getMpConfig();
   if (!accessToken) throw new functions.https.HttpsError("failed-precondition", "Mercado Pago não configurado.");
 
-  const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-    headers: mpHeaders(accessToken),
-  });
-
-  if (!paymentRes.ok) {
-    const errText = await paymentRes.text();
-    throw new functions.https.HttpsError("not-found", `Pagamento ${paymentId} não encontrado no Mercado Pago. ${errText.substring(0, 100)}`);
+  const got = await mpSplit.fetchPaymentAnyAccount(paymentId, accessToken);
+  if (!got.ok) {
+    throw new functions.https.HttpsError("not-found", `Pagamento ${paymentId} não encontrado no Mercado Pago. ${(got.errText || "").substring(0, 100)}`);
   }
 
-  const payment = await paymentRes.json();
-  await processMpPayment(payment);
+  const payment = got.payment;
+  await processMpPayment(payment, null, { mpAccount: got.account === "partner" ? "partner" : null });
 
   const status = payment.status;
   if (status === "approved") {
@@ -9834,7 +9997,7 @@ exports.pushOnNotificationCreate = onDocumentCreated("users/{uid}/notifications/
     const snap = event.data;
     const uid = event.params.uid;
     const data = snap.data() || {};
-    const title = (data.title || "Controle Total App").toString();
+    const title = (data.title || "WisdomApp").toString();
     const body = (data.body || "").toString();
 
     const db = admin.firestore();
@@ -9858,12 +10021,33 @@ exports.pushOnNotificationCreate = onDocumentCreated("users/{uid}/notifications/
         : "";
     if (fullLink) payload.url = fullLink;
     const channelKind = (payload.channelKind || nested.channelKind || "escala").toString();
+    // Título/corpo também nos dados: o app (foreground) desenha o aviso com o
+    // texto inteiro em linhas (BigText) e o logo do WisdomApp como ícone grande.
+    if (!payload.title) payload.title = title;
+    if (!payload.body) payload.body = body;
+    if (!payload.largeIcon) payload.largeIcon = notifTpl.PUSH_LOGO_ASSET;
+
+    const opts = defaultPushMulticastOptions(fullLink, channelKind);
+    // Imagem grande só quando o PRÓPRIO aviso traz uma (`imageUrl` no doc ou
+    // nos dados) — genérico, vale para qualquer tipo; o padrão é sem imagem.
+    const imgRaw = (data.imageUrl || nested.imageUrl || "").toString().trim();
+    const img = imgRaw.startsWith("https://") ? imgRaw : "";
+    if (img) {
+      opts.android.notification = { ...opts.android.notification, imageUrl: img };
+      opts.apns.fcmOptions = { ...(opts.apns.fcmOptions || {}), image: img };
+      opts.webpush.notification = { ...opts.webpush.notification, image: img };
+    }
+    // Ícone do web push por aviso (`iconUrl`), senão o logo do WisdomApp.
+    const iconRaw = (data.iconUrl || nested.iconUrl || "").toString().trim();
+    if (iconRaw.startsWith("https://")) {
+      opts.webpush.notification = { ...opts.webpush.notification, icon: iconRaw };
+    }
 
     const msg = {
       notification: { title, body },
       tokens,
       data: payload,
-      ...defaultPushMulticastOptions(fullLink, channelKind),
+      ...opts,
     };
     const resp = await admin.messaging().sendEachForMulticast(msg);
     resp.responses.forEach((r, i) => {
@@ -10209,6 +10393,8 @@ exports.courseVideosExpiryCleanupScheduled = courseVideosExpiryCleanupScheduled;
 
 // Painel admin «Uso dos módulos» (porte do Controle Total, 02/10/2026).
 exports.ctAdminModulosUso = require("./admin_modulos_uso").ctAdminModulosUso;
+// Painel de acessos dos Cursos (aba «Acessos» do módulo; editor de conteúdo + donos) — 29/11/2026.
+exports.wisdomCursosAcessos = require("./wisdom_cursos_acessos").wisdomCursosAcessos;
 
 const { generateFinancialTipWithAI } = require("./generateFinancialTipAI");
 exports.ctGenerateFinancialTipWithAI = onCall(
@@ -10768,7 +10954,7 @@ exports.ctDefinirMinhaSenha = require("./minha_senha").ctDefinirMinhaSenha;
  */
 const SUPORTE_EMAILS = Object.freeze(["raihom@gmail.com", "isabelle.krdoso@gmail.com"]);
 
-exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30 }, async (req) => {
+exports.ctSuporteEntrar = onCall({ region: "us-central1", timeoutSeconds: 30, serviceAccount: "firebase-adminsdk-fbsvc@wisdomapp-b9e98.iam.gserviceaccount.com" }, async (req) => {
   await requireMaster(req, "Somente o master entra como suporte.");
   const tokenAdmin = (req.auth && req.auth.token) || {};
   const emailAdmin = String(tokenAdmin.email || "").trim().toLowerCase();

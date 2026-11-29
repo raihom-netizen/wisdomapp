@@ -14,8 +14,8 @@ self.addEventListener('push', function(event) {
 
   var options = {
     body: data.body,
-    icon: '/icons/Icon-192.png',
-    badge: '/icons/Icon-192.png',
+    icon: '/icons/wisdomapp-push-logo-128.png',
+    badge: '/icons/wisdomapp-notification-badge.png',
     vibrate: [200, 100, 200],
     data: { url: data.url }
   };

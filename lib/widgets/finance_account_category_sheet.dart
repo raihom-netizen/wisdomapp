@@ -26,6 +26,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../widgets/finance_transaction_list_tile.dart';
 import '../widgets/finance_transaction_sort_bar.dart';
 import 'finance_fatura_atual_botao.dart';
+import 'finance/mp_extrato_card.dart';
 
 /// Exporta PDF com os mesmos lançamentos visíveis no sheet (período + status + conta).
 typedef FinanceAccountCategoryExportPdf = Future<void> Function(
@@ -500,6 +501,17 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                               saldoAbertura: openingAccount,
                               saldoAcumulado: saldoAcumulado,
                             ),
+                            // Conta Mercado Pago: conectar/desconectar logo
+                            // abaixo do cabeçalho (mesma lógica do card).
+                            if (MpConexaoFaixa.ehContaMp(widget.account)) ...[
+                              const SizedBox(height: 10),
+                              MpConexaoFaixa(
+                                uid: widget.uid,
+                                account: widget.account!,
+                                saldoApp: saldoAcumulado,
+                                profile: widget.profile,
+                              ),
+                            ],
                             // Cartão ou conta + cartão: a fatura atual em
                             // destaque, logo abaixo do saldo (igual ao CT).
                             if (widget.account != null &&
@@ -571,22 +583,26 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                           _previewStrip(_docsForGrid(raw)),
                           const SizedBox(height: 16),
                         ],
+                        // Ícone acima e texto que encolhe (FittedBox): em
+                        // 360–400 px «Despesas» quebrava em «Despesa / s».
                         SegmentedButton<int>(
-                          segments: const [
+                          showSelectedIcon: false,
+                          style: const ButtonStyle(
+                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4, vertical: 6)),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          segments: [
                             ButtonSegment<int>(
                               value: 0,
-                              label: Text('Todos'),
-                              icon: Icon(Icons.payments_rounded, size: 18),
+                              label: _segLabel(Icons.payments_rounded, 'Todos'),
                             ),
                             ButtonSegment<int>(
                               value: 1,
-                              label: Text('Despesas'),
-                              icon: Icon(Icons.trending_down_rounded, size: 18),
+                              label: _segLabel(Icons.trending_down_rounded, 'Despesas'),
                             ),
                             ButtonSegment<int>(
                               value: 2,
-                              label: Text('Receitas'),
-                              icon: Icon(Icons.trending_up_rounded, size: 18),
+                              label: _segLabel(Icons.trending_up_rounded, 'Receitas'),
                             ),
                           ],
                           selected: {_tab},
@@ -978,6 +994,19 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
       ),
     );
   }
+
+  /// Rótulo do segmentado: ícone acima, texto numa linha só (encolhe se faltar espaço).
+  static Widget _segLabel(IconData icone, String texto) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icone, size: 18),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(texto, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      );
 
   Widget _header(
     double net,

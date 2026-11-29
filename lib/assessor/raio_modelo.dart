@@ -13,6 +13,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - `wisdomAssessorDados` {acao, texto} → {ok, card | mensagem}
 /// - `wisdomAssessorIa` {pergunta, historico, nome, modulo} → {ok, texto}
 
+/// Relógio do Raio SEMPRE no fuso de Brasília (America/Sao_Paulo, UTC−3 —
+/// sem horário de verão desde 2019), seja qual for o fuso do aparelho/web.
+/// Antes a saudação dizia «Boa noite» às 17h50 (29/11/2026).
+DateTime raioAgoraBrasilia() {
+  final u = DateTime.now().toUtc().subtract(const Duration(hours: 3));
+  return DateTime(u.year, u.month, u.day, u.hour, u.minute, u.second);
+}
+
+/// «Bom dia» (até 11h59) · «Boa tarde» (12h–17h59) · «Boa noite».
+String raioSaudacaoBrasilia() {
+  final h = raioAgoraBrasilia().hour;
+  return h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+}
+
 String raioSemAcento(String s) {
   const de = 'áàâãäéèêëíìîïóòôõöúùûüçÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ';
   const para = 'aaaaaeeeeiiiiooooouuuucAAAAAEEEEIIIIOOOOOUUUUC';
@@ -23,6 +37,17 @@ String raioSemAcento(String s) {
   }
   return b.toString().toLowerCase().trim();
 }
+
+/// Pergunta de RECEBIDO (espelho do `RE_RECEBIDO` do servidor). Recebe a
+/// frase já sem acento e em minúsculas.
+final raioReRecebido = RegExp(
+  r'\bquanto (?:eu |nos |a gente )?(?:ja )?(?:recebi|recebemos|recebeu|recebido|entrou|entraram|caiu|cairam|faturei|faturamos|vendi|vendemos)\b'
+  r'|\bquanto (?:eu |nos )?(?:ganhei|ganhamos) (?:de|com|no|na|do|da|em|pelo|pela)\b'
+  r'|\brecebimentos?\b'
+  r'|\b(?:total|soma|valor) (?:de |dos |das |do |da )?(?:receitas?|recebimentos?|recebidos?|entradas?)\b'
+  r'|\breceitas? recebidas?\b'
+  r'|\brecebidos? (?:de|com|no|na|em|do|da)\b',
+);
 
 /// Rota de dados da frase (espelho do `detectarAcao` do servidor).
 String? raioDetectarAcao(String frase) {
@@ -38,6 +63,9 @@ String? raioDetectarAcao(String frase) {
     return 'contas';
   }
   if (tem(r'(receber|recebimentos?|receitas? pendentes?)') && tem(r'receber|pendente')) return 'receber';
+  // Recebido no período: «quanto recebi de licença esse ano», «quanto entrou
+  // no Mercado Pago esse mês» (servidor `cardRecebido`, regra do Financeiro).
+  if (raioReRecebido.hasMatch(t)) return 'recebido';
   if (tem(r'quanto (eu )?(gastei|paguei)|total (de )?(gastos?|despesas?) (com|de|em)|gastos? (com|de|em) ')) return 'gasto';
   if (tem(r'objetivos?|\bmetas?\b|52 semanas|quanto (ja )?guardei')) return 'objetivos';
   if (tem(r'resumo|\bsaldo\b|como (estao|esta) (as |minhas |meu )?(financas|financeiro|contas|dinheiro)|balanco|quanto (eu )?(ganhei|recebi|sobrou)')) {
@@ -96,6 +124,34 @@ class RaioCardLinha {
   final bool destaque;
 }
 
+/// Botão colorido no pé do cartão (Editar, Trocar cor, Duplicar, Excluir,
+/// Ver vídeo…). [comando] é tratado pelo chat (`modulo`, `tema:<chave>`,
+/// `editar:<id>`, `cor:<id>`, `duplicar:<id>`, `excluir:<id>`,
+/// `semanas52:<goalId>`).
+@immutable
+class RaioBotao {
+  const RaioBotao({required this.rotulo, required this.comando, this.emoji = '', this.cor = const Color(0xFF2563EB)});
+
+  factory RaioBotao.fromMap(Map<String, dynamic> m) => RaioBotao(
+        rotulo: _txt(m['rotulo']),
+        comando: _txt(m['comando']),
+        emoji: _txt(m['emoji']),
+        cor: raioCorHex(_txt(m['cor'])),
+      );
+
+  Map<String, dynamic> toMap() => {
+        'rotulo': rotulo,
+        'comando': comando,
+        'emoji': emoji,
+        'cor': '#${(cor.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+      };
+
+  final String rotulo;
+  final String comando;
+  final String emoji;
+  final Color cor;
+}
+
 /// Cartão colorido do Raio (tempo, resumo, contas, gastos, agenda…) e também
 /// as respostas de texto da IA (`tipo: 'texto'`).
 @immutable
@@ -116,6 +172,7 @@ class RaioCard {
     this.topoDetalhe = '',
     this.acaoRotulo = '',
     this.acaoModulo = '',
+    this.botoes = const [],
   });
 
   factory RaioCard.fromMap(Map<String, dynamic> m) {
@@ -143,6 +200,10 @@ class RaioCard {
       topoDetalhe: _txt(topo['detalhe']),
       acaoRotulo: _txt(acao['rotulo']),
       acaoModulo: _txt(acao['modulo']),
+      botoes: [
+        for (final b in (m['botoes'] as List?) ?? const [])
+          if (b is Map) RaioBotao.fromMap(Map<String, dynamic>.from(b)),
+      ],
     );
   }
 
@@ -169,6 +230,7 @@ class RaioCard {
         'rodape': rodape,
         'topo': {'grande': topoGrande, 'emoji': topoEmoji, 'texto': topoTexto, 'detalhe': topoDetalhe},
         'acao': {'rotulo': acaoRotulo, 'modulo': acaoModulo},
+        if (botoes.isNotEmpty) 'botoes': [for (final b in botoes) b.toMap()],
       };
 
   /// Texto para copiar / WhatsApp.
@@ -215,6 +277,7 @@ class RaioCard {
   final String topoDetalhe;
   final String acaoRotulo;
   final String acaoModulo;
+  final List<RaioBotao> botoes;
 }
 
 /// Cor da faixa pelo assunto (padrão de todos os projetos): verde dinheiro/ok,

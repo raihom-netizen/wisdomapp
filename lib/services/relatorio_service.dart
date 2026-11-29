@@ -213,6 +213,10 @@ class RelatorioService {
     return fut;
   }
 
+  /// Tema Noto (acentos pt-BR) para outros PDFs do app (ex.: relatório de
+  /// acessos dos Cursos) — mesma carga única e cache deste serviço.
+  static Future<pw.ThemeData> pdfLatinTheme() => _latinPdfTheme();
+
   /// Pré-carrega fontes Latin (Noto) para o PDF. Na Web evita a 1.ª geração «parada» muitos segundos.
   static Future<void> warmUpPdfLatinFonts() async {
     try {

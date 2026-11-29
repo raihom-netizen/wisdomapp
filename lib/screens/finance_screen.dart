@@ -79,6 +79,8 @@ import '../widgets/finance_transaction_sort_bar.dart';
 import '../services/finance_sort_preference.dart';
 import '../widgets/finance_graficos_modernos.dart';
 import '../widgets/finance_contas_hub_card.dart';
+import '../services/mp_extrato_service.dart';
+import '../widgets/finance/mp_extrato_card.dart';
 import '../features/investimentos/investimentos_atalho_card.dart';
 import '../widgets/finance_pix_sheets.dart';
 import '../theme/theme_context.dart';
@@ -4639,6 +4641,27 @@ class _FinanceScreenState extends State<FinanceScreen>
               ),
             ],
           ),
+          // Conta «Mercado Pago»: card próprio (conectar ao Mercado Pago do
+          // usuário, vendas WisdomApp × outros projetos) — 29/11/2026.
+          // No TOPO do bloco de contas (antes ficava escondido abaixo da
+          // fileira); com a conta existente mostra o estado, nunca o convite.
+          for (final mp in _financeAccounts.where((a) => MpExtratoService.ehContaMercadoPago(a) && !a.isCreditCardProduct)) ...[
+            const SizedBox(height: 10),
+            MpExtratoCard(
+              key: ValueKey<String>('mp_extrato_${mp.id}'),
+              uid: widget.uid,
+              account: mp,
+              saldoApp: byAcc[mp.id] ?? 0,
+              profile: widget.profile,
+            ),
+          ],
+          if (_financeAccountsStreamPrimed &&
+              _financeAccounts.isNotEmpty &&
+              !_financeAccounts.any(MpExtratoService.ehContaMercadoPago) &&
+              widget.profile.hasActiveLicense) ...[
+            const SizedBox(height: 12),
+            const MpConectarConvite(),
+          ],
           // Card moderno (port Controle Total): cadastrar bancos, categorias,
           // migrar lançamentos e o Pix do Financeiro (Gerar Pix / Meu Pix).
           const SizedBox(height: 10),
@@ -7262,6 +7285,53 @@ class _FinanceScreenState extends State<FinanceScreen>
     );
   }
 
+  /// Troca para o módulo Investimentos do painel (índice 4 no shell), pelo
+  /// mesmo [FinanceScreen.onNavigateTo] dos outros atalhos. `null` = sem
+  /// shell: o card abre a carteira em tela cheia com «Retornar».
+  VoidCallback? get _abrirModuloInvestimentos {
+    final ir = widget.onNavigateTo;
+    return ir == null ? null : () => ir(4);
+  }
+
+  /// Seção «Investimentos» do topo compacto: rótulo com ícone (igual às
+  /// vizinhas) + card em degradê verde-água→azul com o patrimônio investido.
+  Widget _secaoInvestimentos(BuildContext context) {
+    const cor = Color(0xFF0D9488);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: cor.withValues(alpha: 0.22)),
+        boxShadow: [
+          BoxShadow(color: cor.withValues(alpha: 0.10), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.trending_up_rounded, size: 15, color: cor),
+          const SizedBox(width: 5),
+          const Text('Investimentos',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: cor, letterSpacing: 0.3)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('CDB, Tesouro, poupança — rendimento automático',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: context.appTextSecondary)),
+          ),
+        ]),
+        InvestimentosAtalhoCard(
+          uid: widget.uid,
+          profile: widget.profile,
+          onAbrir: _abrirModuloInvestimentos,
+        ),
+      ]),
+    );
+  }
+
   /// Botão compacto em degradê (mesma altura dos botões de lançamento).
   Widget _botaoCompacto(
     BuildContext context, {
@@ -7346,7 +7416,9 @@ class _FinanceScreenState extends State<FinanceScreen>
                   // Carteira de Investimentos (patrimônio + rendeu no mês) —
                   // mesmo ponto do Controle Total; widget auto-contido.
                   InvestimentosAtalhoCard(
-                      uid: widget.uid, profile: widget.profile),
+                      uid: widget.uid,
+                      profile: widget.profile,
+                      onAbrir: _abrirModuloInvestimentos),
                   const SizedBox(height: 10),
                   Material(
                     color: Colors.transparent,
@@ -7933,6 +8005,9 @@ class _FinanceScreenState extends State<FinanceScreen>
                     : () => mostrarAvisoSeLicencaInativa(context, widget.profile),
               ),
             ),
+            // Investimentos (29/11/2026): logo abaixo de «Movimentar» e antes
+            // de «Filtros» — abre o módulo Investimentos do painel.
+            _secaoInvestimentos(context),
             // Filtros por último, na largura toda.
             Material(
               color: Colors.transparent,

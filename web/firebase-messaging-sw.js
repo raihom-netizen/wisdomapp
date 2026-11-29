@@ -4,7 +4,7 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 
 // Marcador de versao (scripts/sync_app_version.ps1): sobe a cada release. Muda o conteudo do SW
 // (o navegador reinstala) e fura o cache de 30 dias dos icones do push.
-const BANNER_CACHE_V = "40";
+const BANNER_CACHE_V = "44";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLm_BNjBptj5ribo0YGHQ9Nqd4l_Inl-4",
@@ -24,13 +24,12 @@ messaging.onBackgroundMessage((payload) => {
 
   const notificationTitle = payload?.notification?.title || "WISDOMAPP";
   const data = payload?.data || {};
-  const channelKind = (data.channelKind || "").toString().toLowerCase();
-  const iconUrl = `/icons/Icon-192.png?v=${BANNER_CACHE_V}`;
-  const bannerByKind = ["audiencia", "compromisso", "escala"].includes(channelKind)
-    ? `/icons/push-banner-${channelKind}.png?v=${BANNER_CACHE_V}`
-    : null;
+  // Padrão Controle Total: logo REDUZIDO do WisdomApp (128 px) no ícone e o
+  // selo monocromático no badge; sem banner grande (vira hero gigante no
+  // Windows). Imagem só quando o próprio aviso traz uma.
+  const iconUrl = `/icons/wisdomapp-push-logo-128.png?v=${BANNER_CACHE_V}`;
+  const badgeUrl = `/icons/wisdomapp-notification-badge.png?v=${BANNER_CACHE_V}`;
   const richImage =
-    bannerByKind ||
     payload?.notification?.image ||
     payload?.fcmOptions?.image ||
     null;
@@ -38,7 +37,7 @@ messaging.onBackgroundMessage((payload) => {
   const notificationOptions = {
     body: payload?.notification?.body || "",
     icon: iconUrl,
-    badge: iconUrl,
+    badge: badgeUrl,
     data: data,
     ...(richImage ? { image: richImage } : {}),
   };

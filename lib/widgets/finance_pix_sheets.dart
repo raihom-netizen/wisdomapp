@@ -20,6 +20,7 @@ import '../theme/theme_context.dart';
 import 'brl_amount_text_field.dart';
 import 'finance_bank_brand_thumb.dart';
 import 'pix_seletor.dart';
+import '../utils/whatsapp_link.dart';
 
 const _kPixVerde = Color(0xFF0D9488);
 const _kPixVerde2 = Color(0xFF14B8A6);
@@ -265,8 +266,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
   }
 
   Future<void> _whatsApp() async {
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_mensagem())}');
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await WhatsAppLink.abrirTexto(_mensagem());
   }
 
   Future<void> _telegram() async {

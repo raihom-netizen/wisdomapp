@@ -356,6 +356,8 @@ class UserProfile {
   bool get isPastGracePeriod {
     if (licenseExpiresAt == null || isAdmin) return false;
     if (AdminMasterConfig.isMasterEmail(email) || isFree) return false;
+    // Convênio: a associação paga — nunca bloqueia (dono, 29/11/2026).
+    if (isPartnershipOrAssegoRetailTier) return false;
     final graceEnd = _graceEndDate!;
     final today =
         DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);

@@ -119,9 +119,17 @@ class _SeriesPeriodo {
 }
 
 class InvestimentosPage extends StatefulWidget {
-  const InvestimentosPage({super.key, required this.uid, required this.profile, this.previa, this.previaFinancePro});
+  const InvestimentosPage(
+      {super.key, required this.uid, required this.profile, this.embutido = false, this.previa, this.previaFinancePro});
   final String uid;
   final UserProfile profile;
+
+  /// `true` = módulo dentro do painel (shell), que já tem a barra azul
+  /// principal: sem AppBar própria (regra do dono — sem título repetido); o
+  /// botão «Configurar» vai para o canto do cartão «Patrimônio investido».
+  /// `false` = aberta por Navigator (atalho do Financeiro/Início): barra com
+  /// «Retornar».
+  final bool embutido;
 
   /// Só para prints/testes de tela: dados fixos no lugar do Firestore.
   @visibleForTesting
@@ -541,17 +549,43 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
 
   @override
   Widget build(BuildContext context) {
+    final embutido = widget.embutido;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Investimentos'),
-        actions: [IconButton(tooltip: 'Configurar', icon: const Icon(Icons.tune_rounded), onPressed: _config)],
-      ),
+      appBar: embutido
+          ? null
+          : AppBar(
+              leadingWidth: 128,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.16),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                  label: const Text('Retornar',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                ),
+              ),
+              title: const Text('Investimentos', maxLines: 1, overflow: TextOverflow.ellipsis),
+              actions: [IconButton(tooltip: 'Configurar', icon: const Icon(Icons.tune_rounded), onPressed: _config)],
+            ),
+      // Embutido no painel: o canto direito é do botão verde «subir ao topo»
+      // (e logo acima dele fica o Raio ⚡) — o «Nova aplicação» vai ao centro.
+      floatingActionButtonLocation:
+          embutido ? FloatingActionButtonLocation.centerFloat : FloatingActionButtonLocation.endFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _nova,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nova aplicação'),
       ),
       body: SafeArea(
+        top: !embutido,
         child: StreamBuilder<List<Investimento>>(
           stream: _stream,
           builder: (context, snap) {
@@ -619,31 +653,46 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
     ];
     final graficos = base.lista.isEmpty ? const <Widget>[] : _graficos(base, g, t, sp, serie);
 
-    if (largura >= 1100) {
-      // Tela larga: painel + gráficos à esquerda, aplicações à direita.
+    if (largura >= 1100 && graficos.isNotEmpty) {
+      // Tela larga (web/desktop/tablet deitado): aproveita a largura toda.
+      // Esquerda = patrimônio + período + bancos + aplicações; direita =
+      // gráficos em grade (2 colunas quando cabe). Antes a lista ficava
+      // sozinha à direita e, com poucas aplicações, sobrava um vazio enorme.
+      const maxTotal = 1800.0;
+      final lateral = largura > maxTotal ? (largura - maxTotal) / 2 : 0.0;
+      final util = largura - lateral * 2 - 20 - 20 - 16;
+      final larguraDir = util * 6 / 11;
+      final colunasDir = larguraDir >= 700 ? 2 : 1;
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-          flex: 3,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 10, 96),
-            children: [...topo, const SizedBox(height: 14), _grade(graficos, 2)],
-          ),
-        ),
-        Expanded(
-          flex: 2,
+          flex: 5,
           child: CustomScrollView(slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(10, 16, 20, 96),
+              padding: EdgeInsets.fromLTRB(20 + lateral, 16, 8, 0),
+              sliver: SliverList(delegate: SliverChildListDelegate(topo)),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20 + lateral, 16, 8, 120),
               sliver: _sliverLista(linhas, base, sp, g),
             ),
           ]),
         ),
+        Expanded(
+          flex: 6,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(8, 16, 20 + lateral, 120),
+            children: [_grade(graficos, colunasDir)],
+          ),
+        ),
       ]);
     }
     final colunas = largura >= 720 ? 2 : 1;
+    // Sem gráficos (carteira vazia) em tela larga: coluna única até 1400 px,
+    // centrada, mas a rolagem continua na largura toda.
+    final lado = largura > 1432 ? (largura - 1400) / 2 : 16.0;
     return CustomScrollView(slivers: [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: EdgeInsets.fromLTRB(lado, 12, lado, 0),
         sliver: SliverList(
           delegate: SliverChildListDelegate([
             ...topo,
@@ -652,7 +701,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         ),
       ),
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: EdgeInsets.fromLTRB(lado, 16, lado, 120),
         sliver: _sliverLista(linhas, base, sp, g),
       ),
     ]);
@@ -717,6 +766,26 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
           ),
+          // Embutido no painel não há AppBar própria: «Configurar» fica aqui.
+          if (widget.embutido) ...[
+            Tooltip(
+              message: 'Configurar',
+              child: InkWell(
+                onTap: _config,
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                  ),
+                  child: const Icon(Icons.tune_rounded, color: Colors.white, size: 18),
+                ),
+              ),
+            ),
+            if (g != null) const SizedBox(width: 6),
+          ],
           if (g != null)
             InkWell(
               onTap: () => setState(() => _bancoSel = null),

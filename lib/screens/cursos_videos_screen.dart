@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,6 +11,8 @@ import '../utils/course_content_link_helper.dart';
 import '../utils/course_thumb_resolver.dart';
 import '../utils/youtube_url_helper.dart';
 import '../utils/course_media_url_resolver.dart';
+import '../utils/course_order.dart';
+import '../utils/cursos_gestao_acesso.dart';
 import '../services/course_progress_service.dart';
 import '../widgets/course_media_preview.dart';
 import '../widgets/course_video/course_module_media_panel.dart';
@@ -19,6 +20,8 @@ import '../widgets/course_video/course_youtube_feed_card.dart';
 import '../widgets/course/course_showcase_card.dart';
 import '../widgets/course/course_yt_palette.dart';
 import '../widgets/course/curso_capa_automatica.dart';
+import '../widgets/course/cursos_acessos_painel.dart';
+import '../widgets/course/cursos_gerenciamento_aba.dart';
 import 'course_detail_screen.dart';
 
 /// Filtros da vitrine de cursos.
@@ -38,18 +41,43 @@ class CursosVideosScreen extends StatefulWidget {
     super.key,
     required this.uid,
     this.shellScrollController,
+    this.role = '',
+    this.adminLevel,
+    this.adminCapability,
   });
 
   final String uid;
   final ScrollController? shellScrollController;
 
+  /// Papel do perfil (`users/{uid}.role`) — decide as abas de gestão
+  /// (dono ou editor de conteúdo, ver [CursosGestaoAcesso]).
+  final String role;
+  final String? adminLevel;
+  final String? adminCapability;
+
   @override
   State<CursosVideosScreen> createState() => _CursosVideosScreenState();
 }
 
+/// Seções do módulo para quem gere os cursos.
+enum _SecaoCursos { assistir, gerenciar, acessos }
+
 class _CursosVideosScreenState extends State<CursosVideosScreen>
     with AutomaticKeepAliveClientMixin {
   int _tabIndex = 0;
+  var _secao = _SecaoCursos.assistir;
+
+  /// Paginação da vitrine/feed (29/11/2026): 12 cards por vez — capas e
+  /// players só nascem quando a pessoa pede mais (antes: todos de uma vez).
+  static const _kPagina = 12;
+  int _limite = _kPagina;
+
+  bool get _podeGerenciar => CursosGestaoAcesso.podeGerenciar(
+        role: widget.role,
+        uidDoPerfil: widget.uid,
+        adminLevel: widget.adminLevel,
+        adminCapability: widget.adminCapability,
+      );
   int _retryGen = 0;
   Map<String, dynamic>? _activeCurso;
   Map<String, dynamic>? _activeDica;
@@ -76,6 +104,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     // Só a vitrine reage ao progresso: no feed, reconstruir pararia o vídeo inline.
     _progressSub = CourseProgressService.instance.changes.listen((_) {
       if (!mounted || _feedMode || _tabIndex != 0) return;
+      if (_secao != _SecaoCursos.assistir) return;
       setState(() {});
     });
   }
@@ -179,14 +208,8 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
       return _contentType(data) == type;
     }).toList();
 
-    out.sort((a, b) {
-      final ta = a.data['createdAt'];
-      final tb = b.data['createdAt'];
-      if (ta is Timestamp && tb is Timestamp) {
-        return tb.compareTo(ta);
-      }
-      return 0;
-    });
+    // Ordem definida na aba «Gerenciamento» (`order`); sem ela, o mais novo.
+    out.sort((a, b) => CourseOrder.compare(a.data, b.data));
     return out;
   }
 
@@ -237,136 +260,252 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     final dicas = _filterAndSort(published, 'dica');
     final syncing = _cache.showInitialLoading;
 
+    // Gestão (dono / editor de conteúdo): barra de seções no topo.
+    final gestao = _podeGerenciar;
+    if (gestao && _secao != _SecaoCursos.assistir) {
+      return ColoredBox(
+        color: CourseYt.background(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _barraSecoes(),
+            Expanded(
+              child: _secao == _SecaoCursos.gerenciar
+                  ? CursosGerenciamentoAba(
+                      somenteVideos: !CursosGestaoAcesso.ehDono(),
+                    )
+                  : CursosAcessosPainel(master: CursosGestaoAcesso.ehDono()),
+            ),
+          ],
+        ),
+      );
+    }
+
     // Carga falhou/passou do prazo e não há nada em cache: erro visível com
     // «Tentar novamente» (antes a tela ficava vazia/girando).
     if (!syncing && allDocs.isEmpty && _cache.lastError != null) {
       return ColoredBox(
         color: CourseYt.background(context),
-        child: _errorView(cfg, _cache.lastError),
+        child: gestao
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _barraSecoes(),
+                  Expanded(child: _errorView(cfg, _cache.lastError)),
+                ],
+              )
+            : _errorView(cfg, _cache.lastError),
       );
     }
+
+    // Lista PLANA e preguiçosa (29/11/2026): cada card é um filho direto da
+    // ListView — só os visíveis são montados/pintados (antes a vitrine e o
+    // feed eram uma Column única com todos os cards dentro).
+    List<Widget> montarItens(double largura) => <Widget>[
+      if (gestao) _barraSecoes(),
+      _buildHero(cfg, syncing && !_cache.hasCachedData),
+      if (cfg.showTipsSection) ...[
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: _YouTubeTabSelector(
+            index: _tabIndex,
+            cursosCount: cursos.length,
+            dicasCount: dicas.length,
+            onChanged: (i) => setState(() {
+              _tabIndex = i;
+              _limite = _kPagina;
+              if (i == 1 && _activeDica == null && dicas.isNotEmpty) {
+                final d = dicas.first;
+                _activeDica = {...d.data, 'id': d.id};
+              }
+              if (i == 0 && _activeCurso == null && cursos.isNotEmpty) {
+                final d = cursos.first;
+                _activeCurso = {...d.data, 'id': d.id};
+              }
+            }),
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (_tabIndex == 0 && !_feedMode)
+          ..._cursosShowcaseItems(
+            cfg: cfg,
+            docs: cursos,
+            syncing: syncing,
+            largura: largura,
+          )
+        else if (_tabIndex == 0)
+          ..._sectionItems(
+            cfg: cfg,
+            docs: cursos,
+            syncing: syncing,
+            accent: CourseYt.red,
+            label: 'Cursos',
+          )
+        else
+          ..._sectionItems(
+            cfg: cfg,
+            docs: dicas,
+            syncing: syncing,
+            accent: CourseYt.red,
+            label: 'Dicas',
+          ),
+      ] else if (!_feedMode) ...[
+        const SizedBox(height: 12),
+        ..._cursosShowcaseItems(
+            cfg: cfg,
+            docs: cursos,
+            syncing: syncing,
+            largura: largura,
+          ),
+      ] else ...[
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Expanded(child: _sectionTitle(cfg.sectionTitle)),
+              _viewToggle(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (cursos.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: _emptyState(cfg, syncing, AppColors.primary),
+          )
+        else ...[
+          for (final doc in cursos.take(_limite))
+            Padding(
+              key: ValueKey('curso-solo-${doc.id}'),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: CourseYoutubeFeedCard(
+                data: {...doc.data, 'id': doc.id},
+                uid: widget.uid,
+                isActive:
+                    (_activeCurso?['id'] ?? cursos.first.id) == doc.id,
+                onActivate: () => _selectModuleContent(
+                  {...doc.data, 'id': doc.id},
+                  isDica: false,
+                ),
+                accent: CourseYt.red,
+                accent2: CourseYt.redDark,
+              ),
+            ),
+          if (cursos.length > _limite) _carregarMais(cursos.length - _limite),
+        ],
+      ],
+    ];
 
     return RefreshIndicator(
       onRefresh: () => _cache.ensureLoaded(forceServer: true),
       color: CourseYt.red,
-      child: Container(
+      child: ColoredBox(
         // Claro: fundo cinza bem claro (estilo YouTube); escuro: #0F0F0F.
-        decoration: BoxDecoration(
-          color: CourseYt.background(context),
-        ),
-        child: ListView(
-          controller: widget.shellScrollController,
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
+        color: CourseYt.background(context),
+        child: LayoutBuilder(
+          builder: (context, box) => ListView(
+            controller: widget.shellScrollController,
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 28),
+            children: montarItens(box.maxWidth),
           ),
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 28),
-          children: [
-            _buildHero(cfg, syncing && !_cache.hasCachedData),
-            if (cfg.showTipsSection) ...[
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _YouTubeTabSelector(
-                  index: _tabIndex,
-                  cursosCount: cursos.length,
-                  dicasCount: dicas.length,
-                  onChanged: (i) => setState(() {
-                    _tabIndex = i;
-                    if (i == 1 && _activeDica == null && dicas.isNotEmpty) {
-                      final d = dicas.first;
-                      _activeDica = {...d.data, 'id': d.id};
-                    }
-                    if (i == 0 && _activeCurso == null && cursos.isNotEmpty) {
-                      final d = cursos.first;
-                      _activeCurso = {...d.data, 'id': d.id};
-                    }
-                  }),
+        ),
+      ),
+    );
+  }
+
+  /// «Assistir · Gerenciar · Acessos» — só para quem gere os cursos.
+  Widget _barraSecoes() {
+    Widget pill(_SecaoCursos s, String rotulo, IconData icone, Color cor) {
+      final sel = _secao == s;
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Material(
+            color: sel ? cor : CourseYt.card(context),
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => setState(() => _secao = s),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: sel ? cor : cor.withValues(alpha: 0.35),
+                  ),
+                  gradient: sel
+                      ? LinearGradient(colors: [
+                          Color.lerp(cor, Colors.black, 0.2)!,
+                          cor,
+                        ])
+                      : null,
                 ),
-              ),
-              const SizedBox(height: 14),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                layoutBuilder: (current, previous) =>
-                    current ?? const SizedBox.shrink(),
-                child: _tabIndex == 0 && !_feedMode
-                    ? _buildCursosShowcase(
-                        key: const ValueKey('cursos-vitrine'),
-                        cfg: cfg,
-                        docs: cursos,
-                        syncing: syncing,
-                      )
-                    : _tabIndex == 0
-                    ? _buildSection(
-                        key: const ValueKey('cursos'),
-                        cfg: cfg,
-                        docs: cursos,
-                        syncing: syncing,
-                        accent: CourseYt.red,
-                        accent2: CourseYt.redDark,
-                        icon: Icons.school_rounded,
-                        label: 'Cursos',
-                      )
-                    : _buildSection(
-                        key: const ValueKey('dicas'),
-                        cfg: cfg,
-                        docs: dicas,
-                        syncing: syncing,
-                        accent: CourseYt.red,
-                        accent2: CourseYt.redDark,
-                        icon: Icons.lightbulb_rounded,
-                        label: 'Dicas',
-                      ),
-              ),
-            ] else if (!_feedMode) ...[
-              const SizedBox(height: 12),
-              _buildCursosShowcase(
-                key: const ValueKey('cursos-vitrine-solo'),
-                cfg: cfg,
-                docs: cursos,
-                syncing: syncing,
-              ),
-            ] else ...[
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Expanded(child: _sectionTitle(cfg.sectionTitle)),
-                    _viewToggle(),
+                    Icon(icone, size: 18, color: sel ? Colors.white : cor),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        rotulo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: sel ? Colors.white : CourseYt.text(context),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-              if (cursos.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: _emptyState(cfg, syncing, AppColors.primary),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Column(
-                    children: [
-                      for (final doc in cursos)
-                        CourseYoutubeFeedCard(
-                          key: ValueKey('curso-solo-${doc.id}'),
-                          data: {...doc.data, 'id': doc.id},
-                          uid: widget.uid,
-                          isActive:
-                              (_activeCurso?['id'] ?? cursos.first.id) ==
-                                  doc.id,
-                          onActivate: () => _selectModuleContent(
-                            {...doc.data, 'id': doc.id},
-                            isDica: false,
-                          ),
-                          accent: CourseYt.red,
-                          accent2: CourseYt.redDark,
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(9, 10, 9, 2),
+      child: Row(
+        children: [
+          pill(_SecaoCursos.assistir, 'Assistir', Icons.play_circle_rounded,
+              const Color(0xFFDC2626)),
+          pill(_SecaoCursos.gerenciar, 'Gerenciar',
+              Icons.video_settings_rounded, const Color(0xFF2563EB)),
+          pill(_SecaoCursos.acessos, 'Acessos', Icons.insights_rounded,
+              const Color(0xFF7C3AED)),
+        ],
+      ),
+    );
+  }
+
+  Widget _carregarMais(int restantes) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      child: Center(
+        child: OutlinedButton.icon(
+          onPressed: () => setState(() => _limite += _kPagina),
+          icon: const Icon(Icons.expand_more_rounded),
+          label: Text(
+            'Carregar mais ($restantes)',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: CourseYt.red,
+            side: BorderSide(color: CourseYt.red.withValues(alpha: 0.5)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
         ),
       ),
     );
@@ -499,74 +638,61 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     );
   }
 
-  Widget _buildSection({
-    required Key key,
+  /// Feed (cursos/dicas) como itens PLANOS da ListView, paginados.
+  List<Widget> _sectionItems({
     required WisdomCoursesModuleConfig cfg,
     required List<CourseVideoDoc> docs,
     required bool syncing,
     required Color accent,
-    required Color accent2,
-    required IconData icon,
     required String label,
   }) {
     final isDicas = label == 'Dicas';
     if (docs.isEmpty) {
-      return Column(
-        key: key,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _emptyState(
-            cfg,
-            syncing,
-            accent,
-            emptyHint: isDicas
-                ? 'Nenhuma dica publicada no momento. Volte em breve!'
-                : null,
-          ),
-        ],
-      );
+      return [
+        _emptyState(
+          cfg,
+          syncing,
+          accent,
+          emptyHint: isDicas
+              ? 'Nenhuma dica publicada no momento. Volte em breve!'
+              : null,
+        ),
+      ];
     }
-    return Column(
-      key: key,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: _sectionTitle(
-                  isDicas ? 'Todas as dicas' : 'Todos os cursos',
-                ),
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: _sectionTitle(
+                isDicas ? 'Todas as dicas' : 'Todos os cursos',
               ),
-              if (!isDicas) _viewToggle(),
-            ],
-          ),
+            ),
+            if (!isDicas) _viewToggle(),
+          ],
         ),
+      ),
+      for (final doc in docs.take(_limite))
         Padding(
+          key: ValueKey('${isDicas ? 'dica' : 'curso'}-${doc.id}'),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            children: [
-              for (final doc in docs)
-                CourseYoutubeFeedCard(
-                  key: ValueKey('${isDicas ? 'dica' : 'curso'}-${doc.id}'),
-                  data: {...doc.data, 'id': doc.id},
-                  uid: widget.uid,
-                  isActive: isDicas
-                      ? (_activeDica?['id'] ?? docs.first.id) == doc.id
-                      : (_activeCurso?['id'] ?? docs.first.id) == doc.id,
-                  onActivate: () => _selectModuleContent(
-                    {...doc.data, 'id': doc.id},
-                    isDica: isDicas,
-                  ),
-                  accent: CourseYt.red,
-                  accent2: CourseYt.redDark,
-                ),
-            ],
+          child: CourseYoutubeFeedCard(
+            data: {...doc.data, 'id': doc.id},
+            uid: widget.uid,
+            isActive: isDicas
+                ? (_activeDica?['id'] ?? docs.first.id) == doc.id
+                : (_activeCurso?['id'] ?? docs.first.id) == doc.id,
+            onActivate: () => _selectModuleContent(
+              {...doc.data, 'id': doc.id},
+              isDica: isDicas,
+            ),
+            accent: CourseYt.red,
+            accent2: CourseYt.redDark,
           ),
         ),
-      ],
-    );
+      if (docs.length > _limite) _carregarMais(docs.length - _limite),
+    ];
   }
 
   // ── Vitrine de cursos ────────────────────────────────────────────────
@@ -629,11 +755,11 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     );
   }
 
-  Widget _buildCursosShowcase({
-    required Key key,
+  List<Widget> _cursosShowcaseItems({
     required WisdomCoursesModuleConfig cfg,
     required List<CourseVideoDoc> docs,
     required bool syncing,
+    required double largura,
   }) {
     final progress = CourseProgressService.instance;
     final infos = [
@@ -656,10 +782,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
         _query.trim().isEmpty &&
         _filter == _CourseFilter.todos;
 
-    return Column(
-      key: key,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -674,7 +797,12 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                     _searchDebounce = Timer(
                       const Duration(milliseconds: 250),
                       () {
-                        if (mounted && _query != v) setState(() => _query = v);
+                        if (mounted && _query != v) {
+                          setState(() {
+                            _query = v;
+                            _limite = _kPagina;
+                          });
+                        }
                       },
                     );
                   },
@@ -742,7 +870,10 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                     icon: _filterIcon(f),
                     count: counts[f] ?? 0,
                     selected: _filter == f,
-                    onTap: () => setState(() => _filter = f),
+                    onTap: () => setState(() {
+                      _filter = f;
+                      _limite = _kPagina;
+                    }),
                   ),
                 ),
             ],
@@ -796,43 +927,45 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                   : 'Nenhum curso neste filtro.',
             ),
           )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final w = c.maxWidth;
-                final cols = w >= 1150 ? 4 : (w >= 820 ? 3 : (w >= 480 ? 2 : 1));
-                final rows = <Widget>[];
-                for (var r = 0; r < visible.length; r += cols) {
-                  final slice = visible.skip(r).take(cols).toList();
-                  rows.add(Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var k = 0; k < cols; k++) ...[
-                          if (k > 0) const SizedBox(width: 12),
-                          Expanded(
-                            child: k < slice.length
-                                ? CourseShowcaseCard(
-                                    key: ValueKey('vitrine-${slice[k].id}'),
-                                    info: slice[k],
-                                    onTap: () => _openCourse(slice[k]),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ));
-                }
-                return Column(children: rows);
-              },
-            ),
+        else ...[
+          ..._linhasDaGrade(visible.take(_limite).toList(), largura - 24),
+          if (visible.length > _limite) _carregarMais(visible.length - _limite),
+        ],
+    ];
+  }
+
+  /// Grade da vitrine em LINHAS independentes (cada uma é um item da
+  /// ListView: monta/pinta só as visíveis; RepaintBoundary por linha).
+  List<Widget> _linhasDaGrade(List<CourseShowcaseInfo> lista, double w) {
+    final cols = w >= 1150 ? 4 : (w >= 820 ? 3 : (w >= 480 ? 2 : 1));
+    final rows = <Widget>[];
+    for (var r = 0; r < lista.length; r += cols) {
+      final slice = lista.skip(r).take(cols).toList();
+      rows.add(RepaintBoundary(
+        key: ValueKey('vitrine-linha-${slice.first.id}'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var k = 0; k < cols; k++) ...[
+                if (k > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: k < slice.length
+                      ? CourseShowcaseCard(
+                          key: ValueKey('vitrine-${slice[k].id}'),
+                          info: slice[k],
+                          onTap: () => _openCourse(slice[k]),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
           ),
-      ],
-    );
+        ),
+      ));
+    }
+    return rows;
   }
 
   String _filterLabel(_CourseFilter f) {

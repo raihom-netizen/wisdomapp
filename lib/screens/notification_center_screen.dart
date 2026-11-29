@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../constants/commitment_symbols.dart';
+import '../constants/notification_branding.dart';
 import '../models/notification_center_entry.dart';
 import '../services/fcm_local_notification_presenter.dart';
 import '../services/notification_center_service.dart';
@@ -49,10 +50,16 @@ const _vPagar = _Visual(Color(0xFFDC2626), Color(0xFFF97316),
     Icons.arrow_upward_rounded, 'A pagar');
 const _vReceber = _Visual(Color(0xFF059669), Color(0xFF10B981),
     Icons.arrow_downward_rounded, 'A receber');
+const _vVenda = _Visual(Color(0xFF059669), Color(0xFF10B981),
+    Icons.point_of_sale_rounded, 'Venda');
+const _vEstorno = _Visual(Color(0xFFDC2626), Color(0xFFF97316),
+    Icons.undo_rounded, 'Estorno');
 const _vOutros = _Visual(
     Color(0xFF7C3AED), Color(0xFFA855F7), Icons.campaign_rounded, 'Aviso');
 
 _Visual _visualDe(NotificationCenterEntry e) {
+  if (e.isVendaMp) return _vVenda;
+  if (e.isEstornoMp) return _vEstorno;
   switch (e.kind) {
     case NotificationCenterKind.financeiro:
       return e.financeType == 'income' ? _vReceber : _vPagar;
@@ -604,6 +611,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     final ocupado = _ocupados.contains(e.id);
     final atrasado = _grupo(e) == 0;
     final corpo = e.body.trim();
+    // Aviso em linhas (venda/estorno: valores, cliente, e-mail, forma): o
+    // corpo vai inteiro embaixo do título, não como valor à direita.
+    final emLinhas = corpo.contains('\n');
 
     return Dismissible(
       key: ValueKey('nc-${e.id}'),
@@ -695,7 +705,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                           _Pill(texto: v.rotulo, cor: v.cor2),
                                         ],
                                       ),
-                                      if (!fin &&
+                                      if ((!fin || emLinhas) &&
                                           corpo.isNotEmpty &&
                                           corpo != e.title.trim())
                                         Padding(
@@ -703,7 +713,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                               const EdgeInsets.only(top: 6),
                                           child: Text(
                                             corpo,
-                                            maxLines: 2,
+                                            maxLines: emLinhas ? 6 : 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 13,
@@ -715,7 +725,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                     ],
                                   ),
                                 ),
-                                if (fin && corpo.isNotEmpty)
+                                if (fin && !emLinhas && corpo.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8),
                                     child: Text(
@@ -817,7 +827,18 @@ class _Bolha extends StatelessWidget {
       ),
       child: emoji != null
           ? Text(emoji, style: TextStyle(fontSize: size * 0.5, height: 1))
-          : Icon(visual.icone,
+          // Aviso que veio por push: logo do WisdomApp (o mesmo do push).
+          : entry.source == NotificationCenterSource.pushInbox
+              ? Padding(
+                  padding: EdgeInsets.all(size * 0.12),
+                  child: Image.asset(
+                    NotificationBranding.pushLargeIconAsset,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Icon(visual.icone,
+                        color: visual.cor, size: size * 0.5),
+                  ),
+                )
+              : Icon(visual.icone,
               color: context.isDarkMode
                   ? Color.lerp(visual.cor, Colors.white, 0.3)
                   : visual.cor,

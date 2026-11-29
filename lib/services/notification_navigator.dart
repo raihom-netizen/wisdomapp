@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../screens/notification_center_screen.dart';
+import '../utils/finance_shell_navigation.dart';
 
 /// Serviço leve de navegação para abrir a Central de Notificações a partir
 /// de toques em push (FCM) ou notificações locais — Android e iOS.
@@ -42,6 +43,25 @@ abstract final class NotificationNavigator {
       final ctx = navigatorKey.currentContext;
       if (ctx == null) return;
       Navigator.of(ctx).pushNamed('/escolha-plano');
+    });
+    return true;
+  }
+
+  /// Push de venda/estorno do Mercado Pago (`data.type = mp_sale | mp_refund`,
+  /// enviado por `functions/mp_sale_finance.js`): abre o Financeiro já
+  /// filtrado na conta «Mercado Pago» (`data.financeAccountId`). Devolve true
+  /// se tratou.
+  static bool openFinanceiroSeVenda(Map<String, dynamic> data) {
+    final type = (data['type'] ?? '').toString();
+    if (type != 'mp_sale' && type != 'mp_refund') return false;
+    final accountId = (data['financeAccountId'] ?? '').toString().trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final nav = navigatorKey.currentState;
+      // Volta ao shell (fecha telas abertas por cima) antes de trocar o módulo.
+      nav?.popUntil((r) => r.isFirst);
+      FinanceShellNavigation.requestOpenFinanceiroFromOutside(
+        accountId: accountId.isEmpty ? null : accountId,
+      );
     });
     return true;
   }

@@ -23,9 +23,13 @@ import 'investimentos_repo.dart';
 import 'investimentos_ui_comum.dart';
 
 class InvestimentosAtalhoCard extends StatefulWidget {
-  const InvestimentosAtalhoCard({super.key, required this.uid, required this.profile});
+  const InvestimentosAtalhoCard({super.key, required this.uid, required this.profile, this.onAbrir});
   final String uid;
   final UserProfile profile;
+
+  /// Abre o módulo Investimentos do painel (troca de módulo no shell). Sem
+  /// isto, abre a carteira por Navigator em tela cheia (com «Retornar»).
+  final VoidCallback? onAbrir;
 
   @override
   State<InvestimentosAtalhoCard> createState() => _InvestimentosAtalhoCardState();
@@ -100,6 +104,11 @@ class _InvestimentosAtalhoCardState extends State<InvestimentosAtalhoCard> {
   }
 
   void _abrir() {
+    final abrirNoPainel = widget.onAbrir;
+    if (abrirNoPainel != null) {
+      abrirNoPainel();
+      return;
+    }
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => InvestimentosPage(uid: widget.uid, profile: widget.profile)));
   }

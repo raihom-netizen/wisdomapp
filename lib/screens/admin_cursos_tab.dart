@@ -29,6 +29,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/course_content_link_helper.dart';
 import '../utils/course_media_url_resolver.dart';
+import '../utils/course_order.dart';
 import '../utils/admin_course_firestore_bridge.dart';
 import '../utils/firestore_retry.dart';
 import '../utils/firestore_web_guard.dart';
@@ -68,7 +69,15 @@ class _PickedMedia {
 }
 
 class AdminCursosTab extends StatefulWidget {
-  const AdminCursosTab({super.key, this.somenteVideos = false});
+  const AdminCursosTab({
+    super.key,
+    this.somenteVideos = false,
+    this.embutido = false,
+  });
+
+  /// Aberto DENTRO do módulo Cursos (aba «Gerenciamento de cursos»): sem o
+  /// cabeçalho próprio — só a barra azul principal do app (29/11/2026).
+  final bool embutido;
 
   /// Editor de conteúdo (`role: editor_conteudo`): publica/edita/exclui os
   /// vídeos e nada mais — sem métricas de quem assistiu (`course_stats`, que
@@ -384,12 +393,9 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
   ) {
     final out = List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(docs);
-    out.sort((a, b) {
-      final ta = a.data()['createdAt'];
-      final tb = b.data()['createdAt'];
-      if (ta is Timestamp && tb is Timestamp) return tb.compareTo(ta);
-      return 0;
-    });
+    // Mesma ordem da vitrine: `order` (aba Gerenciamento) e, sem ela, o
+    // mais recente primeiro.
+    out.sort((a, b) => CourseOrder.compare(a.data(), b.data()));
     return out;
   }
 
@@ -2313,13 +2319,15 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            const ModuleHeaderPremium(
-              title: 'Cursos e Dicas',
-              icon: Icons.ondemand_video_rounded,
-              subtitle:
-                  'Publique conteúdos, acompanhe quem assistiu e quantos curtiram — visual alinhado ao app.',
-            ),
-            const SizedBox(height: 16),
+            if (!widget.embutido) ...[
+              const ModuleHeaderPremium(
+                title: 'Cursos e Dicas',
+                icon: Icons.ondemand_video_rounded,
+                subtitle:
+                    'Publique conteúdos, acompanhe quem assistiu e quantos curtiram — visual alinhado ao app.',
+              ),
+              const SizedBox(height: 16),
+            ],
             _buildQuickPublishCard(),
             const SizedBox(height: 16),
             if (!widget.somenteVideos) ...[

@@ -330,6 +330,34 @@ function diaBrasilia(d = new Date()) {
   return _fmtDia.format(d);
 }
 
+const _fmtAgora = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: TZ,
+  weekday: 'long',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/**
+ * Data/hora de Brasília para o prompt (29/11/2026: a IA dizia «Boa noite» às
+ * 17h50 — o servidor roda em UTC e o modelo não sabe a hora).
+ */
+function agoraBrasilia(d = new Date()) {
+  const p = {};
+  for (const x of _fmtAgora.formatToParts(d)) p[x.type] = x.value;
+  const h = Number(p.hour) || 0;
+  const saudacao = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  return {
+    saudacao,
+    texto:
+      `Agora no horário de Brasília (America/Sao_Paulo): ${p.weekday}, ${p.day}/${p.month}/${p.year}, ${p.hour}:${p.minute}. ` +
+      `Se for cumprimentar, use EXATAMENTE «${saudacao}» (nunca outra saudação). Use esta data para «hoje», «amanhã» e dias da semana.`,
+  };
+}
+
 /** Uso por provedor e por dia (painel master). Melhor esforço, sem esperar. */
 function contarUso(provedor, ok, status) {
   try {
@@ -870,6 +898,7 @@ const wisdomAssessorIa = functions
       SISTEMA,
       '',
       quem,
+      agoraBrasilia().texto,
       modulo ? `Módulo aberto no momento: ${modulo}.` : '',
       '',
       'CONTEXTO (manual do app — passos com os nomes exatos dos botões):',
@@ -931,6 +960,7 @@ module.exports = {
     lerConfig,
     limparCache,
     diaBrasilia,
+    agoraBrasilia,
     perguntarIa,
     pausas,
     jsonDe,

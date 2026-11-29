@@ -231,8 +231,10 @@ class _AdminNotificationTemplatesSectionState
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Rich push (banner colorido por tipo)'),
-              subtitle: const Text('Android/iOS/Web — imagem em /icons/push-banner-*.png'),
+              title: const Text('Rich push (imagem grande no aviso)'),
+              subtitle: const Text(
+                  'Padrão Controle Total: sem imagem grande — só o ícone do WisdomApp. '
+                  'A imagem grande só sai com «richPushBigImage: true» no documento.'),
               value: _richPush,
               onChanged: (v) => setState(() => _richPush = v),
             ),

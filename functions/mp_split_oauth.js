@@ -1,0 +1,825 @@
+/**
+ * Divisão automática (split / marketplace) dos pagamentos do Mercado Pago — 29/11/2026.
+ *
+ * Como o Mercado Pago faz (documentação oficial, conferida em 29/11/2026):
+ *   https://www.mercadopago.com.br/developers/pt/docs/split-payments/integration-configuration/integrate-marketplace
+ *   https://www.mercadopago.com.br/developers/pt/docs/security/oauth/creation
+ *   https://www.mercadopago.com.br/developers/pt/docs/security/oauth/renewal
+ *   - O pagamento é criado com o ACCESS TOKEN DO VENDEDOR obtido por OAuth da
+ *     aplicação do marketplace (aqui: vendedor = sócio Johnathan Tarley;
+ *     marketplace = aplicação do dono, Raihom).
+ *   - Checkout Pro → `marketplace_fee` na preferência; Checkout Transparente
+ *     (PIX) → `application_fee` em /v1/payments.
+ *   - A tarifa do Mercado Pago é descontada do VENDEDOR. Logo:
+ *       dono  recebe  fee_app
+ *       sócio recebe  bruto − tarifa_MP − fee_app
+ *     Para o LÍQUIDO ficar meio a meio: fee_app ≈ (bruto − tarifa_MP) × 50%.
+ *   - Token OAuth vale 180 dias; renova com `grant_type=refresh_token`
+ *     (o refresh_token também é trocado a cada renovação → gravar o novo).
+ *
+ * Segurança: tokens e segredos ficam SÓ em `secure_config/*` (regra nega ao
+ * cliente) e nunca vão para log, retorno de callable ou relatório.
+ * Coleções novas `mp_split_ledger` e `mp_split_alerts` não têm regra → negadas
+ * ao cliente; o painel lê pela callable `ctMpSplitStatus` (só master).
+ */
+const crypto = require("crypto");
+const admin = require("firebase-admin");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { requireMaster, isMasterToken } = require("./admin_auth");
+
+const SPLIT_CFG_DOC = "secure_config/mercado_pago_split";
+const PARTNER_OAUTH_DOC = "secure_config/mercado_pago_partner_oauth";
+const OAUTH_STATE_DOC = "secure_config/mercado_pago_partner_oauth_state";
+const LEDGER_COL = "mp_split_ledger";
+const ALERTS_COL = "mp_split_alerts";
+
+const MP_OAUTH_TOKEN_URL = "https://api.mercadopago.com/oauth/token";
+const MP_AUTHORIZATION_URL = "https://auth.mercadopago.com.br/authorization";
+const MP_PARTNER_OAUTH_CALLBACK_URL =
+  "https://us-central1-wisdomapp-b9e98.cloudfunctions.net/mpPartnerOAuthCallback";
+
+/** Renovar quando faltar menos que isto para expirar (token dura 180 dias). */
+const REFRESH_BEFORE_MS = 20 * 24 * 60 * 60 * 1000;
+/** Link de autorização vale 7 dias (o `code` do MP em si expira em 10 min). */
+const APP_FINANCE_URL = "https://wisdomapp-b9e98.web.app/?tab=financeiro";
+const OAUTH_STATE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Tarifas ESTIMADAS (editáveis no admin). Padrões: PIX 0,99%; cartão 4,98%
+ * (recebimento na hora). Se o dono trocar o prazo de recebimento na conta do
+ * sócio (14/30 dias), ajustar aqui — o real vem do webhook (`fee_details`).
+ */
+const DEFAULT_SPLIT_CFG = Object.freeze({
+  enabled: false,
+  ownerNetPercent: 50,
+  feePixPercent: 0.99,
+  feeCardUpfrontPercent: 4.98,
+  feeCardInstallmentsPercent: 4.98,
+  feeFixedAmount: 0,
+});
+
+const mpHeaders = (accessToken) => ({
+  Authorization: `Bearer ${accessToken}`,
+  "Content-Type": "application/json",
+});
+
+function num(v, fallback = 0) {
+  // Vazio/ausente = fallback (antes virava 0 e `pct(undefined, 50)` dava 0%).
+  if (v == null || (typeof v === "string" && v.trim() === "")) return fallback;
+  const n = typeof v === "number" ? v : Number(String(v ?? "").replace(",", "."));
+  return Number.isFinite(n) ? n : fallback;
+}
+function money(v) {
+  return Math.round((num(v, 0) + Number.EPSILON) * 100) / 100;
+}
+function pct(v, fallback, max = 100) {
+  const n = num(v, fallback);
+  if (n < 0) return 0;
+  if (n > max) return max;
+  return n;
+}
+function sha256(s) {
+  return crypto.createHash("sha256").update(String(s)).digest("hex");
+}
+function tsToMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v === "number") return v;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+}
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+/** Metadata do MP volta em snake_case — lê as duas formas. */
+function metaGet(meta, ...keys) {
+  for (const k of keys) {
+    if (meta && meta[k] != null && meta[k] !== "") return meta[k];
+  }
+  return null;
+}
+function metaBool(meta, ...keys) {
+  const v = metaGet(meta, ...keys);
+  return v === true || String(v || "").toLowerCase() === "true";
+}
+
+function normalizeSplitCfg(raw) {
+  const r = raw || {};
+  return {
+    enabled: r.enabled === true,
+    ownerNetPercent: pct(r.ownerNetPercent, DEFAULT_SPLIT_CFG.ownerNetPercent),
+    feePixPercent: pct(r.feePixPercent, DEFAULT_SPLIT_CFG.feePixPercent, 30),
+    feeCardUpfrontPercent: pct(r.feeCardUpfrontPercent, DEFAULT_SPLIT_CFG.feeCardUpfrontPercent, 30),
+    feeCardInstallmentsPercent: pct(
+      r.feeCardInstallmentsPercent,
+      DEFAULT_SPLIT_CFG.feeCardInstallmentsPercent,
+      30,
+    ),
+    feeFixedAmount: Math.max(0, money(r.feeFixedAmount ?? DEFAULT_SPLIT_CFG.feeFixedAmount)),
+    // Usuário do sócio NO WISDOMAPP (29/11/2026): recebe o lançamento da venda
+    // no Financeiro dele e pode gerar o próprio link de autorização.
+    partnerAppEmail: String(r.partnerAppEmail || "").trim().toLowerCase(),
+    partnerAppUid: String(r.partnerAppUid || "").trim(),
+  };
+}
+
+/**
+ * Estima a divisão para o LÍQUIDO ficar na proporção configurada.
+ * method: "pix" | "card_upfront" | "card_installments".
+ */
+function computeNetSplit(gross, method, cfgIn) {
+  const cfg = normalizeSplitCfg(cfgIn);
+  const g = money(gross);
+  const ratePercent =
+    method === "pix"
+      ? cfg.feePixPercent
+      : method === "card_installments"
+        ? cfg.feeCardInstallmentsPercent
+        : cfg.feeCardUpfrontPercent;
+  const estFee = money((g * ratePercent) / 100 + cfg.feeFixedAmount);
+  const netEst = money(Math.max(g - estFee, 0));
+  let ownerFee = money((netEst * cfg.ownerNetPercent) / 100);
+  // Nunca deixar o sócio com zero/negativo nem o fee maior que o bruto.
+  if (ownerFee > money(netEst - 0.01)) ownerFee = money(Math.max(netEst - 0.01, 0));
+  if (ownerFee < 0) ownerFee = 0;
+  const partnerNetEst = money(netEst - ownerFee);
+  return {
+    gross: g,
+    method,
+    ratePercent,
+    estFee,
+    netEst,
+    ownerNetPercent: cfg.ownerNetPercent,
+    marketplaceFee: ownerFee,
+    ownerNetEst: ownerFee,
+    partnerNetEst,
+  };
+}
+
+/** Tarifa real do MP (sem a comissão do marketplace e sem o que o comprador pagou). */
+function realFeesFromPayment(payment) {
+  const fees = Array.isArray(payment?.fee_details) ? payment.fee_details : [];
+  let mpFee = 0;
+  let appFee = 0;
+  for (const f of fees) {
+    const type = String(f?.type || "").toLowerCase();
+    const payer = String(f?.fee_payer || "").toLowerCase();
+    const amount = num(f?.amount, 0);
+    if (type === "application_fee") appFee += amount;
+    else if (payer !== "payer") mpFee += amount;
+  }
+  return { mpFee: money(mpFee), appFee: money(appFee), hasFeeDetails: fees.length > 0 };
+}
+
+/**
+ * Valores para relatório/acerto de UM pagamento (estimado na criação, real no webhook).
+ * account: "partner" (criado com o token OAuth do sócio) | "owner".
+ */
+function buildLedgerFromPayment(payment, account, cfgIn) {
+  const cfg = normalizeSplitCfg(cfgIn);
+  const meta = payment?.metadata && typeof payment.metadata === "object" ? payment.metadata : {};
+  const gross = money(payment?.transaction_amount || 0);
+  const { mpFee, appFee, hasFeeDetails } = realFeesFromPayment(payment);
+  // metaGet devolve null quando falta e num(null) daria 0 (dono com 0%): trata como ausente.
+  const ownerPctRaw = metaGet(meta, "split_owner_net_percent", "splitOwnerNetPercent");
+  const ownerPctMeta = ownerPctRaw == null ? NaN : num(ownerPctRaw, NaN);
+  const ownerPctTarget = Number.isFinite(ownerPctMeta) ? pct(ownerPctMeta, 50) : cfg.ownerNetPercent;
+  const netTotal = money(Math.max(gross - mpFee, 0));
+  let ownerNet;
+  let partnerNet;
+  if (account === "partner") {
+    const fee = appFee > 0
+      ? appFee
+      : money(num(payment?.application_fee ?? payment?.marketplace_fee ??
+        metaGet(meta, "split_owner_fee", "splitOwnerFee"), 0));
+    ownerNet = fee;
+    partnerNet = money(gross - mpFee - fee);
+  } else {
+    ownerNet = netTotal;
+    partnerNet = 0;
+  }
+  const partnerTarget = money((netTotal * (100 - ownerPctTarget)) / 100);
+  return {
+    account,
+    gross,
+    mpFeeReal: hasFeeDetails ? mpFee : null,
+    netTotalReal: hasFeeDetails ? netTotal : null,
+    ownerNetReal: hasFeeDetails ? ownerNet : null,
+    partnerNetReal: hasFeeDetails ? partnerNet : null,
+    netReceivedAmountMp: payment?.transaction_details?.net_received_amount ?? payment?.net_received_amount ?? null,
+    ownerNetPercentTarget: ownerPctTarget,
+    // > 0: o dono deve repassar isto ao sócio; < 0: o sócio deve ao dono.
+    acertoDonoDeveAoSocio: hasFeeDetails ? money(partnerTarget - partnerNet) : null,
+    paymentMethodId: payment?.payment_method_id || null,
+    paymentTypeId: payment?.payment_type_id || null,
+    installments: payment?.installments ?? null,
+    status: payment?.status || null,
+  };
+}
+
+function createMpSplit({ loadMpAdminConfigFromDb }) {
+  const db = () => admin.firestore();
+
+  async function loadSplitCfg() {
+    const snap = await db().doc(SPLIT_CFG_DOC).get();
+    return normalizeSplitCfg(snap.exists ? snap.data() : {});
+  }
+
+  async function raiseAlert(code, message, extra = {}) {
+    try {
+      // Um doc por código e dia: não lota a coleção num dia de muitos pagamentos.
+      const day = new Date().toISOString().slice(0, 10);
+      const ref = db().collection(ALERTS_COL).doc(`${day}_${code}`);
+      await ref.set(
+        {
+          code,
+          message,
+          day,
+          count: admin.firestore.FieldValue.increment(1),
+          lastAt: admin.firestore.FieldValue.serverTimestamp(),
+          ...extra,
+        },
+        { merge: true },
+      );
+    } catch (e) {
+      console.warn("mpSplit raiseAlert:", e?.message || e);
+    }
+  }
+
+  async function ownerAppCredentials() {
+    const cfg = await loadMpAdminConfigFromDb();
+    return {
+      clientId: (cfg.owner.clientId || "").toString().trim(),
+      clientSecret: (cfg.owner.clientSecret || "").toString().trim(),
+      ownerAccessToken: (cfg.owner.accessToken || "").toString().trim(),
+    };
+  }
+
+  async function postOAuthToken(body) {
+    const res = await fetch(MP_OAUTH_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    });
+    const text = await res.text();
+    let j = {};
+    try {
+      j = JSON.parse(text);
+    } catch (_) {}
+    if (!res.ok || !j.access_token) {
+      // Só o código/mensagem do MP — nunca o corpo enviado (tem o client_secret).
+      const msg = (j && (j.message || j.error)) || `HTTP ${res.status}`;
+      const err = new Error(`oauth_token: ${String(msg).slice(0, 160)}`);
+      err.httpStatus = res.status;
+      throw err;
+    }
+    return j;
+  }
+
+  function tokenDocFromResponse(j, extra = {}) {
+    const expiresInSec = num(j.expires_in, 15552000);
+    return {
+      access_token: String(j.access_token),
+      refresh_token: String(j.refresh_token || ""),
+      user_id: String(j.user_id || ""),
+      public_key: String(j.public_key || ""),
+      scope: String(j.scope || ""),
+      live_mode: j.live_mode === true,
+      expires_in: expiresInSec,
+      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + expiresInSec * 1000),
+      lastError: null,
+      ...extra,
+    };
+  }
+
+  /** Renova o token do sócio (com trava para duas instâncias não gastarem o mesmo refresh_token). */
+  async function refreshPartnerToken({ force = false } = {}) {
+    const ref = db().doc(PARTNER_OAUTH_DOC);
+    const lockUntil = Date.now() + 60 * 1000;
+    const got = await db().runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return null;
+      const d = snap.data() || {};
+      if (!d.refresh_token) return null;
+      if (tsToMs(d.refreshLockUntil) > Date.now()) return null;
+      const expMs = tsToMs(d.expiresAt);
+      if (!force && expMs - Date.now() > REFRESH_BEFORE_MS) return null;
+      tx.set(ref, { refreshLockUntil: admin.firestore.Timestamp.fromMillis(lockUntil) }, { merge: true });
+      return d;
+    });
+    if (!got) return { refreshed: false };
+    try {
+      const creds = await ownerAppCredentials();
+      if (!creds.clientId || !creds.clientSecret) {
+        throw new Error("Client ID/Client Secret da aplicação do dono não configurados.");
+      }
+      const j = await postOAuthToken({
+        client_id: creds.clientId,
+        client_secret: creds.clientSecret,
+        grant_type: "refresh_token",
+        refresh_token: got.refresh_token,
+      });
+      await ref.set(
+        tokenDocFromResponse(j, {
+          lastRefreshAt: admin.firestore.FieldValue.serverTimestamp(),
+          refreshLockUntil: null,
+        }),
+        { merge: true },
+      );
+      return { refreshed: true };
+    } catch (e) {
+      const msg = (e?.message || String(e)).slice(0, 200);
+      console.error("mpSplit refreshPartnerToken falhou:", msg);
+      await ref.set({ lastError: msg, lastErrorAt: admin.firestore.FieldValue.serverTimestamp(), refreshLockUntil: null }, { merge: true });
+      await raiseAlert("partner_token_refresh_failed", `Falha ao renovar o token do sócio: ${msg}`);
+      return { refreshed: false, error: msg };
+    }
+  }
+
+  /** Token OAuth válido do sócio, ou null (não conectado / expirado). */
+  async function getPartnerAccess() {
+    let snap = await db().doc(PARTNER_OAUTH_DOC).get();
+    if (!snap.exists || !snap.data()?.access_token) return null;
+    let d = snap.data();
+    if (d.disconnected === true) return null;
+    if (tsToMs(d.expiresAt) - Date.now() < REFRESH_BEFORE_MS) {
+      const r = await refreshPartnerToken();
+      if (r.refreshed) {
+        snap = await db().doc(PARTNER_OAUTH_DOC).get();
+        d = snap.data() || d;
+      }
+    }
+    if (tsToMs(d.expiresAt) <= Date.now() + 60 * 1000) return null;
+    return {
+      accessToken: String(d.access_token),
+      userId: String(d.user_id || ""),
+      publicKey: String(d.public_key || ""),
+    };
+  }
+
+  /**
+   * Decide como cobrar. Nunca lança: se algo falhar, cobra só na conta do dono.
+   * Retorno: { use, accessToken?, calc?, metadata, reason? }
+   */
+  async function resolveSplitForCreation(gross, method) {
+    try {
+      const cfg = await loadSplitCfg();
+      if (!cfg.enabled) return { use: false, reason: "disabled", metadata: {} };
+      const fallbackMeta = { split_fallback: true, split_account: "owner", split_owner_net_percent: cfg.ownerNetPercent };
+      const partner = await getPartnerAccess();
+      if (!partner) {
+        await raiseAlert(
+          "partner_not_connected",
+          "Divisão ligada, mas a conta Mercado Pago do sócio não está conectada (ou o token expirou). Pagamento cobrado só na conta do dono.",
+        );
+        return { use: false, reason: "partner_not_connected", metadata: fallbackMeta };
+      }
+      const calc = computeNetSplit(gross, method, cfg);
+      if (!(calc.marketplaceFee > 0) || !(calc.partnerNetEst > 0)) {
+        return { use: false, reason: "amount_too_low", metadata: fallbackMeta };
+      }
+      return {
+        use: true,
+        accessToken: partner.accessToken,
+        partnerUserId: partner.userId,
+        calc,
+        metadata: {
+          split_enabled: true,
+          split_account: "partner",
+          split_mode: "oauth_net",
+          split_method: method,
+          split_owner_net_percent: cfg.ownerNetPercent,
+          split_owner_fee: calc.marketplaceFee,
+          split_fee_rate_percent: calc.ratePercent,
+          split_fee_estimate: calc.estFee,
+          split_owner_net_estimate: calc.ownerNetEst,
+          split_partner_net_estimate: calc.partnerNetEst,
+          split_partner_user_id: partner.userId,
+        },
+        fallbackMetadata: fallbackMeta,
+      };
+    } catch (e) {
+      console.error("mpSplit resolveSplitForCreation:", e?.message || e);
+      await raiseAlert("split_resolve_error", `Erro ao preparar a divisão: ${(e?.message || e).toString().slice(0, 160)}`);
+      return { use: false, reason: "error", metadata: { split_fallback: true, split_account: "owner" } };
+    }
+  }
+
+  /** Grava a estimativa na hora de gerar o PIX (o real entra no webhook). */
+  async function recordCreationEstimate(paymentId, plan, extra = {}) {
+    if (!paymentId) return;
+    try {
+      await db().collection(LEDGER_COL).doc(String(paymentId)).set(
+        {
+          paymentId: String(paymentId),
+          account: plan.use ? "partner" : "owner",
+          splitFallback: !plan.use,
+          fallbackReason: plan.use ? null : plan.reason || null,
+          estimate: plan.calc || null,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          ...extra,
+        },
+        { merge: true },
+      );
+    } catch (e) {
+      console.warn("mpSplit recordCreationEstimate:", e?.message || e);
+    }
+  }
+
+  /** No webhook/sync: grava o real (fee_details / net_received_amount). */
+  async function recordLedgerFromPayment(payment, accountHint) {
+    if (!payment?.id) return;
+    const meta = payment.metadata && typeof payment.metadata === "object" ? payment.metadata : {};
+    const account = accountHint ||
+      (String(metaGet(meta, "split_account", "splitAccount") || "") === "partner" ? "partner" : "owner");
+    const isFallback = metaBool(meta, "split_fallback", "splitFallback");
+    if (account !== "partner" && !isFallback) return; // pagamento comum do dono, sem divisão
+    try {
+      const cfg = await loadSplitCfg();
+      const real = buildLedgerFromPayment(payment, account, cfg);
+      await db().collection(LEDGER_COL).doc(String(payment.id)).set(
+        {
+          paymentId: String(payment.id),
+          splitFallback: account !== "partner",
+          uid: (metaGet(meta, "uid", "user_id", "firebase_uid") || payment.external_reference || "").toString() || null,
+          planCode: (metaGet(meta, "plan_code", "planCode") || "").toString() || null,
+          dateApproved: payment.date_approved || null,
+          ...real,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+    } catch (e) {
+      console.warn("mpSplit recordLedgerFromPayment:", e?.message || e);
+    }
+  }
+
+  async function ledgerAccountHint(paymentId) {
+    try {
+      const s = await db().collection(LEDGER_COL).doc(String(paymentId)).get();
+      return s.exists ? (s.data()?.account || null) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /**
+   * GET /v1/payments/{id} com o token certo: tenta a conta indicada (ledger)
+   * e depois a outra. Pagamento criado pelo token do sócio pertence à conta
+   * dele — o token do dono pode não enxergar.
+   */
+  async function fetchPaymentAnyAccount(paymentId, ownerAccessToken) {
+    const id = String(paymentId || "").trim();
+    const hint = await ledgerAccountHint(id);
+    let partner = null;
+    const tokenFor = async (acc) => {
+      if (acc === "owner") return ownerAccessToken || null;
+      if (!partner) partner = await getPartnerAccess();
+      return partner?.accessToken || null;
+    };
+    const order = hint === "partner" ? ["partner", "owner"] : ["owner", "partner"];
+    let last = { ok: false, status: 0, errText: "Mercado Pago não configurado." };
+    for (const acc of order) {
+      const tok = await tokenFor(acc);
+      if (!tok) continue;
+      const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(id)}`, {
+        headers: mpHeaders(tok),
+      });
+      if (res.ok) {
+        const payment = await res.json();
+        return { ok: true, payment, account: acc };
+      }
+      last = { ok: false, status: res.status, errText: (await res.text()).slice(0, 300) };
+      // Só tenta a outra conta quando a resposta é «não é seu / não existe».
+      if (![400, 401, 403, 404].includes(res.status)) break;
+    }
+    return last;
+  }
+
+  // ---------------------------------------------------------------- callables
+
+  /**
+   * Master OU o próprio sócio (usuário cujo e-mail está em «E-mail do usuário
+   * do sócio no WisdomApp», com e-mail verificado). Devolve "master" | "partner".
+   */
+  async function requireMasterOrPartnerSelf(req) {
+    if (!req.auth) throw new HttpsError("unauthenticated", "Faça login.");
+    if (isMasterToken(req.auth.token)) return "master";
+    const cfg = await loadSplitCfg();
+    const email = String(req.auth.token?.email || "").trim().toLowerCase();
+    const verified = req.auth.token?.email_verified === true;
+    const uidOk = !!cfg.partnerAppUid && cfg.partnerAppUid === req.auth.uid;
+    const emailOk = !!cfg.partnerAppEmail && cfg.partnerAppEmail === email && verified;
+    if (uidOk && (emailOk || !cfg.partnerAppEmail)) return "partner";
+    throw new HttpsError("permission-denied", "Só o administrador ou o sócio cadastrado na divisão podem fazer isto.");
+  }
+
+  const ctMpPartnerOAuthLink = onCall({ region: "us-central1" }, async (req) => {
+    const role = await requireMasterOrPartnerSelf(req);
+    const creds = await ownerAppCredentials();
+    if (!creds.clientId || !creds.clientSecret) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Cadastre antes o Client ID e o Client Secret da aplicação do dono (aba Mercado Pago › Raihom).",
+      );
+    }
+    const state = crypto.randomBytes(24).toString("hex");
+    const expiresAt = Date.now() + OAUTH_STATE_TTL_MS;
+    await db().doc(OAUTH_STATE_DOC).set({
+      stateHash: sha256(state),
+      expiresAt: admin.firestore.Timestamp.fromMillis(expiresAt),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdByUid: req.auth.uid,
+      createdByRole: role,
+      used: false,
+    });
+    const params = new URLSearchParams({
+      client_id: creds.clientId,
+      response_type: "code",
+      platform_id: "mp",
+      state,
+      redirect_uri: MP_PARTNER_OAUTH_CALLBACK_URL,
+    });
+    return {
+      ok: true,
+      url: `${MP_AUTHORIZATION_URL}?${params.toString()}`,
+      redirectUri: MP_PARTNER_OAUTH_CALLBACK_URL,
+      expiresAtMs: expiresAt,
+    };
+  });
+
+  const mpPartnerOAuthCallback = onRequest({ region: "us-central1" }, async (req, res) => {
+    // Página de retorno (29/11/2026): cartão bonito + botão para voltar ao app
+    // já no Financeiro (o web lê `?tab=financeiro`).
+    const page = (ok, title, body) => {
+      const cor = ok ? "#047857" : "#b91c1c";
+      const fundo = ok ? "linear-gradient(135deg,#ecfdf5,#d1fae5)" : "linear-gradient(135deg,#fef2f2,#fee2e2)";
+      return res
+        .status(ok ? 200 : 400)
+        .set("Content-Type", "text/html; charset=utf-8")
+        .set("Cache-Control", "no-store")
+        .send(
+          `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WISDOMAPP · Mercado Pago</title></head>` +
+          `<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:${fundo};margin:0;min-height:100vh;padding:16px;box-sizing:border-box">` +
+          `<div style="max-width:520px;margin:48px auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.10)">` +
+          `<div style="background:linear-gradient(135deg,#009EE3,#0568D4);color:#fff;padding:18px 22px;font-weight:800;font-size:17px">💳 Mercado Pago · Divisão automática</div>` +
+          `<div style="padding:22px">` +
+          `<div style="font-size:44px;line-height:1">${ok ? "✅" : "⚠️"}</div>` +
+          `<h2 style="margin:10px 0 8px;color:${cor};font-size:22px">${escapeHtml(title)}</h2>` +
+          `<p style="color:#334155;line-height:1.55;margin:0 0 18px">${escapeHtml(body)}</p>` +
+          `<a href="${APP_FINANCE_URL}" style="display:block;text-align:center;background:${ok ? "#059669" : "#0568D4"};color:#fff;text-decoration:none;font-weight:800;padding:14px 18px;border-radius:14px">Abrir o WisdomApp no Financeiro</a>` +
+          `<p style="color:#64748b;font-size:12.5px;margin:12px 0 0;text-align:center">Pode fechar esta página se preferir.</p>` +
+          `</div></div></body></html>`,
+        );
+    };
+    try {
+      const code = (req.query.code || "").toString().trim();
+      const state = (req.query.state || "").toString().trim();
+      const errParam = (req.query.error || "").toString().trim();
+      if (errParam) {
+        return page(false, "Autorização não concluída", "O Mercado Pago não autorizou a conexão. Gere um novo link no app (Financeiro › conta Mercado Pago).");
+      }
+      if (!code || !state) {
+        return page(false, "Link inválido", "Faltam dados na resposta do Mercado Pago. Gere um novo link no app (Financeiro › conta Mercado Pago).");
+      }
+      const stateRef = db().doc(OAUTH_STATE_DOC);
+      const stSnap = await stateRef.get();
+      const st = stSnap.exists ? stSnap.data() || {} : {};
+      const a = Buffer.from(sha256(state));
+      const b = Buffer.from(String(st.stateHash || ""));
+      const stateOk = b.length === a.length && crypto.timingSafeEqual(a, b);
+      if (!stateOk || st.used === true || tsToMs(st.expiresAt) < Date.now()) {
+        return page(false, "Link expirado ou já usado", "Por segurança este link não vale mais. Gere um novo link no app (Financeiro › conta Mercado Pago).");
+      }
+      // Marca como usado ANTES da troca (o code só vale uma vez).
+      await stateRef.set({ used: true, usedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+
+      const creds = await ownerAppCredentials();
+      const j = await postOAuthToken({
+        client_id: creds.clientId,
+        client_secret: creds.clientSecret,
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: MP_PARTNER_OAUTH_CALLBACK_URL,
+        test_token: false,
+      });
+
+      // Não aceitar a conta do próprio dono (ex.: navegador logado no MP do Raihom).
+      let ownerUserId = "";
+      if (creds.ownerAccessToken) {
+        try {
+          const me = await fetch("https://api.mercadopago.com/users/me", { headers: mpHeaders(creds.ownerAccessToken) });
+          if (me.ok) ownerUserId = String((await me.json()).id || "");
+        } catch (_) {}
+      }
+      if (ownerUserId && String(j.user_id || "") === ownerUserId) {
+        await raiseAlert("partner_oauth_same_as_owner", "A autorização foi feita com a conta do DONO, não a do sócio. Gere um novo link e peça ao sócio para entrar com a conta dele.");
+        return page(false, "Conta errada", "Esta autorização foi feita com a conta Mercado Pago do dono. Saia do Mercado Pago neste navegador, entre com a SUA conta e gere um novo link no app.");
+      }
+
+      await db().doc(PARTNER_OAUTH_DOC).set(
+        tokenDocFromResponse(j, {
+          connectedAt: admin.firestore.FieldValue.serverTimestamp(),
+          lastRefreshAt: admin.firestore.FieldValue.serverTimestamp(),
+          ownerUserId: ownerUserId || null,
+          disconnected: false,
+          refreshLockUntil: null,
+        }),
+        { merge: true },
+      );
+      console.log("mpPartnerOAuthCallback: sócio conectado (user_id gravado no servidor).");
+      return page(true, "Conta conectada!", "Sua conta Mercado Pago foi conectada ao WISDOMAPP. A partir de agora sua parte das assinaturas cai direto na sua conta e aparece no seu Financeiro, na conta «Mercado Pago».");
+    } catch (e) {
+      console.error("mpPartnerOAuthCallback:", (e?.message || String(e)).slice(0, 200));
+      await raiseAlert("partner_oauth_exchange_failed", `Falha ao conectar a conta do sócio: ${(e?.message || e).toString().slice(0, 160)}`);
+      return page(false, "Não foi possível conectar", "O Mercado Pago recusou a troca do código (pode ter passado de 10 minutos). Gere um novo link no app (Financeiro › conta Mercado Pago) e conclua na hora.");
+    }
+  });
+
+  /** Status simples (sem tokens) — para o card da conta «Mercado Pago» no Financeiro. */
+  const ctMpPartnerSplitStatus = onCall({ region: "us-central1" }, async (req) => {
+    const role = await requireMasterOrPartnerSelf(req);
+    const [cfg, partnerSnap] = await Promise.all([loadSplitCfg(), db().doc(PARTNER_OAUTH_DOC).get()]);
+    const p = partnerSnap.exists ? partnerSnap.data() || {} : {};
+    const expiresAtMs = tsToMs(p.expiresAt);
+    const connected = !!p.access_token && p.disconnected !== true && expiresAtMs > Date.now();
+    return {
+      ok: true,
+      role,
+      enabled: cfg.enabled === true,
+      ownerNetPercent: cfg.ownerNetPercent,
+      connected,
+      liveMode: p.live_mode === true,
+      connectedAtMs: tsToMs(p.connectedAt),
+      lastRefreshAtMs: tsToMs(p.lastRefreshAt),
+      expiresAtMs: expiresAtMs || null,
+      daysLeft: expiresAtMs ? Math.max(0, Math.floor((expiresAtMs - Date.now()) / 86400000)) : null,
+      disconnected: p.disconnected === true,
+      hasError: !!p.lastError,
+    };
+  });
+
+  const ctMpPartnerDisconnect = onCall({ region: "us-central1" }, async (req) => {
+    await requireMaster(req);
+    await db().doc(PARTNER_OAUTH_DOC).set(
+      {
+        access_token: admin.firestore.FieldValue.delete(),
+        refresh_token: admin.firestore.FieldValue.delete(),
+        disconnected: true,
+        disconnectedAt: admin.firestore.FieldValue.serverTimestamp(),
+        disconnectedByUid: req.auth.uid,
+      },
+      { merge: true },
+    );
+    return { ok: true, message: "Conta do sócio desconectada. Novos pagamentos caem só na conta do dono." };
+  });
+
+  const ctMpSplitSaveConfig = onCall({ region: "us-central1" }, async (req) => {
+    await requireMaster(req);
+    const d = req.data || {};
+    const cfg = normalizeSplitCfg({
+      enabled: d.enabled === true,
+      ownerNetPercent: d.ownerNetPercent,
+      feePixPercent: d.feePixPercent,
+      feeCardUpfrontPercent: d.feeCardUpfrontPercent,
+      feeCardInstallmentsPercent: d.feeCardInstallmentsPercent,
+      feeFixedAmount: d.feeFixedAmount,
+    });
+    // Campos do usuário do sócio: só mexe quando o app manda (versão antiga não apaga).
+    const { partnerAppEmail: _e, partnerAppUid: _u, ...feeCfg } = cfg;
+    const patch = { ...feeCfg, updatedAt: admin.firestore.FieldValue.serverTimestamp(), updatedByUid: req.auth.uid };
+    if (d.partnerAppEmail !== undefined && d.partnerAppEmail !== null) {
+      const email = String(d.partnerAppEmail || "").trim().toLowerCase();
+      if (!email) {
+        patch.partnerAppEmail = "";
+        patch.partnerAppUid = "";
+      } else {
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          throw new HttpsError("invalid-argument", "E-mail do usuário do sócio inválido.");
+        }
+        let user = null;
+        try {
+          user = await admin.auth().getUserByEmail(email);
+        } catch (_) {}
+        if (!user?.uid) {
+          throw new HttpsError("not-found", `Nenhum usuário do WisdomApp com o e-mail ${email}. Peça ao sócio para criar a conta no app primeiro.`);
+        }
+        patch.partnerAppEmail = email;
+        patch.partnerAppUid = user.uid;
+      }
+    }
+    await db().doc(SPLIT_CFG_DOC).set(patch, { merge: true });
+    const saved = await loadSplitCfg();
+    return { ok: true, config: saved };
+  });
+
+  const ctMpSplitStatus = onCall({ region: "us-central1" }, async (req) => {
+    await requireMaster(req);
+    const [cfg, partnerSnap, creds, alertsSnap, ledgerSnap] = await Promise.all([
+      loadSplitCfg(),
+      db().doc(PARTNER_OAUTH_DOC).get(),
+      ownerAppCredentials(),
+      db().collection(ALERTS_COL).orderBy("lastAt", "desc").limit(10).get().catch(() => null),
+      db().collection(LEDGER_COL).orderBy("updatedAt", "desc").limit(40).get().catch(() => null),
+    ]);
+    const p = partnerSnap.exists ? partnerSnap.data() || {} : {};
+    const connected = !!p.access_token && p.disconnected !== true && tsToMs(p.expiresAt) > Date.now();
+    const alerts = (alertsSnap?.docs || []).map((doc) => {
+      const a = doc.data() || {};
+      return { code: a.code || "", message: a.message || "", day: a.day || "", count: a.count || 1, lastAtMs: tsToMs(a.lastAt) };
+    });
+    const totals = { gross: 0, mpFee: 0, ownerNet: 0, partnerNet: 0, acerto: 0, count: 0 };
+    const ledger = (ledgerSnap?.docs || []).map((doc) => {
+      const l = doc.data() || {};
+      const est = l.estimate || {};
+      const row = {
+        paymentId: doc.id,
+        account: l.account || "owner",
+        splitFallback: l.splitFallback === true,
+        status: l.status || null,
+        method: l.paymentMethodId || est.method || null,
+        gross: l.gross ?? est.gross ?? null,
+        mpFee: l.mpFeeReal ?? est.estFee ?? null,
+        ownerNet: l.ownerNetReal ?? est.ownerNetEst ?? null,
+        partnerNet: l.partnerNetReal ?? est.partnerNetEst ?? null,
+        acerto: l.acertoDonoDeveAoSocio ?? null,
+        real: l.mpFeeReal != null,
+        createdAtMs: tsToMs(l.createdAt) || tsToMs(l.updatedAt),
+      };
+      if (row.status === "approved" && row.real) {
+        totals.count++;
+        totals.gross = money(totals.gross + num(row.gross));
+        totals.mpFee = money(totals.mpFee + num(row.mpFee));
+        totals.ownerNet = money(totals.ownerNet + num(row.ownerNet));
+        totals.partnerNet = money(totals.partnerNet + num(row.partnerNet));
+        totals.acerto = money(totals.acerto + num(row.acerto));
+      }
+      return row;
+    });
+    return {
+      ok: true,
+      config: cfg,
+      redirectUri: MP_PARTNER_OAUTH_CALLBACK_URL,
+      ownerAppReady: !!creds.clientId && !!creds.clientSecret,
+      partner: {
+        connected,
+        userId: p.user_id || null,
+        liveMode: p.live_mode === true,
+        connectedAtMs: tsToMs(p.connectedAt),
+        lastRefreshAtMs: tsToMs(p.lastRefreshAt),
+        expiresAtMs: tsToMs(p.expiresAt),
+        lastError: p.lastError || null,
+        disconnected: p.disconnected === true,
+      },
+      alerts,
+      ledger,
+      totals,
+    };
+  });
+
+  const mpPartnerOAuthRefreshScheduled = onSchedule(
+    { schedule: "every 24 hours", region: "us-central1" },
+    async () => {
+      try {
+        await refreshPartnerToken();
+      } catch (e) {
+        console.error("mpPartnerOAuthRefreshScheduled:", e?.message || e);
+      }
+    },
+  );
+
+  return {
+    loadSplitCfg,
+    resolveSplitForCreation,
+    recordCreationEstimate,
+    recordLedgerFromPayment,
+    fetchPaymentAnyAccount,
+    getPartnerAccess,
+    raiseAlert,
+    exports: {
+      ctMpPartnerOAuthLink,
+      mpPartnerOAuthCallback,
+      ctMpPartnerDisconnect,
+      ctMpSplitSaveConfig,
+      ctMpSplitStatus,
+      ctMpPartnerSplitStatus,
+      mpPartnerOAuthRefreshScheduled,
+    },
+  };
+}
+
+module.exports = {
+  createMpSplit,
+  computeNetSplit,
+  buildLedgerFromPayment,
+  realFeesFromPayment,
+  normalizeSplitCfg,
+  MP_PARTNER_OAUTH_CALLBACK_URL,
+  DEFAULT_SPLIT_CFG,
+};

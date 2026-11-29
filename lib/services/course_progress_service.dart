@@ -297,7 +297,9 @@ class CourseProgressService with WidgetsBindingObserver {
   /// Grava já (local + nuvem) o progresso pendente do curso — chamar ao sair
   /// da tela do curso/player, para não perder os últimos segundos.
   Future<void> flush(String courseId) async {
-    if (courseId.isEmpty || !_dirty.contains(courseId)) return;
+    if (courseId.isEmpty) return;
+    unawaited(CourseAnalyticsService.instance.flushPendingWatch(courseId));
+    if (!_dirty.contains(courseId)) return;
     final uid = _uid;
     final p = _cache[courseId];
     _dirty.remove(courseId);
@@ -309,6 +311,7 @@ class CourseProgressService with WidgetsBindingObserver {
 
   /// Grava todos os cursos com progresso pendente.
   Future<void> flushAll() async {
+    unawaited(CourseAnalyticsService.instance.flushPendingWatch());
     if (_dirty.isEmpty) return;
     final uid = _uid;
     final ids = _dirty.toList();
@@ -395,8 +398,18 @@ class CourseProgressService with WidgetsBindingObserver {
     final uid = _uid;
     if (uid == null || uid.isEmpty) return;
     final now = DateTime.now();
+    // Relato espaçado (~30 s); o trecho que fica de fora vai ao pausar/sair
+    // (flush) — base do «tempo assistido» do painel de acessos.
     if (_lastCloudWrite != null &&
-        now.difference(_lastCloudWrite!) < const Duration(seconds: 20)) {
+        now.difference(_lastCloudWrite!) < const Duration(seconds: 30)) {
+      CourseAnalyticsService.instance.notePendingWatch(
+        uid: uid,
+        courseId: courseId,
+        positionSeconds: positionSeconds,
+        durationSeconds: durationSeconds ?? 0,
+        title: title,
+        type: type,
+      );
       return;
     }
     _lastCloudWrite = now;

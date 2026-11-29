@@ -4,14 +4,39 @@ import 'package:flutter/material.dart' show Color;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../constants/notification_branding.dart';
 import 'notification_message_builder.dart';
 import 'notification_module_theme.dart';
 
-/// Estilo Android premium compartilhado — cor por módulo, ícone do app e banner rich.
+/// Estilo Android premium compartilhado — padrão do Controle Total: ícone
+/// pequeno monocromático do WisdomApp, logo reduzido como ícone grande, cor
+/// da marca e texto inteiro em linhas (BigText).
 class NotificationAndroidStyle {
   NotificationAndroidStyle._();
 
   static final Map<String, Uint8List?> _bannerBytesCache = {};
+  static Uint8List? _largeIconBytes;
+
+  /// Ícone grande: SEMPRE o logo reduzido do WisdomApp (128 px), para todos
+  /// os tipos (agenda, cobrança, cursos, financeiro, vendas…). O tipo aparece
+  /// no emoji do título e no subtítulo.
+  static Future<AndroidBitmap<Object>> _largeIconBitmap() async {
+    if (_largeIconBytes == null) {
+      try {
+        final data =
+            await rootBundle.load(NotificationBranding.pushLargeIconAsset);
+        _largeIconBytes = data.buffer.asUint8List();
+      } catch (_) {
+        _largeIconBytes = Uint8List(0);
+      }
+    }
+    if (_largeIconBytes != null && _largeIconBytes!.isNotEmpty) {
+      return ByteArrayAndroidBitmap(_largeIconBytes!);
+    }
+    return const DrawableResourceAndroidBitmap(
+      NotificationBranding.androidLargeIconDrawable,
+    );
+  }
 
   static Future<Uint8List?> _bannerBytes(String? assetPath) async {
     if (assetPath == null || assetPath.isEmpty) return null;
@@ -96,9 +121,9 @@ class NotificationAndroidStyle {
           : AudioAttributesUsage.notification,
       playSound: playSound,
       enableVibration: enableVibration,
-      color: Color(theme.colorArgb),
-      icon: '@mipmap/ic_launcher',
-      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+      color: const Color(NotificationBranding.brandColorArgb),
+      icon: NotificationBranding.androidSmallIcon,
+      largeIcon: await _largeIconBitmap(),
       subText: '$moduleSubtitle · $kNotificationBrandApp',
       ticker: title,
       visibility: NotificationVisibility.public,

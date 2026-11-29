@@ -309,6 +309,9 @@ async function runLicenseRenewalAlerts(deps) {
       const plan = planoNormalizado(d.plan);
       if (plan === "free") continue; // grátis: não tem o que renovar
       if (plan === "delegate") continue; // sub-login segue o titular
+      // Convênio (ASSEGO / parceria): quem paga é a associação — sem cobrança nem bloqueio (dono, 29/11/2026).
+      if (String(d.plan || "").trim().toLowerCase() === "premium_assego") continue;
+      if (String(d.partnershipId || "").trim()) continue;
       const status = String(d.planStatus || "active").trim().toLowerCase();
       if (status && status !== "active" && status !== "ativo") continue;
       // Sub-login: o titular recebe (e o push do titular já toca no sub-login).

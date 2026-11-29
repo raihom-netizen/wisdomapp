@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform, debugPrint;
 import 'package:flutter/material.dart';
 
+import '../constants/notification_branding.dart';
 import '../utils/url_launcher_helper.dart';
 import '../utils/admin_user_search.dart';
 import '../utils/firestore_user_doc_id.dart';
@@ -157,14 +158,25 @@ class PushNotificationService {
             children: [
               Container(
                 width: 4,
-                margin: const EdgeInsets.only(right: 12, top: 2, bottom: 2),
+                margin: const EdgeInsets.only(right: 10, top: 2, bottom: 2),
                 decoration: BoxDecoration(
                   color: Color(theme.colorArgb),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
+              // Logo do WisdomApp (mesmo do push) — padrão Controle Total.
+              Padding(
+                padding: const EdgeInsets.only(right: 10, top: 2),
+                child: Image.asset(
+                  NotificationBranding.pushLargeIconAsset,
+                  width: 32,
+                  height: 32,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
               Expanded(
-                child: isAgenda && b.contains('\n')
+                // Aviso em linhas (agenda, venda/estorno…): título + corpo.
+                child: (isAgenda || b.contains('\n'))
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,6 +401,8 @@ class PushNotificationService {
       // nunca o navegador. Na web mantemos o comportamento de abrir link.
       // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
       if (NotificationNavigator.openPlanosSeCobranca(d)) return;
+      // Venda/estorno do Mercado Pago: abre o Financeiro na conta Mercado Pago.
+      if (NotificationNavigator.openFinanceiroSeVenda(d)) return;
       final link = linkFromRemoteMessage(message);
       if (link != null && !_isNativeMobile()) {
         openNotificationLinkIfPresent(message);
@@ -464,6 +478,7 @@ class PushNotificationService {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
           if (NotificationNavigator.openPlanosSeCobranca(initial.data)) return;
+          if (NotificationNavigator.openFinanceiroSeVenda(initial.data)) return;
           final link = linkFromRemoteMessage(initial);
           // Android/iOS: ao tocar na notificação com app encerrado,
           // abrimos o app na Central de Notificações, não no navegador.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../utils/whatsapp_link.dart';
 import 'raio_modelo.dart';
 
 /// Raio ⚡ (arte oficial dos 4 projetos): SOLTO — nunca com bolinha, círculo
@@ -93,8 +93,8 @@ class RaioAcoesResposta extends StatelessWidget {
         }
       }),
       chip('WhatsApp', Icons.chat_rounded, const Color(0xFF16A34A), () {
-        final u = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(texto)}');
-        launchUrl(u, mode: LaunchMode.externalApplication);
+        // Link central: web/Windows → WhatsApp Web (sem «�» em acento/emoji).
+        WhatsAppLink.abrirTexto(texto);
       }),
       chip('Compartilhar', Icons.ios_share_rounded, const Color(0xFF2563EB), () {
         Share.share(texto);
@@ -233,6 +233,28 @@ class RaioCartao extends StatelessWidget {
                     label: Text(card.acaoRotulo.isEmpty ? 'Abrir' : card.acaoRotulo),
                   ),
                 ),
+              ),
+            if (card.botoes.isNotEmpty && onAbrirModulo != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final b in card.botoes)
+                    FilledButton(
+                      onPressed: () => onAbrirModulo!(b.comando),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: b.cor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: Text(
+                        [b.emoji, b.rotulo].where((x) => x.isNotEmpty).join(' '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                      ),
+                    ),
+                ]),
               ),
           ]),
         ),

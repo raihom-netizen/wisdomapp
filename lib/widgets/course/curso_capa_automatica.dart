@@ -24,19 +24,70 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
     duration: const Duration(milliseconds: 3200),
   );
 
+  // Desempenho (29/11/2026): a flutuação só roda com a capa NA TELA. Antes
+  // cada capa de uma lista animava sem parar (60 quadros/s × N cards, mesmo
+  // fora da rolagem). Agora: pausa fora da tela, retoma ao voltar.
+  final List<ScrollPosition> _posicoes = [];
+  bool _verificacaoAgendada = false;
+  bool _reduzirMovimento = false;
+
   @override
-  void initState() {
-    super.initState();
-    // Respeita «reduzir movimento» do aparelho.
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduzirMovimento = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _ligarRolagens();
+    _agendarVerificacao();
+  }
+
+  void _ligarRolagens() {
+    final novas = <ScrollPosition>[];
+    for (final eixo in Axis.values) {
+      final pos = Scrollable.maybeOf(context, axis: eixo)?.position;
+      if (pos != null && !novas.contains(pos)) novas.add(pos);
+    }
+    for (final p in _posicoes) {
+      if (!novas.contains(p)) p.removeListener(_agendarVerificacao);
+    }
+    for (final p in novas) {
+      if (!_posicoes.contains(p)) p.addListener(_agendarVerificacao);
+    }
+    _posicoes
+      ..clear()
+      ..addAll(novas);
+  }
+
+  /// Uma verificação por quadro, no máximo (a rolagem chama muitas vezes).
+  void _agendarVerificacao() {
+    if (_verificacaoAgendada) return;
+    _verificacaoAgendada = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final reduzir = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-      if (!reduzir) _anim.repeat();
+      _verificacaoAgendada = false;
+      if (mounted) _aplicarVisibilidade();
     });
+  }
+
+  bool _naTela() {
+    final ro = context.findRenderObject();
+    if (ro is! RenderBox || !ro.attached || !ro.hasSize) return false;
+    final tela = Offset.zero & MediaQuery.sizeOf(context);
+    final r = ro.localToGlobal(Offset.zero) & ro.size;
+    return r.overlaps(tela);
+  }
+
+  void _aplicarVisibilidade() {
+    final animar = !_reduzirMovimento && _naTela();
+    if (animar && !_anim.isAnimating) {
+      _anim.repeat();
+    } else if (!animar && _anim.isAnimating) {
+      _anim.stop();
+    }
   }
 
   @override
   void dispose() {
+    for (final p in _posicoes) {
+      p.removeListener(_agendarVerificacao);
+    }
     _anim.dispose();
     super.dispose();
   }
@@ -44,6 +95,8 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
+      // Mudou o tamanho/posição (ex.: grade reorganizada): confere de novo.
+      _agendarVerificacao();
       final h = c.maxHeight.isFinite ? c.maxHeight : 180.0;
       final w = c.maxWidth.isFinite ? c.maxWidth : h * 16 / 9;
       final logo = (h * 0.44).clamp(30.0, 140.0);
@@ -51,6 +104,39 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
       final grande = h >= 110;
       final fTag = (h * 0.055).clamp(7.0, 13.0);
       final fNome = (h * 0.07).clamp(8.0, 16.0);
+      // Logo + brilho desenhados UMA vez (RepaintBoundary): a animação só
+      // move/gira a camada pronta — antes a sombra com desfoque e os textos
+      // eram refeitos a cada quadro.
+      final logoPronto = RepaintBoundary(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFD4AF37).withValues(alpha: 0.35),
+                blurRadius: logo * 0.35,
+              ),
+            ],
+          ),
+          child: Image.asset(
+            'assets/images/capa_logo_wisdom.webp',
+            width: logo,
+            height: logo,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            cacheWidth: (logo * dpr).round().clamp(64, 512),
+          ),
+        ),
+      );
+      final sombraChao = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          gradient: RadialGradient(colors: [
+            Colors.black.withValues(alpha: 0.55),
+            Colors.black.withValues(alpha: 0),
+          ]),
+        ),
+        child: SizedBox(width: logo * 0.55, height: math.max(3.0, h * 0.025)),
+      );
       return RepaintBoundary(
         child: DecoratedBox(
           decoration: const BoxDecoration(
@@ -62,98 +148,89 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
           ),
           child: Stack(fit: StackFit.expand, children: [
             // Linhas douradas finas nos cantos (moldura moderna).
-            Positioned.fill(
+            const Positioned.fill(
               child: CustomPaint(painter: _MolduraDourada()),
             ),
-            AnimatedBuilder(
-              animation: _anim,
-              builder: (context, _) {
-                final t = _anim.value * 2 * math.pi;
-                final sobe = math.sin(t) * h * 0.035; // flutua
-                final giro = math.sin(t) * 0.07; // leve 3D
-                final sombra = 0.75 + 0.25 * math.cos(t);
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Transform.translate(
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedBuilder(
+                  animation: _anim,
+                  child: logoPronto,
+                  builder: (context, child) {
+                    final t = _anim.value * 2 * math.pi;
+                    final sobe = math.sin(t) * h * 0.035; // flutua
+                    final giro = math.sin(t) * 0.07; // leve 3D
+                    return Transform.translate(
                       offset: Offset(0, -sobe.abs() - h * 0.01),
                       child: Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.identity()
                           ..setEntry(3, 2, 0.0015)
                           ..rotateY(giro),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFD4AF37).withValues(alpha: 0.35),
-                                blurRadius: logo * 0.35,
-                              ),
-                            ],
-                          ),
-                          child: Image.asset(
-                            'assets/images/capa_logo_wisdom.webp',
-                            width: logo,
-                            height: logo,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                            cacheWidth: (logo * dpr).round().clamp(64, 512),
-                          ),
-                        ),
+                        child: child,
                       ),
-                    ),
-                    // sombra no «chão» que respira com a flutuação
-                    Container(
-                      width: logo * 0.55 * sombra,
-                      height: math.max(3.0, h * 0.025),
-                      margin: EdgeInsets.only(top: h * 0.015, bottom: h * 0.03),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        gradient: RadialGradient(colors: [
-                          Colors.black.withValues(alpha: 0.55 * sombra),
-                          Colors.black.withValues(alpha: 0),
-                        ]),
-                      ),
-                    ),
-                    Text(
-                      'SABEDORIA FINANCEIRA',
+                    );
+                  },
+                ),
+                // sombra no «chão» que respira com a flutuação (só escala e
+                // opacidade — sem refazer o layout)
+                Padding(
+                  padding: EdgeInsets.only(top: h * 0.015, bottom: h * 0.03),
+                  child: AnimatedBuilder(
+                    animation: _anim,
+                    child: sombraChao,
+                    builder: (context, child) {
+                      final t = _anim.value * 2 * math.pi;
+                      final sombra = 0.75 + 0.25 * math.cos(t);
+                      return Opacity(
+                        opacity: sombra.clamp(0.0, 1.0),
+                        child: Transform.scale(scaleX: sombra, child: child),
+                      );
+                    },
+                  ),
+                ),
+                Text(
+                  'SABEDORIA FINANCEIRA',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: const Color(0xFFD4AF37),
+                    fontSize: fTag,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: fTag * 0.35,
+                  ),
+                ),
+                SizedBox(height: h * 0.015),
+                Text(
+                  'JOHNATHAN TARLEY',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    fontSize: fNome,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: fNome * 0.22,
+                  ),
+                ),
+                if (grande && widget.titulo.trim().isNotEmpty) ...[
+                  SizedBox(height: h * 0.03),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: w * 0.08),
+                    child: Text(
+                      widget.titulo.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: const Color(0xFFD4AF37),
-                        fontSize: fTag,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: fTag * 0.35,
+                        color: const Color(0xFFFFE08A),
+                        fontSize: (h * 0.06).clamp(9.0, 15.0),
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: h * 0.015),
-                    Text(
-                      'JOHNATHAN TARLEY',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        fontSize: fNome,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: fNome * 0.22,
-                      ),
-                    ),
-                    if (grande && widget.titulo.trim().isNotEmpty) ...[
-                      SizedBox(height: h * 0.03),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: w * 0.08),
-                        child: Text(
-                          widget.titulo.trim(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFFFFE08A),
-                            fontSize: (h * 0.06).clamp(9.0, 15.0),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
+                  ),
+                ],
+              ],
             ),
           ]),
         ),
@@ -163,6 +240,8 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
 }
 
 class _MolduraDourada extends CustomPainter {
+  const _MolduraDourada();
+
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()

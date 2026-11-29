@@ -35,7 +35,9 @@ const MAX_LOTE = 20;
 const LIMITE_USERS = 5000;
 const LIMITE_TOKENS = 20000;
 const ANDROID_CANAL = "controletotal_compromisso";
-const APP_ICON_URL = "https://wisdomapp-b9e98.web.app/icons/Icon-192.png";
+// Mesmo ícone/selo do push normal (index.js — padrão Controle Total).
+const APP_ICON_URL = "https://wisdomapp-b9e98.web.app/icons/wisdomapp-push-logo-128.png?v=20261129";
+const APP_BADGE_URL = "https://wisdomapp-b9e98.web.app/icons/wisdomapp-notification-badge.png?v=20261129";
 const TOKEN_MORTO = new Set([
   "messaging/invalid-registration-token",
   "messaging/registration-token-not-registered",
@@ -100,7 +102,7 @@ function mensagemTeste(token, titulo, corpo) {
       headers: { "apns-priority": "10", "apns-push-type": "alert" },
       payload: { aps: { alert: { title: titulo, body: corpo }, sound: "default" } },
     },
-    webpush: { notification: { icon: APP_ICON_URL, badge: APP_ICON_URL } },
+    webpush: { notification: { icon: APP_ICON_URL, badge: APP_BADGE_URL } },
   };
 }
 

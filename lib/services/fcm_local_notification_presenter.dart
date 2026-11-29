@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../constants/notification_branding.dart';
 import 'local_notifications_plugin_holder.dart';
 import 'notification_android_style.dart';
 import 'notification_message_builder.dart';
@@ -34,7 +35,8 @@ class FcmLocalNotificationPresenter {
     if (!localNotificationsPluginReady) {
       // Fallback mínimo (ex.: isolate de segundo plano) — o app principal
       // inicializa pelo ScaleNotificationsService (com a navegação do toque).
-      const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const android = AndroidInitializationSettings(
+          NotificationBranding.androidSmallIcon);
       const ios = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,

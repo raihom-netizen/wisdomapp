@@ -419,6 +419,14 @@ const List<RaioVideoTema> kRaioVideoTemas = [
     'Ele responde em cartão colorido — use «Copiar», «WhatsApp» ou «Compartilhar».',
     'No fim: «Finalizar conversa», «Limpar conversa» ou «Nova conversa».',
   ], dica: 'Pergunte do jeito que você fala: «quanto gastei com mercado esse mês?», «vai chover amanhã?».'),
+  RaioVideoTema(chave: 'raio_recebimentos', modulo: 'raio', titulo: 'Ver quanto recebi (por categoria ou banco)', emoji: '💰', ordem: 20, passos: [
+    'Toque no Raio ⚡ e pergunte o que recebeu e quando: «quanto recebi de licença esse ano?».',
+    'Por categoria: «quanto recebemos de licença mensal em novembro?» («licença» sozinha soma mensal e anual).',
+    'Por banco/conta: «quanto entrou no Mercado Pago esse mês?».',
+    'Por intervalo: «recebimentos de licença anual de 01/10 a 30/11»; ou «quanto recebi de salário no ano passado?».',
+    'O cartão mostra o total recebido, quantos lançamentos, a comparação com o período anterior e os últimos/maiores recebimentos.',
+    'Toque em «Ver no Financeiro» para abrir os lançamentos.',
+  ], dica: 'Conta só o que já foi RECEBIDO (pago) — pendentes e transferências entre contas ficam de fora, igual ao Financeiro.'),
 ];
 
 /// Carrega a base local + `assessor_ajuda` (Firestore). Nunca lança.

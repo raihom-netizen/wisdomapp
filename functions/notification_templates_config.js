@@ -54,14 +54,22 @@ function mergeChannelTheme(baseTheme, templates, channelKind) {
   return { ...baseTheme, accent: custom, accent2: custom, androidColor: custom };
 }
 
+/**
+ * Imagem GRANDE no push (Android imageUrl / iOS fcm_options.image) — padrão
+ * do Controle Total: DESLIGADA. O ícone do WisdomApp vai como ícone pequeno
+ * monocromático (Android, `ic_stat_wisdomapp`), ícone do app (iOS) e
+ * `icon` (web). O admin religa gravando `richPushBigImage: true` em
+ * app_config/notification_templates (aí vai o logo reduzido, 128 px).
+ */
 function richPushImageUrl(channelKind, appDomain, templates) {
-  if (templates && templates.richPushEnabled === false) return null;
-  const k = (channelKind || "escala").toString().toLowerCase();
-  const allowed = ["audiencia", "compromisso", "escala", "financeiro", "folga"];
-  const safe = allowed.includes(k) ? k : "escala";
+  if (!templates || templates.richPushEnabled === false) return null;
+  if (templates.richPushBigImage !== true) return null;
   const domain = (appDomain || "").replace(/\/$/, "");
-  return `${domain}/icons/push-banner-${safe}.png`;
+  return `${domain}/icons/wisdomapp-push-logo-128.png`;
 }
+
+/** Logo reduzido empacotado no app (largeIcon do aviso que o app desenha). */
+const PUSH_LOGO_ASSET = "assets/images/push_banners/push-logo-wisdomapp-128.png";
 
 /** Deep link web/PWA ao tocar no push (home_shell lê ?tab=). */
 function agendaDeepLinkPath(channelKind, sourceType) {
@@ -80,5 +88,6 @@ module.exports = {
   invalidateNotificationTemplatesCache,
   mergeChannelTheme,
   richPushImageUrl,
+  PUSH_LOGO_ASSET,
   agendaDeepLinkPath,
 };

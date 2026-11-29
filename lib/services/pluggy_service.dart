@@ -51,7 +51,21 @@ class PluggyService {
     }
     final sandbox = includeSandbox ?? (map['includeSandbox'] == true);
     if (!context.mounted) return null;
+    return openConnectWithToken(context, token: token, includeSandbox: sandbox);
+  }
 
+  /// Abre o widget com um connect token JÁ gerado no servidor — usado pelos
+  /// fluxos que filtram a instituição (ex.: conta Mercado Pago do Financeiro,
+  /// `ctMpOpenFinanceIniciar`). [extraOptions]: `connectorIds`,
+  /// `selectedConnectorId`, `updateItem` (docs.pluggy.ai).
+  Future<Map<String, dynamic>?> openConnectWithToken(
+    BuildContext context, {
+    required String token,
+    bool includeSandbox = false,
+    Map<String, dynamic>? extraOptions,
+    String? titulo,
+  }) async {
+    final sandbox = includeSandbox;
     if (kIsWeb) {
       final c = Completer<Map<String, dynamic>?>();
       var webWindowOpened = false;
@@ -65,7 +79,7 @@ class PluggyService {
               if (didPop && !webWindowOpened && !c.isCompleted) c.complete(null);
             },
             child: AlertDialog(
-              title: const Text('Conexão bancária (navegador)'),
+              title: Text(titulo ?? 'Conexão bancária (navegador)'),
               content: const Text(
                 'Abriremos uma janela segura do Pluggy. Conclua a ligação ao banco nessa janela. '
                 'Se a janela for bloqueada, permita popups para este site na barra de endereço e tente de novo.',
@@ -83,6 +97,7 @@ class PluggyService {
                     final opened = startPluggyConnectInWebPopup(
                       token,
                       sandbox,
+                      extraOptions: extraOptions,
                       onDone: (m) {
                         if (!c.isCompleted) c.complete(m);
                       },
@@ -116,6 +131,7 @@ class PluggyService {
         builder: (_) => PluggyConnectWebViewScreen(
           connectToken: token,
           includeSandbox: sandbox,
+          extraOptions: extraOptions,
         ),
       ),
     );
