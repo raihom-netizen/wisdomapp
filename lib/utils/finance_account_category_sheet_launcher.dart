@@ -256,25 +256,8 @@ abstract final class FinanceAccountCategorySheetLauncher {
       mostrarAvisoSeLicencaInativa(context, profile);
       return;
     }
-    if (docIds.isEmpty) return;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamentos?'),
-        content: Text(
-          '${docIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !context.mounted) return;
+    // Sem confirmação aqui: a folha/grade que chama já confirmou (uma vez só).
+    if (docIds.isEmpty || !context.mounted) return;
 
     final col = _txCol(uid);
     var deleted = 0;

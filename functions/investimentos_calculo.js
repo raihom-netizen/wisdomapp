@@ -550,7 +550,18 @@ function marcosDeImposto(inv, pos, hoje) {
       }
     }
   }
-  return out.filter((m) => m.data >= hoje).sort((a, b) => (a.data < b.data ? -1 : 1));
+  // Um marco por (tipo, data, alíquota): dois aportes no mesmo dia geravam
+  // «IOF zera em 29/12/2026» duas vezes.
+  const vistos = new Set();
+  return out
+    .filter((m) => {
+      if (m.data < hoje) return false;
+      const k = `${m.tipo}|${m.data}|${m.aliquota ?? ""}`;
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    })
+    .sort((a, b) => (a.data < b.data ? -1 : 1));
 }
 
 /**

@@ -10,11 +10,194 @@ import 'audiencia_oficio_upload_service.dart';
 import '../utils/agenda_delivery_reset.dart';
 import 'agenda_notification_reschedule_helper.dart';
 import 'agenda_scale_mirror_service.dart';
+import 'apple_calendar_sync_service.dart';
+import 'google_calendar_sync_service.dart';
 import 'yearly_commitment_repeat_service.dart';
 
 /// Persistência compartilhada entre Agenda e edição de espelhos em Escalas.
 class AgendaReminderEditService {
   AgendaReminderEditService._();
+
+  /// Campo que liga os compromissos criados juntos («Vários dias»).
+  static const String kSeriesIdField = 'seriesId';
+
+  static String novoSeriesId() =>
+      'serie_${DateTime.now().microsecondsSinceEpoch}';
+
+  static bool _ehAnual(Map<String, dynamic> d) =>
+      d['repeatYearly'] == true ||
+      d['isYearlyRepeatTemplate'] == true ||
+      (d['yearlyRepeatTemplateId'] ?? '').toString().trim().isNotEmpty;
+
+  static bool _ehCompromisso(Map<String, dynamic> d) =>
+      (d['type'] ?? 'compromisso').toString().toLowerCase() == 'compromisso';
+
+  static DateTime? _criadoEm(Map<String, dynamic> d) {
+    final c = d['createdAt'];
+    if (c is Timestamp) return c.toDate();
+    return null;
+  }
+
+  /// Os compromissos da MESMA série do [doc] (inclui o próprio), por data.
+  ///
+  /// 1. `seriesId` igual (gravado em «Vários dias» desde 30/11/2026 e nas
+  ///    séries antigas ao alterar «Todos»/«Este e os próximos»);
+  /// 2. séries antigas sem `seriesId`: mesmo título + mesmo horário de início
+  ///    + criados no mesmo minuto (o lote grava todos num só commit, com o
+  ///    mesmo `createdAt`).
+  /// [seriesId] = o vínculo já existente (null = série antiga ou sem série).
+  static Future<
+      ({
+        List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+        String? seriesId,
+      })> buscarSerie(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
+    final data = doc.data();
+    final sozinho = (
+      docs: <QueryDocumentSnapshot<Map<String, dynamic>>>[doc],
+      seriesId: null,
+    );
+    if (!_ehCompromisso(data) || _ehAnual(data)) return sozinho;
+    final col = doc.reference.parent;
+    final sid = (data[kSeriesIdField] ?? '').toString().trim();
+    try {
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> lista;
+      if (sid.isNotEmpty) {
+        final snap = await col
+            .where(kSeriesIdField, isEqualTo: sid)
+            .limit(1000)
+            .get()
+            .timeout(const Duration(seconds: 20));
+        lista = snap.docs
+            .where((d) => _ehCompromisso(d.data()) && !_ehAnual(d.data()))
+            .toList();
+      } else {
+        final titulo = (data['title'] ?? '').toString();
+        final hora = (data['time'] ?? '').toString();
+        final criado = _criadoEm(data);
+        if (titulo.trim().isEmpty || criado == null) return sozinho;
+        final snap = await col
+            .where('title', isEqualTo: titulo)
+            .limit(1000)
+            .get()
+            .timeout(const Duration(seconds: 20));
+        lista = snap.docs.where((d) {
+          final x = d.data();
+          if (d.id == doc.id) return true;
+          if (!_ehCompromisso(x) || _ehAnual(x)) return false;
+          if ((x[kSeriesIdField] ?? '').toString().trim().isNotEmpty) {
+            return false;
+          }
+          if ((x['time'] ?? '').toString() != hora) return false;
+          final c = _criadoEm(x);
+          return c != null && c.difference(criado).inSeconds.abs() < 60;
+        }).toList();
+      }
+      if (!lista.any((d) => d.id == doc.id)) lista.add(doc);
+      DateTime dia(QueryDocumentSnapshot<Map<String, dynamic>> d) {
+        final v = d.data()['date'];
+        return v is Timestamp ? v.toDate() : DateTime(1970);
+      }
+
+      lista.sort((a, b) => dia(a).compareTo(dia(b)));
+      return (docs: lista, seriesId: sid.isEmpty ? null : sid);
+    } catch (_) {
+      return sozinho;
+    }
+  }
+
+  /// Aplica a edição do [result] nos OUTROS compromissos da série
+  /// ([CompromissoFormResult.serieOutros]) — cada um mantém a sua data.
+  /// Espelho em Escalas, notificações e Google/Apple (só se conectados).
+  static Future<int> _aplicarNosOutrosDaSerie({
+    required String userDocId,
+    required CompromissoFormResult result,
+    required String timeStr,
+    required String endTimeStr,
+  }) async {
+    final outros = result.serieOutros;
+    if (outros.isEmpty) return 0;
+    final sid = (result.serieIdGravar ?? '').trim();
+    final payload = <String, dynamic>{
+      'title': result.title,
+      'notes': result.notes,
+      'linkLocalizacao': result.linkLocalizacao,
+      'contatoWhatsApp': result.contatoWhatsApp,
+      'time': timeStr,
+      'endTime': endTimeStr,
+      'colorHex': result.colorHex,
+      'updatedAt': FieldValue.serverTimestamp(),
+      'reminderLeads': FieldValue.delete(),
+      'notificationSoundId': FieldValue.delete(),
+      'notificationDeliveryMode': FieldValue.delete(),
+      ...result.despertar.campos,
+      ...camposDespertadorEdicao(result.despertador),
+      ...result.camposSimboloEdicao,
+      if (sid.isNotEmpty) kSeriesIdField: sid,
+    };
+    final fs = FirebaseFirestore.instance;
+    for (var i = 0; i < outros.length; i += 400) {
+      final batch = fs.batch();
+      for (final d in outros.skip(i).take(400)) {
+        batch.update(d.reference, payload);
+      }
+      await batch.commit();
+    }
+
+    final gcal = await GoogleCalendarSyncService.isEnabled(userDocId);
+    if (gcal) await GoogleCalendarSyncService.warmUpIfEnabled(userDocId);
+    final apple = await AppleCalendarSyncService.isEnabled(userDocId);
+    for (var i = 0; i < outros.length; i += 40) {
+      await Future.wait(outros.skip(i).take(40).map((d) async {
+        final before = Map<String, dynamic>.from(d.data());
+        final ts = before['date'];
+        final dia = ts is Timestamp ? ts.toDate() : result.date;
+        final afterPlan = Map<String, dynamic>.from(before)..addAll(payload);
+        await AgendaScaleMirrorService.upsert(
+          userDocId: userDocId,
+          agendaId: d.id,
+          type: AgendaMirrorType.compromisso,
+          label: result.title,
+          date: dia,
+          startHHmm: timeStr,
+          endHHmm: endTimeStr,
+          colorHex: result.colorHex,
+          notes: result.notes,
+          commitmentSymbol: result.commitmentSymbol ?? '',
+        );
+        await AgendaNotificationRescheduleHelper.afterReminderSave(
+          userDocId: userDocId,
+          reminderRef: d.reference,
+          beforeData: before,
+          newDate: dia,
+          newTimeHHmm: timeStr,
+          afterPlanSnapshot: afterPlan,
+        );
+        if (gcal) {
+          await GoogleCalendarSyncService.syncReminderToGoogle(
+            userDocId: userDocId,
+            reminderDocId: d.id,
+            title: result.title,
+            notes: result.notes,
+            date: dia,
+            timeHHmm: timeStr,
+            endTimeHHmm: endTimeStr,
+          );
+        }
+        if (apple) {
+          unawaited(AppleCalendarSyncService.syncReminder(
+            userDocId: userDocId,
+            reminderDocId: d.id,
+            title: result.title,
+            notes: result.notes,
+            date: dia,
+            timeHHmm: timeStr,
+            endTimeHHmm: endTimeStr,
+          ));
+        }
+      }));
+    }
+    return outros.length;
+  }
 
   static Future<String> persistCompromissoEdit({
     required QueryDocumentSnapshot<Map<String, dynamic>> doc,
@@ -90,6 +273,8 @@ class AgendaReminderEditService {
     final payload = <String, dynamic>{
       'title': result.title,
       'notes': result.notes,
+      'linkLocalizacao': result.linkLocalizacao,
+      'contatoWhatsApp': result.contatoWhatsApp,
       'date': Timestamp.fromDate(result.date),
       'time': timeStrSave,
       'endTime': endTimeStrSave,
@@ -133,6 +318,10 @@ class AgendaReminderEditService {
     payload.addAll((wasYearly || detachedYearlyInstance)
         ? result.camposSimboloNovo
         : result.camposSimboloEdicao);
+    final sidGravar = (result.serieIdGravar ?? '').trim();
+    if (sidGravar.isNotEmpty && !wasYearly && !detachedYearlyInstance) {
+      payload[kSeriesIdField] = sidGravar;
+    }
     if (wasYearly || detachedYearlyInstance) {
       payload['type'] = 'compromisso';
       payload['status'] = 'EM_ABERTO';
@@ -164,6 +353,20 @@ class AgendaReminderEditService {
       newTimeHHmm: timeStrSave,
       afterPlanSnapshot: afterPlan,
     );
+    // ALTERAR EM SÉRIE: os outros da série recebem as mesmas mudanças.
+    final nSerie = (wasYearly || detachedYearlyInstance)
+        ? 0
+        : await _aplicarNosOutrosDaSerie(
+            userDocId: userDocId,
+            result: result,
+            timeStr: timeStrSave,
+            endTimeStr: endTimeStrSave,
+          );
+    if (nSerie > 0) {
+      final total = nSerie + 1;
+      return '$total compromissos da série atualizados (cada um no seu dia). '
+          'Escalas e notificações reprogramadas automaticamente.';
+    }
     return deliveryReset
         ? (detachedYearlyInstance
             ? 'Compromisso deste ano separado da série. Calendário e notificações reprogramados automaticamente.'

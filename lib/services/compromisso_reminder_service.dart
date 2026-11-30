@@ -147,6 +147,8 @@ class CompromissoReminderService {
       await GoogleCalendarSyncService.warmUpIfEnabled(userDocId);
     }
 
+    // Vínculo da série («Vários dias»): permite ALTERAR EM SÉRIE depois.
+    final seriesId = AgendaReminderEditService.novoSeriesId();
     final createdRefs =
         <({DocumentReference<Map<String, dynamic>> ref, DateTime day})>[];
     for (var i = 0; i < dates.length; i += batchLimit) {
@@ -174,6 +176,8 @@ class CompromissoReminderService {
           ...result.despertar.campos,
           ...result.camposSimboloNovo,
           'batchGroupTitle': result.title,
+          if (dates.length > 1)
+            AgendaReminderEditService.kSeriesIdField: seriesId,
         });
         createdRefs.add((ref: ref, day: day));
       }
@@ -368,6 +372,18 @@ class CompromissoReminderService {
         timeHHmm: timeStr,
         endTimeHHmm: endTimeStr,
       );
+    }
+    // Calendário da Apple (só se conectado) — mesmo dado do Google.
+    if (await AppleCalendarSyncService.isEnabled(userDocId)) {
+      unawaited(AppleCalendarSyncService.syncReminder(
+        userDocId: userDocId,
+        reminderDocId: doc.id,
+        title: result.title,
+        notes: result.notes,
+        date: result.date,
+        timeHHmm: timeStr,
+        endTimeHHmm: endTimeStr,
+      ));
     }
 
     return (message: msg, googleSynced: googleSynced);

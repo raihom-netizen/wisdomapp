@@ -232,10 +232,41 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
   Widget build(BuildContext context) {
     final p = _previa;
     final sim = _simulacao(p);
+    // Botões FIXOS no rodapé da folha (antes «Confirmar retirada» ficava fora
+    // da tela até rolar); só o conteúdo acima rola.
+    final botoes = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      child: Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 2,
+          child: FilledButton.icon(
+            key: const ValueKey('confirmar_retirada'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              backgroundColor: kCorRetirada,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: p.valida ? _confirmar : null,
+            icon: const Icon(Icons.check_rounded),
+            label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Confirmar retirada')),
+          ),
+        ),
+      ]),
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+       Flexible(
+        child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _cabecalho(context),
           const SizedBox(height: 14),
@@ -293,33 +324,12 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(labelText: 'Observação (opcional)'),
           ),
-          const SizedBox(height: 18),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancelar'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: FilledButton.icon(
-                key: const ValueKey('confirmar_retirada'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  backgroundColor: kCorRetirada,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: p.valida ? _confirmar : null,
-                icon: const Icon(Icons.check_rounded),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Confirmar retirada')),
-              ),
-            ),
-          ]),
         ]),
-      ),
+        ),
+       ),
+        const Divider(height: 1),
+        SafeArea(top: false, child: botoes),
+      ]),
     );
   }
 

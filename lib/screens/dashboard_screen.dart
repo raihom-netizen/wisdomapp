@@ -107,6 +107,7 @@ import '../widgets/finance_transaction_sort_bar.dart';
 import '../widgets/shell_keyboard_bottom_pad.dart';
 import '../widgets/brl_amount_text_field.dart';
 import '../widgets/keyed_stream_builder.dart';
+import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 
 /// Bora Investir — hub orçamento doméstico (abre no navegador; o site B3 bloqueia iframe).
 const String _kDicasBoraInvestirUrl =
@@ -6093,28 +6094,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  /// Exclui vários lançamentos no painel (uma confirmação, depois exclui em lote). Não faz pop do sheet — quem chama pode dar pop após await.
+  /// Exclui vários lançamentos no painel em lote. NÃO confirma: quem chama já
+  /// mostrou a confirmação única. Não faz pop do sheet — quem chama pode dar pop após await.
   Future<void> _excluirLancamentoBatchDashboard(
       BuildContext context, List<String> docIds) async {
-    if (docIds.isEmpty) return;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamentos?'),
-        content: Text(
-            '${docIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-              child: const Text('Excluir')),
-        ],
-      ),
-    );
-    if (confirm != true || !context.mounted) return;
+    if (docIds.isEmpty || !context.mounted) return;
     int deleted = 0;
     for (final id in docIds) {
       try {
@@ -10392,24 +10376,11 @@ class _DashboardPendingListSheetContentState
             onPressed: _deletingBatch
                 ? null
                 : () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(AppStrings.deleteSelected),
-                        content: Text(
-                            '${_selectedIds.length} ${AppStrings.deleteSelectedConfirm}'),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(AppStrings.cancel)),
-                          FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.error),
-                              child: Text(AppStrings.delete)),
-                        ],
-                      ),
-                    );
+                    final confirm = await confirmarExclusaoPadrao(
+  context,
+  titulo: AppStrings.deleteSelected,
+  mensagem: '${_selectedIds.length} ${AppStrings.deleteSelectedConfirm}',
+);
                     if (confirm == true && mounted) {
                       setState(() => _deletingBatch = true);
                       await widget.onDeleteBatch(_selectedIds.toList());

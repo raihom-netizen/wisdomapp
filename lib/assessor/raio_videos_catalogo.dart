@@ -210,9 +210,9 @@ const List<RaioVideoTema> kRaioVideoTemas = [
     'Toque em «Criar receita fixa».',
   ], dica: 'Ex.: salário, aluguel recebido, pensão.'),
   RaioVideoTema(chave: 'fin_alterar_lancamento', modulo: 'financeiro', titulo: 'Alterar um lançamento', emoji: '✏️', ordem: 60, passos: [
-    'Na lista do «Financeiro», toque no lançamento: abre «Editar Lançamento».',
+    'Na lista do «Financeiro», toque no lançamento: abre «Editar Despesa» (ou «Editar Receita»).',
     'Mude valor, descrição, categoria, conta, data ou status.',
-    'Toque em «Salvar alterações».',
+    'Toque em «Salvar».',
     'Também dá pelo menu «Ações do lançamento» › «Editar».',
     'Toque longo no lançamento abre o «Detalhe do lançamento» (ficha, histórico e «Salvar observação»).',
   ]),
@@ -281,29 +281,44 @@ const List<RaioVideoTema> kRaioVideoTemas = [
   RaioVideoTema(chave: 'obj_criar', modulo: 'objetivos', titulo: 'Criar um objetivo', emoji: '🎯', ordem: 10, passos: [
     'Toque em «Objetivo» no rodapé (ou «Objetivos Financeiros» no menu ☰).',
     'Toque em «Novo objetivo» (ou «Criar meu primeiro objetivo»).',
-    'Preencha «Nome da meta» e o «VALOR ALVO»; se quiser, «Definir prazo».',
+    'Toque num modelo («Viagem», «Compra Casa», «Comprar um carro»…) ou «Personalizado»; confira «Nome da meta» e digite o «VALOR ALVO».',
+    'Com «Projeto 52 semanas» ligado, o app monta os depósitos semanais; escolha «Onde guardar o dinheiro».',
     'Opcional: «Meta com rendimento (juros compostos)» e «Lembrar de aportar todo mês».',
     'Toque em «Criar meta».',
   ], dica: 'Projeto 52 semanas: viagem, carro, casa, reforma, quitar dívidas.'),
   RaioVideoTema(chave: 'obj_depositar', modulo: 'objetivos', titulo: 'Guardar dinheiro (depositar)', emoji: '🐷', ordem: 20, passos: [
-    'No card da meta, toque em «Depositar».',
-    'Em «Registrar depósito», preencha «Valor (R\$)» e «Data do depósito».',
-    'Toque em «Salvar».',
-    'Precisou tirar? Menu do card › «Resgatar / retirar da meta».',
+    'No card da meta, toque em «Depositar»: abre «Semanas para depositar».',
+    'Marque as semanas (ou «Informar valor direto» / «Todas pendentes») e toque em «Depositar».',
+    'Em «Registrar depósito», confira o valor e «Onde guardar o dinheiro» e toque em «Depositar».',
+    'Precisou tirar? No card da meta, toque em «Resgatar».',
   ]),
   RaioVideoTema(chave: 'obj_acompanhar', modulo: 'objetivos', titulo: 'Acompanhar os objetivos', emoji: '📈', ordem: 30, passos: [
     'Em cada meta veja «Depositado» e «Faltam».',
     'Toque em «Lançamentos» para ver todos os depósitos e resgates.',
     'Toque em «Ver 52 semanas» para seguir o desafio semana a semana.',
-    'Use «Exportar PDF» ou o menu › «Compartilhar meta».',
-    'Ordene por «Prazo», «Título A-Z» ou «Valor alvo». Menu › «Editar meta» / «Excluir meta».',
+    'Use «Exportar PDF», «Editar», «Compartilhar», «Resgatar» ou «Excluir» no fim do card.',
+    'Ordene por «Prazo», «Título A-Z» ou «Valor alvo».',
+  ]),
+  RaioVideoTema(chave: 'obj_aportes', modulo: 'objetivos', titulo: 'Aportes da meta: depositar, ver e excluir', emoji: '💰', ordem: 40, passos: [
+    'No card da meta, toque em «Depositar» — abre «Registrar depósito».',
+    'Digite o valor, escolha «Onde guardar o dinheiro» (conta, «Cofrinho» ou «Novo banco») e, se quiser, «Alterar» a data.',
+    'Toque em «Depositar»: a meta sobe e o valor sai do saldo da conta (não conta como despesa).',
+    'Toque em «Lançamentos» para ver o histórico de aportes (busca, período e conta); aba «Gráficos» mostra a evolução.',
+    'Para corrigir use o lápis do aporte; para apagar, a lixeira › «Excluir» (sai da meta e do Financeiro).',
+    'Para tirar dinheiro da meta, toque em «Resgatar» no card.',
+  ]),
+  RaioVideoTema(chave: 'obj_painel', modulo: 'objetivos', titulo: 'Painel das metas', emoji: '📊', ordem: 50, passos: [
+    'No topo de Objetivos veja «Progresso geral» e os cards «Metas ativas», «Guardado», «Faltam» e «Concluídas».',
+    'Toque num card para abrir a lista em tela cheia, com busca e filtros (em andamento, concluídas, com depósito, 52 semanas, tipo).',
+    'Toque em «Ver lista» para ver todas as metas; em cada uma: «Abrir», «Detalhes» e «Compartilhar».',
+    'No card da meta: «Depositar», «Lançamentos», «Editar», «Compartilhar» e «Excluir».',
   ]),
 
   // ───────────────────────────── Agenda
   RaioVideoTema(chave: 'ag_novo_compromisso', modulo: 'agenda', titulo: 'Novo compromisso', emoji: '📅', ordem: 10, passos: [
-    'Abra «Agenda», toque no dia e depois em «Adicionar compromisso».',
-    'Escolha «Compromisso particular».',
-    'Em «Novo compromisso», preencha «Título *», «DATA», «INÍCIO» e «FIM».',
+    'Abra «Agenda» e toque no dia (ou em «Adicionar compromisso» no «Resumo do dia»).',
+    'Abre «Novo compromisso»: toque num modelo («Reunião», «Médico», «Dentista»…) ou digite o título.',
+    'Confira «DATA», «INÍCIO» e «FIM».',
     'Opcional: «Observações», «Cor no calendário», «Link de localização» e «Contato WhatsApp».',
     'Toque em «Salvar cadastro».',
   ], dica: 'Filtre o calendário por «Todos», «Financeiros» ou «Particulares».'),
@@ -323,7 +338,7 @@ const List<RaioVideoTema> kRaioVideoTemas = [
   RaioVideoTema(chave: 'ag_selecionar', modulo: 'agenda', titulo: 'Selecionar compromissos', emoji: '☑️', ordem: 40, passos: [
     'Toque em «Selecionar» na barra da Agenda — ou pressione e segure o dedo num dia.',
     'Toque nos outros dias para marcar vários.',
-    'Use «Ver», «Compartilhar» ou «Excluir» («Excluir selecionados»).',
+    'Use «Adicionar», «Trocar cor», «Limpar dias», «Ver», «Compartilhar» ou «Desmarcar».',
     'Toque em «Concluir» para sair da seleção.',
   ]),
   RaioVideoTema(chave: 'ag_serie_alterar', modulo: 'agenda', titulo: 'Alterar compromisso em série', emoji: '✏️', ordem: 50, passos: [
@@ -359,6 +374,13 @@ const List<RaioVideoTema> kRaioVideoTemas = [
     'Toque em «Aplicar mais», «Resgatar» ou «Atualizar valor».',
     'Para tirar da lista: «Tirar da carteira» ou «Excluir».',
     'Em «Configurar» ajuste, por exemplo, «Rendimento vira receita ao resgatar».',
+  ]),
+  RaioVideoTema(chave: 'inv_patrimonio', modulo: 'investimentos', titulo: 'Detalhe da aplicação e configurar', emoji: '💼', ordem: 30, passos: [
+    'No card «Patrimônio investido» veja bruto, «Líquido se resgatar hoje», «Aplicado», «Último dia útil», «Rendeu no mês» e «Acumulado»; troque o período em «Dia», «Semana», «Mês» ou «Ano».',
+    'Toque numa aplicação para abrir o detalhe: «Aplicar mais», «Resgatar» e «Repetir aporte mensal».',
+    'Em «Posição de hoje»: rendimento bruto, IOF e IR se resgatar hoje e o líquido; em «Próximos marcos de imposto», quando o IOF zera e o IR cai.',
+    '«Lotes» mostra cada aporte; «Lançamentos» cada aplicação/resgate (editar e excluir). Lápis e lixeira no topo editam/excluem a aplicação.',
+    'O ícone no canto do card do patrimônio abre «Configurar» («Rendimento vira receita ao resgatar»).',
   ]),
 
   // ───────────────────────────── Cursos e Dicas

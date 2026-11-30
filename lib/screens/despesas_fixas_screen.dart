@@ -315,6 +315,10 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                     backgroundColor: context.appSurface,
                     appBar: AppBar(
                       elevation: 0,
+                      // Barra azul do tema: título e ícones BRANCOS (antes
+                      // azul-escuro sobre azul, quase ilegível).
+                      foregroundColor: Colors.white,
+                      iconTheme: const IconThemeData(color: Colors.white),
                       leading: IconButton(
                         tooltip: 'Fechar',
                         icon: Icon(Icons.close_rounded),
@@ -325,7 +329,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                       title: Row(
                         children: [
                           Icon(Icons.repeat_rounded,
-                              color: AppColors.primary, size: 22),
+                              color: Colors.white, size: 22),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -335,7 +339,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
-                                  color: context.appDeepTitle),
+                                  color: Colors.white),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

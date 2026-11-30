@@ -11,6 +11,7 @@ import '../constants/commitment_presets.dart';
 import '../constants/compromisso_despertador.dart';
 import '../models/despertar_item.dart';
 import '../models/user_profile.dart';
+import '../services/agenda_reminder_edit_service.dart';
 import '../services/agenda_scale_mirror_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/gemini_theme.dart';
@@ -53,6 +54,8 @@ class CompromissoFormResult {
     bool despertador = false,
     this.despertar = DespertarItem.desligado,
     this.commitmentSymbol,
+    this.serieOutros = const [],
+    this.serieIdGravar,
   })  : linkLocalizacao = linkLocalizacao.trim(),
         contatoWhatsApp = contatoWhatsApp.trim(),
         // Série anual não tem «Despertar no horário».
@@ -86,6 +89,17 @@ class CompromissoFormResult {
     final s = (commitmentSymbol ?? '').trim();
     return {kCommitmentSymbolField: s.isEmpty ? FieldValue.delete() : s};
   }
+
+  /// ALTERAR EM SÉRIE (compromissos criados juntos em «Vários dias» ou
+  /// marcados na seleção): os OUTROS documentos que recebem as mesmas
+  /// mudanças (título, horário, duração, cor, local, observações, lembrete,
+  /// emoji). A data de cada um é mantida. Vazio = só o documento editado.
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> serieOutros;
+
+  /// `seriesId` a gravar no documento editado e em [serieOutros] (vincula a
+  /// série antiga, agrupada por título + horário + minuto de criação, ou
+  /// separa «Este e os próximos» numa série nova). `null` = não mexe.
+  final String? serieIdGravar;
 
   final String title;
   final String notes;
@@ -142,6 +156,7 @@ class CompromissoFormPage extends StatefulWidget {
     this.initialDate,
     this.initialDates,
     this.googleEventSeed,
+    this.grupoSelecionado,
   });
 
   final UserProfile profile;
@@ -157,6 +172,10 @@ class CompromissoFormPage extends StatefulWidget {
 
   /// Pré-preenche formulário ao editar evento que veio só do Google Calendar.
   final GoogleCalendarEventItem? googleEventSeed;
+
+  /// «Editar selecionados» (barra roxa da Agenda): o 1.º é [existingDoc] e
+  /// as mudanças vão para todos estes, cada um no seu dia.
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>>? grupoSelecionado;
 
   bool get isEdit => existingDoc != null || googleEventSeed != null;
 
@@ -239,6 +258,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     } else if (widget.googleEventSeed != null) {
       final g = widget.googleEventSeed!;
       _titleCtrl = TextEditingController(text: g.title);
+      _linkLocalizacaoCtrl = TextEditingController();
+      _whatsAppCtrl = TextEditingController();
       _notesCtrl = TextEditingController(text: g.notes);
       _date = g.day;
       _time = g.timeStart.isEmpty
@@ -475,7 +496,15 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     return '${_selectedDates.length} dias';
   }
 
+  bool get _emLote => (widget.grupoSelecionado?.length ?? 0) > 1;
+
   Future<void> _pickDate() async {
+    if (_emLote) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Na edição em lote a data de cada compromisso é mantida.'),
+      ));
+      return;
+    }
     if (!_multiDateMode) {
       final picked = await pickSingleDateWithHolidayCalendar(
         context: context,
@@ -656,6 +685,17 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       }
     }
     if (!mounted) return;
+    // ALTERAR EM SÉRIE: «Vários dias» (mesmo seriesId / criados juntos) ou
+    // «Editar selecionados». Série anual já foi tratada acima.
+    var serieOutros = const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    String? serieIdGravar;
+    if (doc != null && !repetir && !_eraAnual(doc.data())) {
+      final escolha = await _escolherSerie(doc, title, notas);
+      if (escolha == null || !mounted) return;
+      serieOutros = escolha.outros;
+      serieIdGravar = escolha.seriesId;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(
       CompromissoFormResult(
         title: title,
@@ -675,7 +715,177 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         despertador: _despertador,
         despertar: _despertar,
         commitmentSymbol: _symbol?.raw,
+        serieOutros: serieOutros,
+        serieIdGravar: serieIdGravar,
       ),
+    );
+  }
+
+  static bool _eraAnual(Map<String, dynamic> d) =>
+      d['repeatYearly'] == true ||
+      d['isYearlyRepeatTemplate'] == true ||
+      (d['yearlyRepeatTemplateId'] ?? '').toString().trim().isNotEmpty;
+
+  static String _datasResumo(
+      Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+      {int max = 10}) {
+    final fmt = DateFormat('dd/MM/yy', 'pt_BR');
+    final ds = [
+      for (final d in docs)
+        if (d.data()['date'] is Timestamp)
+          (d.data()['date'] as Timestamp).toDate(),
+    ];
+    final mostra = ds.take(max).map(fmt.format).join(', ');
+    return ds.length > max ? '$mostra … (+${ds.length - max})' : mostra;
+  }
+
+  static bool _mesmoDia(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Lista «antes → depois» do que muda (prévia antes de confirmar).
+  List<String> _mudancas(
+      Map<String, dynamic> antes, String title, String notas) {
+    final out = <String>[];
+    String curto(String t) {
+      final x = t.trim().replaceAll('\n', ' ');
+      if (x.isEmpty) return '(vazio)';
+      return x.length > 40 ? '${x.substring(0, 40)}…' : x;
+    }
+
+    void cmp(String rotulo, String a, String b) {
+      if (a.trim() == b.trim()) return;
+      out.add('• $rotulo: ${curto(a)} → ${curto(b)}');
+    }
+
+    cmp('Título', (antes['title'] ?? '').toString(), title);
+    cmp('Horário', '${antes['time'] ?? ''}–${antes['endTime'] ?? ''}',
+        '${_fmtHHmm(_time)}–${_fmtHHmm(_endTime)}');
+    cmp('Cor', (antes['colorHex'] ?? '').toString().toUpperCase(),
+        _colorHex.toUpperCase());
+    cmp('Local', (antes['linkLocalizacao'] ?? '').toString(),
+        _linkLocalizacaoCtrl.text);
+    cmp('WhatsApp', (antes['contatoWhatsApp'] ?? '').toString(),
+        _whatsAppCtrl.text);
+    cmp('Observações', (antes['notes'] ?? '').toString(), notas);
+    cmp('Emoji/ícone', (antes[kCommitmentSymbolField] ?? '').toString(),
+        _symbol?.raw ?? '');
+    if (DespertarItem.doDocumento(antes) != _despertar) {
+      out.add('• Despertar (lembrete): alterado');
+    }
+    if (compromissoTemDespertador(antes) != _despertador) {
+      out.add('• Despertar no horário: '
+          '${_despertador ? 'ligado' : 'desligado'}');
+    }
+    final dAntes = (antes['date'] as Timestamp?)?.toDate();
+    if (!_emLote && dAntes != null && !_mesmoDia(dAntes, _date)) {
+      final f = DateFormat('dd/MM/yy', 'pt_BR');
+      out.add('• Data (só deste): ${f.format(dAntes)} → ${f.format(_date)}');
+    }
+    return out;
+  }
+
+  /// Escolha «Só este / Este e os próximos / Todos da série» + prévia.
+  /// `null` = cancelou. Sem série = segue só com este (sem perguntar).
+  Future<
+      ({
+        List<QueryDocumentSnapshot<Map<String, dynamic>>> outros,
+        String? seriesId,
+      })?> _escolherSerie(QueryDocumentSnapshot<Map<String, dynamic>> doc,
+      String title, String notas) async {
+    const nada = (
+      outros: <QueryDocumentSnapshot<Map<String, dynamic>>>[],
+      seriesId: null,
+    );
+    final grupo = widget.grupoSelecionado;
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> alvo;
+    String? seriesId;
+    var rotulo = '';
+    if (grupo != null && grupo.length > 1) {
+      alvo = grupo;
+      rotulo = '${grupo.length} selecionados';
+    } else {
+      final serie = await AgendaReminderEditService.buscarSerie(doc);
+      if (!mounted) return null;
+      if (serie.docs.length < 2) return nada;
+      final idx = serie.docs.indexWhere((d) => d.id == doc.id);
+      final proximos = idx < 0
+          ? <QueryDocumentSnapshot<Map<String, dynamic>>>[]
+          : serie.docs.sublist(idx);
+      final total = serie.docs.length;
+      final dEste = (doc.data()['date'] as Timestamp?)?.toDate();
+      final escolha = await mostrarEscolhaTelaCheia<String>(
+        context,
+        titulo: 'Alterar compromisso da série',
+        subtitulo: '«$title» · $total dias',
+        icone: Icons.date_range_rounded,
+        cor: const Color(0xFFC2410C),
+        mensagem: 'Este compromisso foi criado junto com outros ($total no '
+            'total). Onde aplicar a alteração?',
+        rodape: 'Muda título, horário, duração, cor, local, observações, '
+            'lembrete e emoji. A data de cada um continua a mesma.',
+        opcoes: [
+          EscolhaOpcao(
+            valor: 'este',
+            titulo: 'Só este (1)',
+            subtitulo: dEste == null
+                ? 'Os outros ficam como estão.'
+                : '${DateFormat('dd/MM/yy', 'pt_BR').format(dEste)} — os '
+                    'outros ${total - 1} ficam como estão.',
+            icone: Icons.event_rounded,
+            cor: const Color(0xFF0EA5E9),
+          ),
+          if (proximos.length > 1 && proximos.length < total)
+            EscolhaOpcao(
+              valor: 'proximos',
+              titulo: 'Este e os próximos (${proximos.length})',
+              subtitulo: _datasResumo(proximos, max: 8),
+              icone: Icons.redo_rounded,
+              cor: const Color(0xFF7C3AED),
+            ),
+          EscolhaOpcao(
+            valor: 'todos',
+            titulo: 'Todos da série ($total)',
+            subtitulo: _datasResumo(serie.docs, max: 8),
+            icone: Icons.date_range_rounded,
+            cor: const Color(0xFF15803D),
+            destaque: true,
+          ),
+        ],
+      );
+      if (escolha == null || !mounted) return null;
+      if (escolha == 'este') return nada;
+      if (escolha == 'proximos') {
+        alvo = proximos;
+        // Separa: «este e os próximos» viram uma série nova.
+        seriesId = AgendaReminderEditService.novoSeriesId();
+        rotulo = 'este e os próximos';
+      } else {
+        alvo = serie.docs;
+        seriesId = serie.seriesId ?? AgendaReminderEditService.novoSeriesId();
+        rotulo = 'todos da série';
+      }
+    }
+
+    final mud = _mudancas(doc.data(), title, notas);
+    final n = alvo.length;
+    final ok = await confirmarTelaCheia(
+      context,
+      titulo: 'Prévia da alteração',
+      icone: Icons.preview_rounded,
+      cor: const Color(0xFF0F766E),
+      mensagem: '${mud.isEmpty ? 'Nenhum campo mudou (grava igual).' : 'Vai mudar:\n${mud.join('\n')}'}'
+          '\n\nEm $n compromisso${n == 1 ? '' : 's'} ($rotulo):\n'
+          '${_datasResumo(alvo, max: 20)}',
+      rotuloConfirmar: 'Aplicar em $n',
+      subConfirmar: 'Escalas, notificações e calendários conectados '
+          'acompanham.',
+      iconeConfirmar: Icons.check_circle_rounded,
+      rodape: 'A data de cada compromisso continua a mesma.',
+    );
+    if (!ok || !mounted) return null;
+    return (
+      outros: [for (final d in alvo) if (d.id != doc.id) d],
+      seriesId: seriesId,
     );
   }
 
@@ -810,7 +1020,9 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.isEdit ? 'Editar compromisso' : 'Novo compromisso';
+    final title = _emLote
+        ? 'Editar ${widget.grupoSelecionado!.length} selecionados'
+        : (widget.isEdit ? 'Editar compromisso' : 'Novo compromisso');
     final pickedFill = _colorFromHex(_colorHex);
     final onPicked = pickedFill.computeLuminance() > 0.55
         ? const Color(0xFF0F172A)
@@ -1226,6 +1438,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
   }
 
   void _definirRepeticao(String modo) {
+    // Edição em lote não vira série anual (cada um mantém o seu dia).
+    if (_emLote && modo == 'anual') return;
     setState(() {
       if (modo == 'anual') {
         if (_selectedDates.length > 1) return;

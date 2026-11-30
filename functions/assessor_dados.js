@@ -470,6 +470,31 @@ async function cardPendentes(uid, texto, tipo) {
   });
 }
 
+/**
+ * Nome da categoria para o TÍTULO do cartão, com acento. `categoriaDe` devolve
+ * o texto já sem acento (vem de `semPeriodo`) — o cartão saía «Gastos com
+ * alimentacao». Prioridade: a categoria do próprio usuário que casou (a de
+ * maior total, ex.: «Alimentação»); senão as palavras como a pessoa escreveu.
+ */
+function nomeCategoriaComAcento(cat, texto, filtrados, termos) {
+  const porCat = new Map();
+  for (const x of filtrados || []) {
+    const c = String(x.categoria || '').trim();
+    if (!c || !termos.some((w) => casaTermo(c, w))) continue;
+    porCat.set(c, (porCat.get(c) || 0) + (Number(x.valor) || 0));
+  }
+  if (porCat.size) return [...porCat.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const originais = new Map();
+  for (const tok of String(texto || '').split(/\s+/)) {
+    const limpo = tok.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (limpo) originais.set(semAcento(limpo), limpo.toLowerCase());
+  }
+  return String(cat || '')
+    .split(/\s+/)
+    .map((w) => originais.get(w) || w)
+    .join(' ');
+}
+
 async function cardGasto(uid, texto) {
   const p = periodoDe(texto);
   const cat = categoriaDe(texto);
@@ -489,9 +514,10 @@ async function cardGasto(uid, texto) {
       detalhe: `${x.categoria}${x.data ? ` · ${rotuloDia(diaDe(x.data.getTime()), diaDe(Date.now()))}` : ''}`,
       valor: brl(x.valor),
     }));
-  return card('gasto', alvo ? `Gastos com ${cat} ${p.rotulo}` : `Gastos ${p.rotulo}`, '💸', linhas, {
+  const nome = alvo ? nomeCategoriaComAcento(cat, texto, filtrados, termos) : '';
+  return card('gasto', alvo ? `Gastos com ${nome} ${p.rotulo}` : `Gastos ${p.rotulo}`, '💸', linhas, {
     topo: { grande: brl(total), emoji: '💸', texto: `${filtrados.length} despesa(s) paga(s)`, detalhe: '' },
-    mensagem: filtrados.length ? '' : `Nenhuma despesa${alvo ? ` com «${cat}»` : ''} ${p.rotulo}.`,
+    mensagem: filtrados.length ? '' : `Nenhuma despesa${alvo ? ` com «${nome}»` : ''} ${p.rotulo}.`,
     acao: { rotulo: 'Ver no Financeiro', modulo: 'financeiro' },
   });
 }

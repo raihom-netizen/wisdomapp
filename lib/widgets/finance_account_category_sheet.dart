@@ -27,6 +27,7 @@ import '../widgets/finance_transaction_list_tile.dart';
 import '../widgets/finance_transaction_sort_bar.dart';
 import 'finance_fatura_atual_botao.dart';
 import 'finance/mp_extrato_card.dart';
+import 'acoes_card.dart' show confirmarExclusaoPadrao;
 
 /// Exporta PDF com os mesmos lançamentos visíveis no sheet (período + status + conta).
 typedef FinanceAccountCategoryExportPdf = Future<void> Function(
@@ -820,22 +821,13 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
       return;
     }
     final n = _gridSelectedIds.length;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Excluir $n lançamento(s)?'),
-        content: const Text('Esta ação não pode ser desfeita.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
+    // Confirmação ÚNICA (a função de exclusão em lote não pergunta de novo).
+    final ok = await confirmarExclusaoPadrao(
+      context,
+      titulo: 'Excluir $n lançamento(s)?',
+      mensagem: 'Esta ação não pode ser desfeita.',
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     setState(() => _gridDeleting = true);
     try {
       await widget.onDeleteBatch(context, _gridSelectedIds.toList());

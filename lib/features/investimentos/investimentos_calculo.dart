@@ -721,7 +721,14 @@ List<MarcoImposto> marcosDeImposto(Investimento inv, PosicaoInvestimento pos, St
       if (prox != null) out.add(MarcoImposto('ir_faixa', l.id, addDias(l.data, prox), irAliquota(prox)));
     }
   }
-  return out.where((m) => m.data.compareTo(hoje) >= 0).toList()..sort((a, b) => a.data.compareTo(b.data));
+  // Um marco por (tipo, data, alíquota): dois aportes no mesmo dia geravam
+  // «IOF zera em 29/12/2026» duas vezes na lista.
+  final vistos = <String>{};
+  final unicos = [
+    for (final m in out)
+      if (m.data.compareTo(hoje) >= 0 && vistos.add('${m.tipo}|${m.data}|${m.aliquota ?? ''}')) m,
+  ];
+  return unicos..sort((a, b) => a.data.compareTo(b.data));
 }
 
 ResumoInvestimento resumo(Investimento inv, IndicesBcb? idx, String hoje) {

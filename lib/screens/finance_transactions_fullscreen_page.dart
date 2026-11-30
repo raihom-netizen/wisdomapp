@@ -28,6 +28,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../utils/date_picker_a11y.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../widgets/navy_back_app_bar.dart';
+import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 
 /// Ações de lançamento delegadas à tela principal do financeiro (editar, excluir, comprovante, etc.).
 class FinanceFullscreenHandlers {
@@ -1127,35 +1128,11 @@ class _FinanceTransactionsFullscreenPageState
                                         if (_gridSelectedIds.isNotEmpty)
                                           FilledButton.icon(
                                             onPressed: () async {
-                                              final confirm =
-                                                  await showDialog<bool>(
-                                                context: context,
-                                                builder: (ctx) => AlertDialog(
-                                                  title: Text(
-                                                      'Excluir selecionados?'),
-                                                  content: Text(
-                                                      '${_gridSelectedIds.length} lançamento(s). Esta ação não pode ser desfeita.'),
-                                                  actions: [
-                                                    TextButton(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                                ctx, false),
-                                                        child:
-                                                            Text('Cancelar')),
-                                                    FilledButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              ctx, true),
-                                                      style: FilledButton
-                                                          .styleFrom(
-                                                              backgroundColor:
-                                                                  AppColors
-                                                                      .error),
-                                                      child: Text('Excluir'),
-                                                    ),
-                                                  ],
-                                                ),
-                                              );
+                                              final confirm = await confirmarExclusaoPadrao(
+  context,
+  titulo: 'Excluir selecionados?',
+  mensagem: '${_gridSelectedIds.length} lançamento(s). Esta ação não pode ser desfeita.',
+);
                                               if (confirm != true) return;
                                               if (!context.mounted) return;
                                               await widget.handlers

@@ -54,6 +54,7 @@ import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/agenda_dia_resumo_card.dart';
 import '../utils/finance_shared_stream.dart';
+import '../utils/home_shell_layout.dart' show homeShellScrollBottomPadding;
 
 enum _AgendaMesAba { todos, financeiro, particular }
 
@@ -5842,6 +5843,13 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   w,
                 ),
                 acao(
+                  'Editar',
+                  Icons.edit_calendar_rounded,
+                  const [Color(0xFFC2410C), Color(0xFFF97316)],
+                  docs.isEmpty ? null : () => unawaited(_editarSelecionados(docs)),
+                  w,
+                ),
+                acao(
                   'Limpar dias',
                   Icons.delete_sweep_rounded,
                   const [Color(0xFF991B1B), Color(0xFFEF4444)],
@@ -5977,6 +5985,74 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       content: Text('Cor trocada em $n compromisso${n == 1 ? '' : 's'}.'),
     ));
     setState(() => _streamGeneration++);
+  }
+
+  /// «Editar selecionados»: abre o MESMO formulário com o 1.º compromisso e
+  /// aplica as mudanças (título, horário, cor, local, observações, lembrete,
+  /// emoji) em todos os marcados — cada um no seu dia, com prévia antes.
+  /// Série anual e audiências ficam de fora (têm edição própria).
+  Future<void> _editarSelecionados(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    if (_userDocId.isEmpty) return;
+    if (!widget.profile.hasActiveLicense) {
+      mostrarAvisoSeLicencaInativa(context, widget.profile);
+      return;
+    }
+    final alvo = [
+      for (final d in docs)
+        if (CompromissoReminderService.isCompromissoDoc(d.data()) &&
+            !YearlyCommitmentRepeatService.isYearlyRepeatEntry(d.data()) &&
+            d.data()['repeatYearly'] != true &&
+            d.data()['isYearlyRepeatTemplate'] != true)
+          d,
+    ];
+    if (alvo.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Nenhum compromisso avulso nos dias marcados '
+            '(série anual se edita pelo próprio compromisso).'),
+      ));
+      return;
+    }
+    if (alvo.length == 1) {
+      await _openCompromissoForm(context: context, existing: alvo.first);
+      return;
+    }
+    final result = await Navigator.of(context).push<CompromissoFormResult?>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => CompromissoFormPage(
+          profile: widget.profile,
+          hasActiveLicense: widget.profile.hasActiveLicense,
+          existingDoc: alvo.first,
+          grupoSelecionado: alvo,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    try {
+      final res = await CompromissoReminderService.update(
+        userDocId: _userDocId,
+        doc: alvo.first,
+        result: result,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res.message)),
+      );
+      setState(() {
+        _modoSelecao = false;
+        _diasSel.clear();
+        _streamGeneration++;
+      });
+      if (_googleEnabled) unawaited(_refreshGoogleDays());
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Erro ao gravar: ${e.toString().split('\n').first}'),
+        backgroundColor: const Color(0xFFB91C1C),
+      ));
+    }
   }
 
   /// Exclui os compromissos dos dias marcados — vão para a Lixeira (30 dias).
@@ -6765,6 +6841,17 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ),
                     ),
                 ],
+              ),
+            ),
+          ),
+          // Folga final para o Raio ⚡ e o «voltar ao topo» não cobrirem a
+          // lixeira/ações do último item (ex.: «Resumo do dia»).
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: homeShellScrollBottomPadding(
+                context,
+                embeddedInHomeShell: widget.shellScrollController != null,
+                tail: 8,
               ),
             ),
           ),

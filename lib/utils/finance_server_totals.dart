@@ -39,8 +39,14 @@ class FinanceServerTotals {
     return hit.result;
   }
 
+  /// Sobe a cada invalidação: uma chamada que já estava em andamento ANTES da
+  /// exclusão/edição não regrava o resultado velho no cache como se fosse novo
+  /// (a 2.ª camada que ninguém limpava — mesmo defeito do Gestão Yahweh).
+  static int _generation = 0;
+
   static void invalidateForUser(String uid) {
     if (uid.isEmpty) return;
+    _generation++;
     _cache.removeWhere((k, _) => k.startsWith('$uid|'));
     _inFlight.removeWhere((k, _) => k.startsWith('$uid|'));
   }
@@ -104,6 +110,7 @@ class FinanceServerTotals {
     required String statusFilter,
     required String typeFilter,
   }) async {
+    final gen = _generation;
     final raw = await FunctionsService().financePeriodTotals(
       from: from,
       to: to,
@@ -135,7 +142,11 @@ class FinanceServerTotals {
       // servidor antigo: só a meta.
       goalReserveNet: ((raw['ajusteSaldoForaDosTotais'] ?? raw['goalReserveNet']) as num?)?.toDouble() ?? 0,
     );
-    _cache[key] = _FinanceServerTotalsCacheEntry(result: result, at: DateTime.now());
+    // Invalidado durante a chamada (houve gravação): devolve, mas não guarda.
+    if (gen == _generation) {
+      _cache[key] =
+          _FinanceServerTotalsCacheEntry(result: result, at: DateTime.now());
+    }
     return result;
   }
 }

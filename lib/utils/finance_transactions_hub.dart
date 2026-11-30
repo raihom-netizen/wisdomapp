@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../services/finance_month_cache.dart';
 import '../services/finance_opening_balance_service.dart';
+import 'finance_server_totals.dart';
+import 'firestore_user_doc_id.dart';
 
 /// Sinal global leve: qualquer gravação/alteração em lançamentos financeiros
 /// incrementa [revision] para painéis, gráficos e sheets que usam Future/cache.
@@ -26,7 +28,14 @@ abstract final class FinanceTransactionsHub {
     bool invalidateOpeningBalance = true,
   }) {
     _burstCount++;
-    if (uid != null && uid.isNotEmpty) _pendingUid = uid;
+    if (uid != null && uid.isNotEmpty) {
+      _pendingUid = uid;
+      // Totais do servidor (RAM, 3 min) saem NA HORA — sem esperar o
+      // debounce: senão «Resumo do período» e «Todas as contas» relêem o
+      // total de antes da exclusão/edição enquanto os gráficos já mudaram.
+      FinanceServerTotals.invalidateForUser(firestoreUserDocIdForAppShell(uid));
+      FinanceServerTotals.invalidateForUser(uid);
+    }
     if (effectiveDate != null) _pendingEffectiveDate = effectiveDate;
     if (!invalidateOpeningBalance) _pendingInvalidateOpening = false;
 

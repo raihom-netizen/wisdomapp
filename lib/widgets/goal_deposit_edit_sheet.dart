@@ -60,7 +60,12 @@ Future<bool> showGoalDepositEditSheet({
   }
 
   void recalcWeeks(void Function(void Function()) setState) {
-    if (!is52) return;
+    // Redesenha SEMPRE: o botão «Gravar» lê o valor do último desenho — sem
+    // isto, numa meta comum, digitar 300 gravava os 250 de antes.
+    if (!is52) {
+      setState(() {});
+      return;
+    }
     final amount = CurrencyFormats.parseBRLInput(amountCtrl.text) ?? 0;
     final oldWeeks = _weeksFromContrib(d);
     previewWeeks = computeGoalDepositPreviewWeeks(
@@ -85,6 +90,9 @@ Future<bool> showGoalDepositEditSheet({
         builder: (ctx, setState) {
           final amount = CurrencyFormats.parseBRLInput(amountCtrl.text) ?? 0;
           Future<void> gravar() async {
+            // Valor lido do campo NA HORA de gravar (não do último desenho).
+            final valor = CurrencyFormats.parseBRLInput(amountCtrl.text) ?? 0;
+            if (valor <= 0) return;
             setState(() => saving = true);
             try {
               await GoalDepositService.updateDeposit(
@@ -92,7 +100,7 @@ Future<bool> showGoalDepositEditSheet({
                 goalRef: goalDoc.reference,
                 goalTitle: goalTitle,
                 contribDoc: contribDoc,
-                amount: amount,
+                amount: valor,
                 date: date,
                 financeAccountId: financeAccountId,
               );

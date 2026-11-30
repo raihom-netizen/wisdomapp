@@ -103,6 +103,7 @@ import '../utils/pdf_financeiro_super_extrato.dart';
 import '../utils/finance_pdf_linhas.dart';
 import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../widgets/navy_back_app_bar.dart';
+import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 
 class FinanceScreen extends StatefulWidget {
   final String uid;
@@ -675,15 +676,32 @@ class _FinanceScreenState extends State<FinanceScreen>
 
     if (!mounted) return;
     _notifyFinanceTransactionsChanged(effectiveDate: transactionEffectiveDate);
-    unawaited(_refreshMainPeriodServerKpis());
+    _agendarConfirmacaoTotaisServidor();
   }
 
-  void _recomputeMainPeriodKpisFromVisibleDocs() {
-    if (!_mainPeriodServerPagingActive) return;
-    if (_mainPeriodHasMoreServer) return;
-    // Lista paginada por `date` pode omitir effectiveDate — KPIs vêm do agregado mesclado.
-    unawaited(_refreshMainPeriodServerKpis());
+  Timer? _confirmaTotaisServidorTimer;
+
+  /// Depois de gravar/excluir: limpa os totais do servidor guardados em RAM
+  /// (3 min) e só os relê passado um instante — a gravação «local primeiro»
+  /// ainda pode não ter chegado ao servidor, e reler na hora devolvia o total
+  /// de ANTES (Resumo do período/«Todas as contas» com R$ 108,40 enquanto os
+  /// gráficos já mostravam R$ 89,90). Até lá vale o cálculo local da lista.
+  void _agendarConfirmacaoTotaisServidor() {
+    final fsUid = firestoreUserDocIdForAppShell(widget.uid);
+    FinanceServerTotals.invalidateForUser(fsUid);
+    _confirmaTotaisServidorTimer?.cancel();
+    _confirmaTotaisServidorTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (!mounted) return;
+      FinanceServerTotals.invalidateForUser(fsUid);
+      unawaited(_refreshMainPeriodServerKpis());
+      final uid = _effectiveFinanceSessionUid;
+      if (uid != null) {
+        unawaited(
+            _refreshMainPeriodStripAccountNets(uid, _mainPeriodLoadGeneration));
+      }
+    });
   }
+
 
   /// Identifica período + filtros que definem receitas/despesas/saldos exibidos.
   String _financeBalanceContextKey() {
@@ -748,6 +766,7 @@ class _FinanceScreenState extends State<FinanceScreen>
 
   @override
   void dispose() {
+    _confirmaTotaisServidorTimer?.cancel();
     DelegateAccessService.sessionRevision
         .removeListener(_onDelegateSessionChanged);
     FinanceShellNavigation.pendingAccountId
@@ -818,7 +837,9 @@ class _FinanceScreenState extends State<FinanceScreen>
     // continua valendo e _refreshMainPeriodStripAccountNets o substitui.
     final partialList = _mainPeriodServerPagingActive && _mainPeriodHasMoreServer;
     setState(() {
-      if (deduped.isNotEmpty && !partialList) {
+      // Lista vazia depois de excluir o ÚLTIMO lançamento também vale (antes
+      // ficava o total de antes da exclusão).
+      if ((deduped.isNotEmpty || !_mainPeriodLoading) && !partialList) {
         _mainPeriodServerKpis = (income: paid.income, expense: paid.expense);
         _periodMergedKpis = (income: paid.income, expense: paid.expense);
         _mainPeriodGoalReserveNet = _goalReserveNetFromDocs(deduped);
@@ -826,17 +847,15 @@ class _FinanceScreenState extends State<FinanceScreen>
         _serverPagingStripNetForGen = _mainPeriodLoadGeneration;
       }
     });
-    _recomputeMainPeriodKpisFromVisibleDocs();
     _financeHubIgnoreSelf = true;
     FinanceTransactionsHub.notifyMutated(
       uid: widget.uid,
       effectiveDate: effectiveDate,
       invalidateOpeningBalance: false,
     );
-    final uid = _effectiveFinanceSessionUid;
-    if (uid == null) return;
-    unawaited(
-        _refreshMainPeriodStripAccountNets(uid, _mainPeriodLoadGeneration));
+    // Confirma com o servidor DEPOIS que a gravação chegou lá (e sem o cache
+    // de RAM de antes) — reler na hora sobrescrevia o número certo pelo velho.
+    _agendarConfirmacaoTotaisServidor();
   }
 
   /// Toque no cartão: crédito abre preview isolado (sem filtrar a lista principal).
@@ -3646,31 +3665,15 @@ class _FinanceScreenState extends State<FinanceScreen>
     return true;
   }
 
-  /// Exclui vários lançamentos (confirma uma vez, depois exclui em lote).
+  /// Exclui vários lançamentos em lote. NÃO confirma: quem chama (folhas,
+  /// grade, tela cheia, fatura) já mostrou a confirmação única
+  /// `confirmarExclusaoPadrao` — antes eram duas perguntas seguidas.
   Future<void> _deleteTxBatch(BuildContext context, List<String> docIds) async {
     if (!widget.profile.hasActiveLicense) {
       mostrarAvisoSeLicencaInativa(context, widget.profile);
       return;
     }
-    if (docIds.isEmpty) return;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamentos?'),
-        content: Text(
-            '${docIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-              child: const Text('Excluir')),
-        ],
-      ),
-    );
-    if (confirm != true || !context.mounted) return;
+    if (docIds.isEmpty || !context.mounted) return;
     int deleted = 0;
     final deletedData = <String, Map<String, dynamic>>{};
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -8909,38 +8912,11 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                               FilledButton.icon(
                                                                 onPressed:
                                                                     () async {
-                                                                  final confirm =
-                                                                      await showDialog<
-                                                                          bool>(
-                                                                    context:
-                                                                        context,
-                                                                    builder:
-                                                                        (ctx) =>
-                                                                            AlertDialog(
-                                                                      title: const Text(
-                                                                          'Excluir selecionados?'),
-                                                                      content:
-                                                                          Text(
-                                                                        '${_gridSelectedIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.',
-                                                                      ),
-                                                                      actions: [
-                                                                        TextButton(
-                                                                            onPressed: () => Navigator.pop(ctx,
-                                                                                false),
-                                                                            child:
-                                                                                const Text('Cancelar')),
-                                                                        FilledButton(
-                                                                          onPressed: () => Navigator.pop(
-                                                                              ctx,
-                                                                              true),
-                                                                          style:
-                                                                              FilledButton.styleFrom(backgroundColor: AppColors.error),
-                                                                          child:
-                                                                              const Text('Excluir'),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  );
+                                                                  final confirm = await confirmarExclusaoPadrao(
+  context,
+  titulo: 'Excluir selecionados?',
+  mensagem: '${_gridSelectedIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.',
+);
                                                                   if (confirm ==
                                                                           true &&
                                                                       mounted) {
@@ -9186,7 +9162,10 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
   @override
   void initState() {
     super.initState();
-    _items = _items
+    // Copia a lista RECEBIDA (antes lia o próprio `_items` ainda não
+    // inicializado → LateInitializationError ao abrir Despesas/Receitas
+    // pendentes).
+    _items = widget.list
         .map((e) => Map<String, dynamic>.from(e))
         .toList(growable: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -9490,24 +9469,11 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
             onPressed: (_deletingBatch || _confirmingBatch)
                 ? null
                 : () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text(AppStrings.deleteSelected),
-                        content: Text(
-                            '${_selectedIds.length} ${AppStrings.deleteSelectedConfirm}'),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text(AppStrings.cancel)),
-                          FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.error),
-                              child: const Text(AppStrings.delete)),
-                        ],
-                      ),
-                    );
+                    final confirm = await confirmarExclusaoPadrao(
+  context,
+  titulo: AppStrings.deleteSelected,
+  mensagem: '${_selectedIds.length} ${AppStrings.deleteSelectedConfirm}',
+);
                     if (confirm == true && mounted) {
                       setState(() => _deletingBatch = true);
                       await widget.onDeleteBatch(_selectedIds.toList());

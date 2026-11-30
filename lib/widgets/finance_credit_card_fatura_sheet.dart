@@ -36,6 +36,7 @@ import '../screens/report_preview_screen.dart';
 import '../services/relatorio_service.dart';
 import '../utils/pdf_financeiro_super_extrato.dart';
 import 'navy_back_app_bar.dart';
+import 'acoes_card.dart' show confirmarExclusaoPadrao;
 import 'pdf_financeiro_formato_sheet.dart';
 
 /// Painel da fatura do cartão: lançamentos, seleção parcial e pagamento pelo banco de débito.
@@ -1257,22 +1258,13 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       return;
     }
     final n = _selectedIds.length;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Excluir $n lançamento(s)?'),
-        content: const Text('Esta ação não pode ser desfeita.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
+    // Confirmação ÚNICA (a função de exclusão em lote não pergunta de novo).
+    final ok = await confirmarExclusaoPadrao(
+      context,
+      titulo: 'Excluir $n lançamento(s)?',
+      mensagem: 'Esta ação não pode ser desfeita.',
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     setState(() => _deleting = true);
     try {
       await widget.onDeleteBatch(context, _selectedIds.toList());

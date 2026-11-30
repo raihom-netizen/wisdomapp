@@ -232,15 +232,23 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
 
   void _snack(String msg) {
     if (!mounted) return;
+    // clearSnackBars: tira também avisos VELHOS na fila (ex.: «Aplicação
+    // registrada.» de Investimentos aparecia depois de editar o depósito).
     ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+          content: Text(msg), behavior: SnackBarBehavior.floating));
   }
 
   Future<void> _editar(GoalDepositEntry e) async {
     try {
       final saved = await _actions.edit(context, e);
-      if (saved) _snack('Depósito atualizado! Semanas recalculadas.');
+      if (saved) {
+        final is52 = FiftyTwoWeeksPlan.is52WeeksGoal(widget.goalDoc.data());
+        _snack(is52
+            ? 'Depósito atualizado. Semanas recalculadas.'
+            : 'Depósito atualizado.');
+      }
     } catch (err) {
       _snack('Erro: ${err.toString().split('\n').first}');
     }

@@ -18,6 +18,18 @@ class FinanceSparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (values.length < 2) return const SizedBox.shrink();
+    // Série sem variação (aplicação parada, mês sem movimento) desenhava um
+    // traço reto no pé do cartão que parecia um rótulo «______». Sem
+    // variação não há o que mostrar: mantém só o espaço.
+    var minV = values.first;
+    var maxV = values.first;
+    for (final v in values) {
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+    if ((maxV - minV).abs() < 0.005) {
+      return SizedBox(height: height, width: width);
+    }
     return SizedBox(
       height: height,
       width: width,

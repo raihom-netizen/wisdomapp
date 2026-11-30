@@ -169,6 +169,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
         ? category
         : (incomeCategories.isNotEmpty ? incomeCategories.first : kIncluirNova);
     return DropdownButtonFormField<String>(
+      // `initialValue` só vale na 1.ª montagem: a chave pelo valor faz o
+      // campo trocar quando a sugestão («Salário») preenche a categoria.
+      key: ValueKey<String>('cat-fixa-receita-$value'),
       isExpanded: true,
       initialValue: options.contains(value)
           ? value
@@ -237,9 +240,45 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
     for (final s in _kPresetFixedIncomeDescriptions) {
       descSuggestions.add(s);
     }
+    // Sugestão → categoria correspondente (antes «Salário» só preenchia a
+    // descrição e a categoria ficava na 1.ª da lista, «Aluguel recebido»).
+    final categoriaDaSugestao = <String, String>{
+      for (final p in kFinanceIncomeQuickPresets)
+        p.suggestedDescription: p.categoryName,
+      'Salário': 'Salários',
+      'Horas extras': 'Horas extras',
+      'Bônus': 'Bônus',
+      'Freelance': 'Freelance',
+      'Aluguel recebido': 'Aluguel recebido',
+      'Comissões': 'Comissão',
+      'Juros recebidos': 'Rendimentos',
+      'Rendimentos': 'Rendimentos',
+      'Venda': 'Venda',
+      'Investimentos': 'Investimentos',
+    };
     for (final m in fixedRows) {
       final d = (m['description'] ?? '').toString().trim();
       if (d.length >= 2) descSuggestions.add(d);
+      final c = (m['category'] ?? '').toString().trim();
+      if (d.length >= 2 && c.isNotEmpty) {
+        categoriaDaSugestao.putIfAbsent(d, () => c);
+      }
+    }
+    String? categoriaExistente(String nome) {
+      String norm(String s) => s
+          .toLowerCase()
+          .replaceAll(RegExp('[áàâã]'), 'a')
+          .replaceAll(RegExp('[éê]'), 'e')
+          .replaceAll('í', 'i')
+          .replaceAll(RegExp('[óôõ]'), 'o')
+          .replaceAll('ú', 'u')
+          .replaceAll('ç', 'c')
+          .trim();
+      final alvo = norm(nome);
+      for (final c in _incomeCategories) {
+        if (norm(c) == alvo) return c;
+      }
+      return null;
     }
     final descriptionSuggestionsAll = descSuggestions.toList()
       ..sort(UserCategoriesService.compareNamesPt);
@@ -347,6 +386,10 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                     backgroundColor: context.appSurface,
                     appBar: AppBar(
                       elevation: 0,
+                      // Barra azul do tema: título e ícones BRANCOS (antes
+                      // azul-escuro sobre azul, quase ilegível).
+                      foregroundColor: Colors.white,
+                      iconTheme: const IconThemeData(color: Colors.white),
                       leading: IconButton(
                         tooltip: 'Fechar',
                         icon: Icon(Icons.close_rounded),
@@ -357,7 +400,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                       title: Row(
                         children: [
                           Icon(Icons.repeat_rounded,
-                              color: AppColors.primary, size: 22),
+                              color: Colors.white, size: 22),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -367,7 +410,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
-                                  color: context.appDeepTitle),
+                                  color: Colors.white),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -428,7 +471,13 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                         style: const TextStyle(fontSize: 12.5)),
                                     onPressed: () {
                                       descCtrl.text = s;
-                                      setModalState(() {});
+                                      final alvo = categoriaDaSugestao[s];
+                                      final cat = alvo == null
+                                          ? null
+                                          : categoriaExistente(alvo);
+                                      setModalState(() {
+                                        if (cat != null) category = cat;
+                                      });
                                     },
                                   );
                                 },

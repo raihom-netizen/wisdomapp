@@ -1238,19 +1238,41 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return; // sem permissão ou rede: tenta na próxima abertura
     }
     if (r == null || !mounted) return;
+    // Só com o painel principal na frente: o aviso NUNCA aparece por cima de
+    // tela cheia/diálogo (cobria «Criar despesa fixa», «Depositar», «Pergunte
+    // ao Raio»…). Outra tela aberta: lembra de novo mais tarde.
+    final rotaAtual = ModalRoute.of(context)?.isCurrent ?? true;
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
+    // Flutuante, acima do rodapé e do botão do Raio, com margem.
+    const margemAviso = EdgeInsets.fromLTRB(16, 0, 16, 84);
     if (!r.precisaToque) {
+      if (!rotaAtual) return;
       messenger.showSnackBar(SnackBar(
         content: Text('Backup automático salvo: ${r.caminho ?? ''}'),
         backgroundColor: AppColors.success,
+        behavior: SnackBarBehavior.floating,
+        margin: margemAviso,
+        duration: const Duration(seconds: 6),
+        persist: false,
       ));
       return;
     }
+    if (!rotaAtual) {
+      await BackupAutomaticoService.adiar(const Duration(hours: 1));
+      return;
+    }
     // Google Drive / iPhone: o sistema precisa de um toque para salvar.
+    // Some sozinho em 8 s (`persist: false` — com botão de ação o SnackBar
+    // ficava FIXO no rodapé) e pode ser dispensado no «x».
     var fez = false;
     final ctrl = messenger.showSnackBar(SnackBar(
-      duration: const Duration(seconds: 20),
+      duration: const Duration(seconds: 8),
+      persist: false,
+      behavior: SnackBarBehavior.floating,
+      margin: margemAviso,
+      showCloseIcon: true,
+      dismissDirection: DismissDirection.horizontal,
       content: const Text('Hora do seu backup automático.'),
       action: SnackBarAction(
         label: 'Fazer agora',

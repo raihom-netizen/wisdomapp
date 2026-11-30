@@ -11,13 +11,21 @@ bool isHomeShellEmbeddedModule({
 bool homeShellSafeAreaBottom({required bool embeddedInHomeShell}) =>
     !embeddedInHomeShell;
 
+/// Folga no FIM das listas dos módulos do shell para os botões flutuantes do
+/// canto direito: o Raio ⚡ (58 px, ~96–154 px acima do topo do rodapé) e o
+/// botão verde «voltar ao topo» (~12–60 px). Sem ela o último item (ex.: a
+/// lixeira no «Resumo do dia» da Agenda) ficava embaixo do Raio sem como
+/// rolar mais.
+const double kShellBotoesFlutuantesFolga = 164;
+
 /// Padding inferior de scroll/lista — **não** somar [MediaQuery.padding.bottom] no shell.
+/// No shell soma [kShellBotoesFlutuantesFolga] (Raio + subir ao topo).
 double homeShellScrollBottomPadding(
   BuildContext context, {
   required bool embeddedInHomeShell,
   double tail = 8,
 }) {
-  if (embeddedInHomeShell) return tail;
+  if (embeddedInHomeShell) return tail + kShellBotoesFlutuantesFolga;
   return tail + MediaQuery.paddingOf(context).bottom;
 }
 
@@ -27,6 +35,10 @@ double homeShellFabScrollTail(
   required bool embeddedInHomeShell,
   double fabClearance = 72,
 }) {
-  if (embeddedInHomeShell) return fabClearance;
+  if (embeddedInHomeShell) {
+    return fabClearance < kShellBotoesFlutuantesFolga
+        ? kShellBotoesFlutuantesFolga
+        : fabClearance;
+  }
   return fabClearance + MediaQuery.paddingOf(context).bottom;
 }

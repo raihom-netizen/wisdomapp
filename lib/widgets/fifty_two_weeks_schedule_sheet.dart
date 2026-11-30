@@ -439,7 +439,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     if (!mounted || action == null) return;
     try {
       if (action == 'edit') {
-        await showGoalDepositEditSheet(
+        final salvo = await showGoalDepositEditSheet(
           context: context,
           contribDoc: owner,
           goalDoc: widget.goalDoc,
@@ -447,6 +447,12 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           goalTitle: (data['title'] ?? 'Objetivo').toString(),
           initialAccountId: (c['financeAccountId'] ?? '').toString(),
         );
+        if (salvo && mounted) {
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(const SnackBar(
+                content: Text('Depósito atualizado. Semanas recalculadas.')));
+        }
       } else if (action == 'delete') {
         await GoalDepositService.deleteDeposit(
           uid: widget.uid,
