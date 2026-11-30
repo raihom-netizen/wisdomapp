@@ -303,7 +303,7 @@ async function runLicenseRenewalAlerts(deps) {
       const d = doc.data() || {};
       const uid = doc.id;
       const role = String(d.role || "").toLowerCase();
-      if (role === "admin" || role === "master") continue;
+      if (role === "admin" || role === "master" || role === "editor_conteudo") continue;
       const email = String(d.email || "").trim();
       if (EMAILS_MASTER.has(email.toLowerCase())) continue;
       const plan = planoNormalizado(d.plan);

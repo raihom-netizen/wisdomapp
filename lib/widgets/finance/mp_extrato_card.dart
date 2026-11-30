@@ -23,12 +23,59 @@ const Color kMpAmarelo = Color(0xFFFFE600);
 const Color kMpVerde = Color(0xFF16A34A);
 const Color kMpVermelho = Color(0xFFDC2626);
 
-String mpMsgErro(Object e) {
-  if (e is FirebaseException && (e.message ?? '').isNotEmpty) return e.message!;
-  if (e is StateError) return e.message;
-  final s = e.toString();
-  final i = s.indexOf(']');
-  return i > 0 && i < s.length - 1 ? s.substring(i + 1).trim() : s;
+/// Sempre mensagem amigável (nunca `deadline-exceeded` & cia.) — ver [mpErroAmigavel].
+String mpMsgErro(Object e) => mpErroAmigavel(e);
+
+/// «14:30» (hoje) ou «14:30 de 28/11/2026» — hora do saldo real.
+String mpHoraSaldo(DateTime d) {
+  final h = DateTime.now();
+  final hoje = d.year == h.year && d.month == h.month && d.day == h.day;
+  final hm = DateTimeFormats.time24.format(d);
+  return hoje ? hm : '$hm de ${DateTimeFormats.dateBR.format(d)}';
+}
+
+/// Texto do saldo real (verde quando há valor) — mesma frase em todo lugar.
+String mpSaldoRealTexto(MpExtratoResumo r) => r.saldoRealTexto(CurrencyFormats.formatBRL, mpHoraSaldo);
+
+/// Linha «Saldo real no Mercado Pago: R$ X · atualizado às HH:mm».
+class MpSaldoRealLinha extends StatelessWidget {
+  const MpSaldoRealLinha({super.key, required this.resumo, this.sobreFundoAzul = false});
+
+  final MpExtratoResumo resumo;
+
+  /// Na faixa azul: pílula verde com texto branco.
+  final bool sobreFundoAzul;
+
+  @override
+  Widget build(BuildContext context) {
+    final temValor = resumo.saldoRealValor != null;
+    final cor = temValor ? kMpVerde : (sobreFundoAzul ? Colors.white : context.appTextMuted);
+    final texto = Text(
+      mpSaldoRealTexto(resumo),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: temValor ? FontWeight.w900 : FontWeight.w700,
+        color: sobreFundoAzul ? Colors.white : cor,
+      ),
+    );
+    final icone = Icon(
+      resumo.saldoRealGerando ? Icons.hourglass_top_rounded : Icons.account_balance_rounded,
+      size: 15,
+      color: sobreFundoAzul ? Colors.white : cor,
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: sobreFundoAzul
+            ? (temValor ? kMpVerde : Colors.white.withValues(alpha: 0.16))
+            : cor.withValues(alpha: context.isDarkMode ? 0.18 : 0.09),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(children: [icone, const SizedBox(width: 6), Expanded(child: texto)]),
+    );
+  }
 }
 
 /// Abre o link do Mercado Pago: na web, outra aba; no celular, o navegador
@@ -46,8 +93,8 @@ Future<bool> mpAbrirLink(String url) async {
 /// PRÓPRIO usuário (OAuth oficial, sem custo).
 ///
 /// A conta do dono recebe também de OUTROS projetos: o card separa «vendas do
-/// WisdomApp» de «outros projetos (não lançados)». O saldo real não vem — a
-/// API do Mercado Pago não oferece saldo para o token do usuário.
+/// WisdomApp» de «outros projetos (não lançados)». O saldo real vem do
+/// relatório de liberações do Mercado Pago (`mpExtrato.saldoReal`, servidor).
 class MpExtratoCard extends StatefulWidget {
   const MpExtratoCard({
     super.key,
@@ -120,10 +167,21 @@ mixin _MpConexaoAcoes<T extends StatefulWidget> on State<T> {
         _snack('O Mercado Pago pediu nova autorização — toque em «Reconectar».', cor: const Color(0xFFB45309));
       } else {
         final n = r['novos'] is num ? (r['novos'] as num).toInt() : 0;
-        _snack(n > 0 ? '$n despesa(s) nova(s) lançada(s) do Mercado Pago.' : 'Tudo em dia com o Mercado Pago.');
+        final gerando = r['saldoReal'] == 'gerando';
+        _snack(n > 0
+            ? '$n despesa(s) nova(s) lançada(s) do Mercado Pago.'
+            : (gerando
+                ? 'Pagamentos em dia. O saldo real ainda está sendo gerado pelo Mercado Pago — aparece aqui sozinho.'
+                : 'Tudo em dia com o Mercado Pago.'));
       }
     } catch (e) {
-      _snack(mpMsgErro(e), cor: kMpVermelho);
+      // Demora/rede: não é erro para o usuário — o servidor segue e o card
+      // (snapshot de finance_accounts/{id}) mostra o saldo sozinho.
+      if (mpErroEhDemora(e)) {
+        _snack('⏳ $kMpMsgDemorando', cor: kMpAzulEscuro);
+      } else {
+        _snack(mpMsgErro(e), cor: kMpVermelho);
+      }
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -351,10 +409,16 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
     final desde = r.importarDesde;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (context, c) {
-        final a = _tile(context, 'Saldo real da conta Mercado Pago', 'Indisponível',
-            'A API do Mercado Pago não informa saldo', Colors.blueGrey);
+        final v = r.saldoRealValor;
+        final em = r.saldoRealEm;
+        final a = v != null
+            ? _tile(context, 'Saldo real no Mercado Pago', CurrencyFormats.formatBRL(v),
+                r.saldoRealGerando ? 'Atualizando…' : (em == null ? 'Saldo disponível' : 'Atualizado às ${mpHoraSaldo(em)}'),
+                kMpVerde)
+            : _tile(context, 'Saldo real no Mercado Pago', r.saldoRealGerando ? 'Gerando…' : '—',
+                r.saldoRealGerando ? 'O Mercado Pago está gerando o relatório' : 'Sincronize na tela da conta', Colors.blueGrey);
         final b = _tile(context, 'Recebido/lançado no WisdomApp', CurrencyFormats.formatBRL(widget.saldoApp),
-            'Saldo desta conta no app', kMpVerde);
+            'Saldo desta conta no app', kMpAzulEscuro);
         if (c.maxWidth < 420) return Column(children: [a, const SizedBox(height: 8), b]);
         return Row(children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]);
       }),
@@ -384,30 +448,13 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         _linhaDivisao(context, _divisao!),
       ],
       const SizedBox(height: 12),
-      Row(children: [
-        Expanded(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: kMpAzulEscuro,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: _ocupado ? null : _sincronizar,
-            icon: _ocupado
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.refresh_rounded),
-            label: const Text('Atualizar agora', style: TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            onPressed: _abrirDetalhe,
-            icon: const Icon(Icons.receipt_long_rounded),
-            label: const Text('Extrato e gráficos', maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-        ),
-      ]),
+      // Sincronizar fica SÓ na faixa da conta (MpConexaoFaixa) — ponto único.
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+        onPressed: _abrirDetalhe,
+        icon: const Icon(Icons.receipt_long_rounded),
+        label: const Text('Extrato e gráficos', maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
     ]);
   }
 
@@ -482,7 +529,9 @@ class MpConexaoFaixa extends StatefulWidget {
 
   /// A conta é a «Mercado Pago» do Financeiro (não o cartão).
   static bool ehContaMp(FinanceAccount? a) =>
-      a != null && a.presetId == 'mercadopago' && !a.isCreditCardProduct;
+      a != null &&
+      !a.isCreditCardProduct &&
+      (a.id == 'mercadopago_vendas' || MpExtratoService.ehContaMercadoPago(a));
 
   @override
   State<MpConexaoFaixa> createState() => _MpConexaoFaixaState();
@@ -505,18 +554,69 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
   }
 
   Widget _botao(IconData icone, String rotulo, Color fundo, Color texto, VoidCallback? onTap, {bool carregando = false}) {
+    // Compacto (29/11/2026): a faixa fica abaixo dos saldos e não pode
+    // empurrar o cabeçalho; botões pequenos, toque ainda confortável.
     return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: fundo,
         foregroundColor: texto,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        minimumSize: const Size(0, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       onPressed: onTap,
       icon: carregando
-          ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: texto))
-          : Icon(icone, size: 18),
-      label: Text(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: texto))
+          : Icon(icone, size: 15),
+      label: Text(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+    );
+  }
+
+  /// Botão grande: altura 50, texto 15,5 negrito, ícone 22, cantos 16.
+  Widget _botaoGrande(IconData icone, String rotulo, Color fundo, Color texto, VoidCallback? onTap,
+      {bool carregando = false}) {
+    return SizedBox(
+      height: 50,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: fundo,
+          foregroundColor: texto,
+          // Desabilitado (sincronizando): a mesma cor, um pouco apagada — não some.
+          disabledBackgroundColor: fundo.withValues(alpha: 0.75),
+          disabledForegroundColor: texto.withValues(alpha: 0.85),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: 2,
+        ),
+        onPressed: onTap,
+        icon: carregando
+            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: texto))
+            : Icon(icone, size: 22),
+        label: Text(rotulo,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
+      ),
+    );
+  }
+
+  Widget _pilulaConectado(DateTime? hora) {
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: kMpVerde, borderRadius: BorderRadius.circular(16)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(hora == null ? 'Conectado' : 'Conectado · ${DateTimeFormats.time24.format(hora)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.5)),
+        ),
+      ]),
     );
   }
 
@@ -529,23 +629,22 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
         final hora = r?.sincronizadoEm;
         final conectado = r != null && !r.precisaReconectar;
         return Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
                 colors: [kMpAzul, kMpAzulEscuro], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [BoxShadow(color: kMpAzul.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 5))],
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(7)),
                 alignment: Alignment.center,
-                child: const Text('MP', style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 14)),
+                child: const Text('MP', style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 11)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   r == null
@@ -553,50 +652,59 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
                       : r.precisaReconectar
                           ? 'O Mercado Pago pediu nova autorização.'
                           : (r.nome.isNotEmpty ? 'Mercado Pago conectado · ${r.nome}' : 'Mercado Pago conectado'),
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
                 ),
               ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             if (r == null)
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: kMpAmarelo,
-                  foregroundColor: kMpAzulEscuro,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: _ocupado ? null : _abrirConectar,
-                icon: const Icon(Icons.link_rounded),
-                label: const Text('Conectar ao Mercado Pago', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-              )
-            else
-              Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                if (conectado)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(color: kMpVerde, borderRadius: BorderRadius.circular(22)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.check_circle_rounded, size: 17, color: Colors.white),
-                      const SizedBox(width: 6),
-                      Text(hora == null ? 'Conectado' : 'Conectado · ${DateTimeFormats.time24.format(hora)}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-                    ]),
-                  )
-                else
-                  _botao(Icons.sync_problem_rounded, 'Reconectar', kMpAmarelo, kMpAzulEscuro,
-                      _ocupado ? null : _abrirConectar),
-                _botao(Icons.link_off_rounded, 'Desconectar', kMpVermelho, Colors.white,
-                    _ocupado ? null : _abrirDesconectar),
-                if (conectado)
-                  _botao(Icons.refresh_rounded, 'Sincronizar agora', Colors.white, kMpAzulEscuro,
-                      _ocupado ? null : _sincronizar,
-                      carregando: _ocupado),
-                _botao(Icons.insights_rounded, 'Ver detalhamento', Colors.white.withValues(alpha: 0.2), Colors.white,
-                    _abrirDetalhe),
-              ]),
+              _botaoGrande(Icons.link_rounded, 'Conectar ao Mercado Pago', kMpAmarelo, kMpAzulEscuro,
+                  _ocupado ? null : _abrirConectar)
+            else ...[
+              // Botões GRANDES (dono, 29/11/2026): um por linha no celular, lado
+              // a lado na web larga. Ponto ÚNICO de sincronizar do app.
+              LayoutBuilder(builder: (context, c) {
+                final principais = <Widget>[
+                  if (conectado)
+                    _pilulaConectado(hora)
+                  else
+                    _botaoGrande(Icons.sync_problem_rounded, 'Reconectar ao Mercado Pago', kMpAmarelo, kMpAzulEscuro,
+                        _ocupado ? null : _abrirConectar),
+                  if (conectado)
+                    _botaoGrande(Icons.sync_rounded, _ocupado ? 'Sincronizando…' : 'Sincronizar com o Mercado Pago',
+                        kMpAmarelo, kMpAzulEscuro, _ocupado ? null : _sincronizar,
+                        carregando: _ocupado),
+                  _botaoGrande(Icons.link_off_rounded, 'Desconectar', kMpVermelho, Colors.white,
+                      _ocupado ? null : _abrirDesconectar),
+                ];
+                if (c.maxWidth >= 640) {
+                  return Row(children: [
+                    for (var i = 0; i < principais.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(flex: conectado && i == 1 ? 3 : 2, child: principais[i]),
+                    ],
+                  ]);
+                }
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var i = 0; i < principais.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    principais[i],
+                  ],
+                ]);
+              }),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _botao(Icons.insights_rounded, 'Ver detalhamento', Colors.white.withValues(alpha: 0.2),
+                    Colors.white, _abrirDetalhe),
+              ),
+            ],
+            if (conectado) ...[
+              const SizedBox(height: 8),
+              MpSaldoRealLinha(resumo: r, sobreFundoAzul: true),
+            ],
             if (r != null && r.erro.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('⚠️ ${r.erro}',
@@ -768,7 +876,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
                 ),
                 child: Text(
                   '👥 Você usa o Financeiro de ${DelegateAccessService.principalName ?? DelegateAccessService.principalEmail ?? 'outro titular'}. '
-                  'A conexão do Mercado Pago é a DELE (uma só): se já estiver conectada, basta usar «Atualizar agora» no card. '
+                  'A conexão do Mercado Pago é a DELE (uma só): se já estiver conectada, basta usar «Sincronizar com o Mercado Pago» na tela da conta. '
                   'Se for conectar agora, entre na conta Mercado Pago do titular — não na sua.',
                   style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700),
                 ),
@@ -808,7 +916,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
               feito: false,
               texto: 'Login no PRÓPRIO Mercado Pago (oficial e gratuito). O WisdomApp só LÊ os pagamentos — '
                   'não movimenta dinheiro. O que você pagar com o Mercado Pago entra como despesa, na categoria '
-                  'certa; entradas de outros projetos nunca entram. O saldo da conta a API do Mercado Pago não informa.',
+                  'certa; entradas de outros projetos nunca entram. O saldo real vem do relatório do Mercado Pago.',
               filhos: [
                 if (_socio && _divisaoOk) ...[
                   FilledButton.icon(

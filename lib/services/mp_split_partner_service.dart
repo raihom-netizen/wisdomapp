@@ -1,5 +1,7 @@
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'mp_extrato_service.dart' show mpErroAmigavel;
+
 /// Situação da divisão automática do Mercado Pago vista pelo sócio (ou master).
 class StatusDivisaoMp {
   const StatusDivisaoMp({
@@ -72,7 +74,7 @@ class MpSplitPartnerService {
       if (url.isEmpty) throw StateError('O servidor não devolveu o link.');
       return url;
     } on FirebaseFunctionsException catch (e) {
-      throw StateError(e.message ?? 'Não foi possível gerar o link (${e.code}).');
+      throw StateError(mpErroAmigavel(e));
     }
   }
 
@@ -108,7 +110,7 @@ class MpSplitPartnerService {
         ligada: false,
         conectada: false,
         temErro: true,
-        mensagem: e.message ?? e.code,
+        mensagem: mpErroAmigavel(e),
       );
     }
   }

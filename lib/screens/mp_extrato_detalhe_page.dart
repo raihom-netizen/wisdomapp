@@ -207,7 +207,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
       ..writeln('💳 *${widget.account.displayName} — Mercado Pago*')
       ..writeln('📅 $_periodo')
       ..writeln()
-      ..writeln('🏦 Saldo real da conta: indisponível pela API do Mercado Pago')
+      ..writeln(r == null ? '🏦 Saldo real: conecte o Mercado Pago' : '🏦 ${mpSaldoRealTexto(r)}')
       ..writeln('🟢 Recebido/lançado no WisdomApp: ${CurrencyFormats.formatBRL(widget.saldoApp)}');
     if (r != null) {
       b
@@ -299,11 +299,16 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
                       _vazio(context, 'Ainda não há lançamentos nesta conta nos últimos 6 meses.')
                     else
                       FinanceGraficosModernos(docs: _docs),
-                    if (r != null && r.movimentosRecentes.isNotEmpty) ...[
+                    // Só o que é DESTA conta (vendas WisdomApp e despesas);
+                    // os de outros projetos vão para a seção recolhida no fim.
+                    if (r != null && r.movimentosRecentes.any((m) => m['origem'] != 'outros')) ...[
                       const SizedBox(height: 14),
                       _titulo(context, 'Movimentos do Mercado Pago (35 dias)', Icons.swap_vert_rounded),
                       const SizedBox(height: 6),
-                      ...r.movimentosRecentes.take(15).map((m) => _movimento(context, m)),
+                      ...r.movimentosRecentes
+                          .where((m) => m['origem'] != 'outros')
+                          .take(15)
+                          .map((m) => _movimento(context, m)),
                     ],
                     const SizedBox(height: 14),
                     _titulo(context, 'Lançamentos desta conta', Icons.receipt_long_rounded),
@@ -316,6 +321,10 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
                       _vazio(context, 'Nada encontrado com esse filtro.')
                     else
                       ..._filtrados.map((d) => _lancamento(context, d)),
+                    if (r != null) ...[
+                      const SizedBox(height: 14),
+                      _outrosProjetos(context, r),
+                    ],
                   ],
                 ),
               ),
@@ -345,14 +354,27 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
 
   Widget _resumo(BuildContext context, MpExtratoResumo? r) {
     final t = _totais;
+    // Em destaque (29/11/2026): o saldo do app desta conta e as receitas/
+    // despesas do período; «outros projetos» foi para a seção recolhida.
+    final real = r?.saldoRealValor;
+    final realEm = r?.saldoRealEm;
     final cards = <(String, String, String, Color, IconData)>[
-      ('Saldo real da conta', 'Indisponível', 'A API do Mercado Pago não informa saldo', Colors.blueGrey, Icons.account_balance_rounded),
-      ('No WisdomApp', CurrencyFormats.formatBRL(widget.saldoApp), 'Saldo desta conta no app', kMpVerde, Icons.savings_rounded),
+      if (r != null)
+        (
+          'Saldo real no Mercado Pago',
+          real == null ? (r.saldoRealGerando ? 'Gerando…' : '—') : CurrencyFormats.formatBRL(real),
+          real == null
+              ? (r.saldoRealGerando ? 'Relatório em geração' : 'Toque em «Sincronizar»')
+              : (r.saldoRealGerando ? 'Atualizando…' : (realEm == null ? 'Saldo disponível' : 'Atualizado às ${mpHoraSaldo(realEm)}')),
+          kMpVerde,
+          Icons.account_balance_rounded,
+        ),
+      ('Saldo da conta no app', CurrencyFormats.formatBRL(widget.saldoApp), 'Lançamentos pagos no app', kMpAzulEscuro, Icons.account_balance_wallet_rounded),
+      ('Receitas', CurrencyFormats.formatBRL(t.rec), _periodo, kMpVerde, Icons.trending_up_rounded),
+      ('Despesas', CurrencyFormats.formatBRL(t.desp), _periodo, kMpVermelho, Icons.trending_down_rounded),
       if (r != null)
         ('Vendas WisdomApp', CurrencyFormats.formatBRL(r.conc('entradasWisdom')), '${r.concQtd('qtdWisdom')} nos últimos 35 dias', kMpAzul, Icons.shopping_bag_rounded),
-      if (r != null)
-        ('Outros projetos', CurrencyFormats.formatBRL(r.conc('entradasOutras')), 'Não entram no Financeiro', Colors.blueGrey, Icons.hub_rounded),
-      ('Despesas automáticas', CurrencyFormats.formatBRL(t.auto), '${t.qAuto} em 6 meses', kMpVermelho, Icons.smart_toy_rounded),
+      ('Despesas automáticas', CurrencyFormats.formatBRL(t.auto), '${t.qAuto} em 6 meses', Colors.deepOrange, Icons.smart_toy_rounded),
     ];
     return LayoutBuilder(builder: (context, c) {
       final col = c.maxWidth >= 720 ? 3 : (c.maxWidth >= 360 ? 2 : 1);
@@ -414,6 +436,14 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
       if (r != null && r.nome.isNotEmpty) ('Titular', r.nome),
       if (r != null && r.email.isNotEmpty) ('E-mail no Mercado Pago', r.email),
       (
+        'Saldo real no Mercado Pago',
+        r == null
+            ? 'Conecte o Mercado Pago'
+            : (r.saldoRealValor == null
+                ? mpSaldoRealTexto(r).replaceFirst('Saldo real: ', '')
+                : mpSaldoRealTexto(r).replaceFirst('Saldo real no Mercado Pago: ', '')),
+      ),
+      (
         'Última sincronização',
         r?.sincronizadoEm == null ? 'Não conectado' : DateTimeFormats.dateTimeBR.format(r!.sincronizadoEm!)
       ),
@@ -442,6 +472,40 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
               ]),
             )),
       ]),
+    );
+  }
+
+  /// Entradas de OUTROS projetos no mesmo Mercado Pago: não entram no
+  /// Financeiro; ficam recolhidas no fim para não poluir a tela.
+  Widget _outrosProjetos(BuildContext context, MpExtratoResumo r) {
+    final outros = r.movimentosRecentes.where((m) => m['origem'] == 'outros').toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: const Border(left: BorderSide(color: Colors.blueGrey, width: 4)),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+          childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          leading: const Icon(Icons.hub_rounded, color: Colors.blueGrey),
+          title: Text('Outros projetos (não lançados)',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
+          subtitle: Text(
+              '${CurrencyFormats.formatBRL(r.conc('entradasOutras'))} · ${r.concQtd('qtdOutras')} em 35 dias — não entram no Financeiro',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, color: context.appTextSecondary)),
+          children: outros.isEmpty
+              ? [_vazio(context, 'Nenhum movimento de outros projetos nos últimos 35 dias.')]
+              : outros.take(30).map((m) => _movimento(context, m)).toList(),
+        ),
+      ),
     );
   }
 

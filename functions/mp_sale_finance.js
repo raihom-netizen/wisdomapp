@@ -465,6 +465,32 @@ function createMpSaleFinance({ mpSplit, getPaymentMetadata, inferPlanCodeFromAmo
       await alert("sale_owner_post_failed", `Venda ${paymentId}: falha ao lançar no Financeiro do dono: ${e?.message || e}`);
     }
 
+    // ---- ISABELLE (dono, 29/11/2026: «lançar nela» — mesmo líquido do dono no Financeiro dela)
+    const sharedTargets = Array.isArray(prev.sharedTargets) ? prev.sharedTargets.slice() : [];
+    for (const email of OWNER_SHARED_EMAILS) {
+      try {
+        if (!(sh.ownerNet > 0)) break;
+        const sUid = await uidByEmail(email);
+        if (!sUid || sUid === ownerId) continue;
+        const sAcc = await ensureMpAccount(sUid);
+        await ensureCategories(sUid);
+        await upsertIncome(sUid, sAcc, {
+          paymentId,
+          amount: sh.ownerNet,
+          category: plano.categoria,
+          description: `${baseDesc} — ${obs}`,
+          when: approvedAt,
+          sale: { ...sale, para: "dono_compartilhado" },
+          cliente: cli.nome,
+          real: sh.real,
+        });
+        if (!sharedTargets.some((t) => t.uid === sUid)) sharedTargets.push({ uid: sUid, accountId: sAcc });
+      } catch (e) {
+        await alert("sale_shared_post_failed", `Venda ${paymentId}: falha ao lançar no Financeiro de ${email}: ${e?.message || e}`);
+      }
+    }
+    result.sharedTargets = sharedTargets;
+
     // ---- SÓCIO
     let partnerAccountId = prev.partnerAccountId || null;
     let partnerNeedsUid = false;
@@ -549,6 +575,7 @@ function createMpSaleFinance({ mpSplit, getPaymentMetadata, inferPlanCodeFromAmo
         ownerDone: result.ownerDone === true,
         partnerDone: result.partnerDone !== false,
         partnerNeedsUid,
+        sharedTargets: result.sharedTargets || [],
         real: sh.real,
         sale,
         skipped: false,
@@ -574,6 +601,7 @@ function createMpSaleFinance({ mpSplit, getPaymentMetadata, inferPlanCodeFromAmo
     const targets = [
       { uid: prev.ownerUid, accountId: prev.ownerAccountId, para: "dono" },
       { uid: prev.partnerUid, accountId: prev.partnerAccountId, para: "socio" },
+      ...(Array.isArray(prev.sharedTargets) ? prev.sharedTargets.map((t) => ({ ...t, para: "dono_compartilhado" })) : []),
     ].filter((t) => t.uid && t.accountId);
     let ok = true;
     for (const t of targets) {

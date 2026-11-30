@@ -14,8 +14,11 @@
  *     como DESPESA paga, uma vez só (id `mpext_<pagamento>` via create), já na
  *     categoria: regra aprendida do usuário (`settings/config_categorias`) ›
  *     palavras-chave dele › léxico do CT (`lexico_categorias.js`) › «Outros»;
- *   • SALDO: a API do Mercado Pago não documenta endpoint de saldo para o token
- *     do usuário — o card diz «indisponível pela API», sem inventar número.
+ *   • SALDO REAL (29/11/2026): `/users/{id}/mercadopago_account/balance` dá 403
+ *     com o token do usuário; o RELATÓRIO DE LIBERAÇÕES (release_report) dá —
+ *     o último BALANCE_AMOUNT do CSV vira `mpExtrato.saldoReal` (ver etapaSaldoReal).
+ *     O mesmo CSV traz as SAÍDAS sem pagamento (Pix enviado, saque,
+ *     transferência, boleto) → despesa `mprel_<SOURCE_ID>`.
  *
  * Fluxo OAuth (docs: https://www.mercadopago.com.br/developers/pt/docs/security/oauth):
  *   1. `ctMpExtratoConectar` → link `auth.mercadopago.com/authorization` com
@@ -49,6 +52,14 @@ const SPLIT_CFG_DOC = "secure_config/mercado_pago_split";
 const APP_FINANCE_URL = "https://wisdomapp-b9e98.web.app/?tab=financeiro";
 const JANELA_DIAS = 35;
 const WISDOM_MARCAS = new Set(["wisdomapp", "wisdom", "wisdom_app"]);
+/** Relatório de liberações (released money) — saldo real + saídas sem /payments. */
+const RR = "/v1/account/release_report";
+const RR_DIAS = 10;
+const RR_COLUNAS = [
+  "DATE", "SOURCE_ID", "EXTERNAL_REFERENCE", "RECORD_TYPE", "DESCRIPTION",
+  "NET_CREDIT_AMOUNT", "NET_DEBIT_AMOUNT", "GROSS_AMOUNT", "MP_FEE_AMOUNT",
+  "BALANCE_AMOUNT", "PAYMENT_METHOD", "PAYMENT_METHOD_TYPE", "TRANSACTION_DATE", "CURRENCY",
+];
 
 /** Pagamentos que são das VENDAS (estorno, devolução…), não gasto da pessoa. */
 const RE_MOVIMENTO_DE_VENDA = /tarifa|comiss|devolu|estorno|reembols|chargeback|contesta|mediac/;
@@ -130,9 +141,16 @@ module.exports = function criarMpExtrato(deps) {
       const ctrl = new AbortController();
       const prazo = setTimeout(() => ctrl.abort(), 20000);
       try {
-        const r = await fetch(url, { ...opcoes, signal: ctrl.signal });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok) return j;
+        const { texto, ...resto } = opcoes || {};
+        const r = await fetch(url, { ...resto, signal: ctrl.signal });
+        const corpo = await r.text().catch(() => "");
+        let j = {};
+        try {
+          j = corpo ? JSON.parse(corpo) : {};
+        } catch (_) {
+          j = {};
+        }
+        if (r.ok) return texto ? corpo : j;
         const e = new Error(`MP ${r.status}: ${j.message || j.error || "falha"}`);
         e.status = r.status;
         e.codigo = String(j.error || j.code || "");
@@ -396,7 +414,399 @@ module.exports = function criarMpExtrato(deps) {
     return [d, loja].filter(Boolean).join(" · ") || "Pagamento Mercado Pago";
   }
 
-  async function sincronizar(uid, contaId) {
+  // ── Relatório de LIBERAÇÕES (saldo real) ─────────────────────────────────
+  // Docs: https://www.mercadopago.com.br/developers/pt/docs/checkout-api/additional-content/reports/released-money/api
+  // e …/released-money/report-fields. Fluxo: config (POST/GET/PUT
+  // /v1/account/release_report/config) → POST /v1/account/release_report
+  // {begin_date,end_date em ISO UTC} (202, assíncrono) → GET …/list até o item
+  // ficar «processed» → GET …/release_report/{file_name} (CSV). BALANCE_AMOUNT =
+  // saldo total que sobra logo depois de cada movimento. Medido 29/11/2026 com
+  // o token OAuth do dono: …/list 200, …/config 404 (config_not_found_for_user),
+  // /users/{id}/mercadopago_account/balance 403 (não serve).
+  const enviarMp = (metodo, caminho, token, corpo) => mpFetch(`${MP}${caminho}`, {
+    method: metodo,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+
+  const baixarMp = (caminho, token) => mpFetch(`${MP}${caminho}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "text/csv, text/plain, */*" },
+    texto: true,
+  });
+
+  /** Sem agendamento (nunca chamamos POST …/schedule) e sem e-mail ao usuário. */
+  async function garantirConfigRelatorio(token, mpUserId) {
+    let cfg = null;
+    try {
+      cfg = await getMp(`${RR}/config`, token);
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+    if (cfg && Array.isArray(cfg.columns)) {
+      const tem = new Set(cfg.columns.map((c) => String((c && c.key) || "").toUpperCase()));
+      const faltam = RR_COLUNAS.filter((k) => !tem.has(k));
+      if (!faltam.length) return cfg;
+      // Config que a pessoa já tinha: só ACRESCENTA as colunas que faltam,
+      // mantém prefixo, fuso, e-mails e frequência dela (PUT = mesmo corpo do POST).
+      const corpo = { columns: [...cfg.columns.map((c) => ({ key: c.key })), ...faltam.map((key) => ({ key }))] };
+      for (const k of ["file_name_prefix", "include_withdrawal_at_end", "execute_after_withdrawal", "display_timezone",
+        "notification_email_list", "frequency", "separator", "report_translation", "check_available_balance", "compensate_detail"]) {
+        if (cfg[k] !== undefined && cfg[k] !== null) corpo[k] = cfg[k];
+      }
+      try {
+        return await enviarMp("PUT", `${RR}/config`, token, corpo);
+      } catch (e) {
+        await alertar("release_config_put", e.message);
+        return cfg; // segue com as colunas que existem
+      }
+    }
+    const base = {
+      file_name_prefix: `wisdomapp-saldo-${String(mpUserId || "conta").replace(/[^0-9A-Za-z]/g, "").slice(0, 30) || "conta"}`,
+      include_withdrawal_at_end: false,
+      execute_after_withdrawal: false,
+      display_timezone: "GMT-03", // formato da doc («GMT-04»); Brasília sem horário de verão
+      frequency: { hour: 0, type: "monthly", value: 1 }, // exigido no corpo; o agendamento fica DESLIGADO
+      columns: RR_COLUNAS.map((key) => ({ key })),
+    };
+    try {
+      return await enviarMp("POST", `${RR}/config`, token, { ...base, notification_email_list: [] });
+    } catch (e) {
+      if (e.status !== 400) throw e;
+      // Alguns perfis recusam a lista vazia: sem o campo também não manda e-mail.
+      return await enviarMp("POST", `${RR}/config`, token, base);
+    }
+  }
+
+  /** CSV com aspas; separador detectado na 1.ª linha (padrão da doc: vírgula). */
+  function lerCsv(texto) {
+    const t = String(texto || "").replace(/^﻿/, "");
+    const primeira = t.split(/\r?\n/, 1)[0] || "";
+    const sep = [";", ",", "\t"].map((x) => [x, primeira.split(x).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const linhas = [];
+    let campo = "";
+    let linha = [];
+    let aspas = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (aspas) {
+        if (c === "\"") {
+          if (t[i + 1] === "\"") {
+            campo += "\"";
+            i++;
+          } else aspas = false;
+        } else campo += c;
+      } else if (c === "\"") aspas = true;
+      else if (c === sep) {
+        linha.push(campo);
+        campo = "";
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && t[i + 1] === "\n") i++;
+        linha.push(campo);
+        campo = "";
+        if (linha.some((x) => x.trim() !== "")) linhas.push(linha);
+        linha = [];
+      } else campo += c;
+    }
+    linha.push(campo);
+    if (linha.some((x) => x.trim() !== "")) linhas.push(linha);
+    return linhas;
+  }
+
+  /** «1234.56», «-1.234,56», «1,234.56», «R$ 10,00» → número; vazio → null. */
+  function numCsv(v) {
+    let s = String(v === undefined || v === null ? "" : v).trim().replace(/R\$|\s/g, "");
+    if (!s) return null;
+    if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else s = s.replace(/,/g, "");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /** `yyyy-MM-dd'T'HH:mm:ssZ` (doc) — aceita «-0300», «-03:00», «Z» ou sem fuso (= Brasília). */
+  function dataCsv(v) {
+    let s = String(v || "").trim();
+    if (!s) return null;
+    s = s.replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += "T00:00:00-03:00";
+    else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) s += "-03:00";
+    const d = new Date(s);
+    return Number.isFinite(d.getTime()) ? d : null;
+  }
+
+  /** Linhas do CSV como objetos {DATE, SOURCE_ID, …}. Cabeçalho traduzido → usa a ordem das colunas da config. */
+  function linhasDoRelatorio(texto, colunasCfg) {
+    const brutas = lerCsv(texto);
+    if (!brutas.length) return [];
+    const cab = brutas[0].map((h) => semAcento(h).toUpperCase().trim().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, ""));
+    const reconhece = cab.filter((h) => RR_COLUNAS.includes(h)).length >= 3;
+    const nomes = reconhece ? cab : (colunasCfg.length === cab.length ? colunasCfg : null);
+    if (!nomes) return [];
+    return brutas.slice(1).map((l) => {
+      const o = {};
+      nomes.forEach((k, i) => {
+        o[k] = String(l[i] === undefined ? "" : l[i]).trim();
+      });
+      return o;
+    });
+  }
+
+  /**
+   * Saldo DISPONÍVEL no fim do período: último BALANCE_AMOUNT preenchido (o CSV
+   * vem em ordem cronológica). Sem a coluna: saldo inicial + créditos − débitos.
+   */
+  function saldoDoRelatorio(linhas) {
+    const uteis = linhas.filter((l) => semAcento(l.RECORD_TYPE) !== "total");
+    let ultimo = null;
+    for (const l of uteis) {
+      const b = numCsv(l.BALANCE_AMOUNT);
+      if (b !== null) ultimo = { valor: b, quando: dataCsv(l.DATE) };
+    }
+    if (!ultimo) {
+      const tot = linhas.find((l) => semAcento(l.RECORD_TYPE) === "total" && numCsv(l.BALANCE_AMOUNT) !== null);
+      if (tot) ultimo = { valor: numCsv(tot.BALANCE_AMOUNT), quando: dataCsv(tot.DATE) };
+    }
+    if (!ultimo) {
+      const ini = uteis.find((l) => semAcento(l.RECORD_TYPE) === "initial_available_balance");
+      if (!ini) return null;
+      let v = (numCsv(ini.NET_CREDIT_AMOUNT) || 0) - (numCsv(ini.NET_DEBIT_AMOUNT) || 0);
+      let quando = dataCsv(ini.DATE);
+      for (const l of uteis) {
+        if (l === ini || semAcento(l.RECORD_TYPE) === "available_balance") continue;
+        v += (numCsv(l.NET_CREDIT_AMOUNT) || 0) - (numCsv(l.NET_DEBIT_AMOUNT) || 0);
+        quando = dataCsv(l.DATE) || quando;
+      }
+      ultimo = { valor: v, quando };
+    }
+    return { valor: dinheiro(ultimo.valor), quando: ultimo.quando };
+  }
+
+  /** DESCRIPTION do relatório → texto da despesa (só SAÍDAS de dinheiro da pessoa). */
+  function rotuloSaida(desc) {
+    const d = semAcento(desc).replace(/[^a-z_]/g, "");
+    if (/^(withdraw|withdrawal|cash_out|cashout)/.test(d)) return "Saque Mercado Pago";
+    if (/^payout/.test(d)) return "Pix/saque enviado pelo Mercado Pago";
+    if (/^pix/.test(d)) return "Pix enviado pelo Mercado Pago";
+    if (/(bill|boleto)/.test(d)) return "Pagamento de boleto pelo Mercado Pago";
+    if (/transfer/.test(d)) return "Transferência enviada pelo Mercado Pago";
+    if (/^payment$/.test(d)) return "Pagamento com saldo Mercado Pago";
+    return null;
+  }
+
+  function idRelatorio(l, vistos) {
+    const h = crypto.createHash("sha1").update(`${l.DATE}|${l.DESCRIPTION}|${l.NET_DEBIT_AMOUNT}|${l.SOURCE_ID}`).digest("hex");
+    const src = String(l.SOURCE_ID || "").replace(/[^0-9A-Za-z_-]/g, "").slice(0, 60);
+    let id = `mprel_${src || h.slice(0, 20)}`;
+    if (vistos.has(id)) id = `${id}_${h.slice(0, 8)}`;
+    vistos.add(id);
+    return id;
+  }
+
+  /**
+   * SAÍDAS que o /payments/search não mostra (Pix enviado, saque, transferência,
+   * boleto) → DESPESA paga `mprel_<SOURCE_ID>`, uma vez (create), só a partir
+   * do dia da conexão. Entradas NUNCA (regra do projeto). [idsPagamentos]:
+   * todos os pagamentos vistos no /payments/search (vendas e pagos) — esses
+   * já são tratados lá; sem a lista (2.ª volta da rotina) os «payment» ficam de fora.
+   */
+  async function importarSaidasDoRelatorio(uid, contaId, linhas, importarDesde, idsPagamentos) {
+    const col = db().collection(`users/${uid}/transactions`);
+    const regras = await regrasDoUsuario(uid);
+    const vistos = new Set();
+    const cands = [];
+    for (const l of linhas) {
+      const tipo = semAcento(l.RECORD_TYPE);
+      if (tipo === "total" || tipo === "initial_available_balance") continue;
+      const valor = dinheiro(numCsv(l.NET_DEBIT_AMOUNT) || 0);
+      if (!(valor > 0) || (numCsv(l.NET_CREDIT_AMOUNT) || 0) > 0) continue;
+      if (RE_MOVIMENTO_DE_VENDA.test(semAcento(l.DESCRIPTION))) continue;
+      const rotulo = rotuloSaida(l.DESCRIPTION);
+      if (!rotulo) continue;
+      const src = String(l.SOURCE_ID || "").trim();
+      if (/payment/.test(semAcento(l.DESCRIPTION)) && !/payout|bill/.test(semAcento(l.DESCRIPTION))) {
+        if (!idsPagamentos || !src || idsPagamentos.has(src)) continue;
+      }
+      const quando = dataCsv(l.DATE);
+      if (!quando || quando < importarDesde) continue;
+      cands.push({ l, valor, quando, rotulo, src, id: idRelatorio(l, vistos) });
+    }
+    if (!cands.length) return { novos: 0, recentes: [] };
+
+    // Não duplicar com o que já entrou por outro caminho (mpext_/mp_/mpPaymentId).
+    const ja = new Set();
+    const srcs = [...new Set(cands.map((c) => c.src).filter(Boolean))];
+    for (let i = 0; i < srcs.length; i += 100) {
+      const parte = srcs.slice(i, i + 100);
+      const refs = parte.flatMap((s) => [col.doc(`mpext_${s}`), col.doc(`mp_${s}`)]);
+      const snaps = await db().getAll(...refs).catch(() => []);
+      snaps.forEach((s) => {
+        if (s.exists) ja.add(s.id.replace(/^mpext_|^mp_/, ""));
+      });
+    }
+    for (let i = 0; i < srcs.length; i += 30) {
+      const q = await col.where("mpPaymentId", "in", srcs.slice(i, i + 30)).select("mpPaymentId").get().catch(() => null);
+      if (q) q.docs.forEach((d) => ja.add(String((d.data() || {}).mpPaymentId)));
+    }
+
+    let novos = 0;
+    const categorias = new Set();
+    const recentes = [];
+    for (const c of cands) {
+      if (c.src && ja.has(c.src)) continue;
+      const ref = String(c.l.EXTERNAL_REFERENCE || "").trim();
+      const desc = (ref && !/^\d+$/.test(ref) ? `${c.rotulo} · ${ref}` : c.rotulo).slice(0, 140);
+      const { cat, origem } = categorizar(desc, regras);
+      const ts = Timestamp.fromDate(c.quando);
+      recentes.push({ ms: c.quando.getTime(), valor: c.valor, descricao: desc.slice(0, 80), tipo: "saida", origem: "liberacoes" });
+      try {
+        await col.doc(c.id).create({
+          type: "expense",
+          amount: c.valor,
+          category: cat,
+          description: desc,
+          status: "paid",
+          date: ts, paidAt: ts, effectiveDate: ts,
+          recurrence: "none",
+          installmentCount: 1,
+          installmentIndex: 1,
+          addToCalendar: false,
+          hideFromCalendar: false,
+          financeAccountId: contaId,
+          source: "mercadopago_extrato",
+          origemMp: "release_report",
+          mpReleaseSourceId: c.src || null,
+          mpReleaseDescricao: String(c.l.DESCRIPTION || "").slice(0, 60),
+          formaPagamento: String(c.l.PAYMENT_METHOD || c.l.PAYMENT_METHOD_TYPE || ""),
+          merchantKey: chaveComerciante(desc),
+          categoriaOrigem: origem,
+          importadoAutomatico: true,
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        novos++;
+        categorias.add(cat);
+      } catch (_) {
+        // já existe — nunca reescreve (a pessoa pode ter mudado a categoria)
+      }
+    }
+    for (const c of categorias) {
+      try {
+        await ensureUserCustomCategoryIfNeeded(uid, "expense", c);
+      } catch (_) {}
+    }
+    return { novos, recentes };
+  }
+
+  function itensDaLista(j) {
+    if (Array.isArray(j)) return j;
+    if (j && Array.isArray(j.results)) return j.results;
+    if (j && Array.isArray(j.data)) return j.data;
+    return [];
+  }
+
+  /** O item do /list que é o NOSSO pedido (mesmo begin/end, ±2 s). */
+  function acharPedido(lista, ped) {
+    const b = Date.parse(ped.beginIso);
+    const e = Date.parse(ped.endIso);
+    const perto = (x, y) => Number.isFinite(x) && Math.abs(x - y) <= 2000;
+    return lista
+      .filter((it) => it && perto(Date.parse(it.begin_date), b) && perto(Date.parse(it.end_date), e))
+      .sort((x, y) => (Date.parse(y.date_created || y.generation_date) || 0) - (Date.parse(x.date_created || x.generation_date) || 0))[0] || null;
+  }
+
+  const RR_PRONTO = /^(processed|ready|done|finished|completed|generated|available)$/;
+  const RR_FALHOU = /error|fail|deleted|cancel|expired/;
+
+  /**
+   * Gera (ou retoma) o relatório de liberações, espera até [esperarMs] e grava
+   * `mpExtrato.saldoReal` = {status: ok|gerando|indisponivel, valor, em, fonte}.
+   * Se não ficou pronto, a pendência fica em `mp_extrato_conexoes` e a próxima
+   * sincronização/rotina termina. Nunca derruba a sincronização dos pagamentos.
+   */
+  async function etapaSaldoReal(uid, contaId, t, { esperarMs = 0, importarDesde, idsPagamentos = null } = {}) {
+    const refReg = refRegistro(uid, contaId);
+    const gravar = (saldoReal, extra = {}) => refConta(uid, contaId).set({
+      mpExtrato: { saldoReal: { fonte: "release_report", ...saldoReal, verificadoEm: FieldValue.serverTimestamp() }, ...extra },
+    }, { merge: true });
+    // Prazo TOTAL da etapa (config + pedido + /list), contado desde já.
+    const limite = Date.now() + Math.max(0, esperarMs);
+    try {
+      const reg = (await refReg.get()).data() || {};
+      let ped = reg.relatorioLiberacoes && reg.relatorioLiberacoes.beginIso ? reg.relatorioLiberacoes : null;
+      if (ped && Date.now() - num(ped.pedidoEmMs) > 45 * 60 * 1000) ped = null; // velho: pede outro
+      // «Sincronizar» seguido: um relatório a cada 5 min no máximo.
+      if (!ped && num(reg.relatorioUltimoOkMs) > Date.now() - 5 * 60 * 1000) return { status: "recente", novos: 0, recentes: [] };
+
+      const cfg = await garantirConfigRelatorio(t.token, t.mpUserId);
+      const colunasCfg = (cfg && Array.isArray(cfg.columns) ? cfg.columns : []).map((c) => String((c && c.key) || "").toUpperCase());
+
+      if (!ped) {
+        const agora = Date.now() - 60 * 1000;
+        const desde = importarDesde ? importarDesde.getTime() - DIA : agora - 2 * DIA;
+        const ini = Math.min(agora - DIA, Math.max(agora - RR_DIAS * DIA, desde));
+        const iso = (ms) => new Date(Math.floor(ms / 1000) * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+        ped = { beginIso: iso(ini), endIso: iso(agora), pedidoEmMs: Date.now() };
+        try {
+          await enviarMp("POST", RR, t.token, { begin_date: ped.beginIso, end_date: ped.endIso });
+        } catch (e) {
+          if (e.status !== 409) throw e; // 409 = já está gerando o mesmo período
+        }
+        await refReg.set({ relatorioLiberacoes: ped }, { merge: true });
+      }
+
+      let espera = 2000;
+      let item = null;
+      for (;;) {
+        item = acharPedido(itensDaLista(await getMp(`${RR}/list`, t.token)), ped);
+        const st = semAcento(item && item.status);
+        if (item && item.file_name && (!st || RR_PRONTO.test(st))) break;
+        if (item && RR_FALHOU.test(st)) {
+          await refReg.set({ relatorioLiberacoes: FieldValue.delete() }, { merge: true });
+          await alertar("release_report_falhou", `status ${st}`, { uid, contaId });
+          await gravar({ status: "indisponivel", motivo: "relatorio_falhou" });
+          return { status: "indisponivel", novos: 0, recentes: [] };
+        }
+        if (Date.now() + espera > limite) {
+          await gravar({ status: "gerando", pedidoEm: Timestamp.fromMillis(num(ped.pedidoEmMs)) });
+          return { status: "gerando", novos: 0, recentes: [] };
+        }
+        await esperar(espera);
+        espera = Math.min(espera * 2, 10000);
+      }
+
+      const csv = await baixarMp(`${RR}/${encodeURIComponent(String(item.file_name))}`, t.token);
+      const linhas = linhasDoRelatorio(csv, colunasCfg);
+      const saldo = saldoDoRelatorio(linhas);
+      await refReg.set({ relatorioLiberacoes: FieldValue.delete(), relatorioUltimoOkMs: Date.now() }, { merge: true });
+      if (!saldo) {
+        await alertar("release_report_sem_saldo", `linhas ${linhas.length}`, { uid, contaId });
+        await gravar({ status: "indisponivel", motivo: linhas.length ? "sem_coluna_saldo" : "sem_movimentos" });
+        return { status: "indisponivel", novos: 0, recentes: [] };
+      }
+      const fimMs = Date.parse(ped.endIso);
+      await gravar({
+        status: "ok",
+        valor: saldo.valor,
+        em: Timestamp.fromMillis(Number.isFinite(fimMs) ? fimMs : Date.now()),
+        ultimoMovimentoEm: saldo.quando ? Timestamp.fromDate(saldo.quando) : null,
+        pedidoEm: FieldValue.delete(),
+        motivo: FieldValue.delete(),
+      }, { saldoDisponivel: true });
+      const imp = await importarSaidasDoRelatorio(uid, contaId, linhas, importarDesde || new Date(), idsPagamentos)
+        .catch(async (e) => {
+          await alertar("release_import_falhou", e && e.message, { uid, contaId });
+          return { novos: 0, recentes: [] };
+        });
+      return { status: "ok", valor: saldo.valor, ...imp };
+    } catch (e) {
+      await alertar(`release_report_${e.status || "erro"}`, e && e.message, { uid, contaId });
+      // 429/5xx/rede: mantém o último valor e a pendência; tenta na próxima.
+      const temporario = !e.status || e.status === 429 || e.status >= 500;
+      await gravar(temporario ? { status: "gerando" } : { status: "indisponivel", motivo: `http_${e.status}` }).catch(() => {});
+      return { status: temporario ? "gerando" : "indisponivel", novos: 0, recentes: [] };
+    }
+  }
+
+  async function sincronizar(uid, contaId, { esperarSaldoMs = 0 } = {}) {
     const t = await tokenValido(uid, contaId);
     if (!t || !t.token) {
       await refConta(uid, contaId).set({
@@ -516,6 +926,20 @@ module.exports = function criarMpExtrato(deps) {
       } catch (_) {}
     }
 
+    // Saldo real + saídas do relatório de liberações (nunca derruba a sync).
+    const idsPagamentos = new Set([...recebidos, ...feitos].map((p) => String(p && p.id)).filter(Boolean));
+    const etapa = etapaSaldoReal(uid, contaId, t, { esperarMs: esperarSaldoMs, importarDesde, idsPagamentos });
+    // Teto duro para a resposta da callable: se o Mercado Pago pendurar (novas
+    // tentativas do mpFetch), responde «gerando» — a pendência já ficou gravada.
+    const rel = esperarSaldoMs > 0
+      ? await Promise.race([etapa, esperar(esperarSaldoMs + 8000).then(() => ({ status: "gerando", novos: 0, recentes: [], estourou: true }))])
+      : await etapa;
+    if (rel.estourou) {
+      await refConta(uid, contaId).set({ mpExtrato: { saldoReal: { status: "gerando", fonte: "release_report" } } }, { merge: true }).catch(() => {});
+    }
+    novos += rel.novos || 0;
+    recentes.push(...(rel.recentes || []));
+
     recentes.sort((a, b) => b.ms - a.ms);
     await refConta(uid, contaId).set({
       mpExtrato: {
@@ -525,7 +949,6 @@ module.exports = function criarMpExtrato(deps) {
         email: regD.email || "",
         conectadoEm: regD.desde || null,
         sincronizadoEm: FieldValue.serverTimestamp(),
-        saldoDisponivel: false,
         importarDesdeMs: importarDesde.getTime(),
         novosUltima: novos,
         conciliacao: conc,
@@ -534,11 +957,11 @@ module.exports = function criarMpExtrato(deps) {
       },
     }, { merge: true });
     await refRegistro(uid, contaId).set({ ultimaSyncEm: FieldValue.serverTimestamp() }, { merge: true });
-    return { ok: true, recebidos: recebidos.length, feitos: feitos.length, novos, conciliacao: conc };
+    return { ok: true, recebidos: recebidos.length, feitos: feitos.length, novos, conciliacao: conc, saldoReal: rel.status, saldoRealValor: rel.valor === undefined ? null : rel.valor };
   }
 
   // ── 1) Conectar ─────────────────────────────────────────────────────────
-  const ctMpExtratoConectar = onCall({ region: "us-central1" }, async (req) => {
+  const ctMpExtratoConectar = onCall({ region: "us-central1", timeoutSeconds: 120 }, async (req) => {
     const { uid, delegado, quem } = await titular(req);
     const contaId = await contaMercadoPago(uid, req.data && req.data.contaId);
 
@@ -553,7 +976,7 @@ module.exports = function criarMpExtrato(deps) {
         uid, contaId: id, fonte: "divisao", desde: FieldValue.serverTimestamp(),
         importarDesde: reg.exists && reg.data().importarDesde ? reg.data().importarDesde : inicioDoDiaBrasilia(),
       }, { merge: true });
-      const r = await sincronizar(uid, id);
+      const r = await sincronizar(uid, id, { esperarSaldoMs: 15000 });
       return { ok: true, conectado: true, contaId: id, ...r };
     }
 
@@ -674,7 +1097,9 @@ module.exports = function criarMpExtrato(deps) {
         desde: FieldValue.serverTimestamp(),
         importarDesde: reg.exists && reg.data().importarDesde ? reg.data().importarDesde : inicioDoDiaBrasilia(),
       }, { merge: true });
-      await sincronizar(uid, contaId).catch((e) => console.warn("[mp_extrato] 1ª sync:", e && e.message));
+      // Espera curta pelo relatório (a página de retorno não pode demorar);
+      // se não ficar pronto, o «Sincronizar» do app ou a rotina terminam.
+      await sincronizar(uid, contaId, { esperarSaldoMs: 15000 }).catch((e) => console.warn("[mp_extrato] 1ª sync:", e && e.message));
       return enviar(true, `Conta ${nome ? `de ${nome} ` : ""}ligada. Volte ao app: o card do Mercado Pago já mostra os pagamentos.`);
     } catch (e) {
       await alertar("retorno_erro", e && e.message, { uid });
@@ -688,7 +1113,10 @@ module.exports = function criarMpExtrato(deps) {
     const contaId = await contaMercadoPago(uid, req.data && req.data.contaId);
     if (!contaId) throw new HttpsError("failed-precondition", "Conecte o Mercado Pago primeiro.");
     try {
-      return await sincronizar(uid, contaId);
+      // Resposta RÁPIDA (rede móvel): pagamentos + pede/checa o relatório por
+      // ~15 s. Não ficou pronto → `saldoReal.status = gerando`; quem termina é
+      // `mpExtratoSaldoPendente` (a cada 10 min) e o app vê sozinho (snapshot).
+      return await sincronizar(uid, contaId, { esperarSaldoMs: 15000 });
     } catch (e) {
       console.error("[mp_extrato] sync:", e && e.message);
       throw new HttpsError("unavailable", "O Mercado Pago não respondeu agora. Tente de novo em instantes.");
@@ -709,15 +1137,53 @@ module.exports = function criarMpExtrato(deps) {
     return { ok: true, message: "Mercado Pago desconectado. As despesas já lançadas continuam no Financeiro." };
   });
 
+  /** Termina relatórios pendentes (só contas com `relatorioLiberacoes`) até [prazoMs]. */
+  async function concluirPendentes(inicio, prazoMs, esperarCadaMs) {
+    const q = await db().collection(CONEXOES).where("relatorioLiberacoes.pedidoEmMs", ">", 0).limit(200).get();
+    for (const d of q.docs) {
+      const resta = prazoMs - (Date.now() - inicio);
+      if (resta < 20000) break;
+      const reg = d.data() || {};
+      const { uid, contaId } = reg;
+      if (!uid || !contaId) continue;
+      try {
+        const t = await tokenValido(uid, contaId);
+        if (!t || !t.token) continue;
+        const importarDesde = reg.importarDesde && reg.importarDesde.toDate ? reg.importarDesde.toDate() : new Date();
+        await etapaSaldoReal(uid, contaId, t, { esperarMs: Math.min(esperarCadaMs, resta - 15000), importarDesde });
+      } catch (e) {
+        console.warn("[mp_extrato] saldo pendente", d.id, e && e.message);
+      }
+    }
+    return q.size;
+  }
+
+  // ── 4b) A cada 10 min: SÓ contas com relatório pendente (barato: sem pendência = 1 consulta) ──
+  const mpExtratoSaldoPendente = onSchedule(
+    { schedule: "every 10 minutes", timeZone: "America/Sao_Paulo", region: "us-central1", timeoutSeconds: 300 },
+    async () => {
+      const inicio = Date.now();
+      await concluirPendentes(inicio, 270000, 20000);
+    },
+  );
+
   // ── 4) Rotina 3×/dia ────────────────────────────────────────────────────
   const mpExtratoRotina = onSchedule(
     { schedule: "30 6,13,20 * * *", timeZone: "America/Sao_Paulo", region: "us-central1", timeoutSeconds: 540 },
     async () => {
+      const inicio = Date.now();
       const q = await db().collection(CONEXOES).get();
+      // 1.ª volta: pagamentos + PEDE o relatório de cada conta (sem esperar).
       for (const d of q.docs) {
         const { uid, contaId } = d.data() || {};
         if (!uid || !contaId) continue;
         await sincronizar(uid, contaId).catch((e) => console.warn("[mp_extrato] rotina", d.id, e && e.message));
+      }
+      // 2.ª volta: termina os relatórios pendentes dentro do prazo da função.
+      // (o que sobrar, `mpExtratoSaldoPendente` termina em até 10 min)
+      for (let volta = 0; volta < 3 && Date.now() - inicio < 400000; volta++) {
+        await esperar(30000);
+        if (!(await concluirPendentes(inicio, 440000, 30000))) break;
       }
       // states vencidos
       try {
@@ -730,7 +1196,7 @@ module.exports = function criarMpExtrato(deps) {
   );
 
   return {
-    exports: { ctMpExtratoConectar, mpExtratoRetorno, ctMpExtratoSincronizar, ctMpExtratoDesconectar, mpExtratoRotina },
-    _teste: { chaveComerciante, origemDoPagamento, categorizar },
+    exports: { ctMpExtratoConectar, mpExtratoRetorno, ctMpExtratoSincronizar, ctMpExtratoDesconectar, mpExtratoRotina, mpExtratoSaldoPendente },
+    _teste: { chaveComerciante, origemDoPagamento, categorizar, lerCsv, numCsv, dataCsv, linhasDoRelatorio, saldoDoRelatorio, rotuloSaida },
   };
 };

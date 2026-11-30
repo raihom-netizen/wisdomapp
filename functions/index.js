@@ -4366,6 +4366,7 @@ exports.mpExtratoRetorno = mpExtrato.exports.mpExtratoRetorno;
 exports.ctMpExtratoSincronizar = mpExtrato.exports.ctMpExtratoSincronizar;
 exports.ctMpExtratoDesconectar = mpExtrato.exports.ctMpExtratoDesconectar;
 exports.mpExtratoRotina = mpExtrato.exports.mpExtratoRotina;
+exports.mpExtratoSaldoPendente = mpExtrato.exports.mpExtratoSaldoPendente;
 
 /** Sincroniza manualmente um pagamento do Mercado Pago. Útil quando o webhook não disparou.
  *  Chame com o ID numérico do pagamento (ex.: 147204656312). Apenas admin. */

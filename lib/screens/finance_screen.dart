@@ -79,8 +79,6 @@ import '../widgets/finance_transaction_sort_bar.dart';
 import '../services/finance_sort_preference.dart';
 import '../widgets/finance_graficos_modernos.dart';
 import '../widgets/finance_contas_hub_card.dart';
-import '../services/mp_extrato_service.dart';
-import '../widgets/finance/mp_extrato_card.dart';
 import '../features/investimentos/investimentos_atalho_card.dart';
 import '../widgets/finance_pix_sheets.dart';
 import '../theme/theme_context.dart';
@@ -4641,27 +4639,10 @@ class _FinanceScreenState extends State<FinanceScreen>
               ),
             ],
           ),
-          // Conta «Mercado Pago»: card próprio (conectar ao Mercado Pago do
-          // usuário, vendas WisdomApp × outros projetos) — 29/11/2026.
-          // No TOPO do bloco de contas (antes ficava escondido abaixo da
-          // fileira); com a conta existente mostra o estado, nunca o convite.
-          for (final mp in _financeAccounts.where((a) => MpExtratoService.ehContaMercadoPago(a) && !a.isCreditCardProduct)) ...[
-            const SizedBox(height: 10),
-            MpExtratoCard(
-              key: ValueKey<String>('mp_extrato_${mp.id}'),
-              uid: widget.uid,
-              account: mp,
-              saldoApp: byAcc[mp.id] ?? 0,
-              profile: widget.profile,
-            ),
-          ],
-          if (_financeAccountsStreamPrimed &&
-              _financeAccounts.isNotEmpty &&
-              !_financeAccounts.any(MpExtratoService.ehContaMercadoPago) &&
-              widget.profile.hasActiveLicense) ...[
-            const SizedBox(height: 12),
-            const MpConectarConvite(),
-          ],
+          // Conta «Mercado Pago» (29/11/2026, pedido do dono): SEM card
+          // separado — ela é só mais um banco na fileira acima, com o saldo
+          // dos lançamentos pagos. Conexão/sincronização ficam na tela da
+          // conta (MpConexaoFaixa em finance_account_category_sheet.dart).
           // Card moderno (port Controle Total): cadastrar bancos, categorias,
           // migrar lançamentos e o Pix do Financeiro (Gerar Pix / Meu Pix).
           const SizedBox(height: 10),

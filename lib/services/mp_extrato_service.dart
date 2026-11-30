@@ -1,8 +1,55 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/finance_account.dart';
 import 'delegate_access_service.dart';
+
+/// Mensagem do Mercado Pago para o usuário — nunca código cru
+/// (`deadline-exceeded`, `unavailable`…). Mensagens do servidor em português
+/// (HttpsError com texto) passam como vieram.
+const String kMpMsgDemorando =
+    'O Mercado Pago está demorando; o saldo aparece aqui sozinho em alguns minutos.';
+
+bool mpErroEhDemora(Object e) {
+  final code = e is FirebaseException ? e.code : '';
+  const lentos = {'deadline-exceeded', 'unavailable', 'internal', 'cancelled', 'aborted', 'resource-exhausted'};
+  if (lentos.contains(code)) return true;
+  if (e is TimeoutException) return true;
+  final s = e.toString().toLowerCase();
+  return s.contains('deadline') || s.contains('timeout') || s.contains('timed out') ||
+      s.contains('socket') || s.contains('network') || s.contains('failed host lookup') || s.contains('connection');
+}
+
+String mpErroAmigavel(Object e) {
+  if (mpErroEhDemora(e)) return kMpMsgDemorando;
+  if (e is StateError) return e.message;
+  if (e is FirebaseException) {
+    switch (e.code) {
+      case 'unauthenticated':
+        return 'Entre na sua conta de novo para continuar.';
+      case 'permission-denied':
+        final m = (e.message ?? '').trim();
+        return _pareceFrase(m, e.code) ? m : 'Você não tem acesso a esta conta do Mercado Pago.';
+      case 'not-found':
+        final m = (e.message ?? '').trim();
+        return _pareceFrase(m, e.code) ? m : 'Conta não encontrada no Financeiro.';
+    }
+    final m = (e.message ?? '').trim();
+    if (_pareceFrase(m, e.code)) return m;
+  }
+  return 'Não deu certo agora com o Mercado Pago. Tente de novo em instantes.';
+}
+
+/// Texto do servidor (frase em português), não código/inglês técnico.
+bool _pareceFrase(String m, String code) {
+  if (m.isEmpty || m.toLowerCase() == code.toLowerCase()) return false;
+  if (RegExp(r'^[a-z0-9_\-]+$').hasMatch(m)) return false;
+  final l = m.toLowerCase();
+  if (l == 'internal' || l.startsWith('mp ') || l.contains('exception') || l.contains('error:')) return false;
+  return true;
+}
 
 /// «Conectar ao meu Mercado Pago» — OAuth oficial do Mercado Pago (sem custo).
 ///
@@ -59,7 +106,7 @@ class MpExtratoService {
       }, timeout: const Duration(seconds: 120));
 
   Future<Map<String, dynamic>> sincronizar({required String contaId}) =>
-      _chamar('ctMpExtratoSincronizar', {'contaId': contaId}, timeout: const Duration(seconds: 120));
+      _chamar('ctMpExtratoSincronizar', {'contaId': contaId}, timeout: const Duration(seconds: 60));
 
   Future<Map<String, dynamic>> desconectar({required String contaId}) =>
       _chamar('ctMpExtratoDesconectar', {'contaId': contaId});
@@ -101,6 +148,31 @@ class MpExtratoResumo {
   List<Map<String, dynamic>> get movimentosRecentes => raw['movimentosRecentes'] is List
       ? (raw['movimentosRecentes'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
       : const [];
+
+  /// Saldo REAL da conta no Mercado Pago (relatório de liberações, gravado pelo
+  /// servidor em `mpExtrato.saldoReal`): {status ok|gerando|indisponivel, valor, em}.
+  Map<String, dynamic> get _saldoReal =>
+      raw['saldoReal'] is Map ? Map<String, dynamic>.from(raw['saldoReal'] as Map) : const {};
+  String get saldoRealStatus => (_saldoReal['status'] ?? '').toString();
+
+  /// Último valor conhecido (continua valendo enquanto um novo relatório é gerado).
+  double? get saldoRealValor => _saldoReal['valor'] is num ? (_saldoReal['valor'] as num).toDouble() : null;
+  DateTime? get saldoRealEm => _dt(_saldoReal['em']);
+  bool get saldoRealGerando => saldoRealStatus == 'gerando';
+
+  /// Texto curto para o usuário (sem nada técnico).
+  String saldoRealTexto(String Function(double) moeda, String Function(DateTime) hora) {
+    final v = saldoRealValor;
+    if (v != null) {
+      final em = saldoRealEm;
+      final base = 'Saldo real no Mercado Pago: ${moeda(v)}';
+      if (saldoRealGerando) return '$base · atualizando…';
+      return em == null ? base : '$base · atualizado às ${hora(em)}';
+    }
+    if (saldoRealGerando) return 'Saldo real: gerando relatório…';
+    if (saldoRealStatus == 'indisponivel') return 'Saldo real: o Mercado Pago ainda não liberou o relatório desta conta.';
+    return 'Saldo real: toque em «Sincronizar» para buscar.';
+  }
 
   static DateTime? _dt(dynamic v) => v is Timestamp ? v.toDate() : null;
 }

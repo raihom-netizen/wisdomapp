@@ -583,13 +583,14 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                           _previewStrip(_docsForGrid(raw)),
                           const SizedBox(height: 16),
                         ],
-                        // Ícone acima e texto que encolhe (FittedBox): em
-                        // 360–400 px «Despesas» quebrava em «Despesa / s».
+                        // Ícone + texto EM LINHA dentro de FittedBox e altura
+                        // fixa de 48: com o ícone em cima o compact cortava o
+                        // ícone e colava o texto no celular (360–400 px).
                         SegmentedButton<int>(
                           showSelectedIcon: false,
                           style: const ButtonStyle(
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4, vertical: 6)),
-                            visualDensity: VisualDensity.compact,
+                            minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
                           ),
                           segments: [
                             ButtonSegment<int>(
@@ -996,16 +997,16 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
   }
 
   /// Rótulo do segmentado: ícone acima, texto numa linha só (encolhe se faltar espaço).
-  static Widget _segLabel(IconData icone, String texto) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icone, size: 18),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(texto, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-          ),
-        ],
+  static Widget _segLabel(IconData icone, String texto) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icone, size: 17),
+            const SizedBox(width: 4),
+            Text(texto, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          ],
+        ),
       );
 
   Widget _header(
