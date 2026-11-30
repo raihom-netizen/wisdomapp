@@ -21,7 +21,7 @@ class GoogleCalendarOAuthBridge {
     if (e is FirebaseFunctionsException) {
       switch (e.code) {
         case 'not-found':
-          return 'Serviço do Google Calendar não encontrado no servidor (function não publicada).';
+          return 'A conexão com o Google Agenda está indisponível no momento. Tente mais tarde.';
         case 'unavailable':
         case 'deadline-exceeded':
           return 'O servidor demorou para responder. Verifique a internet e tente de novo.';
@@ -30,10 +30,10 @@ class GoogleCalendarOAuthBridge {
         default:
           final m = (e.message ?? '').trim();
           if (m.isNotEmpty && m.toUpperCase() != 'INTERNAL') return m;
-          return 'Erro no servidor ao conectar o Google Calendar (${e.code}).';
+          return 'Não foi possível conectar ao Google Agenda agora. Tente de novo.';
       }
     }
-    return e.toString().split('\n').first;
+    return 'Não foi possível conectar ao Google Agenda agora. Tente de novo.';
   }
 
   /// Último erro da troca do código (para explicar o motivo na tela).

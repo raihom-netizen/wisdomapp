@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../services/apple_calendar_sync_service.dart';
+import '../services/external_calendar_bidirectional_sync.dart';
+import '../services/external_calendar_scheduled_sync.dart';
 import '../services/google_calendar_auth_helper.dart';
 import '../services/google_calendar_oauth_return.dart';
 import '../services/google_calendar_sync_service.dart';
@@ -11,11 +14,31 @@ import '../theme/theme_context.dart';
 import '../utils/firestore_web_guard.dart';
 import 'google_calendar_connect_sheet.dart';
 
-/// Painel unificado: **Google Calendar** (OAuth — web/Android/iOS) +
-/// **Calendário Apple** (EventKit nativo — iPhone/iPad).
+const Color _kGoogleAzul = Color(0xFF4285F4);
+const Color _kAppleCor = Color(0xFF1C1C1E);
+const Color _kVerde = Color(0xFF16A34A);
+const Color _kVermelho = Color(0xFFDC2626);
+const Color _kMarinho = Color(0xFF0B1B4B);
+const Color _kSyncA = Color(0xFF2563EB);
+
+enum _Calendario { google, apple }
+
+/// Escolha feita na prévia «Desconectar».
+class _EscolhaDesconectar {
+  const _EscolhaDesconectar({required this.removerImportados});
+  final bool removerImportados;
+}
+
+/// Painel de conexão dos calendários — **um cartão por calendário**:
+/// - **Google Agenda** (OAuth — web, Android e iPhone);
+/// - **Apple Calendário** (EventKit nativo — só no app do iPhone/iPad).
 ///
-/// Na web não há API REST da Apple; iCloud na web exigiria CalDAV no servidor.
-/// Por isso EventKit só no app nativo iOS.
+/// Conectado → pílula verde «Conectado · conta · última sinc HH:mm» + botão
+/// vermelho «Desconectar» (prévia em tela cheia). Desconectado → botão grande
+/// «Conectar…». Embaixo, «Sincronizar agora» (Google + Apple).
+///
+/// Desconectar para TUDO (token apagado no app e no servidor, timers parados)
+/// até o usuário conectar de novo.
 class ExternalCalendarIntegrationPanel extends StatefulWidget {
   const ExternalCalendarIntegrationPanel({
     super.key,
@@ -24,6 +47,7 @@ class ExternalCalendarIntegrationPanel extends StatefulWidget {
     this.showChangeGoogleAccountAction = false,
     this.onGoogleChanged,
     this.onAppleChanged,
+    this.focusMonth,
   });
 
   final String userDocId;
@@ -32,6 +56,9 @@ class ExternalCalendarIntegrationPanel extends StatefulWidget {
   final VoidCallback? onGoogleChanged;
   final VoidCallback? onAppleChanged;
 
+  /// Mês visível na Agenda: o «Sincronizar agora» sincroniza só ele ± 1 mês.
+  final DateTime? focusMonth;
+
   @override
   State<ExternalCalendarIntegrationPanel> createState() =>
       _ExternalCalendarIntegrationPanelState();
@@ -39,21 +66,18 @@ class ExternalCalendarIntegrationPanel extends StatefulWidget {
 
 class _ExternalCalendarIntegrationPanelState
     extends State<ExternalCalendarIntegrationPanel> {
-  static const _googleBlue = Color(0xFF4285F4);
-  static const _primary = Color(0xFF0B1B4B);
-  static const _accent = Color(0xFFE8C547);
-
   bool _loading = true;
   bool _googleBusy = false;
   bool _appleBusy = false;
-  bool? _googleOverride;
+  bool _syncBusy = false;
   bool _googleEnabled = false;
   String? _googleEmail;
   bool _hasRefreshToken = false;
+  DateTime? _googleLastSync;
   bool _appleEnabled = false;
+  DateTime? _appleLastSync;
 
-  /// Etapa mostrada no lugar do subtítulo enquanto conecta
-  /// («Conectando…», «Concluindo a conexão…», «Pedindo permissão…»).
+  /// Etapa mostrada enquanto conecta/desconecta.
   String? _googleStage;
   String? _appleStage;
 
@@ -90,9 +114,9 @@ class _ExternalCalendarIntegrationPanelState
       result = GoogleCalendarEnableResult.fail(
         'O Google demorou para concluir a conexão. Toque em «Tentar de novo».',
       );
-    } catch (e) {
+    } catch (_) {
       result = GoogleCalendarEnableResult.fail(
-        'Não foi possível concluir a conexão: ${e.toString().split('\n').first}',
+        'Não foi possível concluir a conexão com o Google Agenda. Tente de novo.',
       );
     }
     if (!mounted || result == null) return;
@@ -123,19 +147,31 @@ class _ExternalCalendarIntegrationPanelState
       final results =
           await Future.wait(futures).timeout(const Duration(seconds: 15));
       if (!mounted) return;
-      final g =
-          results[1] as ({bool enabled, String? email, bool hasRefreshToken});
+      final g = results[1] as ({
+        bool enabled,
+        String? email,
+        bool hasRefreshToken,
+        DateTime? lastSyncAt,
+      });
       var appleOn = false;
+      DateTime? appleLast;
       if (AppleCalendarSyncService.isPlatformSupported && results.length > 2) {
-        final a = results[2] as ({bool enabled, bool permissionGranted});
+        final a = results[2] as ({
+          bool enabled,
+          bool permissionGranted,
+          DateTime? lastSyncAt,
+        });
         appleOn = a.enabled;
+        appleLast = a.lastSyncAt;
       }
       setState(() {
         _landingCfg = results[0] as Map<String, dynamic>;
         _googleEnabled = g.enabled;
         _googleEmail = g.email;
         _hasRefreshToken = g.hasRefreshToken;
+        _googleLastSync = g.lastSyncAt;
         _appleEnabled = appleOn;
+        _appleLastSync = appleLast;
         _loading = false;
       });
     } catch (_) {
@@ -143,134 +179,118 @@ class _ExternalCalendarIntegrationPanelState
     }
   }
 
-  Color _hex(String? raw, Color fallback) {
-    if (raw == null) return fallback;
-    final c = raw.trim().replaceAll('#', '');
-    if (c.length != 6 && c.length != 8) return fallback;
-    final v = int.tryParse(c.length == 6 ? 'FF$c' : c, radix: 16);
-    return v == null ? fallback : Color(v);
-  }
-
-  bool get _googleOn => _googleOverride ?? _googleEnabled;
-
-  void _showRetrySnack(String msg, VoidCallback retry) {
+  void _snack(String msg, {Color? cor, VoidCallback? retry}) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: 'Tentar de novo', onPressed: retry),
+        backgroundColor: cor,
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: retry != null ? 6 : 3),
+        action: retry == null
+            ? null
+            : SnackBarAction(label: 'Tentar de novo', onPressed: retry),
       ),
     );
   }
 
+  String _msgErro(Object e, String acao) {
+    if (FirestoreWebGuard.isClientTerminatedError(e)) {
+      return 'Atualize a página (F5) e tente de novo.';
+    }
+    if (e is TimeoutException) {
+      return 'Demorou demais para $acao. Verifique a internet e tente de novo.';
+    }
+    return 'Não foi possível $acao agora. Tente de novo.';
+  }
+
+  // ── Google ────────────────────────────────────────────────────────────────
+
   Future<void> _finishGoogleEnable(GoogleCalendarEnableResult res) async {
     if (!mounted) return;
     if (!res.ok) {
-      setState(() {
-        _googleOverride = false;
-        _googleStage = null;
-      });
+      setState(() => _googleStage = null);
       if (res.cancelled) return;
       final msg = res.message?.trim().isNotEmpty == true
           ? res.message!.trim()
-          : 'Não foi possível ativar o Google Calendar.';
+          : 'Não foi possível conectar ao Google Agenda.';
       setState(() => _googleError = msg);
-      _showRetrySnack(msg, () => _toggleGoogle(true));
+      _snack(msg, retry: _conectarGoogle);
       return;
     }
     setState(() {
       _googleError = null;
       _googleStage = null;
-      _googleOverride = true;
       _googleEnabled = true;
       _googleEmail = res.email?.trim().isNotEmpty == true
           ? res.email!.trim()
           : _googleEmail;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _googleEmail != null && _googleEmail!.isNotEmpty
-              ? 'Google Calendar ativo · $_googleEmail'
-              : 'Google Calendar ativo — sync automática.',
-        ),
-        duration: const Duration(seconds: 3),
-      ),
+    unawaited(ExternalCalendarScheduledSync.reavaliar(widget.userDocId));
+    _snack(
+      _googleEmail != null && _googleEmail!.isNotEmpty
+          ? 'Google Agenda conectado · $_googleEmail'
+          : 'Google Agenda conectado.',
+      cor: _kVerde,
     );
+    unawaited(_sincronizarAgora(silencioso: true));
   }
 
-  Future<void> _toggleGoogle(bool v) async {
+  Future<void> _abrirConectarGoogle() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const _ConectarCalendarioPage(tipo: _Calendario.google),
+      ),
+    );
+    if (ok == true && mounted) await _conectarGoogle();
+  }
+
+  Future<void> _conectarGoogle() async {
     if (_googleBusy || widget.userDocId.isEmpty) return;
     setState(() {
       _googleBusy = true;
       _googleError = null;
-      _googleStage = v ? 'Conectando ao Google…' : 'Desligando…';
+      _googleStage = 'Conectando ao Google Agenda…';
     });
     var redirecting = false;
     try {
-      if (v) {
-        final res =
-            await GoogleCalendarSyncService.tryEnableSilent(widget.userDocId)
-                .timeout(_googleDeadline);
-        if (!mounted) return;
-        if (res.needsInteractiveAuth) {
-          setState(() {
-            _googleBusy = false;
-            _googleStage = null;
-          });
-          if (kIsWeb) {
-            redirecting = true;
-            setState(() => _googleStage = 'Abrindo a autorização do Google…');
-            GoogleCalendarAuthHelper.startWebOAuthRedirect(
-              preferredEmail: res.email,
-              enableUserDocId: widget.userDocId,
-              promptNone: _hasRefreshToken,
-              forceConsent: !_hasRefreshToken,
-            );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  _hasRefreshToken
-                      ? 'Reconectando ao Google…'
-                      : 'Autorize o Google uma vez — depois fica silencioso.',
-                ),
-              ),
-            );
-            widget.onGoogleChanged?.call();
-            return;
-          }
-          final sheet = await GoogleCalendarConnectSheet.show(
-            context,
-            userDocId: widget.userDocId,
+      final res =
+          await GoogleCalendarSyncService.tryEnableSilent(widget.userDocId)
+              .timeout(_googleDeadline);
+      if (!mounted) return;
+      if (res.needsInteractiveAuth) {
+        setState(() {
+          _googleBusy = false;
+          _googleStage = null;
+        });
+        if (kIsWeb) {
+          redirecting = true;
+          setState(() => _googleStage = 'Abrindo a autorização do Google…');
+          GoogleCalendarAuthHelper.startWebOAuthRedirect(
             preferredEmail: res.email,
+            enableUserDocId: widget.userDocId,
+            promptNone: _hasRefreshToken,
+            forceConsent: !_hasRefreshToken,
           );
-          if (sheet != null) await _finishGoogleEnable(sheet);
-        } else {
-          await _finishGoogleEnable(res);
+          widget.onGoogleChanged?.call();
+          return;
         }
+        final sheet = await GoogleCalendarConnectSheet.show(
+          context,
+          userDocId: widget.userDocId,
+          preferredEmail: res.email,
+        );
+        if (sheet != null) await _finishGoogleEnable(sheet);
       } else {
-        await GoogleCalendarSyncService.disable(widget.userDocId)
-            .timeout(const Duration(seconds: 20));
-        if (mounted) {
-          setState(() {
-            _googleOverride = false;
-            _googleEnabled = false;
-          });
-        }
+        await _finishGoogleEnable(res);
       }
       widget.onGoogleChanged?.call();
     } catch (e) {
-      // Antes só o erro de «cliente encerrado» aparecia; os demais sumiam e
-      // o usuário ficava sem saber por que não ativou.
       if (mounted) {
-        final msg = FirestoreWebGuard.isClientTerminatedError(e)
-            ? 'Atualize a página (F5) e tente de novo.'
-            : e is TimeoutException
-                ? 'O Google ou o servidor demorou para responder.'
-                : 'Não foi possível ${v ? 'ativar' : 'desligar'}: '
-                    '${e.toString().split('\n').first}';
+        final msg = _msgErro(e, 'conectar ao Google Agenda');
         setState(() => _googleError = msg);
-        _showRetrySnack(msg, () => _toggleGoogle(v));
+        _snack(msg, retry: _conectarGoogle);
       }
     } finally {
       if (mounted) {
@@ -282,53 +302,62 @@ class _ExternalCalendarIntegrationPanelState
     }
   }
 
-  Future<void> _toggleApple(bool v) async {
-    if (_appleBusy || widget.userDocId.isEmpty) return;
+  Future<void> _abrirDesconectarGoogle() async {
+    final escolha = await Navigator.of(context).push<_EscolhaDesconectar>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => _DesconectarCalendarioPage(
+          tipo: _Calendario.google,
+          conta: _googleEmail,
+        ),
+      ),
+    );
+    if (escolha == null || !mounted) return;
+    await _desconectarGoogle(escolha.removerImportados);
+  }
+
+  Future<void> _desconectarGoogle(bool removerImportados) async {
+    if (_googleBusy || widget.userDocId.isEmpty) return;
     setState(() {
-      _appleBusy = true;
-      _appleError = null;
-      _appleStage = v ? 'Pedindo permissão do Calendário…' : 'Desligando…';
+      _googleBusy = true;
+      _googleError = null;
+      _googleStage = removerImportados
+          ? 'Desconectando e limpando a Agenda…'
+          : 'Desconectando…';
     });
     try {
-      if (v) {
-        final r = await AppleCalendarSyncService.enable(widget.userDocId)
-            .timeout(_appleDeadline);
-        if (!mounted) return;
-        if (r.ok) {
-          setState(() => _appleEnabled = true);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Calendário Apple (EventKit) ativo — sync no app Calendário.',
-              ),
-              duration: Duration(seconds: 3),
-            ),
-          );
-        } else {
-          final msg = r.message ?? 'Não foi possível ativar.';
-          setState(() => _appleError = msg);
-          _showRetrySnack(msg, () => _toggleApple(true));
-        }
-      } else {
-        await AppleCalendarSyncService.disable(widget.userDocId)
-            .timeout(const Duration(seconds: 20));
-        if (mounted) setState(() => _appleEnabled = false);
-      }
-      widget.onAppleChanged?.call();
+      final removidos = await GoogleCalendarSyncService.disable(
+        widget.userDocId,
+        removerEventosImportados: removerImportados,
+      ).timeout(const Duration(seconds: 45));
+      await ExternalCalendarScheduledSync.reavaliar(widget.userDocId);
+      if (!mounted) return;
+      setState(() {
+        _googleEnabled = false;
+        _hasRefreshToken = false;
+      });
+      _snack(
+        removerImportados
+            ? 'Google Agenda desconectado. '
+                '${removidos == 0 ? 'Nenhum evento do Google estava na Agenda.' : '$removidos evento(s) do Google saíram da Agenda.'}'
+            : 'Google Agenda desconectado. Nada mais será sincronizado até você conectar de novo.',
+      );
+      widget.onGoogleChanged?.call();
     } catch (e) {
+      // O corte local já valeu (nada sincroniza); só a limpeza pode ter falhado.
       if (mounted) {
-        final msg = e is TimeoutException
-            ? 'A permissão do Calendário não foi concluída. Confira em Ajustes › WISDOMAPP › Calendários.'
-            : 'Não foi possível ${v ? 'ativar' : 'desligar'}: '
-                '${e.toString().split('\n').first}';
-        setState(() => _appleError = msg);
-        _showRetrySnack(msg, () => _toggleApple(v));
+        setState(() => _googleEnabled = false);
+        _snack(
+          'Google Agenda desligado neste aparelho. ${_msgErro(e, 'concluir no servidor')}',
+          retry: () => _desconectarGoogle(removerImportados),
+        );
       }
+      widget.onGoogleChanged?.call();
     } finally {
       if (mounted) {
         setState(() {
-          _appleBusy = false;
-          _appleStage = null;
+          _googleBusy = false;
+          _googleStage = null;
         });
       }
     }
@@ -343,8 +372,8 @@ class _ExternalCalendarIntegrationPanelState
         title: const Text('Trocar conta Google?'),
         content: Text(
           email != null && email.isNotEmpty
-              ? 'A conta $email será desvinculada. Ao ativar de novo, escolha outro Gmail.'
-              : 'Credenciais removidas. Ao ativar, escolha qual Gmail usar.',
+              ? 'A conta $email será desvinculada. Ao conectar de novo, escolha outro Gmail.'
+              : 'Ao conectar, escolha qual Gmail usar.',
         ),
         actions: [
           TextButton(
@@ -361,9 +390,9 @@ class _ExternalCalendarIntegrationPanelState
     try {
       await GoogleCalendarSyncService.prepareGoogleAccountChange(
           widget.userDocId);
+      await ExternalCalendarScheduledSync.reavaliar(widget.userDocId);
       if (mounted) {
         setState(() {
-          _googleOverride = false;
           _googleEnabled = false;
           _googleEmail = null;
         });
@@ -374,95 +403,398 @@ class _ExternalCalendarIntegrationPanelState
     }
   }
 
-  Widget _statusChip(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+  // ── Apple ─────────────────────────────────────────────────────────────────
+
+  Future<void> _abrirConectarApple() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const _ConectarCalendarioPage(tipo: _Calendario.apple),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.35,
+    );
+    if (ok == true && mounted) await _conectarApple();
+  }
+
+  Future<void> _conectarApple() async {
+    if (_appleBusy || widget.userDocId.isEmpty) return;
+    setState(() {
+      _appleBusy = true;
+      _appleError = null;
+      _appleStage = 'Pedindo permissão do Calendário…';
+    });
+    try {
+      final r = await AppleCalendarSyncService.enable(widget.userDocId)
+          .timeout(_appleDeadline);
+      if (!mounted) return;
+      if (r.ok) {
+        setState(() => _appleEnabled = true);
+        unawaited(ExternalCalendarScheduledSync.reavaliar(widget.userDocId));
+        _snack('Apple Calendário conectado.', cor: _kVerde);
+        unawaited(_sincronizarAgora(silencioso: true));
+      } else {
+        final msg = r.message ?? 'Não foi possível conectar.';
+        setState(() => _appleError = msg);
+        _snack(msg, retry: _conectarApple);
+      }
+      widget.onAppleChanged?.call();
+    } catch (e) {
+      if (mounted) {
+        final msg = e is TimeoutException
+            ? 'A permissão do Calendário não foi concluída. Confira em Ajustes › WISDOMAPP › Calendários.'
+            : _msgErro(e, 'conectar ao Apple Calendário');
+        setState(() => _appleError = msg);
+        _snack(msg, retry: _conectarApple);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _appleBusy = false;
+          _appleStage = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _abrirDesconectarApple() async {
+    final escolha = await Navigator.of(context).push<_EscolhaDesconectar>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) =>
+            const _DesconectarCalendarioPage(tipo: _Calendario.apple),
+      ),
+    );
+    if (escolha == null || !mounted) return;
+    await _desconectarApple();
+  }
+
+  Future<void> _desconectarApple() async {
+    if (_appleBusy || widget.userDocId.isEmpty) return;
+    setState(() {
+      _appleBusy = true;
+      _appleError = null;
+      _appleStage = 'Desconectando…';
+    });
+    try {
+      await AppleCalendarSyncService.disable(widget.userDocId)
+          .timeout(const Duration(seconds: 20));
+      await ExternalCalendarScheduledSync.reavaliar(widget.userDocId);
+      if (!mounted) return;
+      setState(() => _appleEnabled = false);
+      _snack(
+        'Apple Calendário desconectado. Nada mais será sincronizado até você conectar de novo.',
+      );
+      widget.onAppleChanged?.call();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _appleEnabled = false);
+        _snack(_msgErro(e, 'desconectar'), retry: _desconectarApple);
+      }
+      widget.onAppleChanged?.call();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _appleBusy = false;
+          _appleStage = null;
+        });
+      }
+    }
+  }
+
+  // ── Sincronizar agora ─────────────────────────────────────────────────────
+
+  Future<void> _sincronizarAgora({bool silencioso = false}) async {
+    if (_syncBusy || widget.userDocId.isEmpty) return;
+    setState(() => _syncBusy = true);
+    try {
+      final r = await ExternalCalendarBidirectionalSync.runNow(
+        widget.userDocId,
+        focusMonth: widget.focusMonth,
+      ).timeout(const Duration(minutes: 2));
+      if (!mounted) return;
+      await _refresh();
+      widget.onGoogleChanged?.call();
+      widget.onAppleChanged?.call();
+      if (silencioso) return;
+      _snack(
+        r.nenhumConectado
+            ? 'Nenhum calendário conectado. Toque em «Conectar» primeiro.'
+            : r.hadChanges
+                ? 'Sincronizado: ${r.totalPulled} trazido(s)'
+                    '${r.totalPushed > 0 ? ', ${r.totalPushed} enviado(s)' : ''}'
+                    '${r.totalRemoved > 0 ? ', ${r.totalRemoved} removido(s)' : ''}.'
+                : 'Tudo em dia — nada novo para sincronizar.',
+        cor: r.nenhumConectado ? null : _kVerde,
+      );
+    } catch (e) {
+      if (mounted && !silencioso) {
+        _snack(_msgErro(e, 'sincronizar'), retry: _sincronizarAgora);
+      }
+    } finally {
+      if (mounted) setState(() => _syncBusy = false);
+    }
+  }
+
+  // ── UI ────────────────────────────────────────────────────────────────────
+
+  String _hora(DateTime? d) =>
+      d == null ? '' : ' · última sinc ${DateFormat('HH:mm').format(d.toLocal())}';
+
+  Widget _botaoGrande({
+    required IconData icone,
+    required String rotulo,
+    required Color fundo,
+    Color texto = Colors.white,
+    VoidCallback? onTap,
+    bool carregando = false,
+  }) {
+    return SizedBox(
+      height: 50,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: fundo,
+          foregroundColor: texto,
+          disabledBackgroundColor: fundo.withValues(alpha: 0.7),
+          disabledForegroundColor: texto.withValues(alpha: 0.85),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: 2,
+        ),
+        onPressed: onTap,
+        icon: carregando
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.4, color: texto),
+              )
+            : Icon(icone, size: 22),
+        label: Text(
+          rotulo,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
         ),
       ),
     );
   }
 
-  Widget _providerTile({
-    required Widget leading,
-    required String title,
-    required String subtitle,
-    required bool value,
+  Widget _pilulaConectado(String texto) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: _kVerde,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              texto,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 14,
+                height: 1.25,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _logo(_Calendario tipo) => _LogoCalendario(tipo: tipo);
+
+  Widget _cartao({
+    required _Calendario tipo,
+    required String titulo,
+    required String descricao,
+    required bool conectado,
     required bool busy,
-    required ValueChanged<bool> onChanged,
-    Color? activeColor,
+    String? etapa,
+    String? erro,
+    required String textoConectado,
+    required String rotuloConectar,
+    required VoidCallback onConectar,
+    required VoidCallback onDesconectar,
+    String? indisponivel,
+    Widget? extra,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: widget.compact ? 8 : 10,
-          horizontal: 4,
+    final cor = tipo == _Calendario.google ? _kGoogleAzul : _kAppleCor;
+    final escuro = context.isDarkMode;
+    final acoes = <Widget>[
+      if (indisponivel != null)
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: context.appSurfaceHigh,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline_rounded,
+                  size: 20, color: context.appTextSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  indisponivel,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.4,
+                    color: context.appTextSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        )
+      else if (busy)
+        Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: cor.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: escuro ? Colors.white : cor,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  etapa ?? 'Aguarde…',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: context.appTextPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        )
+      else if (conectado) ...[
+        _pilulaConectado(textoConectado),
+        const SizedBox(height: 8),
+        _botaoGrande(
+          icone: Icons.link_off_rounded,
+          rotulo: 'Desconectar',
+          fundo: _kVermelho,
+          onTap: onDesconectar,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            leading,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+      ] else
+        _botaoGrande(
+          icone: Icons.link_rounded,
+          rotulo: rotuloConectar,
+          fundo: tipo == _Calendario.google ? _kGoogleAzul : _kAppleCor,
+          onTap: onConectar,
+        ),
+    ];
+
+    return Container(
+      margin: EdgeInsets.only(bottom: widget.compact ? 8 : 12),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: conectado
+              ? _kVerde.withValues(alpha: 0.55)
+              : context.appBorderSubtle,
+          width: conectado ? 1.6 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: escuro ? 0.25 : 0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _logo(tipo),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: context.appTextPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      descricao,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        color: context.appTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (erro != null && !busy && indisponivel == null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: _kVermelho.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _kVermelho.withValues(alpha: 0.35)),
+              ),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.86),
-                      fontSize: 11.5,
-                      height: 1.32,
-                      fontWeight: FontWeight.w500,
+                  const Icon(Icons.error_outline_rounded,
+                      color: _kVermelho, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      erro,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.35,
+                        color: context.appTextPrimary,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (busy)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: activeColor ?? _accent,
-                  ),
-                ),
-              )
-            else
-              Switch.adaptive(
-                value: value,
-                onChanged: onChanged,
-                activeTrackColor:
-                    (activeColor ?? _accent).withValues(alpha: 0.42),
-                activeThumbColor: activeColor ?? _accent,
-              ),
           ],
-        ),
+          const SizedBox(height: 12),
+          ...acoes,
+          if (extra != null) extra,
+        ],
       ),
     );
   }
@@ -487,172 +819,552 @@ class _ExternalCalendarIntegrationPanelState
       );
     }
 
-    final primary =
-        _hex(_landingCfg['divThemePrimaryColor']?.toString(), _primary);
-    final accent =
-        _hex(_landingCfg['divThemeAccentColor']?.toString(), _accent);
-    final appleHint = GoogleCalendarAuthHelper.isApplePrimaryLogin()
-        ? 'Entrou com Apple? Use Google para Gmail ou EventKit abaixo para o Calendário do iPhone.'
-        : 'Ative um ou os dois — compromissos sincronizam automaticamente.';
+    final appleSuportado = AppleCalendarSyncService.isPlatformSupported;
+    final algumConectado = _googleEnabled || _appleEnabled;
+    final contaG = (_googleEmail ?? '').trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: double.infinity,
-          margin: EdgeInsets.only(bottom: widget.compact ? 8 : 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              colors: [primary, primary.withValues(alpha: 0.92)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: primary.withValues(alpha: 0.28),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              14,
-              widget.compact ? 12 : 14,
-              12,
-              widget.compact ? 10 : 12,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.sync_rounded, color: accent, size: 24),
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'SINCRONIZAR CALENDÁRIOS',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                          letterSpacing: 0.55,
-                        ),
-                      ),
-                    ),
-                    if (_googleOn || _appleEnabled)
-                      _statusChip(
-                        _googleOn && _appleEnabled
-                            ? 'GOOGLE + APPLE'
-                            : _googleOn
-                                ? 'GOOGLE'
-                                : 'APPLE',
-                        accent,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  appleHint,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.82),
-                    fontSize: 11,
-                    height: 1.35,
+        _cartao(
+          tipo: _Calendario.google,
+          titulo: 'Google Agenda',
+          descricao: _googleEnabled
+              ? 'Seus compromissos vão e voltam entre o app e o Google.'
+              : 'Gmail / Google — funciona na web, no Android e no iPhone.',
+          conectado: _googleEnabled,
+          busy: _googleBusy,
+          etapa: _googleStage,
+          erro: _googleError,
+          textoConectado:
+              'Conectado${contaG.isNotEmpty ? ' · $contaG' : ''}${_hora(_googleLastSync)}',
+          rotuloConectar: 'Conectar ao Google Agenda',
+          onConectar: _abrirConectarGoogle,
+          onDesconectar: _abrirDesconectarGoogle,
+          extra: widget.showChangeGoogleAccountAction &&
+                  _googleEnabled &&
+                  !_googleBusy
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _changeGoogleAccount,
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                    label: const Text('Trocar conta Google'),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Divider(
-                    color: Colors.white.withValues(alpha: 0.14), height: 20),
-                _providerTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _googleBlue.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.calendar_month_rounded,
-                        color: _googleBlue, size: 22),
-                  ),
-                  title: 'Google Calendar',
-                  subtitle: _googleStage ??
-                      (_googleError != null
-                          ? '⚠ $_googleError'
-                          : _googleOn
-                              ? (_googleEmail != null && _googleEmail!.isNotEmpty
-                                  ? 'Ativo · $_googleEmail · OAuth silencioso após 1ª autorização'
-                                  : 'Ativo · web, Android e iPhone')
-                              : 'Gmail / Google — ideal na web e em qualquer aparelho'),
-                  value: _googleOn,
-                  busy: _googleBusy,
-                  onChanged: _toggleGoogle,
-                  activeColor: _googleBlue,
-                ),
-                if (AppleCalendarSyncService.isPlatformSupported) ...[
-                  Divider(
-                      color: Colors.white.withValues(alpha: 0.12), height: 8),
-                  _providerTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppleCalendarSyncService.appleEventColor
-                            .withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        Icons.apple,
-                        color: AppleCalendarSyncService.appleEventColor,
-                        size: 22,
-                      ),
-                    ),
-                    title: 'Calendário Apple',
-                    subtitle: _appleStage ??
-                        (_appleError != null
-                            ? '⚠ $_appleError'
-                            : _appleEnabled
-                                ? 'Ativo · EventKit (nativo) — lê e grava no app Calendário'
-                                : 'iPhone/iPad · permissão iOS uma vez, depois silencioso'),
-                    value: _appleEnabled,
-                    busy: _appleBusy,
-                    onChanged: _toggleApple,
-                    activeColor: AppleCalendarSyncService.appleEventColor,
-                  ),
-                ],
-                if (kIsWeb)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, left: 2, right: 2),
-                    child: Text(
-                      'Na web: Google Calendar (OAuth). Calendário Apple/iCloud usa EventKit '
-                      'no app iOS — a Apple não oferece API REST; iCloud na web seria CalDAV no servidor.',
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.35,
-                        color: Colors.white.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+                )
+              : null,
         ),
-        if (widget.showChangeGoogleAccountAction &&
-            (_googleOn || (_googleEmail?.isNotEmpty ?? false)))
+        _cartao(
+          tipo: _Calendario.apple,
+          titulo: 'Apple Calendário',
+          descricao: appleSuportado
+              ? 'Calendário do iPhone/iPad (iCloud) — lê e grava no app Calendário.'
+              : 'Calendário do iPhone/iPad (iCloud).',
+          conectado: appleSuportado && _appleEnabled,
+          busy: _appleBusy,
+          etapa: _appleStage,
+          erro: _appleError,
+          textoConectado: 'Conectado · este iPhone${_hora(_appleLastSync)}',
+          rotuloConectar: 'Conectar ao Apple Calendário',
+          onConectar: _abrirConectarApple,
+          onDesconectar: _abrirDesconectarApple,
+          indisponivel: appleSuportado
+              ? null
+              : AppleCalendarSyncService.indisponivelNaPlataforma,
+        ),
+        if (algumConectado)
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: TextButton.icon(
-              onPressed: _googleBusy ? null : _changeGoogleAccount,
-              icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-              label: const Text('Trocar conta Google'),
+            padding: EdgeInsets.only(bottom: widget.compact ? 4 : 8),
+            child: _botaoGrande(
+              icone: Icons.sync_rounded,
+              rotulo: _syncBusy ? 'Sincronizando…' : 'Sincronizar agora',
+              fundo: _kSyncA,
+              carregando: _syncBusy,
+              onTap: _syncBusy || _googleBusy || _appleBusy
+                  ? null
+                  : () => _sincronizarAgora(),
+            ),
+          ),
+        if (algumConectado)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 4, bottom: 4),
+            child: Text(
+              'Também sincroniza sozinho à meia-noite e ao meio-dia.',
+              style: TextStyle(fontSize: 11.5, color: context.appTextMuted),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Logo do calendário (quadradinho branco com «G» colorido / maçã).
+class _LogoCalendario extends StatelessWidget {
+  const _LogoCalendario({required this.tipo, this.tamanho = 44});
+
+  final _Calendario tipo;
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) {
+    final google = tipo == _Calendario.google;
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: google ? Colors.white : _kAppleCor,
+        borderRadius: BorderRadius.circular(tamanho * 0.27),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      ),
+      child: google
+          ? ShaderMask(
+              shaderCallback: (r) => const SweepGradient(
+                colors: [
+                  Color(0xFFEA4335),
+                  Color(0xFFFBBC05),
+                  Color(0xFF34A853),
+                  Color(0xFF4285F4),
+                  Color(0xFFEA4335),
+                ],
+              ).createShader(r),
+              child: Text(
+                'G',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: tamanho * 0.58,
+                  height: 1,
+                ),
+              ),
+            )
+          : Icon(Icons.apple, color: Colors.white, size: tamanho * 0.6),
+    );
+  }
+}
+
+/// Topo das prévias em tela cheia (degradê + «Retornar»).
+class _TopoTelaCheia extends StatelessWidget {
+  const _TopoTelaCheia({
+    required this.titulo,
+    required this.subtitulo,
+    required this.cor,
+    required this.tipo,
+  });
+
+  final String titulo;
+  final String subtitulo;
+  final Color cor;
+  final _Calendario tipo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [cor, Color.lerp(cor, Colors.black, 0.25)!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 16, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_rounded),
+                label: const Text(
+                  'Retornar',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Row(
+                  children: [
+                    _LogoCalendario(tipo: tipo, tamanho: 48),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            titulo,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitulo,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _itemExplicacao(BuildContext context, IconData i, String t, Color c) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(i, color: c, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            t,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              color: context.appTextPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Prévia em tela cheia: «Conectar» (explica o que acontece).
+class _ConectarCalendarioPage extends StatelessWidget {
+  const _ConectarCalendarioPage({required this.tipo});
+
+  final _Calendario tipo;
+
+  @override
+  Widget build(BuildContext context) {
+    final google = tipo == _Calendario.google;
+    final cor = google ? _kGoogleAzul : _kAppleCor;
+    return Scaffold(
+      backgroundColor: context.appScaffold,
+      body: Column(
+        children: [
+          _TopoTelaCheia(
+            titulo: google ? 'Conectar Google Agenda' : 'Conectar Apple Calendário',
+            subtitulo: google
+                ? 'Use a sua conta Gmail / Google'
+                : 'Calendário deste iPhone/iPad (iCloud)',
+            cor: cor,
+            tipo: tipo,
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+              children: [
+                Text(
+                  'O que acontece ao conectar',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 17,
+                    color: context.appDeepTitle,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _itemExplicacao(
+                  context,
+                  Icons.upload_rounded,
+                  google
+                      ? 'Os compromissos que você cria no app vão para o seu Google Agenda.'
+                      : 'Os compromissos que você cria no app vão para o Calendário do iPhone.',
+                  _kVerde,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.download_rounded,
+                  google
+                      ? 'Os eventos do Google Agenda aparecem na Agenda do app.'
+                      : 'Os eventos do Calendário do iPhone aparecem na Agenda do app.',
+                  _kVerde,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.schedule_rounded,
+                  'Sincroniza sozinho à meia-noite e ao meio-dia, e quando você tocar em «Sincronizar agora».',
+                  _kSyncA,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.lock_outline_rounded,
+                  google
+                      ? 'Você autoriza uma vez na tela do Google. Pode desconectar quando quiser.'
+                      : 'O iPhone pede a sua permissão uma vez. Pode desconectar quando quiser.',
+                  Colors.blueGrey,
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    icon: const Icon(Icons.link_rounded),
+                    label: Text(
+                      google
+                          ? 'Conectar ao Google Agenda'
+                          : 'Conectar ao Apple Calendário',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(false),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('Retornar'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Prévia em tela cheia: «Desconectar» — explica, e no Google pergunta se
+/// mantém ou remove da Agenda os eventos que vieram de lá.
+class _DesconectarCalendarioPage extends StatefulWidget {
+  const _DesconectarCalendarioPage({required this.tipo, this.conta});
+
+  final _Calendario tipo;
+  final String? conta;
+
+  @override
+  State<_DesconectarCalendarioPage> createState() =>
+      _DesconectarCalendarioPageState();
+}
+
+class _DesconectarCalendarioPageState
+    extends State<_DesconectarCalendarioPage> {
+  bool _remover = false; // padrão: MANTER os eventos já trazidos
+
+  @override
+  Widget build(BuildContext context) {
+    final google = widget.tipo == _Calendario.google;
+    final conta = (widget.conta ?? '').trim();
+    Widget opcao(bool valor, String titulo, String sub) {
+      final sel = _remover == valor;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: sel
+              ? (valor ? _kVermelho : _kVerde).withValues(alpha: 0.1)
+              : context.appSurface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => setState(() => _remover = valor),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: sel
+                      ? (valor ? _kVermelho : _kVerde)
+                      : context.appBorderSubtle,
+                  width: sel ? 1.6 : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    sel
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_off_rounded,
+                    color: sel
+                        ? (valor ? _kVermelho : _kVerde)
+                        : context.appTextSecondary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          titulo,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: context.appTextPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          sub,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: context.appTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: context.appScaffold,
+      body: Column(
+        children: [
+          _TopoTelaCheia(
+            titulo: google
+                ? 'Desconectar Google Agenda'
+                : 'Desconectar Apple Calendário',
+            subtitulo: google
+                ? (conta.isNotEmpty ? conta : 'Conta Google')
+                : 'Calendário deste iPhone/iPad',
+            cor: _kVermelho,
+            tipo: widget.tipo,
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+              children: [
+                Text(
+                  'O que acontece ao desconectar',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 17,
+                    color: context.appDeepTitle,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _itemExplicacao(
+                  context,
+                  Icons.sync_disabled_rounded,
+                  'A sincronização PARA por completo — nada é trazido nem enviado até você conectar de novo.',
+                  _kVermelho,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.timer_off_rounded,
+                  'A sincronização automática (meia-noite e meio-dia) também é desligada.',
+                  _kVermelho,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.lock_rounded,
+                  google
+                      ? 'A autorização do Google é apagada do app e do servidor.'
+                      : 'O app deixa de ler e gravar no Calendário do iPhone.',
+                  Colors.blueGrey,
+                ),
+                _itemExplicacao(
+                  context,
+                  Icons.event_available_rounded,
+                  google
+                      ? 'Nada é apagado no seu Google Agenda.'
+                      : 'Nada é apagado no Calendário do iPhone; os eventos de lá deixam de aparecer na Agenda do app.',
+                  _kVerde,
+                ),
+                if (google) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'E os eventos que já vieram do Google?',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      color: context.appDeepTitle,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  opcao(
+                    false,
+                    'Manter os eventos já trazidos',
+                    'Ficam na Agenda como compromissos normais do app.',
+                  ),
+                  opcao(
+                    true,
+                    'Remover da agenda',
+                    'Tira da Agenda do app os eventos que vieram do Google. '
+                        'Os compromissos criados no app ficam.',
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _kVermelho,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(
+                      _EscolhaDesconectar(removerImportados: google && _remover),
+                    ),
+                    icon: const Icon(Icons.link_off_rounded),
+                    label: const Text(
+                      'Desconectar',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('Manter conectado e retornar'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -671,7 +1383,7 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
   final bool appleActive;
   final VoidCallback onTap;
 
-  static const _primary = Color(0xFF0B1B4B);
+  static const _primary = _kMarinho;
   static const _accent = Color(0xFFE8C547);
 
   @override
@@ -733,7 +1445,9 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Toque para ativar Google · Apple',
+                      statusLabel == null
+                          ? 'Toque para conectar Google · Apple'
+                          : 'Toque para sincronizar ou desconectar',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -777,19 +1491,21 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
   }
 }
 
-/// Tela completa de sincronização de calendários (Google + Apple) —
-/// aberta pelo botão compacto da Agenda, com botão «Retornar».
+/// Tela completa de calendários (Google + Apple) — aberta pela Agenda,
+/// com «Retornar» no topo.
 class ExternalCalendarSyncScreen extends StatelessWidget {
   const ExternalCalendarSyncScreen({
     super.key,
     required this.userDocId,
     this.onGoogleChanged,
     this.onAppleChanged,
+    this.focusMonth,
   });
 
   final String userDocId;
   final VoidCallback? onGoogleChanged;
   final VoidCallback? onAppleChanged;
+  final DateTime? focusMonth;
 
   @override
   Widget build(BuildContext context) {
@@ -797,39 +1513,76 @@ class ExternalCalendarSyncScreen extends StatelessWidget {
       backgroundColor: context.isDarkMode
           ? context.appScaffold
           : const Color(0xFFF4F6FB),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0B1B4B),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Sincronizar calendários',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            ExternalCalendarIntegrationPanel(
-              userDocId: userDocId,
-              showChangeGoogleAccountAction: true,
-              onGoogleChanged: onGoogleChanged,
-              onAppleChanged: onAppleChanged,
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back_rounded, size: 20),
-              label: const Text(
-                'Retornar à Agenda',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 50),
-                backgroundColor: const Color(0xFF0B1B4B),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [_kMarinho, Color(0xFF1E3A8A)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
-          ],
-        ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextButton.icon(
+                      style:
+                          TextButton.styleFrom(foregroundColor: Colors.white),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: const Text(
+                        'Retornar',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 15),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8, top: 4),
+                      child: Text(
+                        'Calendários conectados',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 20,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8, top: 2),
+                      child: Text(
+                        'Google Agenda e Apple Calendário',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: [
+                ExternalCalendarIntegrationPanel(
+                  userDocId: userDocId,
+                  showChangeGoogleAccountAction: true,
+                  onGoogleChanged: onGoogleChanged,
+                  onAppleChanged: onAppleChanged,
+                  focusMonth: focusMonth,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

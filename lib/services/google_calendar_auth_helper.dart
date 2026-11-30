@@ -219,21 +219,25 @@ class GoogleCalendarAuthHelper {
 
   static String _friendlyError(Object e) {
     final raw = e.toString();
-    if (raw.contains('redirect_uri_mismatch')) {
-      return 'Erro Google OAuth (redirect_uri_mismatch). '
-          'No Google Cloud Console, cliente Web ${GoogleOAuthConfig.webClientId}, '
-          'adicione o redirect: ${GoogleOAuthConfig.oauthRedirectUri}';
-    }
-    if (raw.contains('origin_mismatch')) {
-      return 'Configure no Google Cloud Console (cliente OAuth Web): '
-          'Origem JS: ${GoogleOAuthConfig.primaryOrigin} · '
-          'Redirect: ${GoogleOAuthConfig.oauthRedirectUri}';
+    if (raw.contains('redirect_uri_mismatch') ||
+        raw.contains('origin_mismatch')) {
+      // Detalhe técnico só no log (para o suporte), nunca na tela.
+      debugPrint(
+        'GoogleCalendar OAuth config: cliente ${GoogleOAuthConfig.webClientId} · '
+        'origem ${GoogleOAuthConfig.primaryOrigin} · '
+        'redirect ${GoogleOAuthConfig.oauthRedirectUri} · $raw',
+      );
+      return 'A conexão com o Google Agenda está em manutenção. Avise o suporte.';
     }
     if (raw.contains('popup_closed') || raw.contains('cancelled')) return '';
     if (raw.contains('access_denied') || raw.contains('permission')) {
-      return 'Permissão do Google Calendar negada.';
+      return 'Você não autorizou o acesso ao Google Agenda.';
     }
-    return raw.split('\n').first;
+    final low = raw.toLowerCase();
+    if (low.contains('network') || low.contains('socket')) {
+      return 'Sem internet. Verifique a conexão e tente de novo.';
+    }
+    return 'Não foi possível conectar ao Google Agenda agora. Tente de novo.';
   }
 
   static bool _userCancelled(Object e) {

@@ -28,14 +28,14 @@ class GoogleCalendarOAuthReturn {
   static String friendlyOAuthError(String code) {
     final c = code.toLowerCase();
     if (c.contains('access_denied') || c.contains('cancel')) {
-      return 'Autorização cancelada. Toque no interruptor para tentar de novo.';
+      return 'Autorização cancelada. Toque em «Conectar ao Google Agenda» para tentar de novo.';
     }
     if (c.contains('redirect_uri_mismatch')) {
-      return 'Erro de configuração OAuth (redirect). Contacte o suporte.';
+      return 'A conexão com o Google Agenda está em manutenção. Avise o suporte.';
     }
     if (c.contains('interaction_required') || c.contains('login_required')) {
-      return 'Autorize o Google Calendar uma vez — depois a sync fica automática.';
+      return 'Autorize o Google Agenda uma vez — depois a sincronização fica automática.';
     }
-    return 'Não foi possível conectar ao Google Calendar ($code).';
+    return 'Não foi possível conectar ao Google Agenda agora. Tente de novo.';
   }
 }

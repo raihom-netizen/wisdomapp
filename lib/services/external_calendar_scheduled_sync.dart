@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'apple_calendar_sync_service.dart';
 import 'external_calendar_bidirectional_sync.dart';
+import 'google_calendar_sync_service.dart';
 
 /// Sync automática Google/Apple Calendar **2× ao dia**: meia-noite (00:00) e meio-dia (12:00).
 ///
@@ -40,19 +42,38 @@ class ExternalCalendarScheduledSync {
     return tomorrowMidnight;
   }
 
+  /// Algum calendário (Google ou Apple) conectado para este usuário?
+  static Future<bool> _algumConectado(String uid) async {
+    if (await GoogleCalendarSyncService.isEnabled(uid)) return true;
+    return AppleCalendarSyncService.isPlatformSupported &&
+        await AppleCalendarSyncService.isEnabled(uid);
+  }
+
   /// Boot / login: catch-up do slot devido + agenda próximo Timer.
+  /// Nenhum calendário conectado → NÃO deixa timer nenhum rodando.
   static Future<void> ensureStarted(String uid) async {
     if (uid.isEmpty) return;
+    if (!await _algumConectado(uid)) {
+      stop();
+      return;
+    }
     _activeUid = uid;
     await runCatchUpIfNeeded(uid);
     _scheduleNextTimer(uid);
   }
 
   /// Resume do app: só catch-up (Timer já reprograma se necessário).
-  static Future<void> onAppResumed(String uid) async {
+  static Future<void> onAppResumed(String uid) => ensureStarted(uid);
+
+  /// Chamado ao conectar/desconectar: desligou tudo → para o timer na hora;
+  /// conectou → liga (sem rodar o catch-up, a tela já sincroniza).
+  static Future<void> reavaliar(String uid) async {
     if (uid.isEmpty) return;
+    if (!await _algumConectado(uid)) {
+      stop();
+      return;
+    }
     _activeUid = uid;
-    await runCatchUpIfNeeded(uid);
     _scheduleNextTimer(uid);
   }
 
@@ -107,6 +128,10 @@ class ExternalCalendarScheduledSync {
 
   static Future<void> _onTimerFired(String uid) async {
     if (_activeUid != uid) return;
+    if (!await _algumConectado(uid)) {
+      stop();
+      return;
+    }
     try {
       final now = DateTime.now();
       final slot = lastDueSlotId(now);

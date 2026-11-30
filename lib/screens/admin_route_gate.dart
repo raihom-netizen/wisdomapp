@@ -11,6 +11,7 @@ import '../services/firestore_service.dart';
 import '../services/user_profile_startup_cache.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin_guard.dart';
+import '../widgets/admin_menu_lateral.dart';
 import 'admin_screen.dart';
 import 'landing_screen.dart';
 import 'login_screen.dart';
@@ -143,8 +144,19 @@ class _AdminScreenHostState extends State<_AdminScreenHost> {
           return AdminGuard.restrictedAccess(context);
         }
 
+        // `pushNamed('/admin', arguments: {'item': 'mercadopago'})` (push da
+        // conexão do sócio) abre já no item pedido.
+        final args = ModalRoute.of(context)?.settings.arguments;
+        final itemNome = args is Map ? '${args['item'] ?? ''}' : '';
+        final inicial = AdminMenuItem.values
+            .where((e) => e.name == itemNome)
+            .firstOrNull;
         return RepaintBoundary(
-          child: AdminScreen(uid: uid, profile: profile),
+          child: AdminScreen(
+            uid: uid,
+            profile: profile,
+            initialMenuItem: inicial,
+          ),
         );
       },
     );

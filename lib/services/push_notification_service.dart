@@ -403,6 +403,8 @@ class PushNotificationService {
       if (NotificationNavigator.openPlanosSeCobranca(d)) return;
       // Venda/estorno do Mercado Pago: abre o Financeiro na conta Mercado Pago.
       if (NotificationNavigator.openFinanceiroSeVenda(d)) return;
+      // Sócio conectou (ou falhou) o Mercado Pago: Admin › Mercado Pago / Financeiro.
+      if (NotificationNavigator.openMpDivisaoSeConexao(d)) return;
       final link = linkFromRemoteMessage(message);
       if (link != null && !_isNativeMobile()) {
         openNotificationLinkIfPresent(message);
@@ -479,6 +481,7 @@ class PushNotificationService {
           // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
           if (NotificationNavigator.openPlanosSeCobranca(initial.data)) return;
           if (NotificationNavigator.openFinanceiroSeVenda(initial.data)) return;
+          if (NotificationNavigator.openMpDivisaoSeConexao(initial.data)) return;
           final link = linkFromRemoteMessage(initial);
           // Android/iOS: ao tocar na notificação com app encerrado,
           // abrimos o app na Central de Notificações, não no navegador.

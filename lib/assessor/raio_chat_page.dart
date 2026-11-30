@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../constants/admin_master_config.dart';
 import '../models/user_profile.dart';
 import '../screens/compromisso_form_page.dart';
 import '../services/compromisso_reminder_service.dart';
@@ -10,6 +11,7 @@ import '../utils/premium_upgrade.dart';
 import '../widgets/fifty_two_weeks_schedule_sheet.dart';
 import 'raio_acoes.dart';
 import 'raio_cartao.dart';
+import 'raio_conta.dart';
 import 'raio_intencao.dart';
 import 'raio_modelo.dart';
 import 'raio_previa.dart';
@@ -66,6 +68,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
   final _estados = Map<RaioMensagem, RaioPreviaEstado>.identity();
   final _svc = RaioAcoesService.instance;
 
+  /// Destaque da divisão do Mercado Pago no topo (dono/Isabelle): sócio
+  /// conectou nas últimas 48 h, divisão pausada ou vendas sem divisão.
+  RaioCard? _destaqueMp;
+
   String get _primeiroNome {
     final n = widget.nome.trim();
     if (n.isEmpty || n.contains('@')) return '';
@@ -99,11 +105,23 @@ class _RaioChatPageState extends State<RaioChatPage> {
     super.initState();
     // Catálogo «como fazer» já em memória: resposta na hora, sem IA.
     unawaited(RaioVideosService.instance.carregar());
+    unawaited(_carregarDestaqueMp());
     RaioService.instance.carregar().then((l) {
       if (!mounted || l.isEmpty) return;
       setState(() => _msgs.addAll(l));
       _rolarParaFim();
     });
+  }
+
+  Future<void> _carregarDestaqueMp() async {
+    // Só o dono/Isabelle (master): os demais nem chamam o servidor.
+    if (!AdminMasterConfig.currentUserIsMaster()) return;
+    try {
+      final d = await _svc.statusDivisaoMp();
+      if (d == null || !mounted) return;
+      final c = _svc.cardDestaqueDivisaoMp(d);
+      if (c != null) setState(() => _destaqueMp = c);
+    } catch (_) {}
   }
 
   @override
@@ -142,6 +160,18 @@ class _RaioChatPageState extends State<RaioChatPage> {
     _rolarParaFim();
 
     RaioCard? resposta = _local(texto) ?? _ajuda(texto);
+    if (resposta == null) {
+      // Conta: nome, senha (tela oficial) e compartilhamento — prévia em tela cheia.
+      final conta = raioInterpretarConta(texto);
+      if (conta != null) {
+        final card = await raioExecutarConta(context, conta, profile: widget.profile);
+        _responder(card);
+        return;
+      }
+    }
+    if (resposta == null && raioPedeDivisaoMp(texto)) {
+      resposta = await _svc.cardDivisaoMp();
+    }
     if (resposta == null) {
       final intencao = raioInterpretarAcao(texto);
       if (intencao != null) {
@@ -450,6 +480,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
         }
       case 'semanas52':
         await _abrir52(arg);
+      case 'admin':
+        // Admin › <item> (ex.: `admin:mercadopago`) — só quem é admin entra.
+        if (!mounted) return;
+        await Navigator.of(context).pushNamed('/admin', arguments: {'item': arg});
+      case 'divisao_mp':
+        setState(() => _pensando = true);
+        _responder(await _svc.cardDivisaoMp());
       default:
         _abrirModuloDoApp(c);
     }
@@ -541,6 +578,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
   Widget build(BuildContext context) {
     final itens = <Widget>[
       _boasVindas(),
+      if (_destaqueMp != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: RaioCartao(card: _destaqueMp!, onAbrirModulo: _abrirModulo),
+        ),
       // Card FIXO «Vídeos — como usar» (sempre logo abaixo das boas-vindas,
       // também depois de Limpar / Nova conversa).
       const RaioVideosCard(),
@@ -581,13 +623,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 6, 12, 10),
           child: Row(children: [
-            TextButton.icon(
+            // Só a seta (maior) — sobra espaço para «Raio ⚡ Assessor Digital» inteiro.
+            IconButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              tooltip: 'Retornar',
+              color: Colors.white,
+              iconSize: 30,
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 2),
             const RaioAvatar(tamanho: 48),
             const SizedBox(width: 10),
             const Expanded(

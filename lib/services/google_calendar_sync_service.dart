@@ -97,6 +97,14 @@ class GoogleCalendarSyncService {
 
   static String? _activeConnectedEmail;
 
+  /// Desconectados NESTA sessão do app: corta na hora (sem esperar o
+  /// Firestore) toda leitura/escrita no Google — inclusive a sync que já
+  /// estava rodando no momento do «Desconectar». Sai ao reconectar.
+  static final Set<String> _desconectados = <String>{};
+
+  /// `true` se o usuário desconectou nesta sessão (sync em curso deve parar).
+  static bool foiDesconectado(String uid) => _desconectados.contains(uid);
+
   /// Só importa/sincroniza a partir desta data — evita encher a Agenda com histórico antigo.
   static final DateTime syncMinDate = DateTime(2026, 6, 1);
 
@@ -122,7 +130,7 @@ class GoogleCalendarSyncService {
   static const Duration _readDeadline = Duration(seconds: 10);
 
   static Future<bool> isEnabled(String uid) async {
-    if (uid.isEmpty) return false;
+    if (uid.isEmpty || _desconectados.contains(uid)) return false;
     try {
       final snap = await FirestoreWebGuard.runFirestoreOpSafe(
         () => _settingsRef(uid).get().timeout(_readDeadline),
@@ -137,7 +145,8 @@ class GoogleCalendarSyncService {
     if (uid.isEmpty) return Stream<bool>.value(false);
     return _settingsRef(uid)
         .snapshots()
-        .map((s) => s.data()?['enabled'] == true);
+        .map((s) =>
+            s.data()?['enabled'] == true && !_desconectados.contains(uid));
   }
 
   static Stream<String?> connectedEmailStream(String uid) {
@@ -150,12 +159,22 @@ class GoogleCalendarSyncService {
   }
 
   /// Leitura pontual (UI do toggle) — evita `snapshots()` durante OAuth Calendar.
-  static Future<({bool enabled, String? email, bool hasRefreshToken})>
-      readIntegrationState(
+  static Future<
+      ({
+        bool enabled,
+        String? email,
+        bool hasRefreshToken,
+        DateTime? lastSyncAt,
+      })> readIntegrationState(
     String uid,
   ) async {
     if (uid.isEmpty) {
-      return (enabled: false, email: null, hasRefreshToken: false);
+      return (
+        enabled: false,
+        email: null,
+        hasRefreshToken: false,
+        lastSyncAt: null,
+      );
     }
     try {
       final snap = await FirestoreWebGuard.runFirestoreOpSafe(
@@ -163,14 +182,34 @@ class GoogleCalendarSyncService {
       );
       final data = snap.data() ?? const <String, dynamic>{};
       final emailRaw = (data['connectedEmail'] ?? '').toString().trim();
+      final last = data['lastSyncAt'];
       return (
-        enabled: data['enabled'] == true,
+        enabled: data['enabled'] == true && !_desconectados.contains(uid),
         email: emailRaw.isEmpty ? null : emailRaw,
         hasRefreshToken: data['hasRefreshToken'] == true,
+        lastSyncAt: last is Timestamp ? last.toDate() : null,
       );
     } catch (_) {
-      return (enabled: false, email: null, hasRefreshToken: false);
+      return (
+        enabled: false,
+        email: null,
+        hasRefreshToken: false,
+        lastSyncAt: null,
+      );
     }
+  }
+
+  /// Grava a hora da última sincronização (mostrada no cartão «Conectado»).
+  /// Nunca grava para quem desconectou.
+  static Future<void> marcarUltimaSync(String uid) async {
+    if (uid.isEmpty || _desconectados.contains(uid)) return;
+    try {
+      await FirestoreWebGuard.runFirestoreOpSafe(() async {
+        await _settingsRef(uid).set({
+          'lastSyncAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      });
+    } catch (_) {}
   }
 
   /// Config pública da landing (hint/cores do card Calendário Google).
@@ -409,6 +448,8 @@ class GoogleCalendarSyncService {
 
       final connectedEmail = (auth.email ?? preferredEmail ?? loginEmail).trim();
       _activeConnectedEmail = connectedEmail.isEmpty ? null : connectedEmail;
+      // Reconectou: libera a sync de novo.
+      _desconectados.remove(uid);
 
       await FirestoreWebGuard.prepareForPublishWrite();
       await FirestoreWebGuard.runFirestoreOpSafe(() async {
@@ -420,6 +461,7 @@ class GoogleCalendarSyncService {
           'connectedAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
           'disabledAt': FieldValue.delete(),
+          'desconectadoEm': FieldValue.delete(),
           'disabledByUser': false,
         }, SetOptions(merge: true)).timeout(const Duration(seconds: 15));
       });
@@ -452,7 +494,8 @@ class GoogleCalendarSyncService {
         );
       }
       return GoogleCalendarEnableResult.fail(
-        'Erro ao conectar: ${e.toString().split('\n').first}',
+        'Não foi possível conectar ao Google Agenda agora. '
+        'Verifique a internet e tente de novo.',
       );
     }
   }
@@ -479,31 +522,91 @@ class GoogleCalendarSyncService {
     }
   }
 
-  /// Desativa integração — revoga refresh token no servidor (Web) e para sync.
-  static Future<void> disable(
+  /// Desconecta DE VERDADE — nada sincroniza até o usuário reconectar:
+  /// 1. corte imediato em memória (a sync em andamento para no próximo passo);
+  /// 2. `enabled:false` + `desconectadoEm` no MESMO doc que o app lê;
+  /// 3. token apagado no app (memória + SharedPreferences + retorno OAuth web);
+  /// 4. refresh token revogado e apagado no servidor em TODAS as plataformas
+  ///    (antes só a web chamava o servidor; no celular o token seguia vivo).
+  ///
+  /// [removerEventosImportados]: apaga da Agenda os compromissos que vieram do
+  /// Google (`source: google_calendar_import`). Os criados no app ficam, e
+  /// nada é apagado no Google. Devolve quantos saíram da Agenda.
+  /// [keepLocalCredentials] (só Android/iOS): mantém a conta Google do aparelho
+  /// (login expresso do app); o Google Agenda fica desligado mesmo assim.
+  static Future<int> disable(
     String uid, {
     bool keepLocalCredentials = true,
+    bool removerEventosImportados = false,
   }) async {
-    if (uid.isEmpty) return;
+    if (uid.isEmpty) return 0;
+    _desconectados.add(uid);
     _activeConnectedEmail = null;
+    GoogleCalendarOAuthBridge.precisaReautorizar = true;
     await GoogleCalendarAuthHelper.clearCache();
-    if (kIsWeb) {
-      await GoogleCalendarOAuthBridge.disconnectServerSession();
-    } else if (!keepLocalCredentials) {
-      await GoogleCalendarAuthHelper.signOutCalendarSession();
+    try {
+      await FirestoreWebGuard.runFirestoreOpSafe(() async {
+        await _settingsRef(uid).set({
+          'enabled': false,
+          'disabledByUser': true,
+          'hasRefreshToken': false,
+          'disabledAt': FieldValue.serverTimestamp(),
+          'desconectadoEm': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      });
+    } catch (e) {
+      debugPrint('GoogleCalendar disable (settings): $e');
     }
-    await FirestoreWebGuard.runFirestoreOpSafe(() async {
-      await _settingsRef(uid).set({
-        'enabled': false,
-        'disabledByUser': true,
-        'hasRefreshToken': false,
-        'disabledAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    });
+    if (kIsWeb || !keepLocalCredentials) {
+      // Web: também limpa o retorno OAuth pendente (sessionStorage) — senão a
+      // Agenda, ao abrir, chamava enable() e religava sozinha.
+      await GoogleCalendarAuthHelper.signOutCalendarSession();
+    } else {
+      await GoogleCalendarOAuthBridge.disconnectServerSession();
+    }
+    if (!removerEventosImportados) return 0;
+    return removeImportedGoogleReminders(uid);
+  }
+
+  /// Remove da Agenda os compromissos que foram TRAZIDOS do Google
+  /// (`source: google_calendar_import`). Nada é apagado no Google.
+  static Future<int> removeImportedGoogleReminders(String uid) async {
+    if (uid.isEmpty) return 0;
+    var removidos = 0;
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('reminders')
+          .where('source', isEqualTo: 'google_calendar_import')
+          .get()
+          .timeout(const Duration(seconds: 30));
+      final docs = snap.docs;
+      for (var i = 0; i < docs.length; i += 400) {
+        final fim = i + 400 > docs.length ? docs.length : i + 400;
+        final lote = docs.sublist(i, fim);
+        final batch = FirebaseFirestore.instance.batch();
+        for (final d in lote) {
+          batch.delete(d.reference);
+        }
+        await batch.commit().timeout(const Duration(seconds: 30));
+        removidos += lote.length;
+        for (final d in lote) {
+          unawaited(
+            AgendaScaleMirrorService.delete(userDocId: uid, agendaId: d.id)
+                .catchError((_) {}),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('removeImportedGoogleReminders: $e');
+    }
+    return removidos;
   }
 
   static Future<String?> _accessToken([String? uid]) async {
+    if (uid != null && _desconectados.contains(uid)) return null;
     if (_activeConnectedEmail == null && uid != null && uid.isNotEmpty) {
       try {
         final snap = await _settingsRef(uid).get();
@@ -534,7 +637,8 @@ class GoogleCalendarSyncService {
       return http.Response('', 401);
     }
     var res = await request(token);
-    if (res.statusCode == 401) {
+    if (res.statusCode == 401 &&
+        !(userDocId != null && _desconectados.contains(userDocId))) {
       final refreshed = await GoogleCalendarAuthHelper.refreshAfterUnauthorized(
         preferredEmail: _activeConnectedEmail,
       );
@@ -616,6 +720,12 @@ class GoogleCalendarSyncService {
   }) async {
     final monthEnd = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
     if (monthEnd.isBefore(syncMinDate)) return [];
+    // Desconectado → não lê nada do Google (antes esta leitura não conferia).
+    if (userDocId != null &&
+        userDocId.isNotEmpty &&
+        !await isEnabled(userDocId)) {
+      return [];
+    }
 
     final monthStart = DateTime(month.year, month.month, 1);
     final start = monthStart.isBefore(syncMinDate) ? syncMinDate : monthStart;
@@ -814,6 +924,7 @@ class GoogleCalendarSyncService {
     );
     var n = 0;
     for (final doc in snap.docs) {
+      if (_desconectados.contains(userDocId)) break;
       final data = doc.data();
       final type = (data['type'] ?? 'compromisso').toString().toLowerCase();
       if (type != 'compromisso') continue;
@@ -848,6 +959,7 @@ class GoogleCalendarSyncService {
 
     var imported = 0;
     for (final event in events) {
+      if (_desconectados.contains(userDocId)) break;
       if (event.isLikelyReadOnlyGoogleEvent) continue;
       if (!isOnOrAfterSyncMin(event.day)) continue;
 
@@ -945,6 +1057,7 @@ class GoogleCalendarSyncService {
     var checks = 0;
     var removed = 0;
     for (final doc in snap.docs) {
+      if (_desconectados.contains(userDocId)) break;
       final data = doc.data();
       final eventId = (data['googleEventId'] ?? '').toString().trim();
       if (eventId.isEmpty) continue;
@@ -1021,17 +1134,25 @@ class GoogleCalendarSyncService {
     required String userDocId,
     int monthsBack = 0,
     int monthsForward = 3,
+    DateTime? anchor,
   }) async {
     if (userDocId.isEmpty || !await isEnabled(userDocId)) {
       return (pushed: 0, pulled: 0);
     }
     await warmUpIfEnabled(userDocId);
-    final now = DateTime.now();
+    final now = anchor ?? DateTime.now();
     final seen = <String>{};
     final events = <GoogleCalendarEventItem>[];
-    for (var i = -monthsBack; i <= monthsForward; i++) {
-      final month = DateTime(now.year, now.month + i, 1);
-      final batch = await fetchEventsForMonth(month, userDocId: userDocId);
+    // Meses em paralelo (antes um por vez — a sync demorava N× mais).
+    final lotes = await Future.wait([
+      for (var i = -monthsBack; i <= monthsForward; i++)
+        fetchEventsForMonth(
+          DateTime(now.year, now.month + i, 1),
+          userDocId: userDocId,
+        ),
+    ]);
+    if (_desconectados.contains(userDocId)) return (pushed: 0, pulled: 0);
+    for (final batch in lotes) {
       for (final e in batch) {
         final id = e.id.trim();
         if (id.isEmpty || seen.contains(id)) continue;

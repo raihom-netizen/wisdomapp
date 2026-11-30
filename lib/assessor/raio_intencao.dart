@@ -956,6 +956,19 @@ bool raioPedeBancos(String frase) {
       .hasMatch(t);
 }
 
+/// «O Tarley conectou?», «a divisão está ativa?», «posso começar a vender?»
+/// → cartão de status da divisão do Mercado Pago (só dono/sócio).
+bool raioPedeDivisaoMp(String frase) {
+  final t = raioSemAcento(frase);
+  return RegExp(
+    r'\b(tarley|socio)\b.*\b(conect|autoriz|ligou|vincul|mercado ?pago|divis)'
+    r'|\bdivisao\b.*\b(ativa|ativada|ligada|automatica|funcionando|mercado ?pago|vendas?|50)'
+    r'|\b(split|repasse automatico)\b'
+    r'|\b(posso|ja posso|podemos|ja podemos|da pra|pode) (comecar a |ja )?vender\b'
+    r'|\bpront[oa]s? (pra|para) vender\b',
+  ).hasMatch(t);
+}
+
 // ── formatação ─────────────────────────────────────────────────────────────
 
 String raioDataCurta(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';

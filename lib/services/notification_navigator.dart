@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/admin_master_config.dart';
 import '../screens/notification_center_screen.dart';
 import '../utils/finance_shell_navigation.dart';
 
@@ -62,6 +63,35 @@ abstract final class NotificationNavigator {
       FinanceShellNavigation.requestOpenFinanceiroFromOutside(
         accountId: accountId.isEmpty ? null : accountId,
       );
+    });
+    return true;
+  }
+
+  /// Push da divisão do Mercado Pago com o sócio (`data.type =
+  /// mp_partner_connected | mp_partner_connect_failed | mp_partner_disconnected
+  /// | mp_split_failed | mp_partner_expiring`, enviado por
+  /// `functions/mp_split_oauth.js`): admin (dono/Isabelle) → Admin › Mercado
+  /// Pago; quem não é admin (o sócio) → Financeiro. Devolve true se tratou.
+  static bool openMpDivisaoSeConexao(Map<String, dynamic> data) {
+    const tipos = {
+      'mp_partner_connected',
+      'mp_partner_connect_failed',
+      'mp_partner_disconnected',
+      'mp_split_failed',
+      'mp_partner_expiring',
+    };
+    final type = (data['type'] ?? '').toString();
+    if (!tipos.contains(type)) return false;
+    final paraAdmin = (data['target'] ?? '').toString() == 'admin' ||
+        AdminMasterConfig.currentUserIsMaster();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final nav = navigatorKey.currentState;
+      if (paraAdmin && AdminMasterConfig.currentUserIsMaster()) {
+        nav?.pushNamed('/admin', arguments: const {'item': 'mercadopago'});
+        return;
+      }
+      nav?.popUntil((r) => r.isFirst);
+      FinanceShellNavigation.requestOpenFinanceiroFromOutside();
     });
     return true;
   }

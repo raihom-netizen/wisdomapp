@@ -1,4 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/course_lessons.dart';
 import 'course_progress_service.dart';
@@ -143,37 +149,126 @@ class CursosAcessosService {
 
   final _fn = FirebaseFunctions.instanceFor(region: 'us-central1');
 
-  /// Última resposta por período (abrir/voltar à aba não chama o servidor de
-  /// novo; «Atualizar» força).
-  final Map<int, ({DateTime at, CursosAcessosDados dados})> _memo = {};
+  // ── Carga rápida (29/11/2026 — painel lento) ─────────────────────────────
+  // Uma ÚNICA chamada traz a base inteira («Tudo», `dias: 0`); 7/30/90/365
+  // são recortes LOCAIS dessa base (trocar de período não chama o servidor).
+  // A base fica em memória e no disco (por conta): ao abrir a aba os números
+  // aparecem na hora e a atualização corre em segundo plano.
+  static const _kFresco = Duration(minutes: 5);
+  static const _kPrefsPrefixo = 'cursos_acessos_base_v1_';
+  static const _kTetoDisco = 1500000; // caracteres (localStorage da web)
+  static const _dia = 86400000;
 
-  Future<CursosAcessosDados> carregar({int dias = 30, bool forcar = false}) async {
-    final hit = _memo[dias];
-    if (!forcar &&
-        hit != null &&
-        DateTime.now().difference(hit.at) < const Duration(minutes: 5)) {
-      return hit.dados;
+  Map<String, dynamic>? _base;
+  DateTime? _baseEm;
+  String _baseUid = '';
+  String _discoLidoUid = '';
+  Future<void>? _emVoo;
+  final Map<int, CursosAcessosDados> _recortes = {};
+
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? '';
+
+  /// A base em memória é desta conta e foi buscada há pouco?
+  bool get fresco =>
+      _base != null &&
+      _baseUid == _uid &&
+      _baseEm != null &&
+      DateTime.now().difference(_baseEm!) < _kFresco;
+
+  /// Dados do período JÁ disponíveis (memória/disco), sem rede. `null` se
+  /// ainda não há base desta conta — chame [aquecer] antes.
+  CursosAcessosDados? emCache(int dias) {
+    final base = _base;
+    if (base == null || _baseUid != _uid) return null;
+    return _recortes[dias] ??= _montar(base, dias, _catalogo());
+  }
+
+  /// Lê a base guardada no disco (uma vez por conta e sessão).
+  Future<void> aquecer() async {
+    final uid = _uid;
+    if (uid.isEmpty || _discoLidoUid == uid) return;
+    _discoLidoUid = uid;
+    if (_base != null && _baseUid == uid) return;
+    try {
+      // Títulos/aulas: o cache do módulo também vem do disco.
+      await CourseVideosCacheService.warmUp();
+      final prefs = await SharedPreferences.getInstance();
+      final s = prefs.getString('$_kPrefsPrefixo$uid');
+      if (s == null || s.isEmpty) return;
+      final m = _mapa(jsonDecode(s));
+      if (m.isEmpty || (_base != null && _baseUid == uid)) return;
+      _definirBase(m, uid, DateTime.fromMillisecondsSinceEpoch(_int(m['_salvoEm'])));
+    } catch (e) {
+      debugPrint('CursosAcessosService.aquecer: $e');
     }
+  }
+
+  /// Período pedido, buscando a base no servidor só se ela não estiver fresca
+  /// (ou com [forcar]). Pedidos simultâneos partilham a mesma chamada.
+  Future<CursosAcessosDados> carregar({int dias = 30, bool forcar = false}) async {
+    await aquecer();
+    if (forcar || !fresco) {
+      final voo = _emVoo ??=
+          _buscarBase(forcar: forcar).whenComplete(() => _emVoo = null);
+      await voo;
+    }
+    return emCache(dias)!;
+  }
+
+  Future<void> _buscarBase({required bool forcar}) async {
+    final uid = _uid;
+    final cache = CourseVideosCacheService.instance;
+    // Catálogo e callable em PARALELO (antes: um depois do outro).
+    final catalogo = cache.docs.isEmpty
+        ? cache.ensureLoaded().catchError((_) {})
+        : Future<void>.value();
     final res = await _fn
         .httpsCallable(
           'wisdomCursosAcessos',
           options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
         )
         // Sem `call<Map<…>>`: na web o tipo genérico rebenta o cast.
-        .call(<String, dynamic>{'dias': dias});
+        .call(<String, dynamic>{'dias': 0, if (forcar) 'forcar': true});
     final raw = _mapa(res.data);
-    // Catálogo (títulos e aulas) do cache do módulo.
-    final cache = CourseVideosCacheService.instance;
-    if (cache.docs.isEmpty) {
-      try {
-        await cache.ensureLoaded();
-      } catch (_) {}
+    await catalogo;
+    _definirBase(raw, uid, DateTime.now());
+    unawaited(_salvarDisco(raw, uid));
+  }
+
+  void _definirBase(Map<String, dynamic> raw, String uid, DateTime em) {
+    _base = raw;
+    _baseUid = uid;
+    _baseEm = em;
+    _recortes.clear();
+  }
+
+  Future<void> _salvarDisco(Map<String, dynamic> raw, String uid) async {
+    if (uid.isEmpty) return;
+    try {
+      final s = jsonEncode({
+        ...raw,
+        '_salvoEm': DateTime.now().millisecondsSinceEpoch,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      if (s.length > _kTetoDisco) {
+        await prefs.remove('$_kPrefsPrefixo$uid');
+        return;
+      }
+      await prefs.setString('$_kPrefsPrefixo$uid', s);
+    } catch (e) {
+      debugPrint('CursosAcessosService.salvarDisco: $e');
     }
-    final dados = _montar(raw, dias, {
-      for (final d in cache.docs) d.id: d.data,
-    });
-    _memo[dias] = (at: DateTime.now(), dados: dados);
-    return dados;
+  }
+
+  Map<String, Map<String, dynamic>> _catalogo() => {
+        for (final d in CourseVideosCacheService.instance.docs) d.id: d.data,
+      };
+
+  /// Mesmo dia «yyyy-MM-dd» do servidor (UTC-3 fixo).
+  static String _diaBrasilia(int ms) {
+    final d = DateTime.fromMillisecondsSinceEpoch(ms - 3 * 3600000, isUtc: true);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
   }
 
   static Map<String, dynamic> _mapa(Object? v) {
@@ -198,6 +293,11 @@ class CursosAcessosService {
   ) {
     final cursosRaw = _mapa(raw['cursos']);
     final cursos = <String, CursoAcesso>{};
+    // Recorte local do período sobre a base «Tudo» (mesma regra do servidor:
+    // série diária a partir do dia de corte; aluno pelo último acesso).
+    final agoraMs = DateTime.now().millisecondsSinceEpoch;
+    final desdeMs = dias > 0 ? agoraMs - dias * _dia : 0;
+    final desdeDia = dias > 0 ? _diaBrasilia(desdeMs) : '';
     final porDia = <String, DiaAcesso>{};
 
     CursoAcesso cursoDe(String id, {String tituloStats = '', String tipo = ''}) {
@@ -231,12 +331,14 @@ class CursosAcessosService {
       c.curtidas = _int(m['likeCount']);
       final daily = _mapa(m['daily']);
       for (final d in daily.entries) {
+        if (desdeDia.isNotEmpty && d.key.compareTo(desdeDia) < 0) continue;
         final n = _int(d.value);
         c.reproducoesPeriodo += n;
         porDia.putIfAbsent(d.key, () => DiaAcesso(d.key)).reproducoes += n;
       }
       final watch = _mapa(m['dailyWatch']);
       for (final d in watch.entries) {
+        if (desdeDia.isNotEmpty && d.key.compareTo(desdeDia) < 0) continue;
         final n = _int(d.value);
         c.tempoPeriodoSeg += n;
         porDia.putIfAbsent(d.key, () => DiaAcesso(d.key)).tempoSeg += n;
@@ -248,6 +350,7 @@ class CursosAcessosService {
     if (lista is List) {
       for (final item in lista) {
         final u = _mapa(item);
+        if (desdeMs > 0 && _int(u['ultimoAcessoMs']) < desdeMs) continue;
         final cursosU = _mapa(u['cursos']);
         final itens = <UsuarioCursoAcesso>[];
         for (final e in cursosU.entries) {

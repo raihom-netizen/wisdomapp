@@ -132,7 +132,28 @@ function googleOAuthHttpsError(e, acao) {
   );
 }
 
+/** O usuário desconectou o Google Agenda (e ainda não reconectou). */
+async function desconectadoPeloUsuario(uid) {
+  try {
+    const s = await settingsRef(uid).get();
+    const d = s.data() || {};
+    return d.disabledByUser === true && d.enabled !== true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function erroDesconectado() {
+  return new functions.https.HttpsError(
+    "failed-precondition",
+    "O Google Agenda está desconectado. Toque em «Conectar ao Google Agenda» para ligar de novo.",
+  );
+}
+
 async function refreshAccessTokenForUid(uid) {
+  // Desconectou → NADA renova o acesso até reconectar (antes o app seguia
+  // pedindo token novo e a sincronização continuava).
+  if (await desconectadoPeloUsuario(uid)) throw erroDesconectado();
   const snap = await privateOAuthRef(uid).get();
   const data = snap.data() || {};
   const refreshToken = (data.refreshToken || "").toString().trim();
@@ -151,6 +172,11 @@ async function refreshAccessTokenForUid(uid) {
   } catch (e) {
     throw googleOAuthHttpsError(e, "renovar o acesso");
   }
+  // Corrida: desconectou enquanto o Google respondia → não regrava o token.
+  if (await desconectadoPeloUsuario(uid)) {
+    await privateOAuthRef(uid).delete().catch(() => {});
+    throw erroDesconectado();
+  }
   const saved = await persistTokens(uid, credentials, data.connectedEmail || null);
   return saved;
 }
@@ -166,9 +192,15 @@ async function disconnectUid(uid) {
     } catch (_) {}
   }
   await privateOAuthRef(uid).delete();
+  // Mesmo documento que o app lê (`users/{uid}/settings/google_calendar_integration`):
+  // desligado de verdade — o app, os timers e a renovação param até reconectar.
   await settingsRef(uid).set(
     {
+      enabled: false,
+      disabledByUser: true,
       hasRefreshToken: false,
+      disabledAt: admin.firestore.FieldValue.serverTimestamp(),
+      desconectadoEm: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },
@@ -207,6 +239,15 @@ exports.ctGoogleCalendarExchangeCode = onCall(async (req) => {
   }
 
   const saved = await persistTokens(uid, tokens, null);
+  // Autorizou de novo (ação explícita do usuário) → libera a renovação.
+  await settingsRef(uid).set(
+    {
+      disabledByUser: false,
+      desconectadoEm: admin.firestore.FieldValue.delete(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
   return {
     ok: true,
     accessToken: saved.accessToken,

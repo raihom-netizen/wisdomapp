@@ -226,7 +226,13 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           if (enabled) {
             _refreshGoogleDays();
           } else {
-            setState(() => _googleBusyDays = {});
+            // Desconectou (aqui ou em outro aparelho): some da tela e o
+            // timer 00h/12h para se não sobrou calendário conectado.
+            setState(() {
+              _googleBusyDays = {};
+              _googleEventsByDay = {};
+            });
+            unawaited(ExternalCalendarScheduledSync.reavaliar(_userDocId));
           }
         }
       },
@@ -383,6 +389,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       if (mounted) {
         setState(() {
           _appleBusyDays = {};
+          _appleEventsByDay = {};
           _appleEnabled = false;
         });
       }
@@ -3365,7 +3372,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final syncBtn = chip(
       colors: const [Color(0xFF2563EB), Color(0xFF10B981)],
       onTap: _calendarExtSyncBusy ? null : _onSyncCalendarioTap,
-      tooltip: 'Sincronizar Google / Apple',
+      tooltip: _googleEnabled || _appleEnabled
+          ? 'Sincronizar Google / Apple'
+          : 'Conectar Google Agenda / Apple Calendário',
       child: _calendarExtSyncBusy
           ? SizedBox(
               width: iconSize,
@@ -3375,7 +3384,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 color: Colors.white,
               ),
             )
-          : rotulo(Icons.sync_rounded, 'Sincronizar'),
+          // Desconectado: o botão NÃO puxa nem envia nada — só oferece conectar.
+          : _googleEnabled || _appleEnabled
+              ? rotulo(Icons.sync_rounded, 'Sincronizar')
+              : rotulo(Icons.link_rounded, 'Conectar'),
     );
 
     final selBtn = chip(
@@ -3464,6 +3476,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         fullscreenDialog: true,
         builder: (_) => ExternalCalendarSyncScreen(
           userDocId: _userDocId,
+          focusMonth: _focusedDay,
           onGoogleChanged: () {
             unawaited(_refreshGoogleDays());
             if (mounted) setState(() {});
@@ -3486,30 +3499,39 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     });
     unawaited(_refreshGoogleDays());
     unawaited(_refreshAppleDays());
-    // Após ativar, puxa na hora + liga o timer 00h/12h.
-    if (gOn || aOn) {
-      unawaited(ExternalCalendarScheduledSync.ensureStarted(_userDocId));
-      await _sincronizarCalendarioExterno();
-    }
+    // Liga/desliga o timer 00h/12h conforme o que ficou conectado (o painel
+    // já sincroniza na hora ao conectar; desconectado → para tudo).
+    unawaited(ExternalCalendarScheduledSync.reavaliar(_userDocId));
   }
 
   Future<void> _sincronizarCalendarioExterno() async {
     if (_calendarExtSyncBusy || _userDocId.isEmpty) return;
     setState(() => _calendarExtSyncBusy = true);
     try {
-      final r = await ExternalCalendarBidirectionalSync.runNow(_userDocId);
+      // Rápido: só o mês visível ± 1 (antes 4 meses, um por vez).
+      final r = await ExternalCalendarBidirectionalSync.runNow(
+        _userDocId,
+        focusMonth: _focusedDay,
+      );
       if (!mounted) return;
       unawaited(_refreshGoogleDays());
       unawaited(_refreshAppleDays());
+      if (r.nenhumConectado) {
+        setState(() {
+          _googleEnabled = false;
+          _appleEnabled = false;
+        });
+        await _openExternalCalendarSyncPreview();
+        return;
+      }
       final msg = r.skipped
           ? 'Sincronização já em andamento.'
           : r.hadChanges
               ? 'Calendário sincronizado: '
-                  '${r.totalPulled} importados'
-                  '${r.totalPushed > 0 ? ', ${r.totalPushed} enviados' : ''}'
-                  '${r.totalRemoved > 0 ? ', ${r.totalRemoved} removidos (apagados no Google/Apple)' : ''}.'
-              : 'Calendário já está atualizado '
-                  '(só compromissos deste mês em diante).';
+                  '${r.totalPulled} trazido(s)'
+                  '${r.totalPushed > 0 ? ', ${r.totalPushed} enviado(s)' : ''}'
+                  '${r.totalRemoved > 0 ? ', ${r.totalRemoved} removido(s) (apagados no Google/Apple)' : ''}.'
+              : 'Calendário já está em dia.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(msg),
@@ -3520,8 +3542,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Falha ao sincronizar: $e'),
+        const SnackBar(
+          content: Text(
+            'Não foi possível sincronizar agora. Verifique a internet e tente de novo.',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );

@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -878,6 +879,218 @@ class RaioAcoesService {
       acaoRotulo: 'Abrir Agenda',
       acaoModulo: 'agenda',
       botoes: botoesCompromisso(doc.id),
+    );
+  }
+
+  // ── divisão 50/50 do Mercado Pago (sócio) ────────────────────────────────
+
+  /// Status da divisão (`ctMpPartnerSplitStatus`, só dono/sócio — sem tokens).
+  /// `null` = sem permissão; lança em erro de rede.
+  Future<Map<String, dynamic>?> statusDivisaoMp() async {
+    try {
+      final res = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('ctMpPartnerSplitStatus', options: HttpsCallableOptions(timeout: const Duration(seconds: 20)))
+          .call();
+      final raw = res.data;
+      return raw is Map ? Map<String, dynamic>.from(raw) : null;
+    } on FirebaseFunctionsException catch (e) {
+      if (e.code == 'permission-denied' || e.code == 'unauthenticated') return null;
+      rethrow;
+    }
+  }
+
+  static DateTime? _msData(Object? v) {
+    final n = v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+    return n == null || n <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(n);
+  }
+
+  static String _pct(Object? v) {
+    final n = v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+    if (n == null) return '—';
+    final s = n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(2);
+    return '${s.replaceAll('.', ',')}%';
+  }
+
+  /// O sócio conectou nas últimas 48 h (e segue conectado)?
+  static bool conexaoRecenteMp(Map<String, dynamic> d) {
+    final em = _msData(d['connectedAtMs']);
+    return d['connected'] == true && em != null && DateTime.now().difference(em) <= const Duration(hours: 48);
+  }
+
+  /// Destaque no topo do chat (dono/Isabelle). Prioridade: divisão PAUSADA
+  /// (vermelho) → vendas sem divisão a acertar (âmbar) → sócio conectou nas
+  /// últimas 48 h (verde). `null` = nada a destacar.
+  RaioCard? cardDestaqueDivisaoMp(Map<String, dynamic> d) {
+    const botoes = [
+      RaioBotao(rotulo: 'Ver status completo', emoji: '📊', comando: 'divisao_mp:status', cor: Color(0xFF16A34A)),
+      RaioBotao(rotulo: 'Ver detalhes', emoji: '💳', comando: 'admin:mercadopago', cor: Color(0xFF0568D4)),
+    ];
+    final ligada = d['enabled'] == true;
+    final conectada = d['connected'] == true;
+    final pend = d['pendingUnsplit'] is Map ? Map<String, dynamic>.from(d['pendingUnsplit'] as Map) : const <String, dynamic>{};
+    final qtd = pend['count'] is num ? (pend['count'] as num).toInt() : 0;
+    final socio = pend['partnerShare'] is num ? (pend['partnerShare'] as num).toDouble() : 0.0;
+    if (ligada && !conectada) {
+      return RaioCard(
+        tipo: 'divisao_mp_destaque',
+        titulo: '⚠️ Divisão do Mercado Pago PAUSADA',
+        emoji: '⚠️',
+        cor: const Color(0xFFDC2626),
+        mensagem: 'A conta do Tarley não está conectada${'${d['disconnectReason'] ?? ''}'.isEmpty ? '' : ' (${d['disconnectReason']})'}. '
+            'As próximas vendas caem inteiras na sua conta até ele reconectar (Financeiro › conta Mercado Pago).',
+        botoes: botoes,
+      );
+    }
+    if (qtd > 0) {
+      return RaioCard(
+        tipo: 'divisao_mp_destaque',
+        titulo: '⚠️ $qtd venda(s) sem divisão',
+        emoji: '⚠️',
+        cor: const Color(0xFFD97706),
+        mensagem: 'Caíram inteiras na sua conta. Parte do Tarley a acertar à mão: ${raioBrl(socio)} (estimado).',
+        botoes: botoes,
+      );
+    }
+    if (!conexaoRecenteMp(d)) return null;
+    final em = _msData(d['connectedAtMs']);
+    return RaioCard(
+      tipo: 'divisao_mp_destaque',
+      titulo: ligada ? '🤝 Tarley conectou o Mercado Pago' : '🤝 Tarley conectou — falta ligar a divisão',
+      emoji: '🤝',
+      cor: ligada ? const Color(0xFF16A34A) : const Color(0xFFD97706),
+      mensagem: ligada
+          ? 'Divisão automática ativa, tudo pronto para vender. Cada venda cai metade líquida para cada um.'
+          : 'A conta dele está conectada, mas a divisão automática está DESLIGADA (você desligou à mão). Ligue em Admin › Mercado Pago.',
+      rodape: em == null ? '' : 'Conectado em ${raioDataCurta(em)} às ${raioHora(TimeOfDay.fromDateTime(em))}',
+      botoes: botoes,
+    );
+  }
+
+  /// «O Tarley conectou?» / «a divisão está ativa?» / «posso começar a vender?»
+  Future<RaioCard> cardDivisaoMp() async {
+    Map<String, dynamic>? d;
+    try {
+      d = await statusDivisaoMp();
+    } catch (_) {
+      return RaioCard.texto('Não consegui consultar a divisão do Mercado Pago agora 😕. Confira a internet e pergunte de novo.',
+          titulo: 'Divisão do Mercado Pago', emoji: '💳', cor: const Color(0xFFDC2626));
+    }
+    if (d == null) {
+      return RaioCard.texto('A divisão das vendas do Mercado Pago só aparece para o dono e para o sócio cadastrado.',
+          titulo: 'Divisão do Mercado Pago', emoji: '🔒', cor: const Color(0xFF64748B));
+    }
+    final socio = d['role'] == 'partner';
+    final conectada = d['connected'] == true;
+    final ligada = d['enabled'] == true;
+    final pronto = conectada && ligada;
+    final em = _msData(d['connectedAtMs']);
+    final ate = _msData(d['expiresAtMs']);
+    final dias = d['daysLeft'] is num ? (d['daysLeft'] as num).toInt() : null;
+    final dono = d['ownerNetPercent'] is num ? (d['ownerNetPercent'] as num).toDouble() : 50.0;
+    final nome = '${d['partnerMpNome'] ?? ''}'.trim();
+    final email = '${d['partnerMpEmail'] ?? ''}'.trim();
+    final venda = d['lastSplitSale'] is Map ? Map<String, dynamic>.from(d['lastSplitSale'] as Map) : null;
+    double? n(Object? v) => v is num ? v.toDouble() : null;
+
+    final linhas = <RaioCardLinha>[
+      RaioCardLinha(
+        emoji: conectada ? '✅' : '❌',
+        texto: socio ? 'Sua conta Mercado Pago' : 'Conta do Tarley',
+        valor: conectada ? 'Conectada' : (d['disconnected'] == true ? 'Desconectada' : 'Não conectada'),
+        destaque: !conectada,
+        secao: 'Conexão',
+      ),
+      if (conectada && (nome.isNotEmpty || email.isNotEmpty))
+        RaioCardLinha(emoji: '👤', texto: nome.isEmpty ? email : nome, detalhe: nome.isEmpty ? '' : email, secao: 'Conexão'),
+      if (em != null) RaioCardLinha(emoji: '📅', texto: 'Conectada desde', valor: raioDataCurta(em), secao: 'Conexão'),
+      if (ate != null)
+        RaioCardLinha(
+          emoji: (dias ?? 99) <= 20 ? '⚠️' : '⏳',
+          texto: 'Autorização válida até',
+          detalhe: dias == null ? '' : 'faltam $dias dia(s) — renova sozinha',
+          valor: raioDataCurta(ate),
+          destaque: (dias ?? 99) <= 20,
+          secao: 'Conexão',
+        ),
+      RaioCardLinha(
+        emoji: ligada ? '🟢' : '🔴',
+        texto: 'Divisão automática',
+        valor: ligada ? 'LIGADA' : 'DESLIGADA',
+        destaque: !ligada,
+        secao: 'Divisão',
+      ),
+      RaioCardLinha(emoji: '⚖️', texto: 'Percentuais (líquido)', detalhe: 'Dono · Sócio', valor: '${_pct(dono)} · ${_pct(100 - dono)}', secao: 'Divisão'),
+      RaioCardLinha(emoji: '💠', texto: 'Taxa PIX (estimada)', valor: _pct(d['feePixPercent']), secao: 'Taxas estimadas do Mercado Pago'),
+      RaioCardLinha(emoji: '💳', texto: 'Cartão à vista (estimada)', valor: _pct(d['feeCardUpfrontPercent']), secao: 'Taxas estimadas do Mercado Pago'),
+      RaioCardLinha(emoji: '🧾', texto: 'Cartão parcelado (estimada)', valor: _pct(d['feeCardInstallmentsPercent']), secao: 'Taxas estimadas do Mercado Pago'),
+      if (venda == null)
+        const RaioCardLinha(emoji: '🛒', texto: 'Nenhuma venda dividida ainda', secao: 'Última venda dividida')
+      else ...[
+        RaioCardLinha(
+          emoji: '🛒',
+          texto: 'Venda ${n(venda['gross']) == null ? '' : raioBrl(n(venda['gross'])!)}',
+          detalhe: [
+            if (_msData(venda['atMs']) != null) raioDataCurta(_msData(venda['atMs'])!),
+            if ('${venda['method'] ?? ''}'.isNotEmpty) '${venda['method']}',
+            venda['real'] == true ? 'valores reais' : 'estimado',
+          ].join(' · '),
+          secao: 'Última venda dividida',
+        ),
+        if (n(venda['ownerNet']) != null)
+          RaioCardLinha(emoji: '👑', texto: 'Dono recebeu', valor: raioBrl(n(venda['ownerNet'])!), secao: 'Última venda dividida'),
+        if (n(venda['partnerNet']) != null)
+          RaioCardLinha(emoji: '🤝', texto: 'Sócio recebeu', valor: raioBrl(n(venda['partnerNet'])!), secao: 'Última venda dividida'),
+      ],
+    ];
+    final pend = d['pendingUnsplit'] is Map ? Map<String, dynamic>.from(d['pendingUnsplit'] as Map) : const <String, dynamic>{};
+    final qtdPend = pend['count'] is num ? (pend['count'] as num).toInt() : 0;
+    if (!socio && qtdPend > 0) {
+      linhas.add(RaioCardLinha(
+        emoji: '⚠️',
+        texto: '$qtdPend venda(s) sem divisão',
+        detalhe: 'caíram inteiras na conta do dono · parte do sócio (acerto manual)',
+        valor: n(pend['partnerShare']) == null ? '' : raioBrl(n(pend['partnerShare'])!),
+        destaque: true,
+        secao: 'A acertar',
+      ));
+    }
+    for (final e in (d['events'] as List?) ?? const []) {
+      if (e is! Map) continue;
+      final quando = _msData(e['atMs']);
+      linhas.add(RaioCardLinha(
+        emoji: '${e['emoji'] ?? '•'}',
+        texto: '${e['texto'] ?? ''}',
+        detalhe: quando == null ? '' : '${raioDataCurta(quando)} ${raioHora(TimeOfDay.fromDateTime(quando))}',
+        secao: 'Histórico recente',
+      ));
+    }
+    final String resumo;
+    if (pronto) {
+      resumo = 'Tudo pronto para vender ✅ — cada venda cai metade líquida para cada um.';
+    } else if (!conectada) {
+      resumo = socio
+          ? 'Falta autorizar: Financeiro › conta Mercado Pago › «Autorizar divisão». Até lá as vendas caem só na conta do dono.'
+          : 'O Tarley ainda não conectou. Até lá as vendas caem só na sua conta. Ele autoriza pelo app: Financeiro › conta Mercado Pago.';
+    } else {
+      resumo = socio
+          ? 'Sua conta está conectada; falta o dono ligar a divisão automática.'
+          : 'A conta do Tarley está conectada, mas a divisão está DESLIGADA. Ligue em Admin › Mercado Pago › «Dividir automaticamente».';
+    }
+    return RaioCard(
+      tipo: 'divisao_mp',
+      titulo: 'Divisão do Mercado Pago',
+      emoji: '🤝',
+      cor: pronto ? const Color(0xFF16A34A) : (conectada ? const Color(0xFFD97706) : const Color(0xFFDC2626)),
+      topoGrande: pronto ? 'ATIVA ✅' : (conectada ? 'DESLIGADA' : 'NÃO CONECTADA'),
+      topoEmoji: pronto ? '🟢' : '⚠️',
+      topoTexto: pronto ? 'Pode vender' : 'Ainda não divide',
+      topoDetalhe: 'Consultado em ${raioDataCurta(raioAgoraBrasilia())}',
+      linhas: linhas,
+      dicas: [resumo],
+      botoes: [
+        if (!socio) const RaioBotao(rotulo: 'Admin › Mercado Pago', emoji: '💳', comando: 'admin:mercadopago', cor: Color(0xFF0568D4)),
+        const RaioBotao(rotulo: 'Abrir Financeiro', emoji: '💰', comando: 'financeiro', cor: Color(0xFF16A34A)),
+      ],
     );
   }
 }

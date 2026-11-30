@@ -8,6 +8,7 @@ import '../../utils/course_media_url_resolver.dart';
 import '../../utils/course_thumb_resolver.dart';
 import '../../utils/youtube_url_helper.dart';
 import '../course/course_yt_palette.dart';
+import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_video_player_shell.dart';
 
@@ -351,12 +352,9 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          DescricaoRicaTexto(
                             _description,
                             maxLines: _descExpanded ? null : (_isDica ? 6 : 4),
-                            overflow: _descExpanded
-                                ? TextOverflow.visible
-                                : TextOverflow.ellipsis,
                             style: TextStyle(
                               color: CourseYt.textSecondary(context),
                               fontSize: 13.5,

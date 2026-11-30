@@ -51,6 +51,17 @@ class AppleCalendarSyncService {
   static String? _defaultCalendarId;
   static bool _timeZonesReady = false;
 
+  /// Desconectados nesta sessão: corte imediato (sync em curso para).
+  static final Set<String> _desconectados = <String>{};
+
+  static bool foiDesconectado(String uid) => _desconectados.contains(uid);
+
+  /// Texto padrão quando a plataforma não tem EventKit (web / Android).
+  static const String indisponivelNaPlataforma =
+      'O Calendário da Apple só pode ser ligado no app do iPhone ou iPad — '
+      'a Apple não libera o acesso pela web nem pelo Android. Aqui, use o '
+      'Google Agenda (dá para ver o Google Agenda no iPhone também).';
+
   static void _ensureTimeZones() {
     if (_timeZonesReady) return;
     tz_data.initializeTimeZones();
@@ -69,6 +80,7 @@ class AppleCalendarSyncService {
 
   static Future<bool> isEnabled(String uid) async {
     if (!isPlatformSupported || uid.isEmpty) return false;
+    if (_desconectados.contains(uid)) return false;
     try {
       final snap = await _settingsRef(uid).get();
       return snap.data()?['enabled'] == true;
@@ -84,21 +96,41 @@ class AppleCalendarSyncService {
     return _settingsRef(uid).snapshots().map((s) => s.data()?['enabled'] == true);
   }
 
-  static Future<({bool enabled, bool permissionGranted})> readState(
+  static Future<
+      ({
+        bool enabled,
+        bool permissionGranted,
+        DateTime? lastSyncAt,
+      })> readState(
     String uid,
   ) async {
     if (!isPlatformSupported || uid.isEmpty) {
-      return (enabled: false, permissionGranted: false);
+      return (enabled: false, permissionGranted: false, lastSyncAt: null);
     }
     try {
       final snap = await _settingsRef(uid).get();
+      final last = snap.data()?['lastSyncAt'];
       return (
-        enabled: snap.data()?['enabled'] == true,
+        enabled: snap.data()?['enabled'] == true &&
+            !_desconectados.contains(uid),
         permissionGranted: snap.data()?['permissionGranted'] == true,
+        lastSyncAt: last is Timestamp ? last.toDate() : null,
       );
     } catch (_) {
-      return (enabled: false, permissionGranted: false);
+      return (enabled: false, permissionGranted: false, lastSyncAt: null);
     }
+  }
+
+  /// Hora da última sincronização (cartão «Conectado»). Nunca para desconectado.
+  static Future<void> marcarUltimaSync(String uid) async {
+    if (!isPlatformSupported || uid.isEmpty || _desconectados.contains(uid)) {
+      return;
+    }
+    try {
+      await _settingsRef(uid).set({
+        'lastSyncAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (_) {}
   }
 
   /// Ativa: pede permissão iOS uma vez; depois sync silencioso.
@@ -124,12 +156,15 @@ class AppleCalendarSyncService {
       return (ok: false, message: 'Nenhum calendário gravável encontrado.');
     }
 
+    _desconectados.remove(uid);
     await FirestoreWebGuard.runFirestoreOpSafe(() async {
       await _settingsRef(uid).set({
         'enabled': true,
         'permissionGranted': true,
         'defaultCalendarId': calId,
         'provider': 'apple_eventkit',
+        'disabledByUser': false,
+        'desconectadoEm': FieldValue.delete(),
         'connectedAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -138,13 +173,19 @@ class AppleCalendarSyncService {
     return (ok: true, message: null);
   }
 
+  /// Desconecta: nada lê nem grava no Calendário do iPhone até reconectar.
+  /// Os eventos do iPhone continuam no app Calendário (nada é apagado lá) e
+  /// deixam de aparecer na Agenda do WISDOMAPP.
   static Future<void> disable(String uid) async {
     if (uid.isEmpty) return;
+    _desconectados.add(uid);
     _defaultCalendarId = null;
     await FirestoreWebGuard.runFirestoreOpSafe(() async {
       await _settingsRef(uid).set({
         'enabled': false,
+        'disabledByUser': true,
         'disabledAt': FieldValue.serverTimestamp(),
+        'desconectadoEm': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     });
@@ -364,6 +405,7 @@ class AppleCalendarSyncService {
     var checks = 0;
     var removed = 0;
     for (final doc in snap.docs) {
+      if (_desconectados.contains(userDocId)) break;
       final data = doc.data();
       final appleId = (data['appleEventId'] ?? '').toString().trim();
       if (appleId.isEmpty || data['isYearlyRepeatTemplate'] == true) continue;

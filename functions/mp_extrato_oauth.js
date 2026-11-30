@@ -296,7 +296,7 @@ module.exports = function criarMpExtrato(deps) {
     const s = await db().doc(PARTNER_OAUTH_DOC).get();
     const p = s.exists ? s.data() || {} : {};
     const vence = p.expiresAt && p.expiresAt.toMillis ? p.expiresAt.toMillis() : 0;
-    if (!p.access_token || p.disconnected === true || (vence && vence < Date.now())) return null;
+    if (!p.access_token || p.disconnected === true || p.authRevoked === true || (vence && vence < Date.now())) return null;
     return { token: String(p.access_token), mpUserId: String(p.user_id || "") };
   }
 
@@ -580,6 +580,67 @@ module.exports = function criarMpExtrato(deps) {
     return { valor: dinheiro(ultimo.valor), quando: ultimo.quando };
   }
 
+  /**
+   * «Saldo inicial» automático ao conectar (dono, 29/11/2026): um lançamento só
+   * (`mp_saldo_inicial`, create — nunca reescreve), datado 1 s antes do início da
+   * importação, = saldo do Mercado Pago naquele instante (relatório de
+   * liberações) − o que o app já tinha nesta conta antes dele. Daí em diante as
+   * saídas importadas e as vendas fazem o saldo do app acompanhar o real.
+   */
+  async function lancarSaldoInicial(uid, contaId, linhas, desde) {
+    const col = db().collection(`users/${uid}/transactions`);
+    // Um por BANCO (dá para ter mais de uma conta Mercado Pago — ex.: a da Isabelle);
+    // a conta original das vendas mantém o id antigo para não duplicar.
+    const idIni = contaId === "mercadopago_vendas" ? "mp_saldo_inicial" : `mp_saldo_inicial_${contaId}`;
+    const ref = col.doc(idIni);
+    if ((await ref.get()).exists) return;
+    const corte = desde instanceof Date ? desde.getTime() : Date.parse(desde) || Date.now();
+    const antes = linhas.filter((l) => {
+      const d = dataCsv(l.DATE);
+      return d && d.getTime() < corte;
+    });
+    let base = saldoDoRelatorio(antes);
+    if (!base) {
+      const ini = linhas.find((l) => semAcento(l.RECORD_TYPE) === "initial_available_balance");
+      if (ini) base = { valor: dinheiro(numCsv(ini.BALANCE_AMOUNT) ?? ((numCsv(ini.NET_CREDIT_AMOUNT) || 0) - (numCsv(ini.NET_DEBIT_AMOUNT) || 0))) };
+    }
+    if (!base) return;
+    const tx = await col.where("financeAccountId", "==", contaId).get();
+    let app = 0;
+    for (const d of tx.docs) {
+      const x = d.data() || {};
+      if (d.id === idIni || String(x.status || "") !== "paid") continue;
+      const dt = x.effectiveDate || x.date;
+      const ms = dt && typeof dt.toMillis === "function" ? dt.toMillis() : 0;
+      if (ms && ms >= corte) continue;
+      const v = num(x.amount);
+      app += x.type === "income" ? v : x.type === "expense" ? -v : 0;
+    }
+    const dif = dinheiro(base.valor - app);
+    if (Math.abs(dif) < 0.01) return;
+    const ts = Timestamp.fromMillis(corte - 1000);
+    await ref.create({
+      type: dif > 0 ? "income" : "expense",
+      amount: Math.abs(dif),
+      category: "Saldo inicial",
+      description: `Saldo inicial do Mercado Pago na conexão (${dinheiro(base.valor).toFixed(2).replace(".", ",")} no Mercado Pago)`,
+      status: "paid",
+      date: ts, paidAt: ts, effectiveDate: ts,
+      recurrence: "none",
+      installmentCount: 1,
+      installmentIndex: 1,
+      addToCalendar: false,
+      hideFromCalendar: true,
+      financeAccountId: contaId,
+      source: "mercadopago_extrato",
+      origemMp: "saldo_inicial",
+      ajusteDeSaldo: true,
+      importadoAutomatico: true,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
   /** DESCRIPTION do relatório → texto da despesa (só SAÍDAS de dinheiro da pessoa). */
   function rotuloSaida(desc) {
     const d = semAcento(desc).replace(/[^a-z_]/g, "");
@@ -705,15 +766,28 @@ module.exports = function criarMpExtrato(deps) {
 
   /** O item do /list que é o NOSSO pedido (mesmo begin/end, ±2 s). */
   function acharPedido(lista, ped) {
-    const b = Date.parse(ped.beginIso);
+    // O MP arredonda o período para dias inteiros no fuso da config (medido
+    // 29/11/2026: pedido 20:49 → begin 28/11 03:00Z, end 30/11 02:59:59Z), então
+    // não dá para casar begin/end exatos. Critério: item MANUAL criado a partir
+    // do pedido (−2 min) cujo período cobre o fim pedido; o mais novo.
     const e = Date.parse(ped.endIso);
-    const perto = (x, y) => Number.isFinite(x) && Math.abs(x - y) <= 2000;
-    return lista
-      .filter((it) => it && perto(Date.parse(it.begin_date), b) && perto(Date.parse(it.end_date), e))
-      .sort((x, y) => (Date.parse(y.date_created || y.generation_date) || 0) - (Date.parse(x.date_created || x.generation_date) || 0))[0] || null;
+    const desde = num(ped.pedidoEmMs) - 2 * 60 * 1000;
+    const criado = (it) => Date.parse(it.date_created || it.generation_date || "") || 0;
+    const cands = lista.filter((it) => {
+      if (!it || !it.file_name) return false;
+      if (String(it.created_from || "manual").toLowerCase() !== "manual") return false;
+      if (criado(it) && criado(it) < desde) return false;
+      const ib = Date.parse(it.begin_date);
+      const ie = Date.parse(it.end_date);
+      if (Number.isFinite(e) && Number.isFinite(ie) && Number.isFinite(ib)) {
+        return ib <= e && ie >= e - 36 * 3600 * 1000;
+      }
+      return true;
+    });
+    return cands.sort((x, y) => criado(y) - criado(x))[0] || null;
   }
 
-  const RR_PRONTO = /^(processed|ready|done|finished|completed|generated|available)$/;
+  const RR_PRONTO = /^(processed|ready|done|finished|completed|generated|available|enabled)$/;
   const RR_FALHOU = /error|fail|deleted|cancel|expired/;
 
   /**
@@ -791,6 +865,8 @@ module.exports = function criarMpExtrato(deps) {
         pedidoEm: FieldValue.delete(),
         motivo: FieldValue.delete(),
       }, { saldoDisponivel: true });
+      await lancarSaldoInicial(uid, contaId, linhas, importarDesde || new Date())
+        .catch(async (e) => alertar("saldo_inicial_falhou", e && e.message, { uid, contaId }));
       const imp = await importarSaidasDoRelatorio(uid, contaId, linhas, importarDesde || new Date(), idsPagamentos)
         .catch(async (e) => {
           await alertar("release_import_falhou", e && e.message, { uid, contaId });

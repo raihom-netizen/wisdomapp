@@ -146,7 +146,16 @@ class AdminScreen extends StatefulWidget {
   final String uid;
   final UserProfile profile;
 
-  const AdminScreen({super.key, required this.uid, required this.profile});
+  /// Item do menu a abrir logo de início (ex.: toque no push da conexão do
+  /// sócio no Mercado Pago → `AdminMenuItem.mercadopago`). Respeita permissões.
+  final AdminMenuItem? initialMenuItem;
+
+  const AdminScreen({
+    super.key,
+    required this.uid,
+    required this.profile,
+    this.initialMenuItem,
+  });
 
   @override
   State<AdminScreen> createState() => _AdminScreenState();
@@ -1040,6 +1049,12 @@ class _AdminScreenState extends State<AdminScreen> {
     super.initState();
     _selectedItem = _adminHomeMenuItem;
     _scheduleAdminHeavyWork();
+    final inicial = widget.initialMenuItem;
+    if (inicial != null && inicial != _selectedItem) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onAdminMenuSelected(inicial);
+      });
+    }
   }
 
   final _apkDownloadUrlCtrl = TextEditingController();

@@ -472,6 +472,9 @@ function createMpSaleFinance({ mpSplit, getPaymentMetadata, inferPlanCodeFromAmo
         if (!(sh.ownerNet > 0)) break;
         const sUid = await uidByEmail(email);
         if (!sUid || sUid === ownerId) continue;
+        // Já vê o Financeiro do dono pelo compartilhamento (sub-login ativo) → não duplicar.
+        const idx = await db().doc(`delegate_email_index/${String(email).toLowerCase()}`).get().catch(() => null);
+        if (idx && idx.exists && idx.data()?.active === true && String(idx.data()?.principalUid || "") === ownerId) continue;
         const sAcc = await ensureMpAccount(sUid);
         await ensureCategories(sUid);
         await upsertIncome(sUid, sAcc, {

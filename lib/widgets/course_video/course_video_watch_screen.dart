@@ -11,6 +11,7 @@ import '../../utils/course_media_url_resolver.dart';
 import '../../utils/course_share.dart';
 import '../../utils/youtube_url_helper.dart';
 import '../course/course_yt_palette.dart';
+import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_comments_section.dart';
 import 'course_video_controller.dart';
@@ -466,11 +467,9 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            DescricaoRicaTexto(
                               _description,
                               maxLines: _descExpanded ? null : 3,
-                              overflow:
-                                  _descExpanded ? null : TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: CourseYt.isDark(context)
                                     ? Colors.grey.shade300

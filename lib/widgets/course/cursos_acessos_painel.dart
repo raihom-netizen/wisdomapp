@@ -52,10 +52,35 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
   bool _carregando = false;
   bool _graficoTempo = false;
 
+  final _svc = CursosAcessosService.instance;
+
   @override
   void initState() {
     super.initState();
-    unawaited(_carregar());
+    // Stale-while-revalidate: o que houver em memória aparece já; o disco
+    // logo a seguir; a atualização do servidor corre em segundo plano.
+    _dados = _svc.emCache(_dias);
+    unawaited(_abrir());
+  }
+
+  Future<void> _abrir() async {
+    if (_dados == null) {
+      await _svc.aquecer();
+      final c = _svc.emCache(_dias);
+      if (c != null && mounted) setState(() => _dados = c);
+    }
+    if (!_svc.fresco) await _carregar();
+  }
+
+  /// Troca de período: recorte LOCAL da base (sem rede quando está fresca).
+  void _trocarPeriodo(int dias) {
+    if (dias == _dias) return;
+    final c = _svc.emCache(dias);
+    setState(() {
+      _dias = dias;
+      if (c != null) _dados = c;
+    });
+    if (c == null || !_svc.fresco) unawaited(_carregar());
   }
 
   Future<void> _carregar({bool forcar = false}) async {
@@ -64,11 +89,12 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
       _erro = null;
     });
     try {
-      final d = await CursosAcessosService.instance
-          .carregar(dias: _dias, forcar: forcar);
+      final dias = _dias;
+      final d = await _svc.carregar(dias: dias, forcar: forcar);
       if (!mounted) return;
       setState(() {
-        _dados = d;
+        // O período pode ter mudado durante a carga: recorta o atual.
+        _dados = dias == _dias ? d : (_svc.emCache(_dias) ?? d);
         _carregando = false;
       });
     } catch (e) {
@@ -124,10 +150,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
           if (_erro != null && d == null)
             _caixaErro()
           else if (d == null)
-            const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const _EsqueletoPainel()
           else ...[
             _acoes(d),
             const SizedBox(height: 12),
@@ -170,12 +193,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
                   fontWeight: FontWeight.w800,
                   color: _dias == o.$1 ? Colors.white : CourseYt.text(context),
                 ),
-                onSelected: _carregando
-                    ? null
-                    : (_) {
-                        setState(() => _dias = o.$1);
-                        unawaited(_carregar());
-                      },
+                onSelected: (_) => _trocarPeriodo(o.$1),
               ),
             ),
         ],
@@ -260,8 +278,26 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     });
   }
 
+  /// Gráfico leve: acima de ~4 meses de pontos agrupa por SEMANA (a linha
+  /// com 365+ pontos curvos e preenchidos pesava a cada repintura).
+  static List<DiaAcesso> _serieLeve(List<DiaAcesso> dias) {
+    if (dias.length <= 120) return dias;
+    final porSemana = <String, DiaAcesso>{};
+    for (final e in dias) {
+      final dt = DateTime.tryParse(e.dia);
+      if (dt == null) continue;
+      final seg = dt.subtract(Duration(days: dt.weekday - 1));
+      final k = DateFormat('yyyy-MM-dd').format(seg);
+      final s = porSemana.putIfAbsent(k, () => DiaAcesso(k));
+      s.reproducoes += e.reproducoes;
+      s.tempoSeg += e.tempoSeg;
+    }
+    return porSemana.values.toList()..sort((a, b) => a.dia.compareTo(b.dia));
+  }
+
   Widget _graficoDias(CursosAcessosDados d) {
-    final serie = d.porDia;
+    final serie = _serieLeve(d.porDia);
+    final semanal = serie.length != d.porDia.length;
     final valores = [
       for (final e in serie)
         _graficoTempo ? e.tempoSeg / 60.0 : e.reproducoes.toDouble(),
@@ -270,7 +306,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     final cor = _graficoTempo ? _kRoxo : _kVermelho;
     final passo = serie.length <= 8 ? 1 : (serie.length / 6).ceil();
     return _Cartao(
-      titulo: 'Por dia',
+      titulo: semanal ? 'Por semana' : 'Por dia',
       icone: Icons.show_chart_rounded,
       cor: cor,
       acao: SegmentedButton<bool>(
@@ -370,7 +406,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
                           for (var i = 0; i < valores.length; i++)
                             FlSpot(i.toDouble(), valores[i]),
                         ],
-                        isCurved: true,
+                        isCurved: serie.length <= 60,
                         preventCurveOverShooting: true,
                         barWidth: 3,
                         color: cor,
@@ -487,6 +523,61 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
 }
 
 // ── Peças visuais ──────────────────────────────────────────────────────────
+
+/// Esqueleto do painel na 1.ª carga (sem cache): blocos no formato dos KPIs,
+/// do gráfico e das listas — em vez de tela vazia com um círculo girando.
+class _EsqueletoPainel extends StatelessWidget {
+  const _EsqueletoPainel();
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = CourseYt.border(context).withValues(alpha: 0.55);
+    Widget bloco(double h, {double? w}) => Container(
+          height: h,
+          width: w,
+          decoration: BoxDecoration(
+            color: cor,
+            borderRadius: BorderRadius.circular(14),
+          ),
+        );
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth >= 900 ? 5 : (c.maxWidth >= 560 ? 3 : 2);
+      final w = (c.maxWidth - (cols - 1) * 10) / cols;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            bloco(36, w: 90),
+            const SizedBox(width: 8),
+            bloco(36, w: 140),
+            const SizedBox(width: 8),
+            bloco(36, w: 100),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [for (var i = 0; i < 5; i++) bloco(78, w: w)],
+          ),
+          const SizedBox(height: 14),
+          bloco(240),
+          const SizedBox(height: 14),
+          for (var i = 0; i < 4; i++) ...[
+            bloco(54),
+            const SizedBox(height: 8),
+          ],
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              'Carregando os acessos…',
+              style: TextStyle(color: CourseYt.textMuted(context), fontSize: 12),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
 
 class _Kpi {
   const _Kpi(this.rotulo, this.valor, this.icone, this.cor, this.onTap);

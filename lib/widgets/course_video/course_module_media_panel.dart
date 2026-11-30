@@ -8,6 +8,7 @@ import '../../utils/course_media_url_resolver.dart';
 import '../../utils/course_thumb_resolver.dart';
 import '../../utils/youtube_url_helper.dart';
 import '../course/course_yt_palette.dart';
+import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_video_player_shell.dart';
 
@@ -577,9 +578,10 @@ class _DescriptionCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            SelectableText(
+            DescricaoRicaTexto(
               text,
               maxLines: expanded ? null : 4,
+              selecionavel: true,
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,

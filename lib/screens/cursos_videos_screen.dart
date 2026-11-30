@@ -202,11 +202,9 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     List<CourseVideoDoc> docs,
     String type,
   ) {
-    final out = docs.where((d) {
-      final data = d.data;
-      if (!_isPublished(data)) return false;
-      return _contentType(data) == type;
-    }).toList();
+    // Quem chama já passa só os publicados (antes: `_isPublished` rodava
+    // duas vezes por doc a cada build da vitrine).
+    final out = docs.where((d) => _contentType(d.data) == type).toList();
 
     // Ordem definida na aba «Gerenciamento» (`order`); sem ela, o mais novo.
     out.sort((a, b) => CourseOrder.compare(a.data, b.data));

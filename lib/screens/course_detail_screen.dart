@@ -14,6 +14,7 @@ import '../widgets/course_video/course_video_controller.dart';
 import '../widgets/course_video/course_video_player_shell.dart';
 import '../widgets/course/course_yt_palette.dart';
 import '../widgets/course/curso_capa_automatica.dart';
+import '../widgets/course/descricao_rica.dart';
 
 // Fundo/superfícies seguem o tema (claro = branco estilo YouTube; escuro = #0F0F0F)
 // via [CourseYt]. Só o player e a tela cheia continuam pretos.
@@ -756,9 +757,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          SelectableText(
+          DescricaoRicaTexto(
             d,
             maxLines: _descExpanded ? null : 5,
+            selecionavel: true,
             style: TextStyle(
               color: CourseYt.textSecondary(context),
               fontSize: 13.5,
