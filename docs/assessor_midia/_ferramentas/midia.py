@@ -72,6 +72,50 @@ def fonte(p, tam):
     return ImageFont.truetype(p, tam)
 
 
+# Emoji («⚡», «💰»…): a Segoe UI não tem os glifos e saía um QUADRADINHO na faixa
+# (achado na gravação de 30/11/2026). Os trechos de emoji vão com a Segoe UI Emoji colorida.
+F_EMOJI = r'C:\Windows\Fonts\seguiemj.ttf'
+_RE_EMOJI = re.compile('([\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF'
+                       '\U0001F000-\U0001FAFF\uFE0F\u200D]+)')
+
+
+def _trechos(texto):
+    """[(trecho, é_emoji)] — separa os emojis do texto comum."""
+    return [(t, bool(_RE_EMOJI.fullmatch(t))) for t in _RE_EMOJI.split(texto) if t]
+
+
+def _fonte_emoji(ft):
+    try:
+        return ImageFont.truetype(F_EMOJI, int(ft.size))
+    except Exception:
+        return None
+
+
+def largura(d, texto, font):
+    """`textlength` que conta o emoji com a fonte de emoji."""
+    fe = _fonte_emoji(font)
+    total = 0.0
+    for t, emo in _trechos(texto):
+        if emo and fe is None: continue
+        total += d.textlength(t, font=fe if emo else font)
+    return total
+
+
+def escrever(d, xy, texto, font, fill):
+    """`d.text` com os emojis desenhados na Segoe UI Emoji (`embedded_color=True`)."""
+    x, y = xy
+    fe = _fonte_emoji(font)
+    base = y + font.getmetrics()[0]  # linha de base do texto: emoji e letras alinhados nela
+    for t, emo in _trechos(texto):
+        if emo:
+            if fe is None: continue  # sem a fonte de emoji: some, em vez de virar quadradinho
+            d.text((x, base), t, font=fe, embedded_color=True, anchor='ls')
+            x += d.textlength(t, font=fe)
+        else:
+            d.text((x, base), t, font=font, fill=fill, anchor='ls')
+            x += d.textlength(t, font=font)
+
+
 def icone(tam):
     try:
         return Image.open(ICONE).convert('RGBA').resize((tam, tam), Image.LANCZOS)
@@ -94,23 +138,23 @@ def abertura(w, h, r):
     larg = w - x - int(w * 0.05)
     mod = r['modulo'].upper()
     fm = fonte(F_BOLD, 26)
-    d.rounded_rectangle([x, int(h * 0.22), x + d.textlength(mod, font=fm) + 36, int(h * 0.22) + 46], 23,
+    d.rounded_rectangle([x, int(h * 0.22), x + largura(d, mod, fm) + 36, int(h * 0.22) + 46], 23,
                         fill=r['cor2'])
-    d.text((x + 18, int(h * 0.22) + 6), mod, font=fm, fill='white')
+    escrever(d, (x + 18, int(h * 0.22) + 6), mod, fm, 'white')
     # título: quebra em até 2 linhas e diminui a letra até caber na largura
     for tam in (58, 52, 46, 40, 36):
         ft = fonte(F_BOLD, tam)
         linhas, atual = [], ''
         for pal in r['titulo'].split():
             t = (atual + ' ' + pal).strip()
-            if d.textlength(t, font=ft) <= larg: atual = t
+            if largura(d, t, ft) <= larg: atual = t
             else: linhas.append(atual); atual = pal
         linhas.append(atual)
-        if len(linhas) <= 2 and all(d.textlength(l, font=ft) <= larg for l in linhas): break
+        if len(linhas) <= 2 and all(largura(d, l, ft) <= larg for l in linhas): break
     y = int(h * 0.36)
     for l in linhas[:2]:
-        d.text((x, y), l, font=ft, fill='white'); y += int(tam * 1.18)
-    d.text((x, y + 10), 'Raio ⚡ Assessor Digital · WISDOMAPP', font=fonte(F_REG, 28), fill=(220, 235, 255))
+        escrever(d, (x, y), l, ft, 'white'); y += int(tam * 1.18)
+    escrever(d, (x, y + 10), 'Raio ⚡ Assessor Digital · WISDOMAPP', fonte(F_REG, 28), (220, 235, 255))
     return im.convert('RGB')
 
 
@@ -132,8 +176,8 @@ def faixa(img, r, texto, numero=None):
         n = str(numero); fw = d.textlength(n, font=fonte(F_BOLD, 24))
         d.text((x + 20 - fw / 2, alt / 2 - 16), n, font=fonte(F_BOLD, 24), fill=r['cor1'])
         x += 54
-    d.text((x, alt / 2 - 19), texto, font=fonte(F_BOLD, 30), fill='white')
-    d.text((w - 330, alt / 2 - 14), r['modulo'], font=fonte(F_REG, 22), fill=(235, 245, 255))
+    escrever(d, (x, alt / 2 - 19), texto, fonte(F_BOLD, 30), 'white')
+    escrever(d, (w - 330, alt / 2 - 14), r['modulo'], fonte(F_REG, 22), (235, 245, 255))
     return novo
 
 

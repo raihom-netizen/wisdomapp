@@ -614,10 +614,11 @@ async function cardRecebido(uid, texto) {
 
   const nomeFiltro = [
     alvo ? `de «${alvo.replace(/\blicenca\b/g, 'licença').replace(/\bsalario\b/g, 'salário')}»` : '',
-    contasAlvo.length ? `no ${contasAlvo.map((c) => c.nome).join(' / ')}` : '',
+    // Neutro, sem gênero: o nome da conta pode ser «Conta do dia a dia», «Nubank»…
+    contasAlvo.length ? `na conta «${contasAlvo.map((c) => c.nome).join(' / ')}»` : '',
   ].filter(Boolean).join(' ');
   const titulo = `Recebido${alvo ? ` de ${alvo.replace(/\blicenca\b/g, 'licença').replace(/\bsalario\b/g, 'salário')}` : ''}${
-    contasAlvo.length ? ` no ${contasAlvo.map((c) => c.nome).join(' / ')}` : ''} ${p.rotulo}`;
+    contasAlvo.length ? ` em: ${contasAlvo.map((c) => c.nome).join(' / ')} ·` : ''} ${p.rotulo}`;
 
   const linhaItem = (x) => {
     const dia = diaDe(x.data.getTime());

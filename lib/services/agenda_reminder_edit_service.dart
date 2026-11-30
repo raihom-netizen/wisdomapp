@@ -362,6 +362,26 @@ class AgendaReminderEditService {
             timeStr: timeStrSave,
             endTimeStr: endTimeStrSave,
           );
+    // «Este e os próximos» numa série antiga sem `seriesId`: os dias
+    // ANTERIORES ganham um vínculo próprio (só o campo — nada mais muda) e
+    // continuam a editar/excluir em série entre si.
+    final sidAnt = (result.serieIdAnteriores ?? '').trim();
+    if (!wasYearly && !detachedYearlyInstance && sidAnt.isNotEmpty) {
+      final ant = [
+        for (final d in result.serieAnteriores)
+          if (d.id != doc.id) d,
+      ];
+      if (ant.isNotEmpty) {
+        final fs = FirebaseFirestore.instance;
+        for (var i = 0; i < ant.length; i += 400) {
+          final batch = fs.batch();
+          for (final d in ant.skip(i).take(400)) {
+            batch.update(d.reference, {kSeriesIdField: sidAnt});
+          }
+          await batch.commit();
+        }
+      }
+    }
     if (nSerie > 0) {
       final total = nSerie + 1;
       return '$total compromissos da série atualizados (cada um no seu dia). '

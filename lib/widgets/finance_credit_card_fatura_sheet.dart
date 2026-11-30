@@ -876,10 +876,18 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         }),
         style: ButtonStyle(
           visualDensity: VisualDensity.compact,
+          // Selecionado: texto branco sobre roxo FORTE (o padrão do tema era
+          // roxo claro e o rótulo quase sumia na gravação dos vídeos).
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) return accent;
+            return null;
+          }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return context.isDarkMode ? const Color(0xFFA5B4FC) : accent;
-            }
+            if (states.contains(WidgetState.selected)) return Colors.white;
+            return context.appTextSecondary;
+          }),
+          iconColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) return Colors.white;
             return context.appTextSecondary;
           }),
         ),

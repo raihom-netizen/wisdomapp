@@ -1,0 +1,17 @@
+{
+  "raiz": "C:/WISDOMAPP/docs/playstore",
+  "logo": "C:/WISDOMAPP/assets/images/icon_no_bg.png",
+  "raio": "C:/WISDOMAPP/docs/playstore/raio_assessor.png",
+  "nome": ["Wisdom", "APP"], "site": "wisdomapp.com.br",
+  "frase": "Sabedoria financeira com base na Bíblia",
+  "corte": [242, 72, 1536, 608],
+  "telas": [
+    ["Sua vida financeira", "com sabedoria", "prints", ["7vg02p.jpg", "kzvbek.jpg"]],
+    ["Receitas e despesas", "em segundos", "prints", ["c66bms.jpg"]],
+    ["Objetivos com o", "Projeto 52 semanas", "prints", ["0mct27.jpg"]],
+    ["Investimentos e", "reserva de emergência", "prints", ["ah4l6p.jpg"]],
+    ["Dica do dia", "com base na Bíblia", "prints", ["9t86jo.jpg"]],
+    ["Agenda e", "compromissos", "prints", ["1k247z.jpg"]],
+    ["Relatórios", "do seu jeito", "prints", ["o1uh4w.jpg"]]
+  ]
+}

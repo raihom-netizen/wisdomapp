@@ -1,0 +1,17 @@
+{
+  "raiz": "C:/WISDOMAPP/docs/playstore",
+  "logo": "C:/WISDOMAPP/assets/images/icon_no_bg.png",
+  "raio": "C:/WISDOMAPP/docs/playstore/raio_assessor.png",
+  "nome": ["Wisdom", "APP"], "site": "wisdomapp.com.br",
+  "frase": "Sabedoria financeira com base na Bíblia",
+  "corte": [0, 0, 99999, 99999],
+  "telas": [
+    ["Raio, seu assessor", "que responde e faz", "prints49", ["raio1.png", "raio2.png"]],
+    ["Receitas e despesas", "sem planilha", "prints49", ["fin1.png", "fin2.png"]],
+    ["Agenda e", "compromissos", "prints49", ["ag1.png", "ag2.png"]],
+    ["Objetivos com o", "Projeto 52 semanas", "prints49", ["obj1.png", "obj2.png"]],
+    ["Investimentos com", "rendimento automático", "prints49", ["inv1.png", "inv2.png"]],
+    ["Relatórios", "do seu jeito", "prints49", ["rel1.png"]],
+    ["Cursos e dicas", "com base na Bíblia", "prints49", ["cur1.png", "cur2.png"]]
+  ]
+}

@@ -46,7 +46,8 @@ class SerieItem {
 /// (`functions/telegram_remover_compromisso.js`).
 ///
 /// [tipo]: `a` série anual do app · `r` rotina/remédio do bot · `t` mesmo
-/// título (lote do bot, geração automática, lançados um a um) · `p` plantão.
+/// título (lote do bot, geração automática, lançados um a um) · `s` mesmo
+/// `seriesId` («Vários dias» do app) · `p` plantão.
 class SerieGrupo {
   SerieGrupo({required this.chave, required this.tipo});
 
@@ -123,6 +124,12 @@ abstract final class SerieExclusao {
     if (x['isYearlyRepeatTemplate'] == true) return 'a:$id';
     final tid = _s(x['yearlyRepeatTemplateId']);
     if (tid.isNotEmpty) return 'a:$tid';
+    // «Vários dias» do app (e as metades de «Este e os próximos»): o vínculo
+    // `seriesId` manda — cada metade exclui em série SÓ a sua parte, mesmo
+    // com o mesmo título; sem isto a exclusão juntava tudo pelo título (ou
+    // deixava a metade antiga solta quando o título mudou).
+    final sid = _s(x['seriesId']);
+    if (sid.isNotEmpty) return 's:$sid';
     final lote = _s(x['telegramLoteId']);
     if (lote.isNotEmpty) return 'l:$lote';
     final magic = _s(x['magicBatchId']);

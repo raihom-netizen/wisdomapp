@@ -56,6 +56,8 @@ class CompromissoFormResult {
     this.commitmentSymbol,
     this.serieOutros = const [],
     this.serieIdGravar,
+    this.serieAnteriores = const [],
+    this.serieIdAnteriores,
   })  : linkLocalizacao = linkLocalizacao.trim(),
         contatoWhatsApp = contatoWhatsApp.trim(),
         // Série anual não tem «Despertar no horário».
@@ -100,6 +102,13 @@ class CompromissoFormResult {
   /// série antiga, agrupada por título + horário + minuto de criação, ou
   /// separa «Este e os próximos» numa série nova). `null` = não mexe.
   final String? serieIdGravar;
+
+  /// «Este e os próximos» numa série ANTIGA (sem `seriesId`, agrupada por
+  /// título + horário + minuto de criação): os dias ANTERIORES ao escolhido.
+  /// Recebem só [serieIdAnteriores] — continuam uma série própria (editar e
+  /// excluir em série) e não dependem mais do agrupamento por título.
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> serieAnteriores;
+  final String? serieIdAnteriores;
 
   final String title;
   final String notes;
@@ -689,11 +698,15 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     // «Editar selecionados». Série anual já foi tratada acima.
     var serieOutros = const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
     String? serieIdGravar;
+    var serieAnteriores = const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    String? serieIdAnteriores;
     if (doc != null && !repetir && !_eraAnual(doc.data())) {
       final escolha = await _escolherSerie(doc, title, notas);
       if (escolha == null || !mounted) return;
       serieOutros = escolha.outros;
       serieIdGravar = escolha.seriesId;
+      serieAnteriores = escolha.anteriores;
+      serieIdAnteriores = escolha.seriesIdAnteriores;
     }
     if (!mounted) return;
     Navigator.of(context).pop(
@@ -717,6 +730,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         commitmentSymbol: _symbol?.raw,
         serieOutros: serieOutros,
         serieIdGravar: serieIdGravar,
+        serieAnteriores: serieAnteriores,
+        serieIdAnteriores: serieIdAnteriores,
       ),
     );
   }
@@ -790,15 +805,21 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       ({
         List<QueryDocumentSnapshot<Map<String, dynamic>>> outros,
         String? seriesId,
+        List<QueryDocumentSnapshot<Map<String, dynamic>>> anteriores,
+        String? seriesIdAnteriores,
       })?> _escolherSerie(QueryDocumentSnapshot<Map<String, dynamic>> doc,
       String title, String notas) async {
     const nada = (
       outros: <QueryDocumentSnapshot<Map<String, dynamic>>>[],
       seriesId: null,
+      anteriores: <QueryDocumentSnapshot<Map<String, dynamic>>>[],
+      seriesIdAnteriores: null,
     );
     final grupo = widget.grupoSelecionado;
     List<QueryDocumentSnapshot<Map<String, dynamic>>> alvo;
     String? seriesId;
+    var anteriores = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    String? seriesIdAnteriores;
     var rotulo = '';
     if (grupo != null && grupo.length > 1) {
       alvo = grupo;
@@ -856,9 +877,19 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       if (escolha == 'este') return nada;
       if (escolha == 'proximos') {
         alvo = proximos;
-        // Separa: «este e os próximos» viram uma série nova.
+        // Separa: «este e os próximos» viram uma série nova; os ANTERIORES
+        // continuam a série antiga entre si. Com `seriesId` antigo eles já o
+        // mantêm; série antiga sem `seriesId` (agrupada por título/horário/
+        // minuto) ganha um vínculo próprio para não ficar «solta» depois.
         seriesId = AgendaReminderEditService.novoSeriesId();
         rotulo = 'este e os próximos';
+        if (serie.seriesId == null && idx > 0) {
+          anteriores = serie.docs.sublist(0, idx);
+          seriesIdAnteriores = AgendaReminderEditService.novoSeriesId();
+          if (seriesIdAnteriores == seriesId) {
+            seriesIdAnteriores = '${seriesIdAnteriores}_a';
+          }
+        }
       } else {
         alvo = serie.docs;
         seriesId = serie.seriesId ?? AgendaReminderEditService.novoSeriesId();
@@ -886,6 +917,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     return (
       outros: [for (final d in alvo) if (d.id != doc.id) d],
       seriesId: seriesId,
+      anteriores: anteriores,
+      seriesIdAnteriores: seriesIdAnteriores,
     );
   }
 
@@ -1227,9 +1260,15 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                         child: OutlinedButton.icon(
                           onPressed: _openPersonalizeDates,
                           icon: const Icon(Icons.tune_rounded, size: 18),
-                          label: const Text(
-                            'Personalizar',
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                          // Mesma contagem do campo DATA (antes o «1 dia» ao lado
+                          // parecia a contagem e contradizia os «4 dias»).
+                          label: Text(
+                            _selectedDates.length > 1
+                                ? 'Personalizar · ${_selectedDates.length} dias'
+                                : 'Personalizar · 1 dia',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
@@ -1239,13 +1278,14 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       ),
                       if (_selectedDates.length > 1) ...[
                         const SizedBox(width: 8),
-                        TextButton(
+                        TextButton.icon(
                           onPressed: () => setState(() {
                             final d = _selectedDates.first;
                             _selectedDates = [DateTime(d.year, d.month, d.day)];
                             _date = _selectedDates.first;
                           }),
-                          child: const Text('1 dia'),
+                          icon: const Icon(Icons.close_rounded, size: 16),
+                          label: const Text('Só 1 dia'),
                         ),
                       ],
                     ],
