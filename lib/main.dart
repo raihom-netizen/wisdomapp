@@ -34,6 +34,7 @@ import 'services/delegate_access_service.dart';
 import 'services/home_start_module_cache.dart';
 import 'services/notification_center_store.dart';
 import 'services/notification_navigator.dart';
+import 'assessor/raio_avisos.dart';
 import 'services/course_videos_cache_service.dart';
 import 'services/login_preferences.dart';
 import 'services/user_profile_startup_cache.dart';
@@ -779,8 +780,55 @@ class _ControleTotalAppState extends State<ControleTotalApp> {
           return PremiumSuccessPage(uid: u.uid);
         },
       },
+      // Raio ⚡ avisa: `/#/raio?msg=<id>` (clique no push da web, link do aviso).
+      // A rota só repassa o pedido ao shell e sai da pilha — o chat abre por
+      // cima do painel, já na mensagem (logado; senão, depois do login).
+      onGenerateRoute: (settings) {
+        final nome = settings.name ?? '';
+        final uri = Uri.tryParse(nome);
+        if (uri == null || uri.path != '/raio') return null;
+        return PageRouteBuilder<void>(
+          settings: settings,
+          opaque: false,
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (_, __, ___) =>
+              _RaioLinkRepasse(mensagemId: uri.queryParameters['msg']),
+        );
+      },
     );
   }
+}
+
+/// Repassa `/raio?msg=<id>` ao shell ([RaioAvisosService.pedirAbrir]) e sai
+/// da pilha na hora (no 1.º carregamento a pilha é `/` → `/raio`).
+class _RaioLinkRepasse extends StatefulWidget {
+  const _RaioLinkRepasse({this.mensagemId});
+
+  final String? mensagemId;
+
+  @override
+  State<_RaioLinkRepasse> createState() => _RaioLinkRepasseState();
+}
+
+class _RaioLinkRepasseState extends State<_RaioLinkRepasse> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final nav = Navigator.of(context);
+      if (nav.canPop()) {
+        nav.pop();
+      } else {
+        nav.pushReplacementNamed('/');
+      }
+      RaioAvisosService.instance.pedirAbrir(widget.mensagemId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Tela exibida enquanto verifica sessão.

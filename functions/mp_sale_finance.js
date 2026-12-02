@@ -26,6 +26,7 @@
  */
 const admin = require("firebase-admin");
 const { buildLedgerFromPayment, computeNetSplit } = require("./mp_split_oauth");
+const { raioEnviarMensagem } = require("./raio_mensagens");
 
 const OWNER_EMAIL = "raihom@gmail.com";
 const OWNER_SHARED_EMAILS = Object.freeze(["isabelle.krdoso@gmail.com"]);
@@ -351,28 +352,43 @@ function createMpSaleFinance({ mpSplit, getPaymentMetadata, inferPlanCodeFromAmo
     });
   }
 
+  /**
+   * Aviso de venda/estorno: vira MENSAGEM do Raio ⚡ (caixa de entrada) + push
+   * que abre o chat do Raio na mensagem; o cartão tem «Abrir Financeiro» (já
+   * na conta Mercado Pago). Id fixo → idempotente (repetir não duplica).
+   */
   async function notify(uid, id, title, body, accountId, paymentId, extra = {}) {
-    try {
-      await db().doc(`users/${uid}/notifications/${id}`).create({
-        title,
-        body,
-        createdAt: FV.serverTimestamp(),
-        read: false,
-        data: {
-          type: extra.type || "mp_sale",
-          channelKind: "financeiro",
-          category: "financeiro",
-          financeAccountId: accountId || "",
-          paymentId: String(paymentId),
-          ...(extra.data || {}),
+    const tipo = extra.type || "mp_sale";
+    const r = await raioEnviarMensagem(
+      uid,
+      {
+        id,
+        titulo: title,
+        corpo: body,
+        tipo,
+        acao: {
+          rota: "financeiro",
+          rotulo: "Abrir Financeiro",
+          args: { financeAccountId: accountId || "" },
         },
-      });
-      return true;
-    } catch (e) {
-      // ALREADY_EXISTS = já notificado (idempotente).
-      if (e?.code === 6 || /already exists/i.test(String(e?.message || ""))) return false;
-      throw e;
-    }
+      },
+      {
+        notificacao: {
+          id,
+          title,
+          body,
+          data: {
+            type: tipo,
+            channelKind: "financeiro",
+            category: "financeiro",
+            financeAccountId: accountId || "",
+            paymentId: String(paymentId),
+            ...(extra.data || {}),
+          },
+        },
+      },
+    );
+    return r.criada;
   }
 
   /** A Isabelle é sub-login ativo do dono? Então o push do dono já chega no aparelho dela. */

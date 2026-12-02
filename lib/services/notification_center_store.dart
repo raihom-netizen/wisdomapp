@@ -193,8 +193,8 @@ class NotificationCenterStore {
       if ((d['contatoWhatsApp'] ?? '').toString().trim().isNotEmpty)
         'contatoWhatsApp': (d['contatoWhatsApp'] ?? '').toString().trim(),
       // Tipo do push (venda/estorno do Mercado Pago…): cor e rótulo na central.
-      if ((d['type'] ?? '').toString().trim().isNotEmpty)
-        'type': (d['type'] ?? '').toString().trim(),
+      // Aviso do Raio ⚡ (`type: raio`) guarda o tipo de ORIGEM (`tipoOrigem`).
+      if (_tipoNaCentral(d).isNotEmpty) 'type': _tipoNaCentral(d),
     };
 
     _pushInbox.removeWhere((e) => e['id'] == id);
@@ -217,5 +217,11 @@ class NotificationCenterStore {
       if (at == null) return false;
       return !at.isBefore(cutoff);
     }).toList();
+  }
+
+  static String _tipoNaCentral(Map<String, dynamic> d) {
+    final t = (d['type'] ?? '').toString().trim();
+    final origem = (d['tipoOrigem'] ?? '').toString().trim();
+    return t == 'raio' && origem.isNotEmpty ? origem : t;
   }
 }

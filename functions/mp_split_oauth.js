@@ -583,20 +583,40 @@ function createMpSplit({ loadMpAdminConfigFromDb }) {
     return out;
   }
 
-  /** Cria o aviso (o gatilho `pushOnNotificationCreate` manda o push). `create` = idempotente. */
+  /**
+   * Cria o aviso como MENSAGEM do Raio ⚡ (caixa de entrada) + push que abre o
+   * chat na mensagem (`raio_mensagens.js`; o gatilho `pushOnNotificationCreate`
+   * manda o FCM). O cartão traz o botão do módulo: dono/Isabelle (`target:
+   * admin`) → «Abrir Admin › Mercado Pago»; sócio → «Abrir Financeiro».
+   * Id fixo + `create` = idempotente.
+   */
   async function criarAviso(uid, id, title, body, data) {
     if (!uid) return false;
     try {
-      await db().doc(`users/${uid}/notifications/${id}`).create({
-        title,
-        body,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        read: false,
-        data: { channelKind: "financeiro", category: "financeiro", ...data },
-      });
-      return true;
+      const { raioEnviarMensagem } = require("./raio_mensagens");
+      const paraAdmin = String((data && data.target) || "") === "admin";
+      const r = await raioEnviarMensagem(
+        uid,
+        {
+          id,
+          titulo: title,
+          corpo: body,
+          tipo: String((data && data.type) || "mp_partner"),
+          acao: paraAdmin
+            ? { rota: "admin_mercadopago", rotulo: "Abrir Admin › Mercado Pago" }
+            : { rota: "financeiro", rotulo: "Abrir Financeiro" },
+        },
+        {
+          notificacao: {
+            id,
+            title,
+            body,
+            data: { channelKind: "financeiro", category: "financeiro", ...data },
+          },
+        },
+      );
+      return r.criada;
     } catch (e) {
-      if (e?.code === 6 || /already exists/i.test(String(e?.message || ""))) return false;
       console.warn("mpSplit criarAviso:", (e?.message || e).toString().slice(0, 160));
       return false;
     }

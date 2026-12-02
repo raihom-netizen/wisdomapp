@@ -4,7 +4,7 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 
 // Marcador de versao (scripts/sync_app_version.ps1): sobe a cada release. Muda o conteudo do SW
 // (o navegador reinstala) e fura o cache de 30 dias dos icones do push.
-const BANNER_CACHE_V = "50";
+const BANNER_CACHE_V = "51";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLm_BNjBptj5ribo0YGHQ9Nqd4l_Inl-4",
@@ -47,6 +47,32 @@ messaging.onBackgroundMessage((payload) => {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) ? event.notification.data.url : "/";
-  event.waitUntil(clients.openWindow(url));
+  const data = event.notification.data || {};
+  let url = data.url ? String(data.url) : "/";
+  // Raio ⚡ avisa: abre o chat do Raio direto na mensagem (`/#/raio?msg=<id>`),
+  // mesmo se o aviso vier sem `url`.
+  if (data.type === "raio" && data.mensagemId && url.indexOf("/raio") < 0) {
+    url = "/#/raio?msg=" + encodeURIComponent(String(data.mensagemId));
+  }
+  event.waitUntil((async () => {
+    const alvo = new URL(url, self.location.origin);
+    // App já aberto numa aba: foca e leva até o alvo (com o hash `#/raio?msg=`
+    // o app troca de rota sem recarregar). Senão, abre uma aba nova.
+    if (alvo.origin === self.location.origin) {
+      const abas = await clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const aba of abas) {
+        if (!aba.url.startsWith(self.location.origin)) continue;
+        try {
+          const focada = await aba.focus();
+          if (alvo.href !== aba.url && "navigate" in focada) {
+            await focada.navigate(alvo.href);
+          }
+          return;
+        } catch (_) {
+          // Aba não controlada por este SW (navigate recusa): abre outra.
+        }
+      }
+    }
+    await clients.openWindow(alvo.href);
+  })());
 });

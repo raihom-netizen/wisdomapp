@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../assessor/raio_avisos.dart';
 import '../constants/admin_master_config.dart';
 import '../screens/notification_center_screen.dart';
 import '../utils/finance_shell_navigation.dart';
@@ -32,6 +33,18 @@ abstract final class NotificationNavigator {
         ),
       );
     });
+  }
+
+  /// Push do Raio ⚡ (`data.type = raio`, criado por `raioEnviarMensagem` em
+  /// `functions/raio_mensagens.js` — vendas, estornos, sócio do Mercado
+  /// Pago…): abre o chat do Raio DIRETO na mensagem `data.mensagemId` (o
+  /// shell atende o pedido; app fechado → atende assim que o shell existir).
+  /// Devolve true se tratou.
+  static bool openRaioSeMensagem(Map<String, dynamic> data) {
+    if ((data['type'] ?? '').toString() != 'raio') return false;
+    final id = (data['mensagemId'] ?? '').toString().trim();
+    RaioAvisosService.instance.pedirAbrir(id.isEmpty ? null : id);
+    return true;
   }
 
   /// Push de cobrança do plano (`data.type = license_renewal`, enviado por

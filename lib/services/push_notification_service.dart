@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform, debugPrint;
 import 'package:flutter/material.dart';
 
+import '../assessor/raio_cartao.dart' show RaioAvatar;
 import '../constants/notification_branding.dart';
 import '../utils/url_launcher_helper.dart';
 import '../utils/admin_user_search.dart';
@@ -132,6 +133,70 @@ class PushNotificationService {
       if (cat != null) {
         await NotificationAudioPlayer.instance.playForCategory(cat);
       }
+    } catch (_) {}
+  }
+
+  /// Push do Raio ⚡ com o app ABERTO: faixa «Raio: …» (Raio solto, sem
+  /// bolinha) com «Abrir» → chat do Raio na mensagem. O botão do Raio já
+  /// pisca pelo contador do servidor.
+  static void showRaioForeground(RemoteMessage message) {
+    final d = message.data;
+    final title = (message.notification?.title ?? d['title'] ?? '').toString().trim();
+    final body = (message.notification?.body ?? d['body'] ?? '').toString().trim();
+    final primeira = body.split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+    try {
+      final messenger = _scaffoldMessengerKey?.currentState;
+      if (messenger == null) return;
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF0C2D6B),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFF5B301), width: 1.4),
+          ),
+          content: Row(
+            children: [
+              const RaioAvatar(tamanho: 34),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isEmpty ? 'Raio ⚡' : 'Raio: $title',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (primeira.isNotEmpty)
+                      Text(
+                        primeira.trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFFFE08A),
+                          fontSize: 12.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          action: SnackBarAction(
+            label: 'Abrir',
+            textColor: const Color(0xFFF5B301),
+            onPressed: () => NotificationNavigator.openRaioSeMensagem(d),
+          ),
+        ),
+      );
     } catch (_) {}
   }
 
@@ -401,6 +466,8 @@ class PushNotificationService {
       // nunca o navegador. Na web mantemos o comportamento de abrir link.
       // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
       if (NotificationNavigator.openPlanosSeCobranca(d)) return;
+      // Raio ⚡ avisa (vendas, estornos, sócio…): chat do Raio na mensagem.
+      if (NotificationNavigator.openRaioSeMensagem(d)) return;
       // Venda/estorno do Mercado Pago: abre o Financeiro na conta Mercado Pago.
       if (NotificationNavigator.openFinanceiroSeVenda(d)) return;
       // Sócio conectou (ou falhou) o Mercado Pago: Admin › Mercado Pago / Financeiro.
@@ -422,6 +489,12 @@ class PushNotificationService {
     final d = message.data;
     final title = (message.notification?.title ?? d['title'])?.toString();
     final body = (message.notification?.body ?? d['body'])?.toString();
+    // Raio ⚡ avisa: faixa «Raio: …» com Abrir (todas as plataformas). No
+    // iPhone o próprio sistema também mostra o banner (tocar = abre o chat).
+    if ((d['type'] ?? '').toString() == 'raio') {
+      showRaioForeground(message);
+      return;
+    }
     final floating = d['inAppFloating'] == '1' ||
         d['floating'] == '1' ||
         d['floatingBanner'] == '1';
@@ -480,6 +553,8 @@ class PushNotificationService {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Cobrança do plano: abre a tela de planos/pagamento dentro do app.
           if (NotificationNavigator.openPlanosSeCobranca(initial.data)) return;
+          // Raio ⚡ avisa: abre o chat do Raio direto na mensagem.
+          if (NotificationNavigator.openRaioSeMensagem(initial.data)) return;
           if (NotificationNavigator.openFinanceiroSeVenda(initial.data)) return;
           if (NotificationNavigator.openMpDivisaoSeConexao(initial.data)) return;
           final link = linkFromRemoteMessage(initial);

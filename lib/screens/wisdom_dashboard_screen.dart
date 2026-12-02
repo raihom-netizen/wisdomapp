@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../assessor/raio_avisos.dart';
 import '../screens/financial_tips_fullscreen_page.dart';
 import '../services/financial_tips_catalog_service.dart';
 import '../services/user_settings_docs_cache.dart';
@@ -166,6 +167,9 @@ class _WisdomDashboardScreenState extends State<WisdomDashboardScreen> {
               controller: widget.shellScrollController,
               padding: EdgeInsets.fromLTRB(lateral, 12, lateral, 28),
               children: [
+                // Raio ⚡ avisa: no TOPO do Início enquanto houver mensagem
+                // não lida (pisca; toque abre o chat na mensagem; some sozinho).
+                const RaioAvisosCartaoInicio(),
                 _Cabecalho(profile: widget.profile),
                 const SizedBox(height: 20),
                 if (largo)

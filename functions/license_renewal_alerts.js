@@ -359,6 +359,27 @@ async function runLicenseRenewalAlerts(deps) {
       // PUSH (+ registro no app): o gatilho pushOnNotificationCreate envia o FCM.
       if (pendentes.includes("push")) {
         try {
+          // Também como MENSAGEM do Raio ⚡ (caixa de entrada, botão «Ver planos»).
+          // O push continua abrindo a tela de planos direto: com a licença
+          // bloqueada o usuário precisa pagar sem passar pelo painel.
+          let mensagemId = "";
+          try {
+            const { raioEnviarMensagem } = require("./raio_mensagens");
+            const r = await raioEnviarMensagem(
+              uid,
+              {
+                id: `license_${chave}_${marco}`,
+                titulo: t.pushTitulo,
+                corpo: t.pushCorpo,
+                tipo: "license_renewal",
+                acao: { rota: "planos", rotulo: "Ver planos e pagar" },
+              },
+              { push: false },
+            );
+            mensagemId = r.id || "";
+          } catch (e) {
+            console.warn(`[licenseRenewal] raio ${uid}:`, (e && e.message) || e);
+          }
           await doc.ref.collection("notifications").doc(`license_${chave}_${marco}`).set({
             title: t.pushTitulo,
             body: t.pushCorpo,
@@ -366,6 +387,7 @@ async function runLicenseRenewalAlerts(deps) {
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             data: {
               type: "license_renewal",
+              ...(mensagemId ? { mensagemId } : {}),
               route: ROTA_PLANOS,
               marco,
               plan: plan || "premium",

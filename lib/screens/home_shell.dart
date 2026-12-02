@@ -67,7 +67,7 @@ import '../services/weekly_summary_in_app_coordinator.dart';
 import '../services/user_client_telemetry_service.dart';
 import 'cursos_videos_screen.dart';
 import 'wisdom_dashboard_screen.dart';
-import '../assessor/raio_cartao.dart' show RaioAvatar;
+import '../assessor/raio_avisos.dart';
 import '../assessor/raio_chat_page.dart';
 
 class HomeShell extends StatefulWidget {
@@ -357,6 +357,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (FinanceShellNavigation.outsideOpenPending) {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _onFinanceOpenFromOutside());
+    }
+    // Raio ⚡ avisa: contador de não lidas (botão pisca) + pedidos para abrir
+    // o chat na mensagem (push, link /raio?msg=, cartão do Início).
+    RaioAvisosService.instance.ligar(widget.uid);
+    RaioAvisosService.instance.pedidos.addListener(_onRaioPedido);
+    if (RaioAvisosService.instance.pendente) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onRaioPedido());
     }
     WidgetsBinding.instance.addObserver(this);
     _applyCachedPreferredStartModule();
@@ -706,30 +713,59 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// rodapé e ACIMA do botão verde «voltar ao topo» (não tampa — dono,
   /// 29/11/2026) — padrão de todos os projetos (27/11/2026).
   Widget _raioFab(UserProfile profile) {
+    _raioProfile = profile;
     return Tooltip(
       message: 'Raio ⚡ Assessor Digital',
       child: GestureDetector(
-        onTap: () => abrirRaio(
-          context,
-          nome: profile.name,
-          profile: profile,
-          onAbrirModulo: (m) {
-            const mapa = {
-              'inicio': 0,
-              'financeiro': 1,
-              'objetivos': 2,
-              'agenda': 3,
-              'investimentos': 4,
-              'cursos': 7,
-              'configuracoes': 9,
-            };
-            final i = mapa[m];
-            if (i != null) _setModuleIndex(i);
-          },
-        ),
-        child: const RaioAvatar(tamanho: 58),
+        onTap: () => _abrirRaio(profile),
+        // Pisca com selo de não lidas quando o Raio tem mensagem nova.
+        child: const RaioAvatarComAvisos(tamanho: 58),
       ),
     );
+  }
+
+  /// Último perfil desenhado (o pedido do push chega fora do build).
+  UserProfile? _raioProfile;
+  int _raioPedidoTentativas = 0;
+
+  Future<void> _abrirRaio(UserProfile profile, {String? mensagemId}) {
+    return abrirRaio(
+      context,
+      nome: profile.name,
+      profile: profile,
+      mensagemId: mensagemId,
+      onAbrirModulo: (m) {
+        const mapa = {
+          'inicio': 0,
+          'financeiro': 1,
+          'objetivos': 2,
+          'agenda': 3,
+          'investimentos': 4,
+          'cursos': 7,
+          'configuracoes': 9,
+        };
+        final i = mapa[m];
+        if (i != null) _setModuleIndex(i);
+      },
+    );
+  }
+
+  /// Push «Raio: …» / link `/raio?msg=` / cartão do Início: abre o chat do
+  /// Raio já na mensagem (fecha telas abertas por cima antes).
+  void _onRaioPedido() {
+    if (!mounted || !RaioAvisosService.instance.pendente) return;
+    final profile = _raioProfile;
+    if (profile == null) {
+      // Shell ainda sem o 1.º desenho (app aberto pelo push): tenta já já.
+      if (_raioPedidoTentativas++ < 20) {
+        Future<void>.delayed(const Duration(milliseconds: 300), _onRaioPedido);
+      }
+      return;
+    }
+    _raioPedidoTentativas = 0;
+    final id = RaioAvisosService.instance.consumirPedido();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    unawaited(_abrirRaio(profile, mensagemId: id));
   }
 
   /// Preferências do rodapé (ordem/ocultos) lidas uma vez por sessão do shell.
@@ -1374,6 +1410,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
     FinanceShellNavigation.openShellRequests
         .removeListener(_onFinanceOpenFromOutside);
+    RaioAvisosService.instance.pedidos.removeListener(_onRaioPedido);
     _weeklySummaryRebindDebounce?.cancel();
     _shellAuthSub?.cancel();
     _weeklySummarySub?.cancel();

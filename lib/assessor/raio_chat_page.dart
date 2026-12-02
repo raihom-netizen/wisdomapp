@@ -7,9 +7,11 @@ import '../constants/admin_master_config.dart';
 import '../models/user_profile.dart';
 import '../screens/compromisso_form_page.dart';
 import '../services/compromisso_reminder_service.dart';
+import '../utils/finance_shell_navigation.dart';
 import '../utils/premium_upgrade.dart';
 import '../widgets/fifty_two_weeks_schedule_sheet.dart';
 import 'raio_acoes.dart';
+import 'raio_avisos.dart';
 import 'raio_cartao.dart';
 import 'raio_conta.dart';
 import 'raio_intencao.dart';
@@ -24,9 +26,10 @@ Future<void> abrirRaio(
   String nome = '',
   UserProfile? profile,
   void Function(String modulo)? onAbrirModulo,
+  String? mensagemId,
 }) {
   return Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => RaioChatPage(nome: nome, profile: profile, onAbrirModulo: onAbrirModulo),
+    builder: (_) => RaioChatPage(nome: nome, profile: profile, onAbrirModulo: onAbrirModulo, mensagemId: mensagemId),
   ));
 }
 
@@ -40,9 +43,13 @@ Future<void> abrirRaio(
 /// lançamentos, fixas, duplicar, cor, Lixeira, metas e 52 semanas — sempre com
 /// PRÉVIA (Confirmar · Editar · Cancelar) antes de gravar.
 class RaioChatPage extends StatefulWidget {
-  const RaioChatPage({super.key, this.nome = '', this.profile, this.onAbrirModulo});
+  const RaioChatPage({super.key, this.nome = '', this.profile, this.onAbrirModulo, this.mensagemId});
 
   final String nome;
+
+  /// Mensagem da caixa de entrada a mostrar (push / link `/raio?msg=`): o chat
+  /// abre rolado nela, destacada.
+  final String? mensagemId;
 
   /// Perfil logado: licença (gravar) e formulário do compromisso / 52 semanas.
   final UserProfile? profile;
@@ -71,6 +78,16 @@ class _RaioChatPageState extends State<RaioChatPage> {
   /// Destaque da divisão do Mercado Pago no topo (dono/Isabelle): sócio
   /// conectou nas últimas 48 h, divisão pausada ou vendas sem divisão.
   RaioCard? _destaqueMp;
+
+  /// Caixa de entrada do Raio («o Raio avisa»): mensagens do servidor no TOPO
+  /// da conversa; as que chegaram sem ler ficam DESTACADAS nesta visita e
+  /// são marcadas como lidas.
+  List<RaioAviso> _avisos = const [];
+  final _destacadas = <String>{};
+  final _chavesAvisos = <String, GlobalKey>{};
+  StreamSubscription<List<RaioAviso>>? _subAvisos;
+  bool _verAnteriores = false;
+  bool _rolouParaAlvo = false;
 
   String get _primeiroNome {
     final n = widget.nome.trim();
@@ -106,6 +123,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     // Catálogo «como fazer» já em memória: resposta na hora, sem IA.
     unawaited(RaioVideosService.instance.carregar());
     unawaited(_carregarDestaqueMp());
+    _ouvirAvisos();
     RaioService.instance.carregar().then((l) {
       if (!mounted || l.isEmpty) return;
       setState(() => _msgs.addAll(l));
@@ -124,8 +142,41 @@ class _RaioChatPageState extends State<RaioChatPage> {
     } catch (_) {}
   }
 
+  void _ouvirAvisos() {
+    RaioAvisosService.instance.ligar();
+    final alvo = (widget.mensagemId ?? '').trim();
+    if (alvo.isNotEmpty) _destacadas.add(alvo);
+    _subAvisos = RaioAvisosService.instance.mensagens().listen((lista) {
+      if (!mounted) return;
+      final novas = [for (final a in lista) if (!a.lida) a.id];
+      setState(() {
+        _avisos = lista;
+        _destacadas.addAll(novas);
+      });
+      // Abriu o chat = viu: marca como lidas (só `lida`/`lidaEm`).
+      if (novas.isNotEmpty) unawaited(RaioAvisosService.instance.marcarLidas(novas));
+      _rolarParaAlvo();
+    }, onError: (_) {});
+  }
+
+  /// Rola até a mensagem do push (uma vez), depois que ela foi desenhada.
+  void _rolarParaAlvo() {
+    if (_rolouParaAlvo) return;
+    final alvo = (widget.mensagemId ?? '').trim();
+    if (alvo.isEmpty) return;
+    if (!_avisos.any((a) => a.id == alvo)) return;
+    _rolouParaAlvo = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _chavesAvisos[alvo]?.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 350), curve: Curves.easeOut, alignment: 0.05);
+    });
+  }
+
   @override
   void dispose() {
+    _subAvisos?.cancel();
     _ctrl.dispose();
     _foco.dispose();
     _scroll.dispose();
@@ -487,6 +538,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
       case 'divisao_mp':
         setState(() => _pensando = true);
         _responder(await _svc.cardDivisaoMp());
+      case 'financeiro_conta':
+        // Mensagem de venda/estorno: Financeiro já na conta Mercado Pago.
+        if (!mounted) return;
+        Navigator.of(context).maybePop();
+        FinanceShellNavigation.requestOpenFinanceiroFromOutside(accountId: arg.isEmpty ? null : arg);
+      case 'rota':
+        // Rota nomeada do app (ex.: `rota:/escolha-plano` da cobrança).
+        if (!mounted || !arg.startsWith('/')) return;
+        await Navigator.of(context).pushNamed(arg);
       default:
         _abrirModuloDoApp(c);
     }
@@ -578,6 +638,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
   Widget build(BuildContext context) {
     final itens = <Widget>[
       _boasVindas(),
+      ..._secaoAvisos(),
       if (_destaqueMp != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -610,6 +671,83 @@ class _RaioChatPageState extends State<RaioChatPage> {
         ),
         _entrada(),
       ]),
+    );
+  }
+
+  /// Mensagens do servidor no topo: novas (e a do push) destacadas; as já
+  /// lidas ficam recolhidas em «Mensagens anteriores».
+  List<Widget> _secaoAvisos() {
+    if (_avisos.isEmpty) return const [];
+    final novas = [for (final a in _avisos) if (_destacadas.contains(a.id)) a];
+    final antigas = [for (final a in _avisos) if (!_destacadas.contains(a.id)) a];
+    return [
+      if (novas.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8, left: 4),
+          child: Row(children: [
+            const Text('📬', style: TextStyle(fontSize: 18)),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                novas.length == 1 ? 'Mensagem nova do Raio' : '${novas.length} mensagens novas do Raio',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _azul),
+              ),
+            ),
+          ]),
+        ),
+      for (final a in novas) _avisoCartao(a, destaque: true),
+      if (antigas.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TextButton.icon(
+              onPressed: () => setState(() => _verAnteriores = !_verAnteriores),
+              icon: Icon(_verAnteriores ? Icons.expand_less_rounded : Icons.mark_email_read_rounded, color: _azul),
+              label: Text(
+                _verAnteriores ? 'Esconder mensagens anteriores' : 'Mensagens anteriores do Raio (${antigas.length})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _azul, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+        ),
+      if (_verAnteriores)
+        for (final a in antigas) _avisoCartao(a, destaque: false),
+    ];
+  }
+
+  Widget _avisoCartao(RaioAviso a, {required bool destaque}) {
+    final chave = _chavesAvisos.putIfAbsent(a.id, GlobalKey.new);
+    final cartao = RaioCartao(card: a.toCard(), onAbrirModulo: _abrirModulo);
+    return Padding(
+      key: chave,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: !destaque
+          ? cartao
+          : Stack(clipBehavior: Clip.none, children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: _ouro, width: 2.2),
+                  boxShadow: [BoxShadow(color: _ouro.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 1)],
+                ),
+                child: Padding(padding: const EdgeInsets.all(2), child: cartao),
+              ),
+              Positioned(
+                right: 14,
+                top: -9,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: _ouro, borderRadius: BorderRadius.circular(999)),
+                  child: const Text('NOVA',
+                      style: TextStyle(color: _azulEscuro, fontWeight: FontWeight.w900, fontSize: 10.5, letterSpacing: 0.6)),
+                ),
+              ),
+            ]),
     );
   }
 

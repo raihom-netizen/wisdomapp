@@ -534,6 +534,27 @@ service cloud.firestore {
     match /users/{userId}/private/{docId} {
       allow read, write: if false;
     }
+    // Raio ⚡ avisa o usuário (02/12/2026): caixa de entrada do Raio. Ler e
+    // marcar como lida: SÓ o dono da conta (e o sub-login autorizado, que no
+    // app usa o doc do titular e recebe os mesmos pushes). O update só pode
+    // mexer em `lida`/`lidaEm`. Criar/excluir: só o servidor (Admin SDK).
+    // `raio_mensagens` e `raio_estado` estão FORA dos curingas `{sub}` abaixo
+    // — senão o curinga (OR) liberaria escrita total ao dono/admin.
+    match /users/{userId}/raio_mensagens/{msgId} {
+      allow read: if isSignedIn() && canAccessUserData(userId);
+      allow update: if isSignedIn() && canAccessUserData(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida', 'lidaEm'])
+        && request.resource.data.lida is bool
+        && (request.resource.data.get('lidaEm', null) == null
+            || request.resource.data.lidaEm is timestamp);
+      allow create, delete: if false;
+    }
+    // Contador de não lidas (`contador`): só o servidor grava (gatilho
+    // `raioMensagensContador`); o app só escuta.
+    match /users/{userId}/raio_estado/{docId} {
+      allow read: if isSignedIn() && canAccessUserData(userId);
+      allow write: if false;
+    }
     // Subcoleções do próprio usuário (financeiro, agenda, objetivos…): dono e
     // admin. `{sub}` exige ao menos uma subcoleção — o doc users/{uid} em si
     // fica SÓ com a regra do perfil acima (antes `{allPaths=**}` casava também
@@ -542,7 +563,7 @@ service cloud.firestore {
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn() && (
         (request.auth.uid == userId
-          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments']))
+          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado']))
         || isAdminGerente());
     }
     // Sub-login (e-mail autorizado pelo titular): demais dados do titular —
@@ -552,7 +573,7 @@ service cloud.firestore {
     // as pastas só do servidor ficam de fora.
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn()
-        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments'])
+        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado'])
         && isDelegateFor(userId);
     }
   }

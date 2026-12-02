@@ -9990,6 +9990,13 @@ exports.ctRestoreFirebaseBackup = onCall(async (req) => {
 });
 
 /**
+ * Raio ⚡ avisa o usuário (02/12/2026): caixa de entrada `users/{uid}/raio_mensagens`.
+ * O contador de não lidas (`users/{uid}/raio_estado/contador`) é recalculado aqui a
+ * cada criação/leitura/exclusão. Ver `raio_mensagens.js`.
+ */
+exports.raioMensagensContador = require("./raio_mensagens").criarGatilhoContador(onDocumentWritten);
+
+/**
  * Envio automático de push: quando um doc é criado em users/{uid}/notifications/{nid},
  * envia notificação FCM para todos os deviceTokens do usuário (web e mobile).
  * Crie documentos nessa coleção para disparar push (ex.: escala, agenda, conta).
