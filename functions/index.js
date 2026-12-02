@@ -11046,3 +11046,29 @@ exports.investimentosIndicesBcb = require("./investimentos_indices_bcb").investi
 // ── Raio ⚡ Assessor Digital (29/11/2026 — porte do MOOVAUP/Controle Total) ──
 exports.wisdomAssessorIa = require("./assessor_ia").wisdomAssessorIa;
 exports.wisdomAssessorDados = require("./assessor_dados").wisdomAssessorDados;
+
+// ── Despachante de agendamentos (redução de custos, 02/12/2026) ──────────────
+// Um único job do Cloud Scheduler (a cada 30 min, :00 e :30 em Brasília) dispara
+// as tarefas abaixo, cada uma só no seu horário. As de dia/hora fixos mantêm o
+// horário exato; as de «a cada 30/60 min» mantêm o mesmo intervalo.
+// Ver agendamentos_agrupados.js (inclusive o aviso do deploy: apagar as antigas).
+const agendamentosAgrupados = require("./agendamentos_agrupados");
+function tarefaAgrupada(nome, horario = {}) {
+  const funcao = exports[nome];
+  if (!funcao || typeof funcao.run !== "function") {
+    throw new Error(`Despachante: tarefa agendada não encontrada: ${nome}`);
+  }
+  delete exports[nome];
+  return { nome, funcao, horas: horario.horas, minutos: horario.minutos };
+}
+exports.ctAgendadoMeiaHora = agendamentosAgrupados.criarDespachante({
+  schedule: "0,30 * * * *",
+  tarefas: [
+    tarefaAgrupada("ctAutoConfirmScalesByEndTimeScheduled"), // era every 30 minutes
+    tarefaAgrupada("ctSyncAssegoCsvScheduled", { minutos: [0] }), // era every 60 minutes
+    tarefaAgrupada("ctLimparNotificacoesPassadas", { horas: [3], minutos: [0] }), // 0 3 * * *
+    tarefaAgrupada("courseVideosExpiryCleanupScheduled", { horas: [4], minutos: [0] }), // 0 4 * * *
+    tarefaAgrupada("verificarCompromissosDiarios", { horas: [8], minutos: [0] }), // 0 8 * * *
+    tarefaAgrupada("enviarResumoAgendaDiario", { horas: [20], minutos: [0] }), // 0 20 * * *
+  ],
+});
