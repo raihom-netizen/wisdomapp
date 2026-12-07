@@ -12,3 +12,5 @@ Future<Uint8List?> courseVideoPosterFromBytes(
 Future<Uint8List?> courseVideoPosterFromFilePath(String path) async => null;
 
 Future<ImageProvider?> courseVideoFrameImage(String videoUrl) async => null;
+
+Future<Uint8List?> courseVideoFrameBytes(String videoUrl) async => null;

@@ -124,6 +124,20 @@ Future<ImageProvider?> courseVideoFrameImage(String videoUrl) async {
   return p == null ? null : FileImage(File(p));
 }
 
+/// Bytes (JPEG) do quadro do vídeo — o mesmo da prévia, para gravar como
+/// capa do curso (`CourseVideoPosterBackfill`).
+Future<Uint8List?> courseVideoFrameBytes(String videoUrl) async {
+  final url = videoUrl.trim();
+  if (!_temFfmpeg || !url.startsWith('http')) return null;
+  final p = await _emAndamento.putIfAbsent(url, () => _gerarQuadro(url));
+  if (p == null) return null;
+  try {
+    return await File(p).readAsBytes();
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<String?> _gerarQuadro(String url) async {
   final base = await getTemporaryDirectory();
   final dir = Directory('${base.path}/course_frames');

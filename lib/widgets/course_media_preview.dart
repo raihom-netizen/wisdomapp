@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../services/course_video_poster_backfill.dart';
 import '../utils/course_media_url_resolver.dart';
 import '../utils/course_thumb_resolver.dart';
 import '../utils/youtube_url_helper.dart';
@@ -573,6 +574,10 @@ class _CourseMediaThumbnailState extends State<CourseMediaThumbnail> {
       _videoUrl = null;
       return;
     }
+    // Capa automática que falta: quem edita os Cursos grava o quadro no curso
+    // e todos os aparelhos (inclusive o celular) passam a ver uma imagem.
+    final id = (data['id'] ?? '').toString();
+    if (id.isNotEmpty) CourseVideoPosterBackfill.agendar(id, data);
     final ref = CourseMediaUrlResolver.firstVideoRef(data);
     if (ref == null) {
       _videoUrl = null;

@@ -131,6 +131,14 @@ Future<Uint8List?> _comLimite(String url) async {
   }
 }
 
+/// Bytes (JPEG) do quadro do vídeo — o mesmo da prévia, para gravar como
+/// capa do curso (`CourseVideoPosterBackfill`).
+Future<Uint8List?> courseVideoFrameBytes(String videoUrl) async {
+  final url = videoUrl.trim();
+  if (!url.startsWith('http')) return null;
+  return _emAndamento.putIfAbsent(url, () => _comLimite(url));
+}
+
 Future<ImageProvider?> courseVideoFrameImage(String videoUrl) async {
   final url = videoUrl.trim();
   if (!url.startsWith('http')) return null;
