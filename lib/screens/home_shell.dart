@@ -10,6 +10,7 @@ import '../services/login_preferences.dart';
 import '../services/course_videos_cache_service.dart';
 import '../services/account_switch_flow.dart';
 import '../services/delegate_access_service.dart';
+import '../services/alteracoes_sync_service.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/ios_payments_gate.dart';
@@ -419,6 +420,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _scheduleDeferredShellBoot();
     });
     _initMobileFirestoreOfflineSync();
+    // Sincronização automática (07/12/2026): toda alteração feita em outro
+    // aparelho, pelo sub-login, pelo Open Finance ou pelo servidor chega
+    // sozinha, em todos os módulos (parado = 0 leituras).
+    AlteracoesSyncService.iniciar(_profileFirestoreUid);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _loadPreferredStartModule(),
     );
@@ -432,6 +437,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         // Evita setState/rebuild do shell inteiro a cada tick de auth (web/Android).
         if (effective == _lastShellAuthEffectiveUid) return;
         _lastShellAuthEffectiveUid = effective;
+        AlteracoesSyncService.iniciar(_profileFirestoreUid);
         unawaited(_loadPreferredStartModule());
         unawaited(
           _scheduleDeferredShellBoot(delay: const Duration(seconds: 4)),
@@ -1229,6 +1235,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   void _onDelegateSessionChanged() {
+    // Trocou de conta (acesso delegado): a sincronização passa a ser a do
+    // novo dono dos dados.
+    AlteracoesSyncService.iniciar(_profileFirestoreUid);
     if (mounted) setState(() {});
   }
 
@@ -1303,6 +1312,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     DelegateAccessService.sessionRevision.removeListener(
       _onDelegateSessionChanged,
     );
+    AlteracoesSyncService.parar();
     _weeklySummaryRebindDebounce?.cancel();
     _shellAuthSub?.cancel();
     _weeklySummarySub?.cancel();

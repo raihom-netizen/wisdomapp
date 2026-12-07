@@ -10166,6 +10166,11 @@ const {
 exports.financeMonthBucketsOnTransactionWrite = financeMonthBucketsOnTransactionWrite;
 exports.ctFinanceRebuildOpeningBuckets = ctFinanceRebuildOpeningBuckets;
 
+// Sincronização automática entre aparelhos (07/12/2026): toda gravação em
+// users/{uid}/{colecao}/{doc} deixa um registo em sync_alteracoes/{uid}/itens.
+exports.alteracoesOnUserSubdocWrite = require("./alteracoes_sync").alteracoesOnUserSubdocWrite;
+exports.alteracoesOnGoalContributionWrite = require("./alteracoes_sync").alteracoesOnGoalContributionWrite;
+
 const {
   ctFinanceCreateTransferHandler,
   ctFinanceGetTransferPairHandler,

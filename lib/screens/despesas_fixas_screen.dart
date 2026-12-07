@@ -32,6 +32,7 @@ import '../widgets/fixed_flow_finance_account_field.dart';
 import '../widgets/fixed_pending_prefs_sheet.dart';
 import '../utils/fixed_flow_schedule.dart';
 import '../widgets/navy_back_app_bar.dart';
+import '../services/recarrega_com_alteracoes.dart';
 
 /// Espaço extra para o [Scrollable] rolar o campo acima do teclado no sheet.
 const EdgeInsets _kFixedFlowKeyboardScrollPad =
@@ -92,7 +93,8 @@ class DespesasFixasScreen extends StatefulWidget {
   State<DespesasFixasScreen> createState() => _DespesasFixasScreenState();
 }
 
-class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
+class _DespesasFixasScreenState extends State<DespesasFixasScreen>
+    with RecarregaComAlteracoes<DespesasFixasScreen> {
   final FixedExpenseService _service = FixedExpenseService();
   final FixedExpensePreferencesService _prefsService =
       FixedExpensePreferencesService();
@@ -117,6 +119,18 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
   void dispose() {
     _authUidSub?.cancel();
     super.dispose();
+  }
+
+  // Sincronização automática (07/12/2026): despesa fixa ou categoria mudada
+  // em outro aparelho aparece sozinha.
+  @override
+  Set<String> get colecoesQueRecarregam =>
+      const {'fixed_expenses', 'settings/custom_categories'};
+
+  @override
+  void recarregarPorAlteracaoRemota() {
+    _refreshFixedExpenses();
+    unawaited(_loadCategories());
   }
 
   void _refreshFixedExpenses() {

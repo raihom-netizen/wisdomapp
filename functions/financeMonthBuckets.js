@@ -191,6 +191,16 @@ const financeMonthBucketsOnTransactionWrite = onDocumentWritten(
     } catch (e) {
       console.error("financeMonthBucketsOnTransactionWrite", userId, e?.message || e);
     }
+    // Sincronização automática entre aparelhos (07/12/2026): o registo do
+    // lançamento sai AQUI (não no gatilho central), depois dos buckets — o
+    // saldo que os outros aparelhos relêem já vem com o lançamento.
+    const sync = require("./alteracoes_sync");
+    await sync.registrarAlteracao(
+      userId,
+      "transactions",
+      event.params.txId,
+      sync.tipoDaMudanca(before != null, after != null),
+    );
   },
 );
 
