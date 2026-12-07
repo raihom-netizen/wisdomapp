@@ -121,7 +121,13 @@ class GoogleCalendarSyncService {
   /// Prazo das leituras pontuais da integração (nada de girar para sempre).
   static const Duration _readDeadline = Duration(seconds: 10);
 
+  /// 🚫 Integração com o Google Agenda DESLIGADA de vez (dono, 07/12/2026 —
+  /// igual ao Controle Total): «não teremos mais essa opção». Com isto,
+  /// importar, enviar, apagar e o sync agendado não rodam mais.
+  static const bool integracaoDesligada = true;
+
   static Future<bool> isEnabled(String uid) async {
+    if (integracaoDesligada) return false;
     if (uid.isEmpty) return false;
     try {
       final snap = await FirestoreWebGuard.runFirestoreOpSafe(
@@ -134,7 +140,7 @@ class GoogleCalendarSyncService {
   }
 
   static Stream<bool> enabledStream(String uid) {
-    if (uid.isEmpty) return Stream<bool>.value(false);
+    if (integracaoDesligada || uid.isEmpty) return Stream<bool>.value(false);
     return _settingsRef(uid)
         .snapshots()
         .map((s) => s.data()?['enabled'] == true);
@@ -195,6 +201,9 @@ class GoogleCalendarSyncService {
     bool forceNewCredentials = false,
     bool skipSilent = false,
   }) async {
+    if (integracaoDesligada) {
+      return GoogleCalendarEnableResult.fail('A integração com o Google Agenda foi desligada: use a Agenda do WisdomApp.');
+    }
     if (uid.isEmpty) {
       return GoogleCalendarEnableResult.fail('Sessão inválida. Entre novamente.');
     }
@@ -207,6 +216,9 @@ class GoogleCalendarSyncService {
 
   /// Reativa só com credencial já salva (toggle ON após desligar).
   static Future<GoogleCalendarEnableResult> tryEnableSilent(String uid) async {
+    if (integracaoDesligada) {
+      return GoogleCalendarEnableResult.fail('A integração com o Google Agenda foi desligada: use a Agenda do WisdomApp.');
+    }
     if (uid.isEmpty) {
       return GoogleCalendarEnableResult.fail('Sessão inválida. Entre novamente.');
     }
@@ -219,7 +231,7 @@ class GoogleCalendarSyncService {
   /// Web: após redirect OAuth, grava token e ativa integração.
   /// Retorna resultado quando processou retorno (?gcal=ok ou code pendente).
   static Future<GoogleCalendarEnableResult?> completeWebOAuthReturnIfNeeded() async {
-    if (!kIsWeb) return null;
+    if (integracaoDesligada || !kIsWeb) return null;
 
     final gcalOk = Uri.base.queryParameters['gcal'] == 'ok';
     final gcalError = _readWebOAuthErrorQuery();
@@ -504,6 +516,7 @@ class GoogleCalendarSyncService {
   }
 
   static Future<String?> _accessToken([String? uid]) async {
+    if (integracaoDesligada) return null;
     if (_activeConnectedEmail == null && uid != null && uid.isNotEmpty) {
       try {
         final snap = await _settingsRef(uid).get();
@@ -614,6 +627,7 @@ class GoogleCalendarSyncService {
     DateTime month, {
     String? userDocId,
   }) async {
+    if (integracaoDesligada) return const [];
     final monthEnd = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
     if (monthEnd.isBefore(syncMinDate)) return [];
 

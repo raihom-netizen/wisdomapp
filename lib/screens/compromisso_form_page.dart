@@ -29,6 +29,7 @@ import '../utils/premium_upgrade.dart';
 import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
 import '../widgets/commitment_symbol_picker.dart';
+import '../services/recorrentes_auto_service.dart' show CompromissoRecorrente;
 
 /// Resultado ao salvar compromisso (novo ou edição).
 class CompromissoFormResult {
@@ -138,7 +139,12 @@ class CompromissoFormPage extends StatefulWidget {
     this.existingDoc,
     this.initialDate,
     this.googleEventSeed,
+    this.modeloRecorrente,
   });
+
+  /// «＋ Pôr na agenda» de um compromisso recorrente: já vem com nome,
+  /// horário, cor e observações — só escolher o(s) dia(s).
+  final CompromissoRecorrente? modeloRecorrente;
 
   final UserProfile profile;
   final bool hasActiveLicense;
@@ -255,6 +261,14 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       _time = const TimeOfDay(hour: 9, minute: 0);
       _endTime = const TimeOfDay(hour: 10, minute: 0);
       _colorHex = kAgendaCompromissoDefaultColor;
+      final modelo = widget.modeloRecorrente;
+      if (modelo != null) {
+        _titleCtrl.text = modelo.nome;
+        _notesCtrl.text = modelo.notas;
+        _time = _parseHHmm(modelo.inicio, _time);
+        _endTime = _parseHHmm(modelo.fim, _addOneHour(_time));
+        _colorHex = _normalizeHex(modelo.colorHex);
+      }
       _selectedDates = [
         DateTime(_date.year, _date.month, _date.day),
       ];

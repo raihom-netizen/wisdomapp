@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'external_calendar_bidirectional_sync.dart';
+import 'google_calendar_sync_service.dart';
 
 /// Sync automática Google/Apple Calendar **2× ao dia**: meia-noite (00:00) e meio-dia (12:00).
 ///
@@ -42,7 +43,9 @@ class ExternalCalendarScheduledSync {
 
   /// Boot / login: catch-up do slot devido + agenda próximo Timer.
   static Future<void> ensureStarted(String uid) async {
-    if (uid.isEmpty) return;
+    // Google Agenda / Calendário da Apple desligados (dono, 07/12/2026):
+    // nada de timer 00h/12h nem catch-up.
+    if (uid.isEmpty || GoogleCalendarSyncService.integracaoDesligada) return;
     _activeUid = uid;
     await runCatchUpIfNeeded(uid);
     _scheduleNextTimer(uid);
@@ -50,7 +53,7 @@ class ExternalCalendarScheduledSync {
 
   /// Resume do app: só catch-up (Timer já reprograma se necessário).
   static Future<void> onAppResumed(String uid) async {
-    if (uid.isEmpty) return;
+    if (uid.isEmpty || GoogleCalendarSyncService.integracaoDesligada) return;
     _activeUid = uid;
     await runCatchUpIfNeeded(uid);
     _scheduleNextTimer(uid);

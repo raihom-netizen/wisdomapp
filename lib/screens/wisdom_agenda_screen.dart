@@ -18,7 +18,6 @@ import '../services/fixed_expense_preferences_service.dart';
 import '../services/fixed_income_preferences_service.dart';
 import '../services/apple_calendar_sync_service.dart';
 import '../services/agenda_calendar_week_start_preferences.dart';
-import '../services/external_calendar_bidirectional_sync.dart';
 import '../services/external_calendar_scheduled_sync.dart';
 import '../services/google_calendar_sync_service.dart';
 import '../services/relatorio_service.dart';
@@ -37,7 +36,6 @@ import '../utils/premium_upgrade.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
 import '../widgets/agenda_pdf_export_sheet.dart';
 import '../widgets/modern_pdf_export_button.dart';
-import '../widgets/external_calendar_integration_panel.dart';
 import '../services/yearly_commitment_repeat_service.dart';
 import '../services/agenda_reminder_delete_helper.dart';
 import '../widgets/scales/escala_mes_visual.dart';
@@ -49,6 +47,9 @@ import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
 import '../widgets/agenda_dia_resumo_card.dart';
 import '../utils/finance_shared_stream.dart';
+import '../widgets/icone_atalho_3d.dart';
+import '../widgets/rotulo_botao_uma_linha.dart';
+import 'compromissos_recorrentes_page.dart';
 
 enum _AgendaMesAba { todos, financeiro, particular }
 
@@ -174,11 +175,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
   Set<DateTime> _googleBusyDays = {};
   Set<DateTime> _appleBusyDays = {};
   Map<DateTime, List<GoogleCalendarEventItem>> _googleEventsByDay = {};
-  Map<DateTime, List<AppleCalendarEventItem>> _appleEventsByDay = {};
   bool _googleSyncLoading = false;
   bool _googleEnabled = false;
-  bool _appleEnabled = false;
-  bool _calendarExtSyncBusy = false;
   StreamSubscription<bool>? _googleEnabledSub;
   int _streamGeneration = 0;
   int _mesAbaIndex = 0;
@@ -373,7 +371,6 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       if (mounted) {
         setState(() {
           _appleBusyDays = {};
-          _appleEnabled = false;
         });
       }
       return;
@@ -385,9 +382,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final byDay = AppleCalendarSyncService.groupEventsByDay(events);
     if (mounted) {
       setState(() {
-        _appleEventsByDay = byDay;
         _appleBusyDays = byDay.keys.toSet();
-        _appleEnabled = true;
       });
     }
   }
@@ -3224,7 +3219,65 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     }
   }
 
-  /// Faixa Sync · Hoje · Config — compacta (padrão Escalas / Controle Total).
+  /// «🔁 Compromissos recorrentes» (modelo do Controle Total) — abre a lista
+  /// em tela cheia com ＋ pôr na agenda, ✏️ editar e 🗑️ excluir.
+  Widget _botaoCompromissosRecorrentes(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x556D28D9), blurRadius: 12, offset: Offset(0, 4)),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: const ValueKey('btn_compromissos_recorrentes'),
+            borderRadius: BorderRadius.circular(18),
+            onTap: _userDocId.isEmpty
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CompromissosRecorrentesPage(
+                          userDocId: _userDocId,
+                          profile: widget.profile,
+                        ),
+                      ),
+                    ),
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(8, 8, 16, 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconeAtalho3D(
+                      emoji: '🔁', cor: Color(0xFFA78BFA), tamanho: 34),
+                  SizedBox(width: 10),
+                  Flexible(
+                    child: RotuloBotaoUmaLinha(
+                      'Compromissos recorrentes',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Faixa Hoje · Config — compacta (padrão Escalas / Controle Total).
   Widget _buildVoltarHojeButton({required bool isNarrow}) {
     final h = isNarrow ? 34.0 : 36.0;
     final iconSize = isNarrow ? 14.0 : 15.0;
@@ -3281,30 +3334,6 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           height: 1.0,
         );
 
-    final syncBtn = chip(
-      colors: const [Color(0xFF34A853), Color(0xFF0F9D58)],
-      onTap: _calendarExtSyncBusy ? null : _onSyncCalendarioTap,
-      tooltip: 'Sincronizar Google/Apple',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_calendarExtSyncBusy)
-            SizedBox(
-              width: iconSize,
-              height: iconSize,
-              child: const CircularProgressIndicator(
-                strokeWidth: 1.8,
-                color: Colors.white,
-              ),
-            )
-          else
-            Icon(Icons.sync_rounded, size: iconSize, color: Colors.white),
-          const SizedBox(width: 4),
-          Text('Sync', style: labelStyle()),
-        ],
-      ),
-    );
-
     final hojeBtn = chip(
       colors: AppColors.logoGradient,
       onTap: _applyTodaySelection,
@@ -3340,104 +3369,14 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          syncBtn,
-          SizedBox(width: gap),
+          // «Sync» (Google Agenda / Calendário da Apple) saiu (dono,
+          // 07/12/2026): no lugar dele, «🔁 Compromissos recorrentes» no topo.
           hojeBtn,
           SizedBox(width: gap),
           configBtn,
         ],
       ),
     );
-  }
-
-  Future<void> _onSyncCalendarioTap() async {
-    if (_userDocId.isEmpty || _calendarExtSyncBusy) return;
-    final gOn = await GoogleCalendarSyncService.isEnabled(_userDocId);
-    final aOn = AppleCalendarSyncService.isPlatformSupported &&
-        await AppleCalendarSyncService.isEnabled(_userDocId);
-    if (!mounted) return;
-    setState(() {
-      _googleEnabled = gOn;
-      _appleEnabled = aOn;
-    });
-    if (!gOn && !aOn) {
-      await _openExternalCalendarSyncPreview();
-      return;
-    }
-    await _sincronizarCalendarioExterno();
-  }
-
-  Future<void> _openExternalCalendarSyncPreview() async {
-    if (_userDocId.isEmpty) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => ExternalCalendarSyncScreen(
-          userDocId: _userDocId,
-          onGoogleChanged: () {
-            unawaited(_refreshGoogleDays());
-            if (mounted) setState(() {});
-          },
-          onAppleChanged: () {
-            unawaited(_refreshAppleDays());
-            if (mounted) setState(() {});
-          },
-        ),
-      ),
-    );
-    if (!mounted) return;
-    final gOn = await GoogleCalendarSyncService.isEnabled(_userDocId);
-    final aOn = AppleCalendarSyncService.isPlatformSupported &&
-        await AppleCalendarSyncService.isEnabled(_userDocId);
-    if (!mounted) return;
-    setState(() {
-      _googleEnabled = gOn;
-      _appleEnabled = aOn;
-    });
-    unawaited(_refreshGoogleDays());
-    unawaited(_refreshAppleDays());
-    // Após ativar, puxa na hora + liga o timer 00h/12h.
-    if (gOn || aOn) {
-      unawaited(ExternalCalendarScheduledSync.ensureStarted(_userDocId));
-      await _sincronizarCalendarioExterno();
-    }
-  }
-
-  Future<void> _sincronizarCalendarioExterno() async {
-    if (_calendarExtSyncBusy || _userDocId.isEmpty) return;
-    setState(() => _calendarExtSyncBusy = true);
-    try {
-      final r = await ExternalCalendarBidirectionalSync.runNow(_userDocId);
-      if (!mounted) return;
-      unawaited(_refreshGoogleDays());
-      unawaited(_refreshAppleDays());
-      final msg = r.skipped
-          ? 'Sincronização já em andamento.'
-          : r.hadChanges
-              ? 'Calendário sincronizado: '
-                  '${r.totalPulled} importados'
-                  '${r.totalPushed > 0 ? ', ${r.totalPushed} enviados' : ''}'
-                  '${r.totalRemoved > 0 ? ', ${r.totalRemoved} removidos (apagados no Google/Apple)' : ''}.'
-              : 'Calendário já está atualizado '
-                  '(só compromissos deste mês em diante).';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(msg),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Falha ao sincronizar: $e'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _calendarExtSyncBusy = false);
-    }
   }
 
   Future<void> _openCalendarWeekStartSettings() async {
@@ -5720,6 +5659,10 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Google/Apple saiu (dono, 07/12/2026) — no lugar dele, o
+                  // atalho dos compromissos recorrentes, no topo da Agenda.
+                  _botaoCompromissosRecorrentes(context),
+                  const SizedBox(height: 10),
                   _buildFuncoesCalendarioBar(
                     isNarrow: isNarrow,
                     expandedChild: Column(
