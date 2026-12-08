@@ -70,6 +70,7 @@ import 'wisdom_dashboard_screen.dart';
 import '../assessor/raio_avisos.dart';
 import '../assessor/raio_chat_page.dart';
 import '../widgets/arrasta_e_volta.dart';
+import '../widgets/raio_com_balao.dart';
 
 class HomeShell extends StatefulWidget {
   final String uid;
@@ -717,12 +718,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _raioProfile = profile;
     // Arrastável: sai do caminho e volta sozinho (padrão Controle Total).
     return ArrastaEVolta(
-      child: Tooltip(
-        message: 'Raio ⚡ Assessor Digital',
-        child: GestureDetector(
-          onTap: () => _abrirRaio(profile),
-          // Pisca com selo de não lidas quando o Raio tem mensagem nova.
-          child: const RaioAvatarComAvisos(tamanho: 58),
+      // Balão «👋 Bom dia! Posso ajudar?» à esquerda do Raio (acompanha o arraste).
+      child: RaioComBalao(
+        onTap: () => _abrirRaio(profile),
+        child: Tooltip(
+          message: 'Raio ⚡ Assessor Digital',
+          child: GestureDetector(
+            onTap: () => _abrirRaio(profile),
+            // Pisca com selo de não lidas quando o Raio tem mensagem nova.
+            child: const RaioAvatarComAvisos(tamanho: 58),
+          ),
         ),
       ),
     );
