@@ -6,6 +6,7 @@ import 'package:controle_total_premium/models/finance_account.dart';
 import 'package:controle_total_premium/models/user_profile.dart';
 import 'package:controle_total_premium/screens/finance_accounts_screen.dart';
 import 'package:controle_total_premium/widgets/acoes_card.dart';
+import 'package:controle_total_premium/widgets/finance_premium_ui.dart';
 import 'package:controle_total_premium/widgets/finance_transaction_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -202,6 +203,42 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Padrão'), findsOneWidget);
     expect(find.byType(AcaoCard), findsNWidgets(6));
+    await _print(t, chave, 'wisdom_cadastro_bancos.png');
+  });
+
+  testWidgets('🏦 card de banco do painel do Financeiro = Controle Total (mesmo tamanho)', (t) async {
+    await _fontes(t);
+    t.view.physicalSize = const Size(360 * 3, 420 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final chave = GlobalKey();
+    Widget banco(String nome, String sub, String saldo, Color cor, List<Color> g) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: FinancePremiumAccountCard(
+            leading: CircleAvatar(
+              backgroundColor: g.first,
+              child: const Icon(Icons.account_balance_rounded, color: Colors.white),
+            ),
+            title: nome,
+            subtitle: sub,
+            balanceText: saldo,
+            balanceColor: cor,
+            gradient: g,
+            onTap: () {},
+          ),
+        );
+    await t.pumpWidget(_app(chave, [
+      banco('Nubank', 'Conta corrente', r'R$ 4.250,30', const Color(0xFF16A34A),
+          const [Color(0xFF7C3AED), Color(0xFFA855F7)]),
+      banco('Banco do Brasil', 'Conta corrente', r'R$ 1.180,00', const Color(0xFF16A34A),
+          const [Color(0xFF2563EB), Color(0xFFFACC15)]),
+      banco('Itaú', 'Cartão · fatura em aberto', r'-R$ 89,90', const Color(0xFFDC2626),
+          const [Color(0xFFF97316), Color(0xFF1D4ED8)]),
+    ]));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    final alturas = find.byType(FinancePremiumAccountCard).evaluate().map((e) => e.size!.height).toSet();
+    expect(alturas.length, 1, reason: 'todos os cards de banco do mesmo tamanho');
     await _print(t, chave, 'wisdom_bancos.png');
   });
 }
