@@ -89,8 +89,7 @@ class RaioMenuOrdem {
 }
 
 /// 🔠 Rótulo de botão SEMPRE legível (dono, 08/12/2026: «letra tão pequena que
-/// nem dá para ler»). Cabe numa linha encolhendo no máximo 12% → uma linha;
-/// senão quebra em até 2 linhas entre palavras, no tamanho normal.
+/// nem dá para ler»): nunca encolhe; não cabe numa linha → 2 linhas.
 class RaioRotuloLegivel extends StatelessWidget {
   const RaioRotuloLegivel(this.texto, {super.key, required this.style, this.textAlign = TextAlign.center});
 
@@ -98,24 +97,12 @@ class RaioRotuloLegivel extends StatelessWidget {
   final TextStyle style;
   final TextAlign textAlign;
 
+  // Sem LayoutBuilder (padrão CT 3cf7afee): dentro de IntrinsicHeight o
+  // LayoutBuilder quebra em execução. Letra no tamanho normal; não cabe numa
+  // linha → 2 linhas entre palavras.
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final tp = TextPainter(
-        text: TextSpan(text: texto, style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      if (!c.maxWidth.isFinite || tp.width * 0.88 <= c.maxWidth) {
-        return FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(texto, maxLines: 1, softWrap: false, textAlign: textAlign, style: style),
-        );
-      }
-      return Text(texto, textAlign: textAlign, maxLines: 2, softWrap: true, style: style.copyWith(height: 1.15));
-    });
-  }
+  Widget build(BuildContext context) =>
+      Text(texto, textAlign: textAlign, maxLines: 2, softWrap: true, style: style.copyWith(height: 1.15));
 }
 
 /// Botão do menu do Raio com a SUA cor: fundo claro (cor a 12% sobre branco),

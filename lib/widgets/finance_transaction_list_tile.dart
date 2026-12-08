@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
@@ -16,6 +17,7 @@ import '../utils/finance_fora_dos_totais.dart';
 import '../utils/finance_vencimento.dart';
 import '../services/finance_parceiros_service.dart';
 import '../utils/receipt_attachment_utils.dart';
+import 'acoes_card.dart';
 import 'finance_pix_sheets.dart';
 import '../utils/finance_line_opening.dart';
 import '../utils/premium_upgrade.dart';
@@ -162,7 +164,11 @@ class FinanceTransactionListTile extends StatelessWidget {
                     ),
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (gridSelectionMode) ...[
@@ -355,34 +361,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   overflow: TextOverflow.visible,
                                 ),
                               ],
-                              // Pessoa ou empresa do lançamento.
-                              if (FinanceParceirosService.doLancamento(d) != null) ...[
-                                SizedBox(height: 3),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                        FinanceParceirosService.doLancamento(d)!.empresa
-                                            ? Icons.storefront_rounded
-                                            : Icons.person_rounded,
-                                        size: 13,
-                                        color: const Color(0xFF7C3AED)),
-                                    SizedBox(width: 3),
-                                    Flexible(
-                                      child: Text(
-                                        FinanceParceirosService.doLancamento(d)!.nome,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          color: Color(0xFF7C3AED),
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                              // Pessoa ou empresa do lançamento: agora no
+                              // bloco «RECEBIDO DE / PAGO A», na largura toda
+                              // do card (grade padrão Gestão Yahweh).
                               // A SEGUNDA data: vencimento. Só no pendente, e
                               // só quando é outro dia (igual ao Controle Total).
                               if (financeMostrarVencimento(d)) ...[
@@ -490,167 +471,332 @@ class FinanceTransactionListTile extends StatelessWidget {
                                             BorderRadius.circular(12)),
                                   ),
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () => onDelete(context, id),
-                                  icon: Icon(Icons.delete_outline_rounded,
-                                      size: 16),
-                                  label: Text('Excluir',
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600)),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 6),
-                                    minimumSize: const Size(44, 44),
-                                    tapTargetSize: MaterialTapTargetSize.padded,
-                                    foregroundColor: AppColors.error,
-                                    side: BorderSide(
-                                        color: AppColors.error
-                                            .withValues(alpha: 0.5)),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12)),
-                                  ),
-                                ),
                               ],
-                              IconButton(
-                                icon: Icon(
-                                  Icons.attach_file_rounded,
-                                  size: 20,
-                                  color: profile.temAcessoPremium
-                                      ? context.appTextSecondary
-                                      : Colors.grey,
-                                ),
-                                onPressed: profile.temAcessoPremium
-                                    ? () => onAttachReceipt(context, id)
-                                    : () => mostrarAvisoSeLicencaInativa(
-                                        context, profile),
-                                tooltip: 'Anexar comprovante',
-                                style: IconButton.styleFrom(
-                                    minimumSize: const Size(44, 44),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.padded),
-                              ),
-                              if (hasReceiptView && profile.temAcessoPremium)
-                                IconButton(
-                                  icon: Icon(Icons.visibility_rounded,
-                                      size: 20, color: AppColors.primary),
-                                  tooltip: 'Ver comprovante',
-                                  onPressed: () =>
-                                      mostrarComprovanteReceipt(context, receipt),
-                                  style: IconButton.styleFrom(
-                                      minimumSize: const Size(44, 44),
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.padded),
-                                ),
-                              PopupMenuButton<String>(
-                                icon: SizedBox(
-                                  width: 44,
-                                  height: 44,
-                                  child: Center(
-                                      child: Icon(Icons.more_vert_rounded,
-                                          size: 22,
-                                          color: context.appTextSecondary)),
-                                ),
-                                padding: EdgeInsets.zero,
-                                onSelected: (v) async {
-                                  if (v == 'edit') {
-                                    await onEdit(context, id, d,
-                                        isIncome ? 'income' : 'expense');
-                                  }
-                                  if (v == 'view') {
-                                    if (hasReceiptView) {
-                                      mostrarComprovanteReceipt(context, receipt);
-                                    } else if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
-                                              content: Text(
-                                                  'Não há comprovante anexado.')));
-                                    }
-                                  }
-                                  if (v == 'share') {
-                                    unawaited(CompartilharItem.abrirPrevia(
-                                      context,
-                                      titulo: description.trim().isEmpty
-                                          ? (isIncome ? 'Receita' : 'Despesa')
-                                          : description.trim(),
-                                      texto: CompartilharItem.deFinanceiro(
-                                        d,
-                                        contaNome: financeAccLabel ?? '',
-                                      ),
-                                      icone: isIncome
-                                          ? Icons.trending_up_rounded
-                                          : Icons.trending_down_rounded,
-                                      cor: isIncome
-                                          ? const Color(0xFF15803D)
-                                          : const Color(0xFFB91C1C),
-                                    ));
-                                    return;
-                                  }
-                                  if (v == 'delete') {
-                                    await onDelete(context, id);
-                                  }
-                                  if (v == 'attach' &&
-                                      profile.temAcessoPremium) {
-                                    await onAttachReceipt(context, id);
-                                  }
-                                  if (v == 'attach' &&
-                                      !profile.temAcessoPremium) {
-                                    mostrarAvisoSeLicencaInativa(
-                                        context, profile);
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                      value: 'edit',
-                                      child: Row(children: [
-                                        Icon(Icons.edit_rounded, size: 20),
-                                        SizedBox(width: 8),
-                                        Text('Editar')
-                                      ])),
-                                  PopupMenuItem(
-                                      value: 'view',
-                                      child: Row(children: [
-                                        Icon(Icons.visibility_rounded,
-                                            size: 20),
-                                        SizedBox(width: 8),
-                                        Text('Ver anexo')
-                                      ])),
-                                  PopupMenuItem(
-                                      value: 'attach',
-                                      child: Row(children: [
-                                        Icon(Icons.attach_file_rounded,
-                                            size: 20),
-                                        SizedBox(width: 8),
-                                        Text('Trocar comprovante')
-                                      ])),
-                                  PopupMenuItem(
-                                      value: 'share',
-                                      child: Row(children: [
-                                        Icon(Icons.share_rounded, size: 20),
-                                        SizedBox(width: 8),
-                                        Text('Compartilhar')
-                                      ])),
-                                  PopupMenuItem(
-                                      value: 'delete',
-                                      child: Row(children: [
-                                        Icon(Icons.delete_outline_rounded,
-                                            size: 20),
-                                        SizedBox(width: 8),
-                                        Text('Excluir')
-                                      ])),
-                                ],
-                              ),
                             ],
                           ),
                       ],
                     ),
                   ),
+                  ],
+                ),
+                // Quem pagou / para quem foi (grade padrão Gestão Yahweh): na
+                // LARGURA TODA do card, embaixo — ao lado dos botões ficava
+                // espremido no celular.
+                if (FinanceContraparteBloco.temDados(d))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: FinanceContraparteBloco(dados: d, uid: profile.uid),
+                  ),
+                // Ações do lançamento à vista, no padrão Controle Total
+                // (AcaoCard «3D»), numa linha própria: no trailing não cabiam
+                // em 360 px.
+                if (!gridSelectionMode) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: LinhaAcoesCard(
+                      children: [
+                        if (hasReceiptView && profile.temAcessoPremium)
+                          AcaoCard.ver(
+                            dica: 'Ver comprovante',
+                            onPressed: () =>
+                                mostrarComprovanteReceipt(context, receipt),
+                          ),
+                        AcaoCard.anexar(
+                          dica: 'Anexar comprovante',
+                          onPressed: profile.temAcessoPremium
+                              ? () => onAttachReceipt(context, id)
+                              : () => mostrarAvisoSeLicencaInativa(
+                                  context, profile),
+                        ),
+                        AcaoCard.editar(
+                          onPressed: () => onEdit(context, id, d,
+                              isIncome ? 'income' : 'expense'),
+                        ),
+                        AcaoCard.compartilhar(
+                          onPressed: () => unawaited(CompartilharItem.abrirPrevia(
+                            context,
+                            titulo: description.trim().isEmpty
+                                ? (isIncome ? 'Receita' : 'Despesa')
+                                : description.trim(),
+                            texto: CompartilharItem.deFinanceiro(
+                              d,
+                              contaNome: financeAccLabel ?? '',
+                            ),
+                            icone: isIncome
+                                ? Icons.trending_up_rounded
+                                : Icons.trending_down_rounded,
+                            cor: isIncome
+                                ? const Color(0xFF15803D)
+                                : const Color(0xFFB91C1C),
+                          )),
+                        ),
+                        // Excluir pede confirmação em quem chama (onDelete).
+                        AcaoCard.excluir(
+                          onPressed: () => onDelete(context, id),
+                        ),
+                        AcaoCardMenu<String>(
+                          onSelected: (v) async {
+                            if (v == 'view') {
+                              if (hasReceiptView) {
+                                mostrarComprovanteReceipt(context, receipt);
+                              } else if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            'Não há comprovante anexado.')));
+                              }
+                            }
+                            if (v == 'attach') {
+                              if (profile.temAcessoPremium) {
+                                await onAttachReceipt(context, id);
+                              } else if (context.mounted) {
+                                mostrarAvisoSeLicencaInativa(context, profile);
+                              }
+                            }
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(
+                                value: 'view',
+                                child: AcaoCardMenuItem(
+                                    Icons.visibility_rounded, 'Ver anexo',
+                                    cor: AcaoCardCores.ver)),
+                            PopupMenuItem(
+                                value: 'attach',
+                                child: AcaoCardMenuItem(
+                                    Icons.attach_file_rounded,
+                                    'Trocar comprovante',
+                                    cor: AcaoCardCores.anexar)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-              ),
+              ],
+            ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Bloco «RECEBIDO DE / PAGO A» (grade padrão Gestão Yahweh, 08/12/2026):
+/// nome, CPF/CNPJ e chips (forma de pagamento, Pessoa física/jurídica).
+///
+/// No WisdomApp os dados vêm da pessoa/empresa escolhida no lançamento
+/// (`parceiroNome`/`parceiroTipo`, CPF/CNPJ do cadastro já em cache) e, se um
+/// dia o banco mandar, de `contraparteNome`/`contraparteDoc`. Só os dados —
+/// o WisdomApp não tem a regra de «Vincular…» do Gestão Yahweh.
+class FinanceContraparteBloco extends StatelessWidget {
+  const FinanceContraparteBloco({super.key, required this.dados, this.uid});
+
+  final Map<String, dynamic> dados;
+  final String? uid;
+
+  static String _t(Object? v) {
+    final s = (v ?? '').toString().trim();
+    return s == 'null' ? '' : s;
+  }
+
+  static bool temDados(Map<String, dynamic> d) =>
+      _t(d['contraparteNome']).isNotEmpty ||
+      _t(d['contraparteDocMasked']).isNotEmpty ||
+      _t(d['contraparteDoc']).isNotEmpty ||
+      FinanceParceirosService.doLancamento(d) != null;
+
+  /// CPF/CNPJ formatado pelo número de dígitos; senão o texto como veio.
+  static String rotuloDocumento(String bruto) {
+    final m = bruto.trim();
+    if (m.isEmpty) return '';
+    final dig = m.replaceAll(RegExp(r'[^0-9]'), '');
+    if (dig.length == 11 && !m.contains('*')) {
+      return 'CPF ${dig.substring(0, 3)}.${dig.substring(3, 6)}.'
+          '${dig.substring(6, 9)}-${dig.substring(9)}';
+    }
+    if (dig.length == 14 && !m.contains('*')) {
+      return 'CNPJ ${dig.substring(0, 2)}.${dig.substring(2, 5)}.'
+          '${dig.substring(5, 8)}/${dig.substring(8, 12)}-${dig.substring(12)}';
+    }
+    final comMascara = m.replaceAll(RegExp(r'[^0-9*]'), '');
+    final cnpj = m.contains('/') || comMascara.length >= 14;
+    return '${cnpj ? 'CNPJ' : 'CPF'} $m';
+  }
+
+  static IconData _iconeForma(String forma) {
+    final f = forma.toLowerCase();
+    if (f.contains('pix')) return Icons.pix_rounded;
+    if (f.contains('boleto')) return Icons.receipt_long_rounded;
+    if (f.contains('cred') || f.contains('créd') || f.contains('déb') ||
+        f.contains('deb') || f.contains('cart')) {
+      return Icons.credit_card_rounded;
+    }
+    if (f.contains('ted') || f.contains('transf')) {
+      return Icons.swap_horiz_rounded;
+    }
+    return Icons.payments_rounded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final parceiro = FinanceParceirosService.doLancamento(dados);
+    final nomeBanco = _t(dados['contraparteNome']);
+    final nome = nomeBanco.isNotEmpty ? nomeBanco : (parceiro?.nome ?? '');
+    var docBruto = _t(dados['contraparteDoc']).isNotEmpty
+        ? _t(dados['contraparteDoc'])
+        : _t(dados['contraparteDocMasked']);
+    // Sem documento no lançamento: CPF/CNPJ do cadastro da pessoa/empresa,
+    // só do cache (sem ler o servidor).
+    if (docBruto.isEmpty && parceiro != null && parceiro.id.isNotEmpty && uid != null) {
+      for (final p in FinanceParceirosService.ultimo(uid!) ?? const <FinanceParceiro>[]) {
+        if (p.id == parceiro.id) {
+          docBruto = p.documento;
+          break;
+        }
+      }
+    }
+    final doc = rotuloDocumento(docBruto);
+    final copiavel = docBruto.isNotEmpty && !docBruto.contains('*');
+    final receita = _t(dados['type']) == 'income';
+    final forma = _t(dados['formaPagamentoRotulo']).isNotEmpty
+        ? _t(dados['formaPagamentoRotulo'])
+        : _t(dados['formaPagamento']);
+    final pj = doc.startsWith('CNPJ') ||
+        (doc.isEmpty &&
+            (_t(dados['contraparteTipoPessoa']).toUpperCase().startsWith('PJ') ||
+                (parceiro?.empresa ?? false)));
+
+    // Verde para quem PAGOU a você, coral para quem você pagou.
+    final c1 = receita ? const Color(0xFF059669) : const Color(0xFFE11D48);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget chip(IconData icone, String texto, Color cor) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+          decoration: BoxDecoration(
+            color: cor.withValues(alpha: dark ? 0.22 : 0.11),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: cor.withValues(alpha: 0.28)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icone, size: 13, color: cor),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  texto,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w700, color: cor),
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: c1.withValues(alpha: dark ? 0.20 : 0.09),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c1.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: c1,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(
+              pj ? Icons.storefront_rounded : Icons.person_rounded,
+              size: 20,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  receita ? 'RECEBIDO DE' : 'PAGO A',
+                  style: TextStyle(
+                    fontSize: 10,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w700,
+                    color: c1,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  nome.isNotEmpty ? nome : (pj ? 'Empresa' : 'Pessoa'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: context.appTextPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (doc.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    doc,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: context.appTextSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (forma.isNotEmpty) chip(_iconeForma(forma), forma, c1),
+                    chip(
+                      pj ? Icons.business_rounded : Icons.badge_rounded,
+                      pj ? 'Pessoa jurídica' : 'Pessoa física',
+                      const Color(0xFF6366F1),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (copiavel)
+            IconButton(
+              tooltip: 'Copiar documento',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.copy_rounded, size: 18, color: c1),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(
+                    text: docBruto.replaceAll(RegExp(r'[^0-9]'), '')));
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+                  content: Text('$doc copiado.'),
+                  duration: const Duration(seconds: 2),
+                ));
+              },
+            ),
+        ],
       ),
     );
   }

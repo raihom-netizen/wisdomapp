@@ -1872,12 +1872,16 @@ class _AccountTile extends StatelessWidget {
   /// Índice na lista (só com licença + reorder); exibe alça de arrastar.
   final int? index;
 
+  /// Só para o teste/print: marca «Padrão» sem ler o Firestore.
+  final bool? padraoTeste;
+
   const _AccountTile({
     super.key,
     required this.uid,
     required this.account,
     required this.canEdit,
     this.index,
+    this.padraoTeste,
   });
 
   @override
@@ -1897,7 +1901,9 @@ class _AccountTile extends StatelessWidget {
         ),
       ),
       child: StreamBuilder<String?>(
-        stream: FinanceAdvancedSettingsService().watchDefaultFinanceAccountId(uid),
+        stream: padraoTeste != null
+            ? Stream<String?>.value(padraoTeste! ? account.id : null)
+            : FinanceAdvancedSettingsService().watchDefaultFinanceAccountId(uid),
         builder: (context, snap) {
           final defaultId = snap.data;
           final isPadrao = defaultId != null && defaultId == account.id;
@@ -2051,6 +2057,11 @@ class _AccountTile extends StatelessWidget {
     );
   }
 }
+
+/// Só para o teste/print a 360 px: o card de banco/cartão da lista.
+@visibleForTesting
+Widget previaCardContaFinanceira(FinanceAccount account, {bool padrao = false}) =>
+    _AccountTile(uid: 'teste', account: account, canEdit: true, padraoTeste: padrao);
 
 /// Abre o editor para cadastrar um banco/cartão novo (usado pelo «Meu Pix»).
 Future<void> abrirNovaContaFinanceira(BuildContext context, {required String uid}) =>

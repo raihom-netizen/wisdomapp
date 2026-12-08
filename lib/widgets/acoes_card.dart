@@ -33,6 +33,7 @@ class AcaoCardCores {
   static const Color pessoa = Color(0xFFEA580C);
   static const Color baixar = Color(0xFF2563EB);
   static const Color mais = Color(0xFF64748B);
+  static const Color anexar = Color(0xFFD97706);
 }
 
 class AcaoCard extends StatelessWidget {
@@ -146,6 +147,15 @@ class AcaoCard extends StatelessWidget {
   })  : icone = Icons.download_rounded,
         cor = AcaoCardCores.baixar;
 
+  const AcaoCard.anexar({
+    super.key,
+    required this.onPressed,
+    this.dica = 'Anexar',
+    this.tamanho = 40,
+    this.tamanhoIcone,
+  })  : icone = Icons.attach_file_rounded,
+        cor = AcaoCardCores.anexar;
+
   const AcaoCard.mais({
     super.key,
     required this.onPressed,
@@ -187,17 +197,68 @@ class AcaoCard extends StatelessWidget {
     );
   }
 
+  /// Visual moderno «3D» (dono, 07/12/2026): quadrado arredondado em degradê
+  /// da cor, brilho de vidro em cima, borda clara, sombra colorida e ícone
+  /// branco — o mesmo em todos os módulos e no painel admin.
   @override
   Widget build(BuildContext context) {
-    final c = corIcone(context, cor);
-    return IconButton(
-      tooltip: dica,
-      onPressed: onPressed,
-      style: estilo(context, cor, tamanho),
-      icon: Icon(
-        icone,
-        size: tamanhoIcone ?? (tamanho * 0.52).clamp(16.0, 24.0),
-        color: onPressed == null ? c.withValues(alpha: 0.4) : c,
+    final ativo = onPressed != null;
+    final hsl = HSLColor.fromColor(cor);
+    Color luz(double d) => hsl.withLightness((hsl.lightness + d).clamp(0.0, 1.0)).toColor();
+    final lado = tamanho * 0.86;
+    final raio = BorderRadius.circular(lado * 0.32);
+    final caixa = Container(
+      width: lado,
+      height: lado,
+      decoration: BoxDecoration(
+        borderRadius: raio,
+        gradient: LinearGradient(
+          colors: ativo ? [luz(0.16), cor, luz(-0.12)] : [cor.withValues(alpha: 0.25), cor.withValues(alpha: 0.25)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.1),
+        boxShadow: ativo ? [BoxShadow(color: luz(-0.2).withValues(alpha: 0.40), blurRadius: 5, offset: const Offset(0, 2.5))] : null,
+      ),
+      child: Stack(alignment: Alignment.center, children: [
+        Positioned(
+          top: 1,
+          left: 2.5,
+          right: 2.5,
+          height: lado * 0.42,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(lado * 0.28), bottom: Radius.circular(lado * 0.5)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white.withValues(alpha: 0.45), Colors.white.withValues(alpha: 0.0)],
+              ),
+            ),
+          ),
+        ),
+        Icon(
+          icone,
+          size: tamanhoIcone ?? (tamanho * 0.48).clamp(15.0, 22.0),
+          color: Colors.white.withValues(alpha: ativo ? 1 : 0.7),
+          shadows: const [Shadow(color: Color(0x55000000), blurRadius: 2, offset: Offset(0, 1))],
+        ),
+      ]),
+    );
+    return Tooltip(
+      message: dica,
+      child: Semantics(
+        button: true,
+        label: dica,
+        // Toque na área inteira (≥ 40 px), não só no quadrado.
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(tamanho * 0.3),
+            onTap: onPressed,
+            child: SizedBox(width: tamanho, height: tamanho, child: Center(child: caixa)),
+          ),
+        ),
       ),
     );
   }
