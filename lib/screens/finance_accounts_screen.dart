@@ -1884,179 +1884,188 @@ class _AccountTile extends StatelessWidget {
     this.padraoTeste,
   });
 
+  /// Card de banco/cartão de TAMANHO ÚNICO (padrão visual único dos projetos,
+  /// igual ao card do painel do Financeiro — `FinancePremiumAccountCard`):
+  /// degradê da cor do banco, logo, nome, tipo e os dados do banco numa linha
+  /// que desliza para o lado; as ações ficam na mesma linha, à direita.
   @override
   Widget build(BuildContext context) {
     final vis = financeAccountVisualFor(account);
     final p = account.preset;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      elevation: 0,
-      color: ModernModuleUI.cardBg(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: context.isDarkMode
-              ? AppColors.primary.withValues(alpha: 0.22)
-              : Colors.grey.shade200,
+    final g = vis.gradient;
+    final isDark = context.isDarkMode;
+    final Widget logo = Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        gradient: LinearGradient(
+          colors: g.length >= 2 ? g.sublist(0, 2) : [g.first, g.first],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        border: vis.isCreditCardStyle
+            ? Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.5), width: 1.2)
+            : null,
+        boxShadow: [BoxShadow(color: g.first.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3))],
       ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (vis.isCreditCardStyle) const FinanceCreditCardPattern(),
+          Center(
+            child: FinanceBankBrandThumb(
+              preset: p,
+              size: 34,
+              onBrandGradient: true,
+              fallbackIcon: vis.icon,
+            ),
+          ),
+        ],
+      ),
+    );
+    final acoes = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (canEdit) ...[
+          const SizedBox(width: 4),
+          AcaoCard.editar(
+            dica: 'Editar conta',
+            tamanho: 34,
+            onPressed: () => _AccountEditorSheet.open(context, uid: uid, account: account),
+          ),
+          const SizedBox(width: 4),
+          AcaoCard.excluir(
+            tamanho: 34,
+            onPressed: account.isVaultProduct
+                ? () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'O Cofre pessoal é reserva separada e não pode ser excluído. '
+                          'Você pode renomeá-lo na edição.',
+                        ),
+                      ),
+                    );
+                  }
+                : () => excluirContaFinanceiraComConfirmacao(context, uid: uid, account: account),
+          ),
+        ],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
       child: StreamBuilder<String?>(
         stream: padraoTeste != null
-            ? Stream<String?>.value(padraoTeste! ? account.id : null)
-            : FinanceAdvancedSettingsService().watchDefaultFinanceAccountId(uid),
+              ? Stream<String?>.value(padraoTeste! ? account.id : null)
+              : FinanceAdvancedSettingsService().watchDefaultFinanceAccountId(uid),
         builder: (context, snap) {
           final defaultId = snap.data;
           final isPadrao = defaultId != null && defaultId == account.id;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-        onTap: canEdit ? () => _AccountEditorSheet.open(context, uid: uid, account: account) : null,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: index != null
-            ? ReorderableDragStartListener(
-                index: index!,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    gradient: LinearGradient(
-                      colors: vis.gradient.length >= 2 ? vis.gradient.sublist(0, 2) : vis.gradient,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    border: vis.isCreditCardStyle
-                        ? Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.5), width: 1.2)
-                        : null,
-                    boxShadow: [BoxShadow(color: vis.gradient.first.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3))],
+          return Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: canEdit ? () => _AccountEditorSheet.open(context, uid: uid, account: account) : null,
+              child: Ink(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: LinearGradient(
+                    colors: [
+                      g.first.withValues(alpha: isDark ? 0.22 : 0.14),
+                      g.last.withValues(alpha: isDark ? 0.12 : 0.06),
+                      isDark ? context.appSurfaceHigh : Colors.white,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
+                  border: Border.all(color: g.first.withValues(alpha: isDark ? 0.45 : 0.22)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: g.first.withValues(alpha: isDark ? 0.16 : 0.12),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
                     children: [
-                      if (vis.isCreditCardStyle) const FinanceCreditCardPattern(),
-                      Center(
-                        child: FinanceBankBrandThumb(
-                          preset: p,
-                          size: 34,
-                          onBrandGradient: true,
-                          fallbackIcon: vis.icon,
+                      index != null ? ReorderableDragStartListener(index: index!, child: logo) : logo,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    account.displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 15,
+                                      color: isDark ? context.appTextPrimary : financeAccountListTitleColor(p),
+                                    ),
+                                  ),
+                                ),
+                                if (isPadrao)
+                                  Container(
+                                    margin: const EdgeInsets.only(left: 6),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                          colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.82)]),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Padrão',
+                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${account.productTypeLabel} • ${p?.name ?? account.presetId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w600, color: context.appTextSecondary),
+                            ),
+                            const SizedBox(height: 6),
+                            SizedBox(
+                              height: 34,
+                              child: Row(
+                                children: [
+                                  // Dados do banco (tipo, agência, conta, titular;
+                                  // no cartão final, fechamento, vencimento e
+                                  // melhor dia) numa linha que desliza.
+                                  Expanded(child: FinanceContaDadosChips(account: account, umaLinha: true)),
+                                  acoes,
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-              )
-            : Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(
-              colors: vis.gradient.length >= 2 ? vis.gradient.sublist(0, 2) : vis.gradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            border: vis.isCreditCardStyle
-                ? Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.5), width: 1.2)
-                : null,
-            boxShadow: [BoxShadow(color: vis.gradient.first.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3))],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (vis.isCreditCardStyle) const FinanceCreditCardPattern(),
-              Center(
-                child: FinanceBankBrandThumb(
-                  preset: p,
-                  size: 34,
-                  onBrandGradient: true,
-                  fallbackIcon: vis.icon,
-                ),
-              ),
-            ],
-          ),
-        ),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                account.displayName,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: context.isDarkMode
-                      ? context.appTextPrimary
-                      : financeAccountListTitleColor(p),
-                ),
               ),
             ),
-            if (isPadrao)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.82)]),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'Padrão',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white),
-                ),
-              ),
-          ],
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${account.productTypeLabel} • ${p?.name ?? account.presetId}',
-              style: TextStyle(fontSize: 12, color: context.appTextSecondary),
-            ),
-            // Dados do banco (igual ao Controle Total): tipo, agência, conta
-            // com dígito, operação, titular; no cartão final, fechamento,
-            // vencimento e melhor dia de compra.
-            if (FinanceContaDados.de(account).isNotEmpty) ...[
-              SizedBox(height: 6),
-              FinanceContaDadosChips(account: account),
-            ],
-          ],
-        ),
-        trailing: canEdit
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AcaoCard.editar(
-                    dica: 'Editar conta',
-                    onPressed: () => _AccountEditorSheet.open(context, uid: uid, account: account),
-                  ),
-                  const SizedBox(width: 4),
-                  AcaoCard.excluir(
-                onPressed: account.isVaultProduct
-                    ? () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'O Cofre pessoal é reserva separada e não pode ser excluído. '
-                              'Você pode renomeá-lo na edição.',
-                            ),
-                          ),
-                        );
-                      }
-                    : () => excluirContaFinanceiraComConfirmacao(context, uid: uid, account: account),
-                  ),
-                ],
-              )
-            : null,
-              ),
-            ],
           );
         },
       ),
     );
   }
 }
+
 
 /// Só para o teste/print a 360 px: o card de banco/cartão da lista.
 @visibleForTesting

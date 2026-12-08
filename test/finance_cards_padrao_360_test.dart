@@ -203,6 +203,10 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Padrão'), findsOneWidget);
     expect(find.byType(AcaoCard), findsNWidgets(6));
+    // Padrão visual único: todos os cards da lista com a MESMA altura.
+    final alturas = find.byType(InkWell).evaluate().map((e) => e.size!.height.round()).where((h) => h > 60).toList();
+    expect(alturas.length, 3);
+    expect(alturas.toSet().length, 1, reason: 'alturas: $alturas');
     await _print(t, chave, 'wisdom_cadastro_bancos.png');
   });
 

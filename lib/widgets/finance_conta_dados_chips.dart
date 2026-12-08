@@ -72,7 +72,12 @@ class FinanceContaDadosChips extends StatelessWidget {
     this.mascarar = true,
     this.sobreFundoEscuro = false,
     this.incluirTitular = true,
+    this.umaLinha = false,
   });
+
+  /// Uma linha só (desliza para o lado): usado no card de banco de tamanho
+  /// fixo — todos os cards da lista ficam da mesma altura.
+  final bool umaLinha;
 
   final FinanceAccount account;
   final bool mascarar;
@@ -84,12 +89,32 @@ class FinanceContaDadosChips extends StatelessWidget {
     final dados = FinanceContaDados.de(account, mascarar: mascarar, incluirTitular: incluirTitular);
     if (dados.isEmpty) return const SizedBox.shrink();
     final cor = sobreFundoEscuro ? Colors.white : context.appTextPrimary;
+    if (umaLinha) {
+      return SizedBox(
+        height: 24,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: dados.length,
+          separatorBuilder: (c, i) => const SizedBox(width: 6),
+          itemBuilder: (context, i) => _chip(context, dados[i], cor, solto: true),
+        ),
+      );
+    }
     return Wrap(
       spacing: 6,
       runSpacing: 5,
-      children: [
-        for (final d in dados)
-          Container(
+      children: [for (final d in dados) _chip(context, d, cor)],
+    );
+  }
+
+  Widget _chip(BuildContext context, ContaDado d, Color cor, {bool solto = false}) {
+    final texto = Text(
+      d.texto,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cor),
+    );
+    return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: sobreFundoEscuro
@@ -107,18 +132,9 @@ class FinanceContaDadosChips extends StatelessWidget {
               children: [
                 Icon(d.icone, size: 12, color: cor.withValues(alpha: 0.85)),
                 const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    d.texto,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cor),
-                  ),
-                ),
+                if (solto) texto else Flexible(child: texto),
               ],
             ),
-          ),
-      ],
-    );
+          );
   }
 }
