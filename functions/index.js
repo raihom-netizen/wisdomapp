@@ -993,6 +993,76 @@ function mapPluggyTransactionToFirestore(tx) {
   };
 }
 
+/**
+ * «Aprender» do Open Finance (porte do Controle Total, 08/12/2026) — SÓ com a
+ * chave `conexoes_bancarias_chave.js` LIGADA; desligada devolve null e o
+ * webhook grava exatamente como antes.
+ * Devolve Map(docId → campos extras): contraparte (`contraparteNome`,
+ * `contraparteDoc`, `formaPagamentoRotulo`…), categoria por regra do usuário
+ * (CPF primeiro) e cliente/fornecedor aprendido. Lançamento JÁ gravado mantém
+ * a categoria e o parceiro que tem (a pessoa pode ter mudado).
+ */
+async function pluggyAprenderSeLigado(uid, results) {
+  if (!require("./conexoes_bancarias_chave").ligadas()) return null;
+  try {
+    const ofAprender = require("./open_finance_aprender");
+    const db = admin.firestore();
+    const decisor = await ofAprender.criarDecisor(db, uid, {
+      categorizarPadrao: (desc) => ({ cat: pluggyCategorizeDescription(desc), origem: "descricao" }),
+    });
+    const itens = [];
+    for (const tx of results || []) {
+      const ext = String((tx && (tx.id || tx.transactionId)) || "").trim();
+      if (!ext) continue;
+      const docId = `pluggy_${crypto.createHash("sha256").update(ext).digest("hex").slice(0, 40)}`;
+      itens.push({ tx, docId, ref: db.doc(`users/${uid}/transactions/${docId}`) });
+    }
+    const existentes = new Map();
+    for (let i = 0; i < itens.length; i += 200) {
+      const snaps = await db.getAll(...itens.slice(i, i + 200).map((x) => x.ref)).catch(() => []);
+      for (const s of snaps) if (s.exists) existentes.set(s.id, s.data() || {});
+    }
+    const out = new Map();
+    for (const { tx, docId } of itens) {
+      const base = mapPluggyTransactionToFirestore(tx);
+      const credito = base.type === "income";
+      const c = ofAprender.classificarPluggy(tx, { descricao: base.description, tipo: base.type });
+      const f = await decisor.decidir({
+        descricao: base.description,
+        credito,
+        contraparteNome: c.contraparteNome || "",
+        doc: c.contraparteDoc || "",
+        docMasked: c.contraparteDocMasked || "",
+        docTipo: c.contraparteTipoPessoa || "",
+        forma: c.formaPagamento || "",
+      });
+      if (c.formaPagamentoRotulo) f.formaPagamentoRotulo = c.formaPagamentoRotulo;
+      if (c.parcelasTotal) {
+        f.parcelaAtual = c.parcelaAtual;
+        f.parcelasTotal = c.parcelasTotal;
+      }
+      f.openFinanceDescription = base.description;
+      const atual = existentes.get(docId);
+      if (atual) {
+        // Já gravado: não troca a categoria nem o vínculo que a pessoa escolheu.
+        f.category = String(atual.category || f.category);
+        for (const k of ["categoriaOrigem", "regraId"]) {
+          if (atual[k] !== undefined) f[k] = atual[k];
+          else delete f[k];
+        }
+        if (atual.parceiroId) {
+          for (const k of ["parceiroId", "parceiroNome", "parceiroTipo", "parceiroOrigem"]) delete f[k];
+        }
+      }
+      out.set(docId, f);
+    }
+    return out;
+  } catch (e) {
+    console.warn("pluggyAprenderSeLigado:", (e && e.message) || e);
+    return null;
+  }
+}
+
 /** Espelho de flutter_app/lib/constants/default_categories.dart — categorias que já existem no app sem ir para custom. */
 const DEFAULT_EXPENSE_CATEGORIES_LOWER = new Set([
   "energia",
@@ -4192,6 +4262,9 @@ exports.pluggyWebhook = onRequest({ cors: true, region: "us-central1" }, async (
     }
     const json = await pageRes.json();
     const results = json.results || json.data || [];
+    // Chave LIGADA (conexoes_bancarias_chave.js): contraparte + categoria e
+    // cliente/fornecedor que aprendem. Desligada: null — grava como antes.
+    const aprendidos = await pluggyAprenderSeLigado(uid, results);
     const batch = admin.firestore().batch();
     let n = 0;
     /** @type {{ type: string, category: string }[]} */
@@ -4202,6 +4275,7 @@ exports.pluggyWebhook = onRequest({ cors: true, region: "us-central1" }, async (
       const docId = `pluggy_${crypto.createHash("sha256").update(ext).digest("hex").slice(0, 40)}`;
       const ref = admin.firestore().doc(`users/${uid}/transactions/${docId}`);
       const mapped = mapPluggyTransactionToFirestore(tx);
+      if (aprendidos && aprendidos.has(docId)) Object.assign(mapped, aprendidos.get(docId));
       batch.set(ref, mapped, { merge: true });
       categoryEnsureQueue.push({ type: mapped.type, category: mapped.category });
       n++;
@@ -4367,6 +4441,27 @@ exports.ctMpExtratoSincronizar = mpExtrato.exports.ctMpExtratoSincronizar;
 exports.ctMpExtratoDesconectar = mpExtrato.exports.ctMpExtratoDesconectar;
 exports.mpExtratoRotina = mpExtrato.exports.mpExtratoRotina;
 exports.mpExtratoSaldoPendente = mpExtrato.exports.mpExtratoSaldoPendente;
+
+/**
+ * «Aprender» do Open Finance/Mercado Pago (porte do Controle Total, 08/12/2026):
+ * categoria e cliente/fornecedor que aprendem por CPF/CNPJ/nome da contraparte.
+ * Ações: aplicar · desfazer · vincularParceiro · regras · excluirRegra
+ * (ver open_finance_aprender.js). DESLIGADA pela chave conexoes_bancarias_chave.js
+ * — enquanto false, recusa tudo (failed-precondition).
+ */
+exports.ctOpenFinanceCategorias = onCall({ region: "us-central1", timeoutSeconds: 120 }, async (req) => {
+  require("./conexoes_bancarias_chave").exigirLigadas(functions.https.HttpsError);
+  const { uid } = await mpExtrato.titular(req);
+  const acao = String((req.data && req.data.acao) || "");
+  try {
+    return await require("./open_finance_aprender").executar(admin.firestore(), uid, acao, req.data || {}, {
+      garantirCategoria: (u, tipo, nome) => ensureUserCustomCategoryIfNeeded(u, tipo, nome),
+    });
+  } catch (e) {
+    if (e instanceof functions.https.HttpsError) throw e;
+    throw new functions.https.HttpsError("failed-precondition", String((e && e.message) || "Não deu certo agora."));
+  }
+});
 
 /** Sincroniza manualmente um pagamento do Mercado Pago. Útil quando o webhook não disparou.
  *  Chame com o ID numérico do pagamento (ex.: 147204656312). Apenas admin. */

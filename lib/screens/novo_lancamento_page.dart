@@ -38,6 +38,7 @@ import '../widgets/finance_premium_ui.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/finance_calendar_color_picker.dart';
 import '../services/transaction_save_service.dart';
+import '../services/open_finance_aprender_service.dart';
 import '../utils/parcelas_plano_wisdom.dart';
 import '../utils/boleto_codigo_barras.dart';
 import '../utils/codigo_barras_lancamento.dart';
@@ -1092,6 +1093,20 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
         messenger: messenger,
         failureMessage: 'Não foi possível sincronizar a edição',
       );
+
+      // «Aprender» do banco/Mercado Pago (porte CT, 08/12/2026): categoria e
+      // pessoa/empresa valem para os iguais e os próximos. Chave
+      // kConexoesBancariasLigadas desligada → lista vazia, nada é chamado.
+      unawaited(OpenFinanceAprenderService.enviar(
+        OpenFinanceAprenderService.pedidosDaEdicao(
+          txId: docId,
+          antes: current,
+          categoriaNova: categoryFinal,
+          parceiroIdNovo: _parceiro?.id,
+          parceiroNomeNovo: _parceiro?.nome,
+          parceiroTipoNovo: _parceiro?.tipo,
+        ),
+      ));
 
       final goalId = (current['goalId'] ?? '').toString().trim();
       // Depósito antigo (receita) ou reserva/resgate de meta (despesa/receita).

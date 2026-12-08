@@ -42,6 +42,10 @@
 
 const crypto = require("crypto");
 const lexico = require("./lexico_categorias");
+// «Aprender» igual ao Controle Total (08/12/2026) — só com a chave LIGADA.
+// Desligada, esta sincronização grava exatamente o que gravava antes.
+const chaveConexoes = require("./conexoes_bancarias_chave");
+const aprender = require("./open_finance_aprender");
 
 const MP = "https://api.mercadopago.com";
 const DIA = 24 * 3600 * 1000;
@@ -405,6 +409,50 @@ module.exports = function criarMpExtrato(deps) {
     const hit = lexico.classificar(desc, { direcao: "expense" });
     if (hit && hit.category && hit.type === "expense") return { cat: hit.category, origem: "lexico" };
     return { cat: "Outros", origem: "padrao" };
+  }
+
+  /**
+   * Chave LIGADA (conexoes_bancarias_chave.js): decisor do «aprender» (regra por
+   * CPF/nome › categorizar de sempre; cliente/fornecedor aprendido; contraparte).
+   * Desligada: null — nada muda.
+   */
+  async function decisorSeLigado(uid, regras) {
+    if (!chaveConexoes.ligadas()) return null;
+    try {
+      return await aprender.criarDecisor(db(), uid, {
+        categorizarPadrao: (desc, credito) => {
+          if (!credito) return categorizar(desc, regras);
+          const hit = lexico.classificar(desc, { direcao: "income" });
+          if (hit && hit.category && hit.type === "income") return { cat: hit.category, origem: "lexico" };
+          return { cat: "Outros", origem: "padrao" };
+        },
+      });
+    } catch (e) {
+      console.warn("[mp_extrato] decisor:", (e && e.message) || e);
+      return null;
+    }
+  }
+
+  /** Campos do «aprender» para um pagamento do MP ({} com a chave desligada). */
+  async function camposAprendidos(decisor, p, desc, credito) {
+    if (!decisor) return {};
+    try {
+      const cp = aprender.contraparteDoPagamento(p, credito);
+      const f = await decisor.decidir({
+        descricao: aprender.descricaoSemMp(desc),
+        credito,
+        contraparteNome: cp.nome,
+        doc: cp.doc,
+        docTipo: cp.tipo,
+        forma: aprender.formaDoPagamento(p),
+      });
+      if (cp.banco) f.contraparteBanco = cp.banco.slice(0, 80);
+      f.descriptionOriginal = aprender.descricaoSemMp(desc).slice(0, 140);
+      return f;
+    } catch (e) {
+      console.warn("[mp_extrato] aprender:", (e && e.message) || e);
+      return {};
+    }
   }
 
   function descricaoDoPagamento(p) {
@@ -922,6 +970,14 @@ module.exports = function criarMpExtrato(deps) {
     const recentes = [];
     const meuId = String(t.mpUserId || "");
 
+    // Chave LIGADA: Mercado Pago do USUÁRIO completo — as ENTRADAS também viram
+    // receita (com contraparte), MENOS na conta do dono e na do sócio (recebem
+    // de outros projetos; as vendas do WisdomApp entram pelo servidor das vendas).
+    const ligada = chaveConexoes.ligadas();
+    const idDono = ligada ? await mpUserIdDoDono() : "";
+    const importaEntradas = ligada && regD.fonte !== "divisao" && !!meuId && meuId !== idDono;
+    const entradasCands = [];
+
     for (const p of recebidos) {
       if (String(p.status) !== "approved") continue;
       if (meuId && p.payer && String(p.payer.id) === meuId) continue; // é pagamento feito, não recebido
@@ -934,10 +990,15 @@ module.exports = function criarMpExtrato(deps) {
         conc.entradasOutras += liquido; conc.qtdOutras++;
       }
       recentes.push({ ms: new Date(p.date_approved || p.date_created).getTime(), valor: liquido, descricao: descricaoDoPagamento(p).slice(0, 80), tipo: "entrada", origem });
+      if (importaEntradas && origem !== "wisdom") {
+        const quandoE = new Date(p.date_approved || p.date_created);
+        if (quandoE >= importarDesde) entradasCands.push({ p, valor: liquido, quando: quandoE, desc: descricaoDoPagamento(p) });
+      }
     }
 
     // Saídas: despesas novas (a partir do dia da conexão), sem duplicar.
     const regras = await regrasDoUsuario(uid);
+    const decisor = await decisorSeLigado(uid, regras);
     const candidatos = [];
     for (const p of feitos) {
       if (String(p.status) !== "approved") continue;
@@ -954,7 +1015,7 @@ module.exports = function criarMpExtrato(deps) {
 
     // Já lançado por outro caminho (cobrança do app com `mpPaymentId`)?
     const jaTem = new Set();
-    const ids = candidatos.map((c) => String(c.p.id));
+    const ids = [...candidatos, ...entradasCands].map((c) => String(c.p.id));
     for (let i = 0; i < ids.length; i += 30) {
       const parte = ids.slice(i, i + 30);
       const q = await col.where("mpPaymentId", "in", parte).select("mpPaymentId").get().catch(() => null);
@@ -967,6 +1028,9 @@ module.exports = function criarMpExtrato(deps) {
       if (jaTem.has(id)) continue;
       const { cat, origem } = categorizar(c.desc, regras);
       const ts = Timestamp.fromDate(c.quando);
+      // Chave desligada: {} (igual a antes). Ligada: regra/parceiro/contraparte.
+      const extra = await camposAprendidos(decisor, c.p, c.desc, false);
+      const catFinal = extra.category || cat;
       try {
         await col.doc(`mpext_${id}`).create({
           type: "expense",
@@ -987,11 +1051,12 @@ module.exports = function criarMpExtrato(deps) {
           merchantKey: chaveComerciante(c.desc),
           categoriaOrigem: origem,
           importadoAutomatico: true,
+          ...extra,
           createdAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
         });
         novos++;
-        categorias.add(cat);
+        categorias.add(catFinal);
       } catch (_) {
         // já existe (create falha) — nunca reescreve: a pessoa pode ter mudado a categoria
       }
@@ -999,6 +1064,50 @@ module.exports = function criarMpExtrato(deps) {
     for (const c of categorias) {
       try {
         await ensureUserCustomCategoryIfNeeded(uid, "expense", c);
+      } catch (_) {}
+    }
+
+    // Entradas (só com a chave LIGADA e fora da conta do dono/sócio): receita
+    // paga `mpext_<pagamento>`, uma vez (create), com contraparte e o que aprendeu.
+    const categoriasReceita = new Set();
+    for (const c of entradasCands) {
+      const id = String(c.p.id);
+      if (jaTem.has(id)) continue;
+      const extra = await camposAprendidos(decisor, c.p, c.desc, true);
+      const cat = extra.category || "Outros";
+      const ts = Timestamp.fromDate(c.quando);
+      try {
+        await col.doc(`mpext_${id}`).create({
+          type: "income",
+          amount: c.valor,
+          category: cat,
+          description: c.desc.slice(0, 140),
+          status: "paid",
+          date: ts, paidAt: ts, effectiveDate: ts,
+          recurrence: "none",
+          installmentCount: 1,
+          installmentIndex: 1,
+          addToCalendar: false,
+          hideFromCalendar: false,
+          financeAccountId: contaId,
+          source: "mercadopago_extrato",
+          mpPaymentId: id,
+          merchantKey: chaveComerciante(c.desc),
+          categoriaOrigem: "padrao",
+          importadoAutomatico: true,
+          ...extra,
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        novos++;
+        categoriasReceita.add(cat);
+      } catch (_) {
+        // já existe — nunca reescreve
+      }
+    }
+    for (const c of categoriasReceita) {
+      try {
+        await ensureUserCustomCategoryIfNeeded(uid, "income", c);
       } catch (_) {}
     }
 
@@ -1273,6 +1382,8 @@ module.exports = function criarMpExtrato(deps) {
 
   return {
     exports: { ctMpExtratoConectar, mpExtratoRetorno, ctMpExtratoSincronizar, ctMpExtratoDesconectar, mpExtratoRotina, mpExtratoSaldoPendente },
+    // Mesma regra de titular/sub-login para a callable do «aprender» (index.js).
+    titular,
     _teste: { chaveComerciante, origemDoPagamento, categorizar, lerCsv, numCsv, dataCsv, linhasDoRelatorio, saldoDoRelatorio, rotuloSaida },
   };
 };
