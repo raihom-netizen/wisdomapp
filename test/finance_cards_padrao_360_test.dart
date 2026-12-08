@@ -14,8 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+// ignore_for_file: subtype_of_sealed_class
+
 /// Documento falso: o card só lê `id` e `data()`.
-// ignore: subtype_of_sealed_class
 class _Doc implements QueryDocumentSnapshot<Map<String, dynamic>> {
   _Doc(this.id, this._d);
   @override
