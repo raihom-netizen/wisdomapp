@@ -716,8 +716,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// 29/11/2026) — padrão de todos os projetos (27/11/2026).
   Widget _raioFab(UserProfile profile) {
     _raioProfile = profile;
-    // Arrastável: sai do caminho e volta sozinho (padrão Controle Total).
+    // Arrastável e «livre» (padrão Controle Total, 08/12/2026): fica onde o
+    // usuário soltar, em todas as telas; dois toques volta ao canto. Sempre à vista.
     return ArrastaEVolta(
+      livre: true,
       // Balão «👋 Bom dia! Posso ajudar?» à esquerda do Raio (acompanha o arraste).
       child: RaioComBalao(
         onTap: () => _abrirRaio(profile),

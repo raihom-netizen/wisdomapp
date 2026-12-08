@@ -89,6 +89,39 @@ class _RaioChatPageState extends State<RaioChatPage> {
   bool _verAnteriores = false;
   bool _rolouParaAlvo = false;
 
+  /// 🎯 Dono (08/12/2026, padrão Controle Total): entrou num assunto/módulo →
+  /// o card de dicas e os botões das respostas antigas recolhem; fica aberto só
+  /// o assunto atual. Finalizar/Limpar/Nova conversa/Menu principal saem do modo.
+  bool _emModulo = false;
+
+  /// Onde o módulo começou (índice em [_msgs]): em módulo, a tela mostra só
+  /// dali para baixo; o resto fica em «Ver conversa anterior».
+  int _inicioModulo = 0;
+
+  static const _palavrasMenu = {'menu', 'menu principal', '/start', 'inicio', 'início'};
+
+  /// Primeira mensagem à vista: em módulo, só o assunto atual.
+  int get _ini => _emModulo ? _inicioModulo.clamp(0, _msgs.length) : 0;
+
+  void _entrarNoModulo(int inicio) {
+    if (_emModulo) return;
+    _emModulo = true;
+    _inicioModulo = inicio;
+  }
+
+  /// 🏠 Menu principal = boas-vindas com as sugestões, no topo da conversa.
+  void _irMenuPrincipal() {
+    if (mounted) setState(() => _emModulo = false);
+    _voltarAoTopo();
+  }
+
+  RaioMensagem? _ultimaDoRaio() {
+    for (var i = _msgs.length - 1; i >= 0; i--) {
+      if (!_msgs[i].deMim) return _msgs[i];
+    }
+    return null;
+  }
+
   String get _primeiroNome {
     final n = widget.nome.trim();
     if (n.isEmpty || n.contains('@')) return '';
@@ -203,9 +236,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
     final texto = (pronto ?? _ctrl.text).trim();
     if (texto.isEmpty || _pensando) return;
     _ctrl.clear();
+    // «menu» digitado: volta ao menu principal (boas-vindas com as sugestões).
+    if (_palavrasMenu.contains(texto.toLowerCase())) {
+      _irMenuPrincipal();
+      return;
+    }
     final historico = [for (final m in _msgs) if (!_previas.containsKey(m)) m];
     setState(() {
       _msgs.add(RaioMensagem(deMim: true, texto: texto, em: DateTime.now()));
+      _entrarNoModulo(_msgs.length - 1);
       _pensando = true;
     });
     _rolarParaFim();
@@ -592,6 +631,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   void _finalizar() {
     setState(() {
+      _emModulo = false;
       _msgs.clear();
       _previas.clear();
       _estados.clear();
@@ -605,6 +645,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   void _limpar() {
     setState(() {
+      _emModulo = false;
       _msgs.clear();
       _previas.clear();
       _estados.clear();
@@ -619,6 +660,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
   }
 
   /// Botão de cartão: comando (`tema:`, `editar:`…) ou módulo do app.
+  /// Botão de um cartão do chat ([m]): entra no modo módulo a partir dele.
+  void _tocouBotaoDe(RaioMensagem? m, String modulo) {
+    if (!_emModulo) {
+      final i = m == null ? -1 : _msgs.indexOf(m);
+      setState(() => _entrarNoModulo(i < 0 ? _msgs.length : i));
+    }
+    _abrirModulo(modulo);
+  }
+
   void _abrirModulo(String modulo) {
     if (modulo.contains(':')) {
       unawaited(_comando(modulo));
@@ -636,23 +686,32 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ini = _ini;
+    final ultimaDoRaio = _ultimaDoRaio();
     final itens = <Widget>[
-      _boasVindas(),
-      ..._secaoAvisos(),
-      if (_destaqueMp != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: RaioCartao(card: _destaqueMp!, onAbrirModulo: _abrirModulo),
-        ),
+      // Em módulo (dono, 08/12/2026): só o assunto atual; o começo da conversa
+      // (boas-vindas, avisos e mensagens antigas) fica em «Ver conversa anterior».
+      if (ini > 0) _verConversaAnterior(),
+      if (ini == 0) ...[
+        _boasVindas(),
+        ..._secaoAvisos(),
+        if (_destaqueMp != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: RaioCartao(card: _destaqueMp!, onAbrirModulo: _abrirModulo),
+          ),
+      ],
       // Card FIXO «Vídeos — como usar» (sempre logo abaixo das boas-vindas,
-      // também depois de Limpar / Nova conversa).
-      const RaioVideosCard(),
-      for (var i = 0; i < _msgs.length; i++) ...[
-        _bolha(_msgs[i]),
+      // também depois de Limpar / Nova conversa). Recolhe dentro de um módulo.
+      if (!_emModulo) const RaioVideosCard(),
+      for (var i = ini; i < _msgs.length; i++) ...[
+        // Dentro de um módulo, só a resposta mais recente do Raio mostra
+        // botões — os das antigas recolhem (dono, 08/12/2026).
+        _bolha(_msgs[i], botoes: !_emModulo || identical(_msgs[i], ultimaDoRaio)),
         // Padrão do dono (igual ao CT): TODA resposta do Raio — ação, prévia,
         // consulta, IA, passo a passo, saudação, erro — termina com
-        // ✔️ Finalizar · 🧹 Limpar · ✨ Nova conversa.
-        if (!_msgs[i].deMim) _botoesFim(),
+        // ✔️ Finalizar · 🧹 Limpar · ✨ Nova conversa · 🏠 Menu principal.
+        if (!_msgs[i].deMim && (!_emModulo || identical(_msgs[i], ultimaDoRaio))) _botoesFim(),
       ],
       if (_pensando) _digitando(),
     ];
@@ -784,6 +843,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
                     style: TextStyle(color: Color(0xFFFFE08A), fontSize: 12.5, fontWeight: FontWeight.w600)),
               ]),
             ),
+            // 🏠 Menu principal à vista no topo (dono, 08/12/2026).
+            IconButton(
+              onPressed: _irMenuPrincipal,
+              tooltip: 'Menu principal',
+              color: Colors.white,
+              icon: const Icon(Icons.home_rounded),
+            ),
           ]),
         ),
       ),
@@ -837,7 +903,23 @@ class _RaioChatPageState extends State<RaioChatPage> {
     );
   }
 
-  Widget _bolha(RaioMensagem m) {
+  /// Chip creme/dourado no topo do módulo: mostra a conversa inteira.
+  Widget _verConversaAnterior() => Center(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: ActionChip(
+            avatar: const Icon(Icons.expand_less_rounded, size: 18, color: Color(0xFF0A2540)),
+            label: const Text('Ver conversa anterior',
+                style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0A2540))),
+            backgroundColor: const Color(0xFFFFF8E1),
+            side: const BorderSide(color: Color(0xFFD4AF37)),
+            shape: const StadiumBorder(),
+            onPressed: () => setState(() => _inicioModulo = 0),
+          ),
+        ),
+      );
+
+  Widget _bolha(RaioMensagem m, {bool botoes = true}) {
     if (m.deMim) {
       return Align(
         alignment: Alignment.centerRight,
@@ -874,7 +956,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
         },
       );
     } else {
-      corpo = RaioCartao(card: m.card ?? RaioCard.texto(m.texto), onAbrirModulo: _abrirModulo);
+      corpo = RaioCartao(
+        card: m.card ?? RaioCard.texto(m.texto),
+        onAbrirModulo: botoes ? (x) => _tocouBotaoDe(m, x) : null,
+      );
     }
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -906,6 +991,8 @@ class _RaioChatPageState extends State<RaioChatPage> {
           b('✔️ Finalizar conversa', const Color(0xFF16A34A), _finalizar),
           b('🧹 Limpar conversa', const Color(0xFF64748B), _limpar),
           b('✨ Nova conversa', const Color(0xFF2563EB), _nova),
+          // 🏠 Dono (08/12/2026): voltar ao menu principal no rodapé de toda resposta.
+          b('🏠 Menu principal', const Color(0xFF0E7490), _irMenuPrincipal),
         ]),
       ),
     );
@@ -956,14 +1043,16 @@ class _RaioChatPageState extends State<RaioChatPage> {
                     controller: _ctrl,
                     focusNode: _foco,
                     minLines: 1,
-                    maxLines: 4,
+                    maxLines: 3,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _enviar(),
                     decoration: InputDecoration(
-                      hintText: 'Pergunte ou peça ao Raio ⚡…',
+                      // Dica única para todos os projetos/profissões (dono, 08/12/2026).
+                      hintText: 'O que faço por você? Fale ou digite',
+                      hintMaxLines: 1,
                       filled: true,
                       fillColor: const Color(0xFFF1F5F9),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                     ),
                   ),

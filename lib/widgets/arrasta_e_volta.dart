@@ -10,7 +10,12 @@ import 'package:flutter/material.dart';
 /// voltam sozinhos, com animação, para o lugar de origem. O toque normal
 /// continua funcionando (arrastar só começa quando o dedo se move).
 class ArrastaEVolta extends StatefulWidget {
-  const ArrastaEVolta({super.key, required this.child, this.volta = const Duration(seconds: 6)});
+  const ArrastaEVolta({super.key, required this.child, this.volta = const Duration(seconds: 6), this.livre = false});
+
+  /// 🕊️ Raio «mais livre» (dono, 08/12/2026, padrão Controle Total): fica ONDE
+  /// o usuário soltar (não volta sozinho) e o lugar vale para todas as telas.
+  /// Dois toques = volta ao canto.
+  final bool livre;
 
   final Widget child;
 
@@ -25,7 +30,8 @@ class ArrastaEVolta extends StatefulWidget {
 }
 
 class _ArrastaEVoltaState extends State<ArrastaEVolta> {
-  Offset _d = Offset.zero;
+  static Offset _livreSalvo = Offset.zero;
+  late Offset _d = widget.livre ? _livreSalvo : Offset.zero;
   bool _arrastando = false;
   Timer? _timer;
 
@@ -45,6 +51,7 @@ class _ArrastaEVoltaState extends State<ArrastaEVolta> {
   void _voltar() {
     _timer?.cancel();
     if (!mounted || _d == Offset.zero) return;
+    if (widget.livre) _livreSalvo = Offset.zero;
     setState(() => _d = Offset.zero);
   }
 
@@ -63,7 +70,11 @@ class _ArrastaEVoltaState extends State<ArrastaEVolta> {
         onPanEnd: (_) {
           setState(() => _arrastando = false);
           _timer?.cancel();
-          _timer = Timer(widget.volta, _voltar);
+          if (widget.livre) {
+            _livreSalvo = _d;
+          } else {
+            _timer = Timer(widget.volta, _voltar);
+          }
         },
         onPanCancel: () => setState(() => _arrastando = false),
         // Dois toques rápidos enquanto está fora do lugar: volta na hora.
