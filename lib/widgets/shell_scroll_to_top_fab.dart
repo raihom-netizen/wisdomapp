@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'arrasta_e_volta.dart';
 
 /// Botão verde «voltar ao topo» — mesmo visual e comportamento do Controle Total
 /// (Android, iOS e Web). Aparece depois de rolar [showAfter] px e anima até o topo.
@@ -66,7 +67,9 @@ class _ShellScrollToTopFabState extends State<ShellScrollToTopFab> {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollToTopButton(visible: _visible, onTap: _scrollToTop);
+    return ArrastaEVolta(
+      child: ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
+    );
   }
 }
 
@@ -291,7 +294,9 @@ class _ScrollToTopAreaState extends State<ScrollToTopArea> {
         Positioned(
           right: widget.right,
           bottom: widget.bottom + extra,
-          child: ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
+          child: ArrastaEVolta(
+            child: ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
+          ),
         ),
       ],
     );

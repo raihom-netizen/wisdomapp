@@ -24,6 +24,7 @@ import '../widgets/goal_contributions_sheet.dart';
 import '../widgets/goal_ui_moderno.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/previa_lista_tela_cheia.dart';
+import '../widgets/arrasta_e_volta.dart';
 
 /// Categorias de metas (estrutura base Premium).
 final List<GoalCategory> kGoalCategories = GoalCategory.values.toList();
@@ -352,15 +353,17 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
       ),
       backgroundColor: Colors.transparent,
       floatingActionButton: _mostrarTopo
-          ? FloatingActionButton.small(
-              heroTag: 'metas_topo',
-              backgroundColor: kCompartilharVerde,
-              foregroundColor: Colors.white,
-              tooltip: 'Subir ao topo',
-              onPressed: () => _scroll.animateTo(0,
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOut),
-              child: const Icon(Icons.keyboard_arrow_up_rounded),
+          ? ArrastaEVolta(
+              child: FloatingActionButton.small(
+                heroTag: 'metas_topo',
+                backgroundColor: kCompartilharVerde,
+                foregroundColor: Colors.white,
+                tooltip: 'Subir ao topo',
+                onPressed: () => _scroll.animateTo(0,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOut),
+                child: const Icon(Icons.keyboard_arrow_up_rounded),
+              ),
             )
           : null,
       body: Container(

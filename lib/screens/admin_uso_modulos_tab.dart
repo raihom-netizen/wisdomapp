@@ -10,6 +10,7 @@ import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import 'admin/admin_assessor_uso_tab.dart';
 import 'admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
+import '../widgets/arrasta_e_volta.dart';
 
 /// Admin — **Uso dos módulos** (porte moderno do Controle Total, 29/11/2026):
 /// quantos e quais usuários usam cada parte do WISDOMAPP (Financeiro, Contas
@@ -1176,16 +1177,18 @@ class _GridModuloPageState extends State<_GridModuloPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.small(
-        tooltip: 'Subir ao topo',
-        backgroundColor: _verde,
-        foregroundColor: Colors.white,
-        onPressed: () {
-          if (_scroll.hasClients) {
-            _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-          }
-        },
-        child: const Icon(Icons.keyboard_arrow_up_rounded),
+      floatingActionButton: ArrastaEVolta(
+        child: FloatingActionButton.small(
+          tooltip: 'Subir ao topo',
+          backgroundColor: _verde,
+          foregroundColor: Colors.white,
+          onPressed: () {
+            if (_scroll.hasClients) {
+              _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+            }
+          },
+          child: const Icon(Icons.keyboard_arrow_up_rounded),
+        ),
       ),
       body: Column(children: [
         _barraBusca(),

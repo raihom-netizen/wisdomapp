@@ -19,6 +19,7 @@ import '../widgets/keyed_stream_builder.dart';
 import '../widgets/goal_52_weeks_summary_panel.dart';
 import '../widgets/goal_finance_account_field.dart';
 import '../widgets/registrar_deposito_dialog.dart';
+import 'arrasta_e_volta.dart';
 
 /// Exporta PDF depósitos × semanas (painel Início, módulo ou grade) — com preview.
 Future<void> exportFiftyTwoWeeksGoalPdf({
@@ -109,15 +110,17 @@ class _FiftyTwoWeeksScheduleRouteState
       floatingActionButton: _mostrarTopo
           ? Padding(
               padding: EdgeInsets.only(bottom: widget.depositMode ? 150 : 0),
-              child: FloatingActionButton.small(
-                heroTag: 'metas_52_topo',
-                backgroundColor: kCompartilharVerde,
-                foregroundColor: Colors.white,
-                tooltip: 'Subir ao topo',
-                onPressed: () => _scroll.animateTo(0,
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOut),
-                child: const Icon(Icons.keyboard_arrow_up_rounded),
+              child: ArrastaEVolta(
+                child: FloatingActionButton.small(
+                  heroTag: 'metas_52_topo',
+                  backgroundColor: kCompartilharVerde,
+                  foregroundColor: Colors.white,
+                  tooltip: 'Subir ao topo',
+                  onPressed: () => _scroll.animateTo(0,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOut),
+                  child: const Icon(Icons.keyboard_arrow_up_rounded),
+                ),
               ),
             )
           : null,

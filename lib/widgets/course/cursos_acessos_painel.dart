@@ -9,6 +9,7 @@ import '../../services/compartilhar_item_service.dart';
 import '../../services/cursos_acessos_relatorio.dart';
 import '../../services/cursos_acessos_service.dart';
 import 'course_yt_palette.dart';
+import '../arrasta_e_volta.dart';
 
 /// Aba «Acessos» do módulo Cursos (29/11/2026): quem está assistindo,
 /// reproduções e tempo por dia, por curso/vídeo, progresso médio e a lista
@@ -967,13 +968,15 @@ class _PaginaPreviaState extends State<_PaginaPrevia> {
         ],
       ),
       floatingActionButton: _mostrarTopo
-          ? FloatingActionButton.small(
-              backgroundColor: _kVerde,
-              foregroundColor: Colors.white,
-              tooltip: 'Subir ao topo',
-              onPressed: () => _scroll.animateTo(0,
-                  duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-              child: const Icon(Icons.keyboard_arrow_up_rounded),
+          ? ArrastaEVolta(
+              child: FloatingActionButton.small(
+                backgroundColor: _kVerde,
+                foregroundColor: Colors.white,
+                tooltip: 'Subir ao topo',
+                onPressed: () => _scroll.animateTo(0,
+                    duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
+                child: const Icon(Icons.keyboard_arrow_up_rounded),
+              ),
             )
           : null,
     );

@@ -17,6 +17,7 @@ import '../widgets/finance/mp_extrato_card.dart';
 import '../widgets/finance_graficos_modernos.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
 import 'report_preview_screen.dart';
+import '../widgets/arrasta_e_volta.dart';
 
 enum _Filtro { todos, automaticas, despesas, receitas }
 
@@ -247,11 +248,13 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
         return Scaffold(
           backgroundColor: context.appScaffold,
           floatingActionButton: _mostrarTopo
-              ? FloatingActionButton.small(
-                  backgroundColor: kMpVerde,
-                  foregroundColor: Colors.white,
-                  onPressed: () => _scroll.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut),
-                  child: const Icon(Icons.keyboard_arrow_up_rounded),
+              ? ArrastaEVolta(
+                  child: FloatingActionButton.small(
+                    backgroundColor: kMpVerde,
+                    foregroundColor: Colors.white,
+                    onPressed: () => _scroll.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut),
+                    child: const Icon(Icons.keyboard_arrow_up_rounded),
+                  ),
                 )
               : null,
           body: Column(children: [

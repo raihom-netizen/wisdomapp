@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/compartilhar_item_service.dart';
+import 'arrasta_e_volta.dart';
 
 /// Um item da lista em prévia de tela cheia.
 class PreviaListaItem {
@@ -235,15 +236,17 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
       child: Scaffold(
         backgroundColor: fundo,
         floatingActionButton: _mostrarTopo
-            ? FloatingActionButton.small(
-                heroTag: 'previa_lista_topo',
-                backgroundColor: kCompartilharVerde,
-                foregroundColor: Colors.white,
-                tooltip: 'Subir ao topo',
-                onPressed: () => _scroll.animateTo(0,
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOut),
-                child: const Icon(Icons.keyboard_arrow_up_rounded),
+            ? ArrastaEVolta(
+                child: FloatingActionButton.small(
+                  heroTag: 'previa_lista_topo',
+                  backgroundColor: kCompartilharVerde,
+                  foregroundColor: Colors.white,
+                  tooltip: 'Subir ao topo',
+                  onPressed: () => _scroll.animateTo(0,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOut),
+                  child: const Icon(Icons.keyboard_arrow_up_rounded),
+                ),
               )
             : null,
         body: ListView(
