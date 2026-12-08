@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../utils/whatsapp_link.dart';
+import 'raio_menu_ordem.dart';
 import 'raio_modelo.dart';
 
 /// Raio ⚡ (arte oficial dos 4 projetos): SOLTO — nunca com bolinha, círculo
@@ -237,21 +238,22 @@ class RaioCartao extends StatelessWidget {
             if (card.botoes.isNotEmpty && onAbrirModulo != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                // 📱 No celular um botão por linha, letra normal, nunca «…»
+                // nem miúda (dono, 08/12/2026, padrão CT).
+                child: RaioBotoesLegiveis(children: [
                   for (final b in card.botoes)
                     FilledButton(
                       onPressed: () => onAbrirModulo!(b.comando),
                       style: FilledButton.styleFrom(
                         backgroundColor: b.cor,
                         foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 46),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      child: Text(
+                      child: RaioRotuloLegivel(
                         [b.emoji, b.rotulo].where((x) => x.isNotEmpty).join(' '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                       ),
                     ),
                 ]),

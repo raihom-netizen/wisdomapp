@@ -15,6 +15,7 @@ import 'raio_avisos.dart';
 import 'raio_cartao.dart';
 import 'raio_conta.dart';
 import 'raio_intencao.dart';
+import 'raio_menu_ordem.dart';
 import 'raio_modelo.dart';
 import 'raio_previa.dart';
 import 'raio_videos_catalogo.dart';
@@ -134,21 +135,41 @@ class _RaioChatPageState extends State<RaioChatPage> {
     return _primeiroNome.isEmpty ? s : '$s, $_primeiroNome';
   }
 
-  static const _sugestoes = <(String, String)>[
-    ('🌤️', 'Previsão do tempo em Goiânia'),
-    ('📊', 'Meu resumo do mês'),
-    ('🧾', 'Contas a pagar'),
-    ('💸', 'Quanto gastei essa semana com combustível?'),
-    ('💰', 'Quanto recebi de licença esse ano?'),
-    ('📌', 'Marca dentista sexta 15h'),
-    ('⛽', 'Gastei 80 de combustível hoje'),
-    ('🏦', 'Meus bancos e saldos'),
-    ('🐷', 'Depositar 100 na meta viagem'),
-    ('🎯', 'Como estão meus objetivos?'),
-    ('📅', 'O que tenho na agenda essa semana?'),
-    ('🙏', 'Me dê uma dica financeira com versículo'),
-    ('❓', 'Como lanço uma despesa fixa?'),
+  /// Sugestões do menu de boas-vindas — cada uma com a SUA cor (dono,
+  /// 08/12/2026, padrão CT). Exibidas em A→Z ou na ordem que o usuário arrumou.
+  static const _sugestoes = <RaioItemMenu>[
+    RaioItemMenu('🌤️', 'Previsão do tempo em Goiânia', Color(0xFF0EA5E9)),
+    RaioItemMenu('📊', 'Meu resumo do mês', Color(0xFF7C3AED)),
+    RaioItemMenu('🧾', 'Contas a pagar', Color(0xFFDC2626)),
+    RaioItemMenu('💸', 'Quanto gastei essa semana com combustível?', Color(0xFFEA580C)),
+    RaioItemMenu('💰', 'Quanto recebi de licença esse ano?', Color(0xFF059669)),
+    RaioItemMenu('📌', 'Marca dentista sexta 15h', Color(0xFF0052CC)),
+    RaioItemMenu('⛽', 'Gastei 80 de combustível hoje', Color(0xFFB45309)),
+    RaioItemMenu('🏦', 'Meus bancos e saldos', Color(0xFF0F766E)),
+    RaioItemMenu('🐷', 'Depositar 100 na meta viagem', Color(0xFFDB2777)),
+    RaioItemMenu('🎯', 'Como estão meus objetivos?', Color(0xFF16A34A)),
+    RaioItemMenu('📅', 'O que tenho na agenda essa semana?', Color(0xFF2563EB)),
+    RaioItemMenu('🙏', 'Me dê uma dica financeira com versículo', Color(0xFFD97706)),
+    RaioItemMenu('❓', 'Como lanço uma despesa fixa?', Color(0xFF475569)),
   ];
+
+  /// Ordem própria do menu (SharedPreferences); vazia = A→Z.
+  List<String> _ordemMenu = const [];
+
+  List<RaioItemMenu> get _sugestoesOrdenadas => RaioMenuOrdem.ordenar(_sugestoes, _ordemMenu);
+
+  /// ✋ Organizar a ordem dos botões do menu (tela cheia, arrastar, A→Z).
+  Future<void> _organizarMenu() async {
+    final nova = await Navigator.of(context).push<List<String>>(
+      MaterialPageRoute(builder: (_) => RaioOrganizarMenuPage(itens: _sugestoesOrdenadas)),
+    );
+    if (nova == null || !mounted) return;
+    setState(() => _ordemMenu = nova);
+    await RaioMenuOrdem.gravar(nova);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('✋ Ordem gravada!'), duration: Duration(seconds: 2)));
+  }
 
   @override
   void initState() {
@@ -157,6 +178,9 @@ class _RaioChatPageState extends State<RaioChatPage> {
     unawaited(RaioVideosService.instance.carregar());
     unawaited(_carregarDestaqueMp());
     _ouvirAvisos();
+    RaioMenuOrdem.ler().then((o) {
+      if (mounted && o.isNotEmpty) setState(() => _ordemMenu = o);
+    });
     RaioService.instance.carregar().then((l) {
       if (!mounted || l.isEmpty) return;
       setState(() => _msgs.addAll(l));
@@ -886,18 +910,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
           ),
         ]),
         const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final (e, s) in _sugestoes)
-            ActionChip(
-              onPressed: () => _enviar(s),
-              backgroundColor: Colors.white,
-              side: BorderSide(color: _ouro.withValues(alpha: 0.6)),
-              shape: const StadiumBorder(),
-              label: Text('$e $s',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _azul, fontWeight: FontWeight.w700, fontSize: 12.5)),
-            ),
+        // 🔤 A→Z (ou na ordem arrumada), cada um com a sua cor; no celular um
+        // por linha, letra normal (dono, 08/12/2026, padrão CT).
+        RaioBotoesLegiveis(children: [
+          for (final s in _sugestoesOrdenadas)
+            RaioBotaoColorido(emoji: s.emoji, texto: s.texto, cor: s.cor, onTap: () => _enviar(s.texto)),
+          RaioBotaoColorido(
+              emoji: '✋', texto: 'Organizar a ordem dos botões', cor: const Color(0xFF334155), onTap: _organizarMenu),
         ]),
       ]),
     );
@@ -981,13 +1000,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
             shape: const StadiumBorder(),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           ),
-          child: Text(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+          // 🔠 Letra normal, nunca miúda (dono, 08/12/2026).
+          child: RaioRotuloLegivel(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
         );
     return Padding(
       padding: const EdgeInsets.only(top: 10, left: 42),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Wrap(spacing: 8, runSpacing: 8, children: [
+        // 📱 No celular um botão por linha; web larga lado a lado (padrão CT).
+        child: RaioBotoesLegiveis(children: [
           b('✔️ Finalizar conversa', const Color(0xFF16A34A), _finalizar),
           b('🧹 Limpar conversa', const Color(0xFF64748B), _limpar),
           b('✨ Nova conversa', const Color(0xFF2563EB), _nova),
