@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/fast_text_field.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/br_masks.dart';
 
 /// Tela para o usuário que fez cadastro rápido completar seus dados (ex.: CPF) e poder usar login por CPF depois.
 class CompleteProfileScreen extends StatefulWidget {
@@ -79,6 +80,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             const SizedBox(height: 24),
             FastTextField(
               controller: _cpfController,
+              inputFormatters: [CpfCnpjInputFormatter()],
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'CPF (opcional)',

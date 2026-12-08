@@ -31,6 +31,7 @@ import 'app_bar_chart.dart';
 import 'admin/admin_page_shell.dart';
 import 'admin/admin_ui_kit.dart';
 import 'module_header_premium.dart';
+import '../utils/br_masks.dart';
 
 String _formatPartnershipVigenciaSubtitle(Map<String, dynamic> m) {
   final cs = m['contractStartsAt'];
@@ -4221,6 +4222,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                 const SizedBox(height: 10),
                 FastTextField(
                   controller: phoneCtrl,
+                  inputFormatters: [TelefoneInputFormatter()],
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),

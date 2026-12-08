@@ -3,6 +3,7 @@ import '../widgets/fast_text_field.dart';
 import '../services/functions_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import '../utils/br_masks.dart';
 
 class AssegoPublicSignupScreen extends StatefulWidget {
   const AssegoPublicSignupScreen({super.key, this.partnershipId});
@@ -164,6 +165,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                         const SizedBox(height: 12),
                         FastTextField(
                           controller: _phoneCtrl,
+                          inputFormatters: [TelefoneInputFormatter()],
                           keyboardType: TextInputType.phone,
                           decoration: const InputDecoration(
                             labelText: 'Telefone',
@@ -173,6 +175,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                         const SizedBox(height: 12),
                         FastTextField(
                           controller: _cpfCtrl,
+                          inputFormatters: [CpfCnpjInputFormatter()],
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                             labelText: 'CPF',
