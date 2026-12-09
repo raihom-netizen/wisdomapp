@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart' hide showDatePicker;
+import 'package:flutter/services.dart';
 
 import '../constants/currency_formats.dart';
 import '../widgets/botoes_baixa_rapida.dart';
@@ -57,26 +58,8 @@ Future<DateTime?> voltarLancamentoParaPendente(
             cores: const [Color(0xFFF59E0B), Color(0xFFD97706)],
             onTap: () => Navigator.pop(ctx, atual),
           ),
-          const SizedBox(height: 10),
-          BotaoBaixaModerno(
-            key: const ValueKey('pendente.alterar'),
-            rotulo: 'Alterar vencimento',
-            icone: Icons.edit_calendar_rounded,
-            cores: const [Color(0xFF7C3AED), Color(0xFF6D28D9)],
-            onTap: () async {
-              final hoje = DateTime.now();
-              final d = await showDatePicker(
-                context: ctx,
-                initialDate: atual.isBefore(hoje) ? hoje : atual,
-                firstDate: DateTime(hoje.year - 2),
-                lastDate: DateTime(hoje.year + 5, 12, 31),
-                helpText: 'Novo vencimento',
-              );
-              if (d != null && ctx.mounted) {
-                Navigator.pop(ctx, DateTime(d.year, d.month, d.day, atual.hour, atual.minute));
-              }
-            },
-          ),
+          const SizedBox(height: 14),
+          _NovoVencimento(inicial: atual, onConfirmar: (d) => Navigator.pop(ctx, d)),
           const SizedBox(height: 6),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -114,4 +97,115 @@ Future<DateTime?> voltarLancamentoParaPendente(
     ));
     return null;
   }
+}
+
+/// «Alterar vencimento»: digitar dd/mm/aaaa (padrão) ou tocar no calendário
+/// (opcional) — dono, 09/12/2026.
+class _NovoVencimento extends StatefulWidget {
+  const _NovoVencimento({required this.inicial, required this.onConfirmar});
+  final DateTime inicial;
+  final ValueChanged<DateTime> onConfirmar;
+
+  @override
+  State<_NovoVencimento> createState() => _NovoVencimentoState();
+}
+
+class _NovoVencimentoState extends State<_NovoVencimento> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  DateTime? get _data => dataDigitadaVencimento(_ctrl.text);
+
+  Future<void> _calendario() async {
+    final hoje = DateTime.now();
+    final base = _data ?? (widget.inicial.isBefore(hoje) ? hoje : widget.inicial);
+    final d = await showDatePicker(
+      context: context,
+      initialDate: base,
+      firstDate: DateTime(hoje.year - 2),
+      lastDate: DateTime(hoje.year + 5, 12, 31),
+      helpText: 'Novo vencimento',
+    );
+    if (d != null && mounted) {
+      setState(() => _ctrl.text =
+          '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _data;
+    final digitou = _ctrl.text.length == 10;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TextField(
+        key: const ValueKey('pendente.data'),
+        controller: _ctrl,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, const _MascaraData()],
+        onChanged: (_) => setState(() {}),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        decoration: InputDecoration(
+          labelText: 'Ou digite o novo vencimento',
+          hintText: 'dd/mm/aaaa',
+          errorText: digitou && d == null ? 'Data inválida' : null,
+          prefixIcon: const Icon(Icons.edit_calendar_rounded, color: Color(0xFF7C3AED)),
+          suffixIcon: IconButton(
+            key: const ValueKey('pendente.calendario'),
+            tooltip: 'Abrir calendário',
+            icon: const Icon(Icons.calendar_month_rounded, color: Color(0xFF7C3AED)),
+            onPressed: _calendario,
+          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Opacity(
+        opacity: d == null ? 0.45 : 1,
+        child: IgnorePointer(
+          ignoring: d == null,
+          child: BotaoBaixaModerno(
+            key: const ValueKey('pendente.alterar'),
+            rotulo: d == null
+                ? 'Alterar vencimento'
+                : 'Alterar para ${_ctrl.text}',
+            icone: Icons.event_repeat_rounded,
+            cores: const [Color(0xFF7C3AED), Color(0xFF6D28D9)],
+            onTap: () => widget.onConfirmar(
+                DateTime(d!.year, d.month, d.day, widget.inicial.hour, widget.inicial.minute)),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// «09122026» → «09/12/2026».
+class _MascaraData extends TextInputFormatter {
+  const _MascaraData();
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final n = newValue.text.length > 8 ? newValue.text.substring(0, 8) : newValue.text;
+    final b = StringBuffer();
+    for (var i = 0; i < n.length; i++) {
+      if (i == 2 || i == 4) b.write('/');
+      b.write(n[i]);
+    }
+    final t = b.toString();
+    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+  }
+}
+
+/// «dd/mm/aaaa» válido → data; senão null (puro, testável).
+DateTime? dataDigitadaVencimento(String t) {
+  final m = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$').firstMatch(t.trim());
+  if (m == null) return null;
+  final d = int.parse(m.group(1)!), mes = int.parse(m.group(2)!), a = int.parse(m.group(3)!);
+  if (a < 2000 || a > 2100 || mes < 1 || mes > 12 || d < 1) return null;
+  final r = DateTime(a, mes, d);
+  return r.month == mes && r.day == d ? r : null;
 }

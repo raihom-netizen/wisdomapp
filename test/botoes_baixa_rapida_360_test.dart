@@ -88,6 +88,12 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.byKey(const ValueKey('pendente.manter')), findsOneWidget);
     expect(find.byKey(const ValueKey('pendente.alterar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pendente.calendario')), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('pendente.data')), '15012027');
+    await t.pump();
+    expect(find.text('15/01/2027'), findsOneWidget);
+    expect(find.text('Alterar para 15/01/2027'), findsOneWidget);
+    expect(t.takeException(), isNull);
     await t.tap(find.text('Cancelar'));
     await t.pumpAndSettle();
     expect(resultado, isNull);
