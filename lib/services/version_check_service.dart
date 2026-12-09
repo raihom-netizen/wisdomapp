@@ -22,6 +22,10 @@ class VersionCheckService {
   /// Build do servidor que disparou [pendingUpdateVersion] (para dispensar só uma vez por release).
   static int? pendingUpdateBuildNumber;
 
+  /// Mensagem de melhorias editada pelo Admin ao liberar o aviso (`updateMessage`).
+  /// A folha de atualização mostra este texto; vazio = texto padrão.
+  static String? updateMessage;
+
   /// Preferência: aviso «nova versão» já dispensado pelo usuário (Mais tarde).
   static const String kVersionUpdateDismissedPrefsKey =
       'version_update_dismissed_notice_id';
@@ -178,6 +182,8 @@ class VersionCheckService {
           .timeout(const Duration(seconds: 2));
       final data = snap.data();
       if (data == null) return;
+      final msg = data['updateMessage']?.toString().trim();
+      updateMessage = (msg != null && msg.isNotEmpty) ? msg : null;
 
       // Quem decide se o usuário vê aviso é o Admin, no botão do painel —
       // NUNCA o deploy (igual ao Controle Total). `avisoLiberado` é gravado só

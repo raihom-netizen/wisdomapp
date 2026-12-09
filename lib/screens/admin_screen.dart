@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide showDatePicker;
 import '../widgets/shell_scroll_to_top_fab.dart';
 import '../widgets/fast_text_field.dart';
+import '../widgets/ct_update_sheet.dart' show kMensagemAtualizacaoPadrao;
 import 'package:flutter/services.dart';
 import '../models/user_profile.dart';
 import '../services/mp_admin_config_service.dart';
@@ -1058,6 +1059,9 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   final _apkDownloadUrlCtrl = TextEditingController();
+  // Mensagem de melhorias mostrada na folha de atualização — editável aqui.
+  final _updateMsgCtrl =
+      TextEditingController(text: kMensagemAtualizacaoPadrao);
 
   @override
   void dispose() {
@@ -1068,6 +1072,7 @@ class _AdminScreenState extends State<AdminScreen> {
     _contentFocusNode.dispose();
     _userSearchCtrl.dispose();
     _apkDownloadUrlCtrl.dispose();
+    _updateMsgCtrl.dispose();
     super.dispose();
   }
 
@@ -4884,6 +4889,7 @@ _userCardServerChips(uid),
     });
     try {
       final apkUrl = _apkDownloadUrlCtrl.text.trim();
+      final msg = _updateMsgCtrl.text.trim();
       Future<Map<String, dynamic>> call() =>
           FunctionsService().adminPushAppVersion(
             version: AppVersion.current,
@@ -4908,6 +4914,7 @@ _userCardServerChips(uid),
             .set({
           'avisoLiberado': forceUpdate,
           if (forceUpdate) 'liberadoEm': FieldValue.serverTimestamp(),
+          if (forceUpdate && msg.isNotEmpty) 'updateMessage': msg,
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
@@ -5018,6 +5025,30 @@ _userCardServerChips(uid),
                 const SizedBox(height: 8),
                 Text(
                   'Android abre a Play Store ao atualizar. Não use link direto de APK.',
+                  style: TextStyle(
+                      fontSize: 11, color: AdminUi.apoioOf(context)),
+                ),
+                const SizedBox(height: 12),
+                FastTextField(
+                  controller: _updateMsgCtrl,
+                  minLines: 3,
+                  maxLines: 6,
+                  textInputAction: TextInputAction.newline,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: InputDecoration(
+                    labelText: 'Mensagem de melhorias (mostrada no aviso)',
+                    hintText: kMensagemAtualizacaoPadrao,
+                    alignLabelWithHint: true,
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Use emojis e quebras de linha. É o texto que aparece na folha '
+                  '«Atualização disponível» (iPhone/Android).',
                   style: TextStyle(
                       fontSize: 11, color: AdminUi.apoioOf(context)),
                 ),
