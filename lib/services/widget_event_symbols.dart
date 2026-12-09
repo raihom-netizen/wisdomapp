@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/commitment_presets.dart';
+import '../constants/commitment_symbols.dart';
 
 /// Emojis modernos do widget de calendário — inferidos por tipo + título/abreviação.
 class WidgetEventSymbols {
@@ -10,7 +11,12 @@ class WidgetEventSymbols {
     required String type,
     required String title,
     String abbreviation = '',
+    String? commitmentSymbol,
   }) {
+    // Emoji escolhido pelo usuário no compromisso vence a dedução pelo título
+    // (igual ao Controle Total — dono, 09/12/2026).
+    final escolhido = CommitmentSymbol.parse(commitmentSymbol)?.emoji;
+    if (escolhido != null && escolhido.trim().isNotEmpty) return escolhido;
     final t = type.toLowerCase().trim();
     final hay = _normalize('$title $abbreviation');
 

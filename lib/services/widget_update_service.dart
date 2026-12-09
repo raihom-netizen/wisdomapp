@@ -23,6 +23,7 @@ import '../models/scale_entry.dart';
 
 import '../theme/app_colors.dart';
 import '../constants/commitment_presets.dart';
+import '../constants/commitment_symbols.dart';
 
 import '../utils/agenda_reminder_end_of_day.dart';
 
@@ -356,7 +357,11 @@ class WidgetUpdateService {
             ? resolveCommitmentVisual(title).color
             : _accentForType(type, isToday: isToday),
       ),
-      symbol: WidgetEventSymbols.resolve(type: type, title: title),
+      symbol: WidgetEventSymbols.resolve(
+        type: type,
+        title: title,
+        commitmentSymbol: d[kCommitmentSymbolField]?.toString(),
+      ),
       visibleUntil: visibleUntil,
     );
   }
