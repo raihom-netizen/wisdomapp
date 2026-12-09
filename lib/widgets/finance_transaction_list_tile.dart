@@ -65,6 +65,11 @@ class FinanceTransactionListTile extends StatelessWidget {
   final Future<void> Function(BuildContext context, String docId)
       onAttachReceipt;
 
+  /// ↩️ Pago → volta a ficar em aberto (padrão Controle Total). Sem este
+  /// callback o botão não aparece.
+  final Future<void> Function(BuildContext context, String docId,
+      Map<String, dynamic> data)? onVoltarPendente;
+
   /// No modo seleção, alterna inclusão deste lançamento na seleção múltipla.
   final VoidCallback? onToggleSelection;
 
@@ -82,6 +87,7 @@ class FinanceTransactionListTile extends StatelessWidget {
     required this.onConfirmPayment,
     required this.onAttachReceipt,
     this.onToggleSelection,
+    this.onVoltarPendente,
   });
 
   @override
@@ -437,6 +443,27 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   (await onConfirmPayment(c, id)) == true,
                             )
                         : null,
+                  ),
+                ],
+                // ↩️ Pago → volta a ficar em aberto (manter/alterar vencimento).
+                if (!gridSelectionMode &&
+                    onVoltarPendente != null &&
+                    status == 'Pago' &&
+                    !pagamentoFatura &&
+                    (d['transferPairId'] ?? '').toString().isEmpty) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 210,
+                      child: BotaoBaixaModerno(
+                        key: ValueKey('voltar_pendente_$id'),
+                        rotulo: 'Voltar para pendente',
+                        icone: Icons.undo_rounded,
+                        cores: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                        onTap: () => onVoltarPendente!(context, id, d),
+                      ),
+                    ),
                   ),
                 ],
                 // Quem pagou / para quem foi (grade padrão Gestão Yahweh): na

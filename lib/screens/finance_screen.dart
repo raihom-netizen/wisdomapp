@@ -82,6 +82,7 @@ import '../widgets/finance_contas_hub_card.dart';
 import '../features/investimentos/investimentos_atalho_card.dart';
 import '../widgets/finance_pix_sheets.dart';
 import '../widgets/botoes_baixa_rapida.dart';
+import '../utils/finance_voltar_pendente.dart';
 import '../theme/theme_context.dart';
 import 'finance_transactions_fullscreen_page.dart';
 import 'finance_categories_fullscreen_page.dart';
@@ -3300,6 +3301,26 @@ class _FinanceScreenState extends State<FinanceScreen>
 
   /// Confirma pagamento/recebimento: data, banco/conta (opcional trocar) e comprovante.
   /// Retorna true se confirmou de fato (a folha de pendentes tira o item na hora).
+  /// ↩️ Lançamento pago volta para pendente (padrão Controle Total,
+  /// 09/12/2026). Depois recalcula os saldos pelo mesmo caminho da edição.
+  Future<void> _voltarPendente(
+      BuildContext context, String docId, Map<String, dynamic> data) async {
+    final antes = FinanceLineOpening.effectiveDateTimeFromMap(data) ??
+        (data['date'] as Timestamp?)?.toDate();
+    final novo = await voltarLancamentoParaPendente(context,
+        uid: widget.uid, docId: docId, dados: data);
+    if (novo == null || !mounted) return;
+    final efeito = antes == null || novo.isBefore(antes) ? novo : antes;
+    setState(() {
+      _optimisticPaidIds.remove(docId);
+      _invalidateRealtimeBalances(transactionEffectiveDate: efeito);
+    });
+    unawaited(_applyFinanceMutationSync(
+      docIds: [docId],
+      transactionEffectiveDate: efeito,
+    ));
+  }
+
   Future<bool> _confirmarPagamento(BuildContext context, String docId) async {
     if (!widget.profile.hasActiveLicense) {
       mostrarAvisoSeLicencaInativa(context, widget.profile);
@@ -8976,6 +8997,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                         onDelete: _deleteTx,
                                         onConfirmPayment: _confirmarPagamento,
                                         onAttachReceipt: _attachReceipt,
+                                        onVoltarPendente: _voltarPendente,
                                       );
                                       if (!showHeader) return tile;
                                       return Column(

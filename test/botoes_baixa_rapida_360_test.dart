@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:controle_total_premium/utils/finance_voltar_pendente.dart';
 import 'package:controle_total_premium/widgets/botoes_baixa_rapida.dart';
 
 /// Baixa rápida à vista (padrão Controle Total, 09/12/2026): a 360 px os
@@ -59,5 +60,36 @@ void main() {
     );
     expect(t.takeException(), isNull);
     expect(find.byType(ChoiceChip), findsNWidgets(7));
+  });
+
+  testWidgets('voltar para pendente: folha a 360 px, Cancelar não grava', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    DateTime? resultado = DateTime(2000);
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (c) => TextButton(
+            onPressed: () async {
+              resultado = await voltarLancamentoParaPendente(c, uid: 'u', docId: 'd', dados: {
+                'type': 'expense',
+                'amount': -250.0,
+                'description': 'Aluguel do escritório com nome bem comprido para testar',
+              });
+            },
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ));
+    await t.tap(find.text('abrir'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const ValueKey('pendente.manter')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pendente.alterar')), findsOneWidget);
+    await t.tap(find.text('Cancelar'));
+    await t.pumpAndSettle();
+    expect(resultado, isNull);
   });
 }
