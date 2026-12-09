@@ -2575,7 +2575,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               if (_installmentMode) {
                 if (_installmentsCtrl.text.trim() == '1' ||
                     _installmentsCtrl.text.trim().isEmpty) {
-                  _installmentsCtrl.text = '12';
+                  _installmentsCtrl.text = '2';
                 }
                 if (_installmentStartCtrl.text.trim().isEmpty) {
                   _installmentStartCtrl.text = '1';
@@ -2605,7 +2605,28 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           ),
         ),
         if (_installmentMode) ...[
-          SizedBox(height: 16),
+          SizedBox(height: 14),
+          // ➗ Em quantas vezes — 1 toque (padrão Controle Total, 09/12/2026).
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final q in const [2, 3, 4, 5, 6, 10, 12])
+              ChoiceChip(
+                key: ValueKey('lanc.parcelas.$q'),
+                label: Text('$q×'),
+                selected: n == q,
+                showCheckmark: false,
+                selectedColor: const Color(0xFF3730A3),
+                backgroundColor: const Color(0xFF3730A3).withValues(alpha: 0.08),
+                side: BorderSide(color: const Color(0xFF3730A3).withValues(alpha: n == q ? 1 : 0.3)),
+                labelStyle: TextStyle(
+                    fontWeight: FontWeight.w900, fontSize: 14.5, color: n == q ? Colors.white : context.appTextPrimary),
+                onSelected: (_) => setState(() {
+                  _installmentsCtrl.text = '$q';
+                  if ((int.tryParse(_installmentStartCtrl.text.trim()) ?? 1) > q) _installmentStartCtrl.text = '1';
+                  _status = 'pending';
+                }),
+              ),
+          ]),
+          SizedBox(height: 12),
           _buildCustomField(
             'Total de parcelas (plano)',
             Icons.numbers_rounded,

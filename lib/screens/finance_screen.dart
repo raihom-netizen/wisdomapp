@@ -81,6 +81,7 @@ import '../widgets/finance_graficos_modernos.dart';
 import '../widgets/finance_contas_hub_card.dart';
 import '../features/investimentos/investimentos_atalho_card.dart';
 import '../widgets/finance_pix_sheets.dart';
+import '../widgets/botoes_baixa_rapida.dart';
 import '../theme/theme_context.dart';
 import 'finance_transactions_fullscreen_page.dart';
 import 'finance_categories_fullscreen_page.dart';
@@ -5787,50 +5788,31 @@ class _FinanceScreenState extends State<FinanceScreen>
               spacing: 8,
               runSpacing: 6,
               children: [
-                FilledButton.icon(
-                  onPressed: () async {
-                    final ok = await _confirmarPagamento(context, docId);
-                    if (ok) onPendingRemoved?.call(docId);
-                  },
-                  icon: const Icon(Icons.check_circle_rounded, size: 18),
-                  label: const Text('Confirmar recebimento',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      minimumSize: const Size(48, 48),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      backgroundColor:
-                          AppColors.success.withValues(alpha: 0.15),
-                      foregroundColor: AppColors.success),
-                ),
-                // «Receber via Pix» (port Controle Total): QR Code e copia e
-                // cola com a sua chave; confirmar dali já dá a baixa.
-                FilledButton.icon(
-                  onPressed: () => abrirCobrarPix(
-                    context,
-                    firestoreUserDocIdForAppShell(widget.uid),
-                    valor: amount,
-                    descricao: desc.isNotEmpty ? desc : cat,
-                    contaSugerida:
-                        (e['financeAccountId'] ?? '').toString().trim(),
-                    onConfirmarRecebimento: (c) async {
-                      final ok = await _confirmarPagamento(c, docId);
+                // ✅ Baixa rápida à vista (padrão Controle Total, 09/12/2026).
+                SizedBox(
+                  width: double.infinity,
+                  child: LinhaBaixaRapida(
+                    receita: true,
+                    onBaixar: () async {
+                      final ok = await _confirmarPagamento(context, docId);
                       if (ok) onPendingRemoved?.call(docId);
-                      return ok;
                     },
+                    // «Receber Pix» (port Controle Total): QR Code e copia e
+                    // cola com a sua chave; confirmar dali já dá a baixa.
+                    onPix: () => abrirCobrarPix(
+                      context,
+                      firestoreUserDocIdForAppShell(widget.uid),
+                      valor: amount,
+                      descricao: desc.isNotEmpty ? desc : cat,
+                      contaSugerida:
+                          (e['financeAccountId'] ?? '').toString().trim(),
+                      onConfirmarRecebimento: (c) async {
+                        final ok = await _confirmarPagamento(c, docId);
+                        if (ok) onPendingRemoved?.call(docId);
+                        return ok;
+                      },
+                    ),
                   ),
-                  icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                  label: const Text('Receber via Pix',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      minimumSize: const Size(48, 48),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      backgroundColor: const Color(0xFF0D9488),
-                      foregroundColor: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
@@ -6088,23 +6070,16 @@ class _FinanceScreenState extends State<FinanceScreen>
               spacing: 8,
               runSpacing: 6,
               children: [
-                FilledButton.icon(
-                  onPressed: () async {
-                    final ok = await _confirmarPagamento(context, docId);
-                    if (ok) onPendingRemoved?.call(docId);
-                  },
-                  icon: const Icon(Icons.check_circle_rounded, size: 18),
-                  label: const Text('Confirmar pagamento',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      minimumSize: const Size(48, 48),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      backgroundColor:
-                          AppColors.success.withValues(alpha: 0.15),
-                      foregroundColor: AppColors.success),
+                // ✅ Baixa rápida à vista (padrão Controle Total, 09/12/2026).
+                SizedBox(
+                  width: double.infinity,
+                  child: LinhaBaixaRapida(
+                    receita: false,
+                    onBaixar: () async {
+                      final ok = await _confirmarPagamento(context, docId);
+                      if (ok) onPendingRemoved?.call(docId);
+                    },
+                  ),
                 ),
                 OutlinedButton.icon(
                   onPressed: () async {

@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'botoes_baixa_rapida.dart';
+
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
 import '../services/compartilhar_item_service.dart';
@@ -408,77 +410,35 @@ class FinanceTransactionListTile extends StatelessWidget {
                               color: accent),
                           textAlign: TextAlign.end,
                         ),
-                        SizedBox(height: 6),
-                        if (!gridSelectionMode)
-                          Wrap(
-                            spacing: 4,
-                            runSpacing: 4,
-                            alignment: WrapAlignment.end,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              // Receita pendente: «Receber via Pix» (port
-                              // Controle Total) — QR Code e copia e cola com a
-                              // sua chave; confirmar dali já dá a baixa.
-                              if (status == 'Pendente' && isIncome)
-                                OutlinedButton.icon(
-                                  onPressed: () => abrirCobrarPix(
-                                    context,
-                                    profile.uid,
-                                    valor: amount.abs(),
-                                    descricao: description.trim().isEmpty
-                                        ? (d['category'] ?? '').toString().trim()
-                                        : description.trim(),
-                                    contaSugerida:
-                                        (d['financeAccountId'] ?? '').toString().trim(),
-                                    onConfirmarRecebimento: (c) async =>
-                                        (await onConfirmPayment(c, id)) == true,
-                                  ),
-                                  icon: const Icon(Icons.qr_code_2_rounded, size: 16),
-                                  label: const Text('Receber via Pix',
-                                      style: TextStyle(
-                                          fontSize: 11, fontWeight: FontWeight.w700)),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 6),
-                                    minimumSize: const Size(44, 44),
-                                    tapTargetSize: MaterialTapTargetSize.padded,
-                                    foregroundColor: const Color(0xFF0D9488),
-                                    side: const BorderSide(color: Color(0xFF0D9488)),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12)),
-                                  ),
-                                ),
-                              if (status == 'Pendente') ...[
-                                FilledButton.icon(
-                                  onPressed: () =>
-                                      onConfirmPayment(context, id),
-                                  icon: Icon(Icons.check_circle_rounded,
-                                      size: 18),
-                                  label: Text('Pagar',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600)),
-                                  style: FilledButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 8),
-                                    minimumSize: const Size(44, 44),
-                                    tapTargetSize: MaterialTapTargetSize.padded,
-                                    backgroundColor: AppColors.success
-                                        .withValues(alpha: 0.15),
-                                    foregroundColor: AppColors.success,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12)),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
                       ],
                     ),
                   ),
                   ],
                 ),
+                // ✅ Baixa rápida à vista (padrão Controle Total, 09/12/2026):
+                // Recebido/Pago e Receber Pix grandes, na largura do card. A
+                // baixa continua pela mesma confirmação de sempre.
+                if (!gridSelectionMode && status == 'Pendente') ...[
+                  const SizedBox(height: 10),
+                  LinhaBaixaRapida(
+                    receita: isIncome,
+                    onBaixar: () => onConfirmPayment(context, id),
+                    onPix: isIncome
+                        ? () => abrirCobrarPix(
+                              context,
+                              profile.uid,
+                              valor: amount.abs(),
+                              descricao: description.trim().isEmpty
+                                  ? (d['category'] ?? '').toString().trim()
+                                  : description.trim(),
+                              contaSugerida:
+                                  (d['financeAccountId'] ?? '').toString().trim(),
+                              onConfirmarRecebimento: (c) async =>
+                                  (await onConfirmPayment(c, id)) == true,
+                            )
+                        : null,
+                  ),
+                ],
                 // Quem pagou / para quem foi (grade padrão Gestão Yahweh): na
                 // LARGURA TODA do card, embaixo — ao lado dos botões ficava
                 // espremido no celular.
