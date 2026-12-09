@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'botoes_baixa_rapida.dart';
+import '../screens/finance_dividir_lancamento_page.dart';
+import '../services/finance_dividir_lancamento_service.dart';
 
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
@@ -444,6 +446,20 @@ class FinanceTransactionListTile extends StatelessWidget {
                             )
                         : null,
                   ),
+                  // ➗ Dividir em parcelas o que já foi lançado (padrão CT).
+                  if (FinanceDividirLancamentoService.aceita(d)) ...[
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        key: ValueKey('dividir_$id'),
+                        onPressed: () => abrirDividirLancamento(context, uid: profile.uid, docId: id, dados: d),
+                        style: TextButton.styleFrom(foregroundColor: const Color(0xFF7C3AED)),
+                        icon: const Icon(Icons.call_split_rounded, size: 18),
+                        label: const Text('➗ Dividir em parcelas', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ],
                 ],
                 // ↩️ Pago → volta a ficar em aberto (manter/alterar vencimento).
                 if (!gridSelectionMode &&

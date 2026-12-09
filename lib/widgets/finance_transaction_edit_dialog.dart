@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart' hide showDatePicker;
+import '../screens/finance_dividir_lancamento_page.dart';
+import '../services/finance_dividir_lancamento_service.dart';
+import 'rotulo_botao_uma_linha.dart';
 import '../theme/theme_context.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -201,6 +204,9 @@ Future<bool> showFinanceTransactionEditDialog({
     setState(() {});
   }
 
+  // ➗ «Dividir em parcelas» pedido de dentro da edição (padrão Controle Total).
+  var querDividir = false;
+  final podeDividir = FinanceDividirLancamentoService.aceita(current);
   final ok = await showDialog<bool>(
     context: context,
     barrierColor: AppColors.deepBlueDark.withValues(alpha: 0.55),
@@ -1139,6 +1145,25 @@ Future<bool> showFinanceTransactionEditDialog({
                       ),
                     ),
                   ),
+                  if (podeDividir)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('editar.dividir'),
+                        onPressed: () {
+                          querDividir = true;
+                          Navigator.pop(ctx, false);
+                        },
+                        icon: const Icon(Icons.call_split_rounded),
+                        label: const RotuloBotaoUmaLinha('➗ Dividir em parcelas'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF7C3AED),
+                          side: const BorderSide(color: Color(0xFF7C3AED), width: 1.4),
+                          minimumSize: const Size.fromHeight(46),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                         16, 8, 16, 12 + MediaQuery.paddingOf(ctx).bottom),
@@ -1222,6 +1247,9 @@ Future<bool> showFinanceTransactionEditDialog({
     amountCtrl.dispose();
     descCtrl.dispose();
     catCtrl.dispose();
+    if (querDividir && context.mounted) {
+      return abrirDividirLancamento(context, uid: uid, docId: docId, dados: current);
+    }
     return false;
   }
 
