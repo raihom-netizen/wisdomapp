@@ -416,6 +416,13 @@ class _LandingScreenState extends State<LandingScreen>
   bool get _hideIosDownloadOnNativeAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  /// 👋 Mensagem pronta do WhatsApp: saudação da hora + emojis.
+  String _mensagemContato() {
+    final h = DateTime.now().hour;
+    final saud = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+    return '👋 $saud! Vi o site do *WisdomApp* ✨\nGostaria de saber mais sobre o app. 😊';
+  }
+
   Future<void> _launch(Uri url) async {
     final scheme = url.scheme.toLowerCase();
     if (scheme == 'http' || scheme == 'https') {
@@ -2107,7 +2114,8 @@ class _LandingScreenState extends State<LandingScreen>
                     Icons.support_agent_rounded,
                     () => Navigator.of(context).pushNamed('/suporte')),
                 pilula('WhatsApp', Icons.chat_rounded,
-                    () => _launch(Uri.parse('https://wa.me/$whatsapp'))),
+                    () => _launch(Uri.parse(
+                        'https://wa.me/$whatsapp?text=${Uri.encodeComponent(_mensagemContato())}'))),
                 pilula('E-mail', Icons.mail_rounded,
                     () => _launch(Uri.parse('mailto:$email'))),
               ],
