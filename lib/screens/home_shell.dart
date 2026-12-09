@@ -71,6 +71,7 @@ import '../assessor/raio_avisos.dart';
 import '../assessor/raio_chat_page.dart';
 import '../widgets/arrasta_e_volta.dart';
 import '../widgets/raio_com_balao.dart';
+import '../widgets/raio_so_ao_rolar.dart';
 
 class HomeShell extends StatefulWidget {
   final String uid;
@@ -717,11 +718,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget _raioFab(UserProfile profile) {
     _raioProfile = profile;
     // Arrastável e «livre» (padrão Controle Total, 08/12/2026): fica onde o
-    // usuário soltar, em todas as telas; dois toques volta ao canto. Sempre à vista.
+    // usuário soltar, em todas as telas (lugar gravado no aparelho, 09/12/2026);
+    // dois toques volta ao canto. Igual à seta: só aparece ao rolar (09/12/2026).
     return ArrastaEVolta(
       livre: true,
-      // Balão «👋 Bom dia! Posso ajudar?» à esquerda do Raio (acompanha o arraste).
-      child: RaioComBalao(
+      child: RaioSoAoRolar(
+        controller: _idx >= 0 && _idx < _kShellModuleCount ? _shellModuleScrollControllers[_idx] : null,
+        // Balão «👋 Bom dia! Posso ajudar?» à esquerda do Raio (acompanha o arraste).
+        child: RaioComBalao(
         onTap: () => _abrirRaio(profile),
         child: Tooltip(
           message: 'Raio ⚡ Assessor Digital',
@@ -730,6 +734,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             // Pisca com selo de não lidas quando o Raio tem mensagem nova.
             child: const RaioAvatarComAvisos(tamanho: 58),
           ),
+        ),
         ),
       ),
     );

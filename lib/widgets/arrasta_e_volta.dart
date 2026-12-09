@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🖐️ Botão flutuante que o usuário arrasta para longe (dono, 06/12/2026).
 ///
@@ -12,9 +13,10 @@ import 'package:flutter/material.dart';
 class ArrastaEVolta extends StatefulWidget {
   const ArrastaEVolta({super.key, required this.child, this.volta = const Duration(seconds: 6), this.livre = false});
 
-  /// 🕊️ Raio «mais livre» (dono, 08/12/2026, padrão Controle Total): fica ONDE
-  /// o usuário soltar (não volta sozinho) e o lugar vale para todas as telas.
-  /// Dois toques = volta ao canto.
+  /// 🕊️ Raio «mais livre» (dono, 08/12/2026): fica ONDE o usuário soltar (não
+  /// volta sozinho) e o lugar vale para todas as telas. Dois toques = volta ao canto.
+  /// 💾 Dono (09/12/2026): o lugar é a preferência do usuário — fica gravado no
+  /// aparelho e continua lá depois de fechar e abrir o app.
   final bool livre;
 
   final Widget child;
@@ -30,10 +32,46 @@ class ArrastaEVolta extends StatefulWidget {
 }
 
 class _ArrastaEVoltaState extends State<ArrastaEVolta> {
+  static const _kDx = 'raio_livre_pos_dx';
+  static const _kDy = 'raio_livre_pos_dy';
   static Offset _livreSalvo = Offset.zero;
+  static bool _livreLido = false;
   late Offset _d = widget.livre ? _livreSalvo : Offset.zero;
   bool _arrastando = false;
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.livre && !_livreLido) _lerLugarSalvo();
+  }
+
+  /// Lê do aparelho o lugar onde o usuário deixou o Raio (1.ª tela da sessão).
+  Future<void> _lerLugarSalvo() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final dx = p.getDouble(_kDx), dy = p.getDouble(_kDy);
+      _livreLido = true;
+      if (dx == null || dy == null) return;
+      _livreSalvo = Offset(dx, dy);
+      if (!mounted || _arrastando) return;
+      // Tela de outro tamanho (girou, outro aparelho): nunca fora da tela.
+      final o = _limitar(_livreSalvo);
+      _livreSalvo = o;
+      setState(() => _d = o);
+    } catch (_) {
+      _livreLido = true;
+    }
+  }
+
+  static void _gravarLugar(Offset o) {
+    _livreSalvo = o;
+    _livreLido = true;
+    SharedPreferences.getInstance().then((p) {
+      p.setDouble(_kDx, o.dx);
+      p.setDouble(_kDy, o.dy);
+    }).catchError((_) {});
+  }
 
   @override
   void dispose() {
@@ -51,7 +89,7 @@ class _ArrastaEVoltaState extends State<ArrastaEVolta> {
   void _voltar() {
     _timer?.cancel();
     if (!mounted || _d == Offset.zero) return;
-    if (widget.livre) _livreSalvo = Offset.zero;
+    if (widget.livre) _gravarLugar(Offset.zero);
     setState(() => _d = Offset.zero);
   }
 
@@ -71,7 +109,7 @@ class _ArrastaEVoltaState extends State<ArrastaEVolta> {
           setState(() => _arrastando = false);
           _timer?.cancel();
           if (widget.livre) {
-            _livreSalvo = _d;
+            _gravarLugar(_d);
           } else {
             _timer = Timer(widget.volta, _voltar);
           }
