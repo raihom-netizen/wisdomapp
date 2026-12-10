@@ -182,7 +182,12 @@ class ScrollToTopArea extends StatefulWidget {
     this.right = 12,
     this.bottom = 12,
     this.addBottomSafeArea = false,
+    this.acima,
   });
+
+  /// Raio ⚡ logo acima da seta, num CONJUNTO só (dono, 10/12/2026): aparecem
+  /// juntos ao rolar e, arrastados, andam juntos. Recebe `rolou` (= seta visível).
+  final Widget Function(BuildContext context, bool rolou)? acima;
 
   final Widget child;
   final ScrollController? controller;
@@ -294,9 +299,24 @@ class _ScrollToTopAreaState extends State<ScrollToTopArea> {
         Positioned(
           right: widget.right,
           bottom: widget.bottom + extra,
-          child: ArrastaEVolta(
-            child: ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
-          ),
+          // ArrastaEVolta é o widget mais de FORA: o IgnorePointer/Opacity de
+          // dentro testa o toque já no lugar arrastado.
+          child: widget.acima == null
+              ? ArrastaEVolta(
+                  child: ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
+                )
+              : ArrastaEVolta(
+                  livre: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      widget.acima!(context, _visible),
+                      const SizedBox(height: 8),
+                      ScrollToTopButton(visible: _visible, onTap: _scrollToTop),
+                    ],
+                  ),
+                ),
         ),
       ],
     );

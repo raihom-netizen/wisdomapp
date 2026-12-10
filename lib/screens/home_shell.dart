@@ -69,8 +69,6 @@ import 'cursos_videos_screen.dart';
 import 'wisdom_dashboard_screen.dart';
 import '../assessor/raio_avisos.dart';
 import '../assessor/raio_chat_page.dart';
-import '../widgets/arrasta_e_volta.dart';
-import '../widgets/raio_com_balao.dart';
 import '../widgets/raio_so_ao_rolar.dart';
 
 class HomeShell extends StatefulWidget {
@@ -715,18 +713,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// Raio ⚡ Assessor Digital: botão flutuante SOLTO (sem bolinha), acima do
   /// rodapé e ACIMA do botão verde «voltar ao topo» (não tampa — dono,
   /// 29/11/2026) — padrão de todos os projetos (27/11/2026).
-  Widget _raioFab(UserProfile profile) {
+  Widget _raioFab(UserProfile profile, bool rolou) {
     _raioProfile = profile;
-    // Arrastável e «livre» (padrão Controle Total, 08/12/2026): fica onde o
-    // usuário soltar, em todas as telas (lugar gravado no aparelho, 09/12/2026);
-    // dois toques volta ao canto. Igual à seta: só aparece ao rolar (09/12/2026).
-    return ArrastaEVolta(
-      livre: true,
-      child: RaioSoAoRolar(
-        controller: _idx >= 0 && _idx < _kShellModuleCount ? _shellModuleScrollControllers[_idx] : null,
-        // Balão «👋 Bom dia! Posso ajudar?» à esquerda do Raio (acompanha o arraste).
-        child: RaioComBalao(
-        onTap: () => _abrirRaio(profile),
+    // 🤝 Conjunto com a seta verde (dono, 10/12/2026): fica logo acima dela,
+    // aparece junto ao rolar e o arrasto (livre, lugar gravado) leva os dois —
+    // ver ScrollToTopArea.acima. Exceção: mensagem nova mostra o Raio.
+    return RaioSoAoRolar(
+        rolou: rolou,
+        // Sem balão de saudação (dono, 10/12/2026 — o texto atrapalhava a tela).
         child: Tooltip(
           message: 'Raio ⚡ Assessor Digital',
           child: GestureDetector(
@@ -735,8 +729,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             child: const RaioAvatarComAvisos(tamanho: 58),
           ),
         ),
-        ),
-      ),
     );
   }
 
@@ -1038,6 +1030,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ? _shellModuleScrollControllers[_idx]
           : null,
       resetToken: _idx,
+      acima: (context, rolou) => _raioFab(profile, rolou),
       child: _preferSingleActiveModule
           ? _moduleSingleActive(profile)
           : _moduleIndexedStackRaw(profile),
@@ -1911,11 +1904,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                   bottom: padding.bottom + 72,
                                   child: const FloatingShellBanners(),
                                 ),
-                                Positioned(
-                                  right: 12,
-                                  bottom: padding.bottom + 168,
-                                  child: _raioFab(profile),
-                                ),
                               ],
                             );
                             return RepaintBoundary(
@@ -2151,11 +2139,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                             right: 16,
                             bottom: MediaQuery.paddingOf(context).bottom + 68,
                             child: const FloatingShellBanners(),
-                          ),
-                          Positioned(
-                            right: 20,
-                            bottom: MediaQuery.paddingOf(context).bottom + 172,
-                            child: _raioFab(profile),
                           ),
                         ],
                       ),
