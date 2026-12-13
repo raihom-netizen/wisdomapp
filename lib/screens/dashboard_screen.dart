@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/aviso_midias.dart';
 import '../widgets/logos_app_raio.dart';
 import 'dart:developer' as developer;
 import 'dart:math' as math;
@@ -2597,6 +2598,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ),
                               ],
                             ),
+                            // 📣 Imagens/vídeos/links da divulgação (igual CT).
+                            if (AvisoMidia.daLista(data['maintenanceMidias']).isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              BotaoVerMidias(midias: AvisoMidia.daLista(data['maintenanceMidias']), claro: true),
+                            ],
                             if (appUpdateLinks.hasAnyButton) ...[
                               const SizedBox(height: 12),
                               MaintenanceAppUpdateButtonsOnDarkBanner(

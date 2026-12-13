@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' hide showDatePicker;
 import '../widgets/shell_scroll_to_top_fab.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/ct_update_sheet.dart' show kMensagemAtualizacaoPadrao;
+import '../widgets/aviso_midias.dart';
 import 'package:flutter/services.dart';
 import '../models/user_profile.dart';
 import '../services/mp_admin_config_service.dart';
@@ -9298,6 +9299,10 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
   bool _lookingUpUser = false;
   bool _useOfficialPromoSite = false;
 
+  /// 📣 Imagens, vídeos e links da divulgação (system/config.maintenanceMidias).
+  final List<AvisoMidia> _midias = [];
+  double? _midiaProgresso;
+
   /// Botões Play Store (Android) e TestFlight (iOS) na mensagem de melhorias.
   bool _includeAppUpdateButtons = true;
 
@@ -9384,6 +9389,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       }
       final pid = (d['maintenancePromoFirestoreId'] ?? '').toString().trim();
       _selectedPromoId = pid.isEmpty ? null : pid;
+      _midias
+        ..clear()
+        ..addAll(AvisoMidia.daLista(d['maintenanceMidias']));
       final rawPlatforms = d['maintenanceTargetPlatforms'];
       if (rawPlatforms is List) {
         _targetPlatforms
@@ -9872,6 +9880,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
             ? _recipients.map((e) => e.uid).toList()
             : [],
         'maintenanceTargetPlatforms': _targetPlatforms.toList(),
+        'maintenanceMidias': [for (final m in _midias) m.toMap()],
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true)), oQue: 'a gravação');
       await AdminAuditService().logAdminAction(
@@ -9939,9 +9948,11 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         'maintenancePromoFirestoreId': '',
         'maintenanceTargetUids': [],
         'maintenanceTargetPlatforms': [],
+        'maintenanceMidias': [],
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true)), oQue: 'a gravação');
       _targetPlatforms.clear();
+      _midias.clear();
       _messageCtrl.clear();
       _promoUrlAndroidCtrl.clear();
       _promoUrlIosCtrl.clear();
@@ -9974,6 +9985,134 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         );
       }
     }
+  }
+
+  /// 📣 Imagens, vídeos e links da divulgação: enviar arquivo ou colar link
+  /// (igual Controle Total). Storage: `assessor_midia/divulgacao/…` (regra
+  /// `assessor_midia/{chave}/{arquivo}`: leitura pública, escrita só dos donos).
+  Future<void> _enviarMidia({required bool video}) async {
+    final r = await FilePicker.platform.pickFiles(type: video ? FileType.video : FileType.image, withData: true);
+    final f = r?.files.single;
+    if (f == null || f.bytes == null) return;
+    final ext = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : (video ? 'mp4' : 'jpg');
+    final mime = video
+        ? (ext == 'mov' ? 'video/quicktime' : (ext == 'webm' ? 'video/webm' : 'video/mp4'))
+        : (ext == 'png' ? 'image/png' : (ext == 'webp' ? 'image/webp' : 'image/jpeg'));
+    final limpo = f.name.replaceAll(RegExp(r'[^\w.\-]+'), '_');
+    final ref = FirebaseStorage.instance.ref('assessor_midia/divulgacao/${DateTime.now().millisecondsSinceEpoch}_$limpo');
+    setState(() => _midiaProgresso = 0);
+    try {
+      final task = ref.putData(f.bytes!, SettableMetadata(contentType: mime));
+      task.snapshotEvents.listen((e) {
+        if (e.totalBytes > 0 && mounted) setState(() => _midiaProgresso = e.bytesTransferred / e.totalBytes);
+      });
+      await task;
+      final url = await ref.getDownloadURL();
+      if (!mounted) return;
+      setState(() => _midias.add(AvisoMidia(tipo: video ? 'video' : 'imagem', url: url)));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ Enviado. Toque em «Salvar na tela Início» para publicar.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Falhou o envio: $e')));
+    } finally {
+      if (mounted) setState(() => _midiaProgresso = null);
+    }
+  }
+
+  Future<void> _adicionarLink() async {
+    final url = TextEditingController();
+    final rot = TextEditingController();
+    var tipo = 'link';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, st) => AlertDialog(
+          title: const Text('🔗 Adicionar link'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+                controller: url,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(labelText: 'Endereço (https://…)', border: OutlineInputBorder())),
+            const SizedBox(height: 10),
+            TextField(
+                controller: rot,
+                decoration: const InputDecoration(labelText: 'Texto do botão (opcional)', border: OutlineInputBorder())),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, children: [
+              for (final t in const [('link', '🔗 Link'), ('video', '🎬 Vídeo'), ('imagem', '🖼️ Imagem')])
+                ChoiceChip(label: Text(t.$2), selected: tipo == t.$1, onSelected: (_) => st(() => tipo = t.$1)),
+            ]),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Adicionar')),
+          ],
+        ),
+      ),
+    );
+    final u = url.text.trim();
+    if (ok == true && u.startsWith('http')) {
+      setState(() => _midias.add(AvisoMidia(tipo: tipo, url: u, rotulo: rot.text.trim())));
+    }
+  }
+
+  Widget _secaoMidias() {
+    const ic = {'imagem': '🖼️', 'video': '🎬', 'link': '🔗'};
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AdminUi.cardOf(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFDB2777).withValues(alpha: 0.35)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('📣 Imagens, vídeos e links (opcional)',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _dkText(context, Colors.grey.shade800))),
+        const SizedBox(height: 4),
+        Text('O usuário vê o botão «Ver novidades» no aviso e abre tudo em tela cheia.',
+            style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.tonalIcon(
+              key: const ValueKey('midias.imagem'),
+              onPressed: _midiaProgresso != null ? null : () => _enviarMidia(video: false),
+              icon: const Icon(Icons.image_rounded),
+              label: const Text('Enviar imagem')),
+          FilledButton.tonalIcon(
+              key: const ValueKey('midias.video'),
+              onPressed: _midiaProgresso != null ? null : () => _enviarMidia(video: true),
+              icon: const Icon(Icons.movie_rounded),
+              label: const Text('Enviar vídeo')),
+          FilledButton.tonalIcon(
+              key: const ValueKey('midias.link'),
+              onPressed: _adicionarLink,
+              icon: const Icon(Icons.link_rounded),
+              label: const Text('Adicionar link')),
+          if (_midias.isNotEmpty)
+            OutlinedButton.icon(
+                onPressed: () => AvisoMidiasTela.abrir(context, List.of(_midias)),
+                icon: const Icon(Icons.visibility_rounded),
+                label: const Text('Ver como fica')),
+        ]),
+        if (_midiaProgresso != null) ...[
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: _midiaProgresso),
+        ],
+        if (_midias.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (var i = 0; i < _midias.length; i++)
+              InputChip(
+                label: Text(
+                    '${ic[_midias[i].tipo] ?? '🔗'} ${_midias[i].rotulo.isNotEmpty ? _midias[i].rotulo : Uri.tryParse(_midias[i].url)?.host ?? 'mídia'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                onDeleted: () => setState(() => _midias.removeAt(i)),
+              ),
+          ]),
+        ],
+      ]),
+    );
   }
 
   @override
@@ -10090,8 +10229,36 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           label:
                               const Text('Modelo: melhorias + atualizar app'),
                         ),
+                        // 📣 Divulgar novidades com imagens, vídeos e links (igual CT, 13/12/2026).
+                        OutlinedButton.icon(
+                          key: const ValueKey('manutencao.modelo.divulgacao'),
+                          onPressed: () {
+                            setState(() {
+                              final agora = DateTime.now();
+                              _includeAppUpdateButtons = true;
+                              _useOfficialPromoSite = false;
+                              _restrictRecipients = false;
+                              _recipients.clear();
+                              _data = agora;
+                              _hora = TimeOfDay.fromDateTime(agora);
+                              _messageCtrl.text = '📣 Novidades no WisdomApp!\n'
+                                  '✨ Preparamos melhorias pensando em você.\n'
+                                  '🎬 Toque em «Ver novidades» para ver as imagens e os vídeos.\n'
+                                  '👉 Atualize o app para aproveitar tudo.';
+                              applyDefaultMaintenanceAppUpdateUrls(
+                                setAndroid: (u) =>
+                                    _promoUrlAndroidCtrl.text = u,
+                                setIos: (u) => _promoUrlIosCtrl.text = u,
+                              );
+                            });
+                          },
+                          icon: const Icon(Icons.campaign_rounded, size: 18),
+                          label: const Text('📣 Modelo: Divulgar novidades'),
+                        ),
                       ],
                     ),
+                    const SizedBox(height: 12),
+                    _secaoMidias(),
                     const SizedBox(height: 16),
                     SwitchListTile(
                       value: _includeAppUpdateButtons,

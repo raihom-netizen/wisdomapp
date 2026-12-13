@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:controle_total_premium/services/version_check_service.dart';
 import 'package:controle_total_premium/widgets/ct_update_sheet.dart';
+import 'package:controle_total_premium/widgets/aviso_midias.dart';
 import 'package:controle_total_premium/widgets/logos_app_raio.dart';
 import 'package:controle_total_premium/widgets/premium_center_message_dialog.dart';
 import 'package:flutter/material.dart';
@@ -106,4 +107,40 @@ void main() {
     expect(t.takeException(), isNull);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('prints/aviso_manutencao_logos.png'));
   });
+
+  Future<void> divulgacao(WidgetTester t, double largura, String? arq) async {
+    await t.runAsync(() async {
+      await _carregar('Roboto', ['roboto-regular.ttf', 'roboto-medium.ttf', 'roboto-bold.ttf', 'roboto-black.ttf']);
+      await _carregar('MaterialIcons', ['materialicons-regular.otf']);
+      await _carregar('Emoji', [r'C:\Windows\Fonts\seguiemj.ttf']);
+    });
+    t.view.physicalSize = Size(largura * 2, 844 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: 'Roboto', fontFamilyFallback: const ['Emoji']),
+      home: const AvisoMidiasTela(midias: [
+        AvisoMidia(tipo: 'link', url: 'https://wisdomapp-b9e98.web.app', rotulo: '🌐 Conheça as novidades no site'),
+        AvisoMidia(tipo: 'video', url: 'https://youtube.com/shorts/exemplo', rotulo: '🎬 Vídeo: o Raio em 1 minuto'),
+        AvisoMidia(tipo: 'link', url: 'https://instagram.com/wisdomapp', rotulo: '📸 Siga no Instagram'),
+      ]),
+    ));
+    await t.runAsync(() async {
+      for (final el in find.byType(Image).evaluate()) {
+        await precacheImage((el.widget as Image).image, el);
+      }
+    });
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('midias.retornar')), findsOneWidget);
+    expect(find.text('🎬 Vídeos'), findsOneWidget);
+    expect(find.text('🔗 Links'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    if (arq != null) {
+      await expectLater(find.byType(AvisoMidiasTela), matchesGoldenFile('prints/$arq'));
+    }
+  }
+
+  testWidgets('divulgação: mídias em tela cheia', (t) => divulgacao(t, 390, 'divulgacao_midias.png'));
+  testWidgets('divulgação: 360 px sem estouro', (t) => divulgacao(t, 360, null));
 }

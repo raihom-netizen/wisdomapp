@@ -1,3 +1,4 @@
+import 'aviso_midias.dart';
 import 'logos_app_raio.dart' show TipoAviso;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,7 @@ String fingerprintForMaintenanceConfig(Map<String, dynamic> data) {
     (data['maintenancePromoFirestoreId'] ?? '').toString(),
     (data['maintenancePromoUseOfficialSite'] ?? false).toString(),
     (data['maintenanceIncludeAppUpdateButtons'] ?? true).toString(),
+    AvisoMidia.daLista(data['maintenanceMidias']).map((m) => m.url).join(','),
     ((data['maintenanceTargetPlatforms'] as List?) ?? const []).join(','),
   ].join('\u001f');
 }
@@ -247,6 +249,9 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
         : 'WISDOMAPP · links oficiais · toque para abrir com segurança';
 
     final extras = <Widget>[];
+    // 📣 Divulgação com imagens/vídeos/links → «Ver novidades» (igual CT, 13/12/2026).
+    final midias = AvisoMidia.daLista(raw['maintenanceMidias']);
+    if (midias.isNotEmpty) extras.add(BotaoVerMidias(midias: midias));
     if (isAppUpdate) {
       extras.add(
         MaintenanceAppUpdateButtons(links: p.appUpdateLinks),
