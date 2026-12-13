@@ -1,3 +1,5 @@
+import '../constants/app_verse.dart';
+import 'logos_app_raio.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +26,10 @@ Future<T?> showPremiumCenterMessageDialog<T>({
   /// Se true, não mostra o segundo botão «Depois/OK» no rodapé (usa só o do cabeçalho).
   bool hideFooterLaterButton = false,
   bool barrierDismissible = true,
+  /// 📖⚡ Mostra a logo do WisdomApp + Raio no lugar do ícone (igual CT).
+  bool logosAppRaio = false,
+  /// Selo do tipo abaixo das logos: 🔧 manutenção · 🚀 melhorias/novidades.
+  TipoAviso? tipoAviso,
 }) {
   return showDialog<T>(
     context: context,
@@ -106,6 +112,9 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (logosAppRaio)
+                            LogosAppRaio(tamanho: 46, tipo: tipoAviso)
+                          else
                           Container(
                             width: 48,
                             height: 48,
@@ -221,6 +230,21 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                                         height: 1.35,
                                       ),
                                     ),
+                                    // 📖 Versículo do dono nos avisos (igual CT, 13/12/2026).
+                                    if (logosAppRaio) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        '📖 ${AppVerse.full}',
+                                        key: const ValueKey('aviso.versiculo'),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontStyle: FontStyle.italic,
+                                          color: dark ? ctx.appTextMuted : const Color(0xFF0A2540),
+                                          height: 1.35,
+                                          fontFamilyFallback: const ['Emoji'],
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                   if (extraActions.isNotEmpty) ...[
                                     const SizedBox(height: 12),

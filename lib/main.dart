@@ -54,6 +54,7 @@ import 'screens/supported_banks_screen.dart';
 import 'widgets/license_gate.dart';
 import 'services/version_check_service.dart';
 import 'widgets/new_version_dialog.dart';
+import 'widgets/ct_update_sheet.dart' show mostrarAvisoAtualizacaoCt;
 import 'services/push_background_handler.dart';
 import 'services/push_notification_service.dart';
 import 'services/functions_service.dart';
@@ -952,7 +953,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (VersionCheckService.pendingUpdateVersion != null) {
-        NewVersionDialog.show(ctx);
+        // 📱 Celular: o aviso moderno em tela cheia (logos, Retornar/OK, loja
+        // do aparelho) — o mesmo da faixa do rodapé, sem abrir dois (13/12/2026).
+        if (!kIsWeb) {
+          mostrarAvisoAtualizacaoCt(ctx);
+        } else {
+          NewVersionDialog.show(ctx);
+        }
       }
     });
   }

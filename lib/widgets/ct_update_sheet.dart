@@ -1,3 +1,4 @@
+import '../constants/app_verse.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -7,284 +8,262 @@ import 'package:flutter/material.dart';
 import '../constants/app_version.dart';
 import '../services/version_check_service.dart';
 import '../utils/app_update_launcher.dart';
+import 'logos_app_raio.dart';
 
 /// Texto padrão (colorido, com emojis modernos) quando o Admin não edita a
 /// mensagem. O Admin pode substituir em «Nova versão» → campo «Mensagem».
 const String kMensagemAtualizacaoPadrao =
+    'Olá! Uma nova versão do WisdomApp já está disponível. 🚀\n\n'
+    '✨ Mais rapidez e estabilidade em todo o app\n'
+    '⚡ Raio, seu Assessor Digital, ainda mais inteligente\n'
+    '💰 Financeiro e relatórios aprimorados\n'
+    '🛡️ Correções e melhorias de segurança\n\n'
+    'Atualize agora para aproveitar todas as novidades.';
+
+/// Texto antigo gravado no servidor antes de 13/12/2026 → troca pelo novo.
+const String _mensagemAntiga =
     '✨ Novidades nesta versão!\n'
     '⚡ Raio (Assessor) mais inteligente\n'
     '💰 Financeiro aprimorado\n'
     '🎨 Visual renovado e mais rápido\n\n'
     'Atualize para aproveitar as melhorias.';
 
-/// Folha de «Atualização disponível» no VISUAL PADRÃO aprovado pelo dono
-/// (09/12/2026) — idêntica em todos os projetos: marinho + filete dourado,
-/// iPhone com ícone da Apple + orientação do TestFlight, Android com a Play.
+/// Aviso de «Nova versão» em TELA CHEIA moderna (dono, 13/12/2026): «← Retornar»
+/// no topo e «OK» embaixo (um toque e some), logo do app + do Raio, mensagem
+/// profissional assinada «Equipe WisdomApp» (igual Controle Total) e o botão da loja do próprio
+/// aparelho (iPhone → TestFlight/App Store · Android → Google Play).
 /// Só aparece para quem está desatualizado (VersionCheckService.pendingUpdateVersion).
+/// Versão já mostrada nesta sessão (a faixa do rodapé e o diálogo central
+/// pedem o mesmo aviso — abre UMA vez).
+String? _mostradoPara;
+
 Future<void> mostrarAvisoAtualizacaoCt(BuildContext context) async {
-  if (kIsWeb) return; // Web atualiza recarregando; a folha é só mobile.
-  if (VersionCheckService.pendingUpdateVersion == null) return;
+  if (kIsWeb) return; // Web atualiza recarregando; o aviso é só mobile.
+  final v = VersionCheckService.pendingUpdateVersion;
+  if (v == null || v == _mostradoPara) return;
   if (!context.mounted) return;
-  final bloqueia = VersionCheckService.forceUpdateRequired;
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    isDismissible: !bloqueia,
-    enableDrag: !bloqueia,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) => PopScope(
-      canPop: !bloqueia,
-      child: const _CtUpdateSheet(),
+  _mostradoPara = v;
+  await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
+    fullscreenDialog: true,
+    builder: (_) => PopScope(
+      canPop: !VersionCheckService.forceUpdateRequired,
+      child: const CtUpdateTela(),
     ),
-  );
+  ));
 }
 
-class _CtUpdateSheet extends StatelessWidget {
-  const _CtUpdateSheet();
+class CtUpdateTela extends StatelessWidget {
+  const CtUpdateTela({super.key, this.appleTeste, this.bloqueiaTeste});
 
-  // Mesmos hex da Escola — identidade visual única.
+  /// Só para prints/testes: força iPhone (true) ou Android (false).
+  final bool? appleTeste;
+  final bool? bloqueiaTeste;
+
   static const _marinho1 = Color(0xFF071A33);
   static const _marinho2 = Color(0xFF0A2540);
   static const _marinho3 = Color(0xFF173A6E);
   static const _dourado = Color(0xFFE0B341);
   static const _douradoTxt = Color(0xFFF0CF84);
-  static const _azul1 = Color(0xFF2563EB);
-  static const _azul2 = Color(0xFF3B82F6);
   static const _verde1 = Color(0xFF16A34A);
   static const _verde2 = Color(0xFF15803D);
 
-  bool get _isApple =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get _isApple => appleTeste ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
-  /// iPhone usa TestFlight enquanto o app não está na App Store.
-  bool get _isTestFlight => _isApple;
+  String get _mensagem {
+    final m = VersionCheckService.updateMessage?.trim() ?? '';
+    if (m.isEmpty || m == _mensagemAntiga) return kMensagemAtualizacaoPadrao;
+    return m;
+  }
 
-  IconData get _icone => _isApple ? Icons.apple : Icons.system_update_rounded;
-
-  String get _acaoLabel =>
-      _isTestFlight ? 'Abrir no TestFlight' : 'Atualizar agora';
-
-  String get _orientacao => _isTestFlight
-      ? 'No TestFlight, toque em «Atualizar» para instalar a nova versão.'
-      : 'Na Play Store, toque em «Atualizar».';
+  void _fechar(BuildContext context) {
+    unawaited(VersionCheckService.dismissUpdateNotice());
+    Navigator.of(context).maybePop();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bloqueia = VersionCheckService.forceUpdateRequired;
-    final versao = AppVersion.internalLabel;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Cabeçalho marinho + filete dourado.
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [_marinho1, _marinho2, _marinho3],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  border: Border(
-                      bottom: BorderSide(color: _dourado, width: 3)),
+    final bloqueia = bloqueiaTeste ?? VersionCheckService.forceUpdateRequired;
+    final versao = VersionCheckService.pendingUpdateVersion ?? AppVersion.internalLabel;
+    const emoji = TextStyle(fontFamilyFallback: ['Emoji']);
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FB),
+      body: Column(children: [
+        // Topo marinho + filete dourado + «← Retornar».
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [_marinho1, _marinho2, _marinho3]),
+            border: Border(bottom: BorderSide(color: _dourado, width: 3)),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: 54,
+              child: Row(children: [
+                if (!bloqueia)
+                  TextButton.icon(
+                    key: const ValueKey('atualizacao.retornar'),
+                    onPressed: () => _fechar(context),
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    label: const Text('Retornar',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                  )
+                else
+                  const SizedBox(width: 16),
+                const Spacer(),
+                const Padding(
+                  padding: EdgeInsets.only(right: 16),
+                  child: Text('NOVA VERSÃO',
+                      style: TextStyle(color: _douradoTxt, fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 12.5)),
                 ),
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [_azul1, _azul2],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _azul1.withValues(alpha: 0.5),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Icon(_icone, color: Colors.white, size: 30),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Atualização disponível',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              height: 1.1,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text.rich(
-                            TextSpan(children: [
-                              const TextSpan(
-                                text: 'WISDOMAPP ',
-                                style: TextStyle(
-                                  color: _douradoTxt,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              TextSpan(
-                                text: '· $versao',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.8),
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              ]),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
+            children: [
+              // Logos: app + Raio.
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [BoxShadow(color: _marinho2.withValues(alpha: 0.22), blurRadius: 16, offset: const Offset(0, 6))],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: Image.asset('assets/images/icon.png', fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Image.asset('assets/images/raio_assessor.png', width: 96, height: 96),
+              ]),
+              const SizedBox(height: 12),
+              const Center(child: SeloTipoAviso(tipo: TipoAviso.melhorias, tamanho: 46)),
+              const SizedBox(height: 12),
+              const Text('Nova versão disponível',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _marinho2)),
+              const SizedBox(height: 6),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8E1),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: _dourado),
+                  ),
+                  child: Text('WisdomApp · versão $versao',
+                      style: const TextStyle(color: _marinho2, fontWeight: FontWeight.w800, fontSize: 12.5)),
                 ),
               ),
-              // Corpo.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFCBD5E1),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+              const SizedBox(height: 18),
+              Container(
+                key: const ValueKey('atualizacao.mensagem'),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  boxShadow: [BoxShadow(color: _marinho2.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_mensagem,
+                      style: emoji.copyWith(color: const Color(0xFF1E293B), fontSize: 15, height: 1.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 10),
+                  Text('Equipe WisdomApp 💙',
+                      style: emoji.copyWith(color: _marinho2, fontWeight: FontWeight.w900, fontSize: 14.5)),
+                  const SizedBox(height: 6),
+                  Text('📖 ${AppVerse.full}',
+                      key: const ValueKey('atualizacao.versiculo'),
+                      style: emoji.copyWith(
+                          color: const Color(0xFF475569), fontStyle: FontStyle.italic, fontSize: 12, height: 1.35)),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              // Onde atualizar: só a loja do próprio aparelho.
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(14),
+                  border: const Border(left: BorderSide(color: Color(0xFF2563EB), width: 4)),
+                ),
+                child: Row(children: [
+                  Icon(_isApple ? Icons.apple : Icons.shop_rounded, color: const Color(0xFF2563EB)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _isApple
+                          ? 'iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».'
+                          : 'Android: toque em «Atualizar na Google Play» e, na loja, em «Atualizar».',
+                      style: const TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3),
                     ),
-                    Text(
-                      (VersionCheckService.updateMessage?.trim().isNotEmpty ??
-                              false)
-                          ? VersionCheckService.updateMessage!.trim()
-                          : kMensagemAtualizacaoPadrao,
-                      style: const TextStyle(
-                        color: Color(0xFF334155),
-                        fontSize: 14.5,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF1F5F9),
-                        border: Border(
-                            left: BorderSide(color: _azul1, width: 3)),
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(_icone, color: _azul1, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _orientacao,
-                              style: const TextStyle(
-                                color: Color(0xFF334155),
-                                fontSize: 12.5,
-                                height: 1.3,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                            colors: [_verde1, _verde2]),
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _verde1.withValues(alpha: 0.32),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () {
-                            Navigator.of(context).maybePop();
-                            unawaited(launchControleTotalAppUpdate(context));
-                          },
-                          child: SizedBox(
-                            height: 52,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.system_update_rounded,
-                                    color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _acaoLabel,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 15.5,
-                                  ),
-                                ),
-                              ],
-                            ),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 16),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [_verde1, _verde2]),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: _verde1.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    key: const ValueKey('atualizacao.loja'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      Navigator.of(context).maybePop();
+                      unawaited(launchControleTotalAppUpdate(context));
+                    },
+                    child: SizedBox(
+                      height: 56,
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Icon(_isApple ? Icons.apple : Icons.shop_rounded, color: Colors.white, size: 22),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(_isApple ? 'Atualizar no iPhone' : 'Atualizar na Google Play',
+                                maxLines: 1,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
                           ),
                         ),
-                      ),
+                      ]),
                     ),
-                    if (!bloqueia) ...[
-                      const SizedBox(height: 6),
-                      TextButton(
-                        onPressed: () {
-                          unawaited(VersionCheckService.dismissUpdateNotice());
-                          Navigator.of(context).maybePop();
-                        },
-                        child: const Text(
-                          'Agora não',
-                          style: TextStyle(
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      ),
+        if (!bloqueia)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(
+                  key: const ValueKey('atualizacao.ok'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _marinho2,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: () => _fechar(context),
+                  child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Colors.white)),
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'logos_app_raio.dart' show TipoAviso;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -310,7 +311,9 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
     await showPremiumCenterMessageDialog<void>(
       context: ctx,
       headerIcon: Icons.workspace_premium_rounded,
-      title: isAppUpdate ? 'Nova versão com melhorias' : 'Manutenção e promoção',
+      logosAppRaio: true,
+      tipoAviso: isAppUpdate ? TipoAviso.melhorias : TipoAviso.manutencao,
+      title: isAppUpdate ? 'Novidades e melhorias' : 'Aviso da Equipe WisdomApp',
       subtitle: subtitle,
       bodyText: p.body,
       extraActions: extras,

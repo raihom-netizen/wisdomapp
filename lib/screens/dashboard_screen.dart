@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/logos_app_raio.dart';
 import 'dart:developer' as developer;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
@@ -2483,7 +2484,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     : (showPromoButton
                         ? 'Acesse o site oficial pelo botão abaixo para ver a promoção, entrar com Google ou criar conta e concluir o pagamento.'
                         : 'Manutenção programada.'));
-            if (dateStr.isNotEmpty && timeStr.isNotEmpty) {
+            // Divulgação/melhorias (com botão de atualizar ou do site) e texto
+            // que já traz a hora NÃO ganham «Manutenção programada para…» na
+            // frente (igual Controle Total, dono, 13/12/2026).
+            final ehAviso = !appUpdateLinks.hasAnyButton && !showPromoButton;
+            if (dateStr.isNotEmpty && timeStr.isNotEmpty && ehAviso && !msg.contains(timeStr)) {
               final parts = dateStr.split('-');
               if (parts.length == 3) {
                 final d = int.tryParse(parts[2]) ?? 0;
@@ -2536,8 +2541,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.workspace_premium_rounded,
-                          color: AppColors.amber, size: 30),
+                      // 📖⚡ Logos do WisdomApp + Raio e o selo do tipo (igual CT, 13/12/2026).
+                      LogosAppRaio(
+                          tamanho: 40,
+                          vertical: true,
+                          tipo: (appUpdateLinks.hasAnyButton || showPromoButton)
+                              ? TipoAviso.melhorias
+                              : TipoAviso.manutencao),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
