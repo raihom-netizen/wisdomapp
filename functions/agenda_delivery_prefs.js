@@ -22,14 +22,24 @@ function deliveryModeForChannelKind(config, channelKind) {
   return DELIVERY_BOTH;
 }
 
+/**
+ * E-mail ligado pelo usuário? (14/12/2026, email_politica.js: padrão
+ * DESLIGADO — só `emailNotificacoesAtivo === true` liga.)
+ */
+function emailLigado(config) {
+  return !!config && config.emailNotificacoesAtivo === true;
+}
+
 function allowsPushForChannel(config, channelKind) {
   if (config.scaleReminderEnabled === false) return false;
   const mode = deliveryModeForChannelKind(config, channelKind);
-  return mode !== DELIVERY_EMAIL_ONLY;
+  // «Só e-mail» com o e-mail desligado → cai no push (nunca fica sem aviso).
+  if (mode === DELIVERY_EMAIL_ONLY) return !emailLigado(config);
+  return true;
 }
 
 function allowsEmailForChannel(config, channelKind) {
-  if (config.emailReminderEnabled === false) return false;
+  if (!emailLigado(config)) return false;
   const mode = deliveryModeForChannelKind(config, channelKind);
   return mode !== DELIVERY_PUSH_ONLY;
 }

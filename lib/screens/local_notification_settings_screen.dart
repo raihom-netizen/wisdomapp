@@ -14,6 +14,12 @@ import '../utils/agenda_delivery_channel_prefs.dart';
 import '../utils/firestore_user_doc_id.dart';
 
 /// Tela em Configurações: avisos de Financeiro e novos Cursos; antecedência dos lembretes.
+/// Texto do e-mail nas Notificações (dono, 14/12/2026): desligado por padrão;
+/// licença e pagamento chegam sempre por e-mail.
+String textoEmailNotificacoes(bool ligado) => ligado
+    ? 'E-mail (ligado). Os avisos também chegam por e-mail; os da sua licença e pagamento chegam sempre.'
+    : 'E-mail (desligado). Avisos da sua licença e pagamento chegam sempre por e-mail.';
+
 class LocalNotificationSettingsScreen extends StatefulWidget {
   const LocalNotificationSettingsScreen({super.key});
 
@@ -35,9 +41,10 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
   }
 
   bool _loading = true;
-  // Defaults — padrão definido pelo admin: e-mail marcado, todos os tipos
-  // ativados, e antecedência de 1 dia + 60 minutos antes (ambos marcados).
-  bool _receberPorEmail = true;
+  // Defaults — e-mail DESLIGADO (dono, 14/12/2026: só liga quem escolher;
+  // licença e pagamento chegam sempre), tipos ativados e antecedência de
+  // 1 dia + 60 minutos antes.
+  bool _receberPorEmail = false;
   bool _resumoDiario = true;
   bool _financeiro = true;
   bool _cursos = true;
@@ -126,14 +133,13 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     var a = false;
     final list = List<int>.from(localBundle.antecedenciaMinutosList);
 
-    bool receberPorEmail = true;
+    bool receberPorEmail = false;
     var resumoDiario = true;
     var firestoreLeadsMissing = false;
 
     if (d != null) {
-      if (d.containsKey('emailReminderEnabled')) {
-        receberPorEmail = d['emailReminderEnabled'] != false;
-      }
+      // Só o campo novo vale (o antigo vinha `true` do cadastro).
+      receberPorEmail = d['emailNotificacoesAtivo'] == true;
       if (d.containsKey('dailyDigestEnabled')) {
         resumoDiario = d['dailyDigestEnabled'] != false;
       }
@@ -246,7 +252,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          v ? 'Notificações por e-mail ativadas.' : 'Notificações por e-mail desativadas.',
+          v
+              ? 'Notificações por e-mail ativadas.'
+              : 'Notificações por e-mail desligadas. Avisos da sua licença e pagamento chegam sempre por e-mail.',
         ),
       ),
     );
@@ -258,6 +266,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
             .collection('settings')
             .doc('notifications')
             .set({
+          'emailNotificacoesAtivo': v,
           'emailReminderEnabled': v,
           if (!v) 'dailyDigestEnabled': false,
           'updatedAt': FieldValue.serverTimestamp(),
@@ -616,6 +625,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
         'notifCompromissos': false,
         'notifAudiencias': false,
         'notifCompromissosAudiencias': false,
+        'emailNotificacoesAtivo': false,
         'emailReminderEnabled': false,
         'dailyDigestEnabled': false,
         ...agendaDeliveryModesToFirestore(
@@ -795,6 +805,32 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                     onChanged: _setCursos,
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            // E-mail desligado por padrão (dono, 14/12/2026). Licença e
+            // pagamento chegam por e-mail mesmo desligado (servidor:
+            // functions/email_politica.js).
+            Text(
+              'Por e-mail',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: _simpleSwitch(
+                icon: Icons.email_rounded,
+                color: const Color(0xFF059669),
+                title: 'Receber notificações por e-mail',
+                subtitle: textoEmailNotificacoes(_receberPorEmail),
+                value: _receberPorEmail,
+                onChanged: _setReceberPorEmail,
               ),
             ),
             const SizedBox(height: 24),

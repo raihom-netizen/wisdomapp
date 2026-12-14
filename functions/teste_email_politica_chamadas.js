@@ -47,17 +47,23 @@ t("todo sendEmailHtml( passa o tipo (4.º argumento)", () => {
   assert.ok(chamadas >= 8, `esperava ao menos 8 chamadas, achei ${chamadas}`);
 });
 
-t("filtro está no começo de sendEmailHtml", () => {
-  assert.ok(/async function sendEmailHtml\(to, subject, html, tipo\) \{\s*\n\s*if \(!emailPolitica\.emailPermitido\(tipo\)\)/.test(src));
+t("filtro está no começo de sendEmailHtml (categoria + preferência)", () => {
+  assert.ok(/async function sendEmailHtml\(to, subject, html, tipo, \{ emailAtivo = false \} = \{\}\) \{\s*\n\s*if \(!emailPolitica\.emailPermitido\(tipo, \{ emailAtivo \}\)\)/.test(src));
 });
 
-t("lembrete da agenda não fica esperando e-mail (wantEmail usa a política)", () => {
-  assert.ok(/const wantEmail =\s*\n\s*emailPolitica\.emailPermitido\("agenda"\)/.test(src));
+t("lembrete da agenda respeita a preferência (wantEmail e envio)", () => {
+  assert.ok(/const wantEmail =\s*\n\s*emailPolitica\.emailPermitido\("agenda", \{ emailAtivo: config\.emailNotificacoesAtivo === true \}\)/.test(src));
+  assert.ok(/sendEmailHtml\(email, emailBuilt\.subject, html, "agenda", \{\s*\n\s*emailAtivo: config\.emailNotificacoesAtivo === true,/.test(src));
+  assert.ok(/emailNotificacoesAtivo: emailPolitica\.emailLigadoNasPreferencias\(notifData\)/.test(src));
 });
 
-t("promoção em massa e teste de promoção param antes de enviar", () => {
-  const n = (src.match(/if \(!emailPolitica\.emailPermitido\("promocao"\)\)/g) || []).length;
-  assert.strictEqual(n, 2);
+t("promoção em massa só para quem ligou o e-mail", () => {
+  assert.ok(/const destinos = recipients\.filter\(\(r\) => emailLigado\.has\(r\.uid\)\)/.test(src));
+});
+
+t("licença e verificação usam a categoria «sempre»", () => {
+  assert.ok(/sendEmailHtml\(to, subject, html, "licenca"\)/.test(src));
+  assert.ok(/Confirme seu e-mail", html, "seguranca"\)/.test(src));
 });
 
 console.log(`\n${ok} testes ok`);

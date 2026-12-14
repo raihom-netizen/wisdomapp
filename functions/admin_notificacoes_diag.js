@@ -248,7 +248,7 @@ async function diagnosticar(db, uid, validar) {
     : n.notifCompromissosAudiencias !== false;
   const prefs = {
     push: n.scaleReminderEnabled !== false,
-    email: n.emailReminderEnabled !== false,
+    email: n.emailNotificacoesAtivo === true, // 14/12/2026: padrão desligado
     escalas: n.notifEscalas !== false,
     compromissos: notifCompromissos,
     audiencias: n.notifAudiencias !== false,

@@ -360,12 +360,13 @@ async function getEmailConfig() {
 
 /**
  * Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }.
- * [tipo] é OBRIGATÓRIO (regra do dono, 14/12/2026 — ver email_politica.js):
- * só «licenca», «seguranca», «admin» e «teste_config» saem; o resto (ou sem
- * tipo) é bloqueado aqui e devolve { ok:false, bloqueado:true }.
+ * [tipo] (categoria) é OBRIGATÓRIO — filtro único (dono, 14/12/2026; ver
+ * email_politica.js): licença/pagamento e segurança saem SEMPRE; o resto só
+ * com `{ emailAtivo: true }` (o usuário ligou o e-mail nas configurações —
+ * padrão desligado). Bloqueado devolve { ok:false, bloqueado:true }.
  */
-async function sendEmailHtml(to, subject, html, tipo) {
-  if (!emailPolitica.emailPermitido(tipo)) {
+async function sendEmailHtml(to, subject, html, tipo, { emailAtivo = false } = {}) {
+  if (!emailPolitica.emailPermitido(tipo, { emailAtivo })) {
     console.log(`[sendEmail] bloqueado pela política (tipo=${tipo || "sem tipo"})`);
     return { ok: false, bloqueado: true, error: emailPolitica.MSG_BLOQUEADO };
   }
@@ -4991,10 +4992,6 @@ exports.ctSendMaintenancePromoEmails = onCall(
         throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
       }
       await requireMaster(req);
-      // 14/12/2026: promoção não sai por e-mail (email_politica.js).
-      if (!emailPolitica.emailPermitido("promocao")) {
-        throw new functions.https.HttpsError("failed-precondition", emailPolitica.MSG_BLOQUEADO);
-      }
 
       const linkUrl = (req.data?.linkUrl || "").toString().trim();
       const messageText = (req.data?.messageText || "").toString().trim();
@@ -5063,6 +5060,22 @@ exports.ctSendMaintenancePromoEmails = onCall(
         }
       }
 
+      // 14/12/2026 (email_politica.js): promoção só para quem LIGOU o e-mail
+      // nas configurações (padrão desligado). Lê as preferências em lotes.
+      const emailLigado = new Set();
+      for (let i = 0; i < recipients.length; i += 100) {
+        const refs = recipients
+          .slice(i, i + 100)
+          .map((r) => db.collection("users").doc(r.uid).collection("settings").doc("notifications"));
+        const snaps = refs.length ? await db.getAll(...refs) : [];
+        snaps.forEach((s, k) => {
+          if (s.exists && emailPolitica.emailLigadoNasPreferencias(s.data())) {
+            emailLigado.add(recipients[i + k].uid);
+          }
+        });
+      }
+      const semEmailLigado = recipients.length - emailLigado.size;
+
       const href = escapeAttrUrl(linkUrl);
       const bodyIntro = messageText
         ? `<div class="alert">${escapeHtml(messageText)}</div>`
@@ -5079,10 +5092,11 @@ exports.ctSendMaintenancePromoEmails = onCall(
       const errors = [];
       const batchSize = 4;
       const pauseMs = 90;
-      for (let i = 0; i < recipients.length; i += batchSize) {
-        const chunk = recipients.slice(i, i + batchSize);
+      const destinos = recipients.filter((r) => emailLigado.has(r.uid));
+      for (let i = 0; i < destinos.length; i += batchSize) {
+        const chunk = destinos.slice(i, i + batchSize);
         const results = await Promise.all(
-          chunk.map((r) => sendEmailHtml(r.email, subject, html, "promocao")),
+          chunk.map((r) => sendEmailHtml(r.email, subject, html, "promocao", { emailAtivo: true })),
         );
         for (const res of results) {
           if (res.ok) sent++;
@@ -5091,7 +5105,7 @@ exports.ctSendMaintenancePromoEmails = onCall(
             if (errors.length < 8) errors.push(res.error || "erro");
           }
         }
-        if (i + batchSize < recipients.length) {
+        if (i + batchSize < destinos.length) {
           await new Promise((resolve) => setTimeout(resolve, pauseMs));
         }
       }
@@ -5100,7 +5114,8 @@ exports.ctSendMaintenancePromoEmails = onCall(
         ok: true,
         sent,
         failed,
-        total: recipients.length,
+        total: destinos.length,
+        semEmailLigado,
         errors: errors.length ? errors : undefined,
       };
     } catch (e) {
@@ -5125,9 +5140,6 @@ exports.ctSendMaintenancePromoTestEmail = onCall(async (req) => {
       throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
     }
     await requireMaster(req);
-    if (!emailPolitica.emailPermitido("promocao")) {
-      throw new functions.https.HttpsError("failed-precondition", emailPolitica.MSG_BLOQUEADO);
-    }
 
     const linkUrl = (req.data?.linkUrl || "").toString().trim();
     const messageText = (req.data?.messageText || "").toString().trim();
@@ -5165,7 +5177,8 @@ exports.ctSendMaintenancePromoTestEmail = onCall(async (req) => {
 <p style="font-size:12px;color:#94a3b8;margin-top:16px">Esta mensagem é um <strong>teste</strong> enviado pelo painel administrativo.</p>`;
 
     const html = buildEmailBase("Controle Total — Site oficial", body);
-    const res = await sendEmailHtml(testEmail, subject, html, "promocao");
+    // Teste pedido pelo próprio admin, para o e-mail que ele digitou: sai sempre.
+    const res = await sendEmailHtml(testEmail, subject, html, "admin");
     if (!res.ok) {
       throw new functions.https.HttpsError(
         "failed-precondition",
@@ -5316,7 +5329,7 @@ exports.enviarResumoAgendaDiario = onSchedule(
   async () => {
     try {
       const db = admin.firestore();
-      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, (to, subject, html) => sendEmailHtml(to, subject, html, "resumo"), (uid, userData, payload) =>
+      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, (to, subject, html, opcoes) => sendEmailHtml(to, subject, html, "resumo", opcoes), (uid, userData, payload) =>
         sendDigestPushForUser(db, uid, userData, payload),
       );
     } catch (e) {
@@ -5711,10 +5724,11 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
       userData.pushEnabled !== false &&
       alertPushEnabled &&
       (ehAlarmeDoItem || agendaDelivery.allowsPushForChannel(config, channelKind));
-    // 14/12/2026: lembrete da agenda NÃO sai por e-mail (email_politica.js) —
-    // sem isto o alerta ficaria esperando um e-mail que nunca sai.
+    // 14/12/2026: lembrete da agenda só sai por e-mail se o usuário LIGOU o
+    // e-mail (email_politica.js, padrão desligado) — sem isto o alerta ficaria
+    // esperando um e-mail que nunca sai.
     const wantEmail =
-      emailPolitica.emailPermitido("agenda") &&
+      emailPolitica.emailPermitido("agenda", { emailAtivo: config.emailNotificacoesAtivo === true }) &&
       alertEmailEnabled &&
       hasEmail &&
       agendaDelivery.allowsEmailForChannel(config, channelKind);
@@ -5806,7 +5820,9 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
         emailBuilt.accent,
         templates,
       );
-      const res = await sendEmailHtml(email, emailBuilt.subject, html, "agenda");
+      const res = await sendEmailHtml(email, emailBuilt.subject, html, "agenda", {
+        emailAtivo: config.emailNotificacoesAtivo === true,
+      });
       if (res.ok) {
         emailSent++;
         emailDelivered = true;
@@ -5987,6 +6003,8 @@ async function loadAgendaNotificationConfig(db, uid) {
     notifFinanceiro,
     notifCompromissosAudiencias: notifCompromissos && notifAudiencias,
     emailReminderEnabled: notifData.emailReminderEnabled !== false,
+    // 14/12/2026: e-mail só com o usuário LIGANDO (padrão desligado) — email_politica.js.
+    emailNotificacoesAtivo: emailPolitica.emailLigadoNasPreferencias(notifData),
     dailyDigestEnabled: notifData.dailyDigestEnabled !== false,
     deliveryEscala: delivery.deliveryEscala,
     deliveryCompromisso: delivery.deliveryCompromisso,
@@ -6018,6 +6036,7 @@ function didAgendaGlobalNotificationSettingsChange(beforeData, afterData) {
     "notifCompromissosAudiencias",
     "scaleReminderEnabled",
     "emailReminderEnabled",
+    "emailNotificacoesAtivo",
     "deliveryEscala",
     "deliveryCompromisso",
     "deliveryAudiencia",

@@ -774,7 +774,10 @@ class AuthService {
           .set({
         'scaleReminderEnabled': true,
         'scaleReminderMinutes': 60,
-        'emailReminderEnabled': true,
+        // E-mail DESLIGADO por padrão (dono, 14/12/2026); o usuário liga em
+        // Configurações › Notificações. Licença e pagamento chegam sempre.
+        'emailNotificacoesAtivo': false,
+        'emailReminderEnabled': false,
         'dailyDigestEnabled': true,
         'notifCompromissos': true,
         'notifAudiencias': true,

@@ -1,27 +1,34 @@
 /**
- * Política ÚNICA de e-mail do WISDOMAPP (regra do dono, 14/12/2026, vale para
- * todos os projetos): e-mail ao usuário SÓ sobre a NOSSA LICENÇA (plano
- * vencendo/vencido, pagamento, renovação, teste acabando) e sobre a SEGURANÇA
- * da conta (verificação, redefinir senha, conta já existe) — mesmo que o
- * usuário tenha ligado «notificação por e-mail». Todo o resto (agenda,
- * financeiro, banco, resumos, erros, promoções) vai só por push, sino e Raio.
+ * Política ÚNICA de e-mail do WISDOMAPP (dono, 14/12/2026 — ajuste que
+ * substitui a regra «só licença»; vale para todos os projetos):
+ *
+ *  1. A notificação por e-mail vem DESLIGADA por padrão para todos.
+ *  2. Se o usuário LIGAR nas configurações, recebe as notificações por e-mail
+ *     (agenda, resumo, financeiro, promoções…).
+ *  3. SEMPRE recebe, mesmo desligado: a NOSSA licença e pagamento (vencendo,
+ *     vencida, pagamento, renovação, teste acabando) e o que ele mesmo pede
+ *     (verificação de e-mail, redefinir senha).
+ *
+ * Preferência: `users/{uid}/settings/notifications.emailNotificacoesAtivo`
+ * — só `true` liga. O campo antigo `emailReminderEnabled` NÃO vale mais
+ * (vinha `true` do cadastro, sem o usuário escolher).
  *
  * O filtro fica no ponto central (`sendEmailHtml` em index.js): todo envio diz
- * o TIPO; tipo fora da lista de permitidos — ou sem tipo — NÃO sai.
+ * a CATEGORIA e, quando é opcional, se o e-mail do usuário está ligado.
  */
 
 "use strict";
 
-/** Tipos que podem sair por e-mail. Qualquer outro é bloqueado. */
-const TIPOS_PERMITIDOS = Object.freeze(new Set([
+/** Saem SEMPRE (independem da preferência). */
+const CATEGORIAS_SEMPRE = Object.freeze(new Set([
   "licenca", // plano vencendo/vencido, pagamento, renovação, teste acabando
-  "seguranca", // verificação de e-mail, redefinir senha, conta já existe
-  "admin", // aviso interno para o DONO (não vai para usuário)
-  "teste_config", // «Enviar teste» da configuração de e-mail, para o próprio e-mail de quem pediu
+  "seguranca", // verificação de e-mail, redefinir senha (pedido do usuário)
+  "admin", // aviso interno para o DONO ou teste pedido pelo admin
+  "teste_config", // «Enviar teste» da configuração, para o próprio e-mail de quem pediu
 ]));
 
-/** Tipos conhecidos que NÃO saem por e-mail (só push/sino/Raio). */
-const TIPOS_BLOQUEADOS = Object.freeze(new Set([
+/** Saem SÓ se o usuário ligou o e-mail nas configurações. */
+const CATEGORIAS_OPCIONAIS = Object.freeze(new Set([
   "agenda", // lembretes de compromisso/audiência/escala
   "resumo", // resumo diário da agenda
   "promocao", // e-mail em massa de promoção/site
@@ -30,18 +37,31 @@ const TIPOS_BLOQUEADOS = Object.freeze(new Set([
   "erro",
 ]));
 
-/** O e-mail do [tipo] pode sair? Sem tipo = não. */
-function emailPermitido(tipo) {
-  const t = String(tipo || "").trim().toLowerCase();
-  return TIPOS_PERMITIDOS.has(t);
+/** O usuário ligou o e-mail? (doc settings/notifications) Padrão: NÃO. */
+function emailLigadoNasPreferencias(notifData) {
+  return !!notifData && notifData.emailNotificacoesAtivo === true;
+}
+
+/**
+ * O e-mail da [categoria] pode sair?
+ * - categoria «sempre»: sim;
+ * - categoria opcional: só com `emailAtivo === true`;
+ * - sem categoria ou desconhecida: não.
+ */
+function emailPermitido(categoria, { emailAtivo = false } = {}) {
+  const c = String(categoria || "").trim().toLowerCase();
+  if (CATEGORIAS_SEMPRE.has(c)) return true;
+  if (CATEGORIAS_OPCIONAIS.has(c)) return emailAtivo === true;
+  return false;
 }
 
 const MSG_BLOQUEADO =
-  "E-mail não enviado: pela regra do app, e-mail só sai para licença (plano, pagamento, renovação) e segurança da conta. Este aviso vai por push, sino e Raio.";
+  "E-mail não enviado: as notificações por e-mail estão desligadas nas configurações deste usuário.";
 
 module.exports = {
-  TIPOS_PERMITIDOS,
-  TIPOS_BLOQUEADOS,
+  CATEGORIAS_SEMPRE,
+  CATEGORIAS_OPCIONAIS,
+  emailLigadoNasPreferencias,
   emailPermitido,
   MSG_BLOQUEADO,
 };
