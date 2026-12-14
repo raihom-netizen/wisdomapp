@@ -3975,7 +3975,8 @@ exports.ctFetchMpPaymentById = onCall(async (req) => {
 
 /** Sincronização automática: a cada 15 min busca pagamentos recentes no MP e atualiza licenças (inclusive pendentes que viraram aprovados). */
 exports.mpSyncPaymentsScheduled = onSchedule(
-  { schedule: "every 15 minutes", region: "us-central1" },
+  // 14/12/2026: 256 MiB estourava (4x «Memory limit of 256 MiB exceeded»).
+  { schedule: "every 15 minutes", region: "us-central1", memory: "512MiB" },
   async () => {
     try {
       // Redução de custos (igual ao Controle Total, 08/11/2026): a cada 15 min
@@ -5259,7 +5260,8 @@ exports.ctSonecaAcao = onRequest(
  * Funciona com app fechado — não depende do cliente aberto.
  */
 exports.verificarAgendaEDisparar = onSchedule(
-  { schedule: "every 1 minutes", region: "us-central1", timeoutSeconds: 540 },
+  // 14/12/2026: 256 MiB estourava — memória maior e usuários em lotes menores.
+  { schedule: "every 1 minutes", region: "us-central1", timeoutSeconds: 540, memory: "512MiB" },
   async () => {
     try {
       await runProcessAgendaAlertQueue();
@@ -5439,6 +5441,12 @@ const WINDOW_MS = 15 * 60 * 1000;
 /** Janela maior para "1 dia antes" (1440 min): 60 min para não perder o envio. */
 const WINDOW_MS_ONE_DAY = 60 * 60 * 1000;
 const AGENDA_BATCH_SIZE = 150;
+/**
+ * Usuários processados AO MESMO TEMPO pelo cron da fila (14/12/2026): com 150
+ * em paralelo (cada um com até 200 alertas + push/e-mail) o cron estourava
+ * 256 MiB. Em lotes de 25 a memória fica estável; o tempo sobra (timeout 540 s).
+ */
+const AGENDA_CRON_USERS_PARALLEL = 25;
 /** Catch-up no servidor: imediato para push/e-mail ao salvar (app local usa ~45s). */
 const AGENDA_CATCH_UP_DELAY_MS = 0;
 /** Antecedências extras quando o evento é em até 3 h (cadastro em cima da hora). */
@@ -7163,8 +7171,8 @@ async function runProcessAgendaAlertQueue() {
     let roundPush = 0;
     let roundEmail = 0;
 
-    for (let i = 0; i < uids.length; i += AGENDA_BATCH_SIZE) {
-      const batch = uids.slice(i, i + AGENDA_BATCH_SIZE);
+    for (let i = 0; i < uids.length; i += AGENDA_CRON_USERS_PARALLEL) {
+      const batch = uids.slice(i, i + AGENDA_CRON_USERS_PARALLEL);
       const results = await Promise.all(
         batch.map((uid) => processDueAgendaAlertsForUser(db, uid, now)),
       );
