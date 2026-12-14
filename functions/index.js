@@ -338,6 +338,7 @@ function agendaForwardCutoffBrasilia(now) {
 }
 
 const nodemailer = require("nodemailer");
+const emailPolitica = require("./email_politica");
 
 /** Lê credenciais de e-mail: Firestore settings/email (user, appPassword). Gmail com App Password. */
 async function getEmailConfig() {
@@ -357,8 +358,17 @@ async function getEmailConfig() {
   return null;
 }
 
-/** Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }. */
-async function sendEmailHtml(to, subject, html) {
+/**
+ * Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }.
+ * [tipo] é OBRIGATÓRIO (regra do dono, 14/12/2026 — ver email_politica.js):
+ * só «licenca», «seguranca», «admin» e «teste_config» saem; o resto (ou sem
+ * tipo) é bloqueado aqui e devolve { ok:false, bloqueado:true }.
+ */
+async function sendEmailHtml(to, subject, html, tipo) {
+  if (!emailPolitica.emailPermitido(tipo)) {
+    console.log(`[sendEmail] bloqueado pela política (tipo=${tipo || "sem tipo"})`);
+    return { ok: false, bloqueado: true, error: emailPolitica.MSG_BLOQUEADO };
+  }
   const cfg = await getEmailConfig();
   if (!cfg) {
     console.warn("[sendEmail] settings/email não configurado. Defina user e appPassword.");
@@ -3119,7 +3129,7 @@ exports.ctSendTestEmail = onCall(async (req) => {
   const name = (userData.name || "Usuário").toString().trim();
   const body = `<p>Olá, <strong>${escapeHtml(name)}</strong>!</p><p>Este é um <strong>e-mail de teste</strong> do Controle Total App.</p><p>Se você recebeu esta mensagem, a configuração de e-mail (Admin &gt; E-mail) está funcionando. Os lembretes de plantão e avisos de licença serão enviados automaticamente para os usuários.</p><p style="margin-top:24px;color:#64748b;font-size:13px">Tenha um ótimo dia! 🚀</p>`;
   const html = buildEmailBase("✅ Teste de e-mail — Controle Total", body);
-  const res = await sendEmailHtml(email, "Controle Total — E-mail de teste (configuração OK)", html);
+  const res = await sendEmailHtml(email, "Controle Total — E-mail de teste (configuração OK)", html, "teste_config");
   if (!res.ok) {
     return { ok: false, error: res.error || "Falha ao enviar." };
   }
@@ -4937,7 +4947,7 @@ exports.mpLicenseReminderScheduled = onSchedule(
         startOfDayBrasilia,
         endOfDayBrasilia,
         loadPrices: loadMpPriceByPlanMerged,
-        sendEmailHtml,
+        sendEmailHtml: (to, subject, html) => sendEmailHtml(to, subject, html, "licenca"),
         APP_DOMAIN,
         APP_ICON_URL,
       });
@@ -4980,6 +4990,10 @@ exports.ctSendMaintenancePromoEmails = onCall(
         throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
       }
       await requireMaster(req);
+      // 14/12/2026: promoção não sai por e-mail (email_politica.js).
+      if (!emailPolitica.emailPermitido("promocao")) {
+        throw new functions.https.HttpsError("failed-precondition", emailPolitica.MSG_BLOQUEADO);
+      }
 
       const linkUrl = (req.data?.linkUrl || "").toString().trim();
       const messageText = (req.data?.messageText || "").toString().trim();
@@ -5067,7 +5081,7 @@ exports.ctSendMaintenancePromoEmails = onCall(
       for (let i = 0; i < recipients.length; i += batchSize) {
         const chunk = recipients.slice(i, i + batchSize);
         const results = await Promise.all(
-          chunk.map((r) => sendEmailHtml(r.email, subject, html)),
+          chunk.map((r) => sendEmailHtml(r.email, subject, html, "promocao")),
         );
         for (const res of results) {
           if (res.ok) sent++;
@@ -5110,6 +5124,9 @@ exports.ctSendMaintenancePromoTestEmail = onCall(async (req) => {
       throw new functions.https.HttpsError("unauthenticated", "Login obrigatório.");
     }
     await requireMaster(req);
+    if (!emailPolitica.emailPermitido("promocao")) {
+      throw new functions.https.HttpsError("failed-precondition", emailPolitica.MSG_BLOQUEADO);
+    }
 
     const linkUrl = (req.data?.linkUrl || "").toString().trim();
     const messageText = (req.data?.messageText || "").toString().trim();
@@ -5147,7 +5164,7 @@ exports.ctSendMaintenancePromoTestEmail = onCall(async (req) => {
 <p style="font-size:12px;color:#94a3b8;margin-top:16px">Esta mensagem é um <strong>teste</strong> enviado pelo painel administrativo.</p>`;
 
     const html = buildEmailBase("Controle Total — Site oficial", body);
-    const res = await sendEmailHtml(testEmail, subject, html);
+    const res = await sendEmailHtml(testEmail, subject, html, "promocao");
     if (!res.ok) {
       throw new functions.https.HttpsError(
         "failed-precondition",
@@ -5297,7 +5314,7 @@ exports.enviarResumoAgendaDiario = onSchedule(
   async () => {
     try {
       const db = admin.firestore();
-      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, sendEmailHtml, (uid, userData, payload) =>
+      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, (to, subject, html) => sendEmailHtml(to, subject, html, "resumo"), (uid, userData, payload) =>
         sendDigestPushForUser(db, uid, userData, payload),
       );
     } catch (e) {
@@ -5686,7 +5703,10 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
       userData.pushEnabled !== false &&
       alertPushEnabled &&
       (ehAlarmeDoItem || agendaDelivery.allowsPushForChannel(config, channelKind));
+    // 14/12/2026: lembrete da agenda NÃO sai por e-mail (email_politica.js) —
+    // sem isto o alerta ficaria esperando um e-mail que nunca sai.
     const wantEmail =
+      emailPolitica.emailPermitido("agenda") &&
       alertEmailEnabled &&
       hasEmail &&
       agendaDelivery.allowsEmailForChannel(config, channelKind);
@@ -5778,7 +5798,7 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
         emailBuilt.accent,
         templates,
       );
-      const res = await sendEmailHtml(email, emailBuilt.subject, html);
+      const res = await sendEmailHtml(email, emailBuilt.subject, html, "agenda");
       if (res.ok) {
         emailSent++;
         emailDelivered = true;
@@ -8499,7 +8519,8 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
   const emailRes = await sendEmailHtml(
     "raihom@gmail.com",
     `Controle Total — Novo cadastro ${convenioLabel}`,
-    html
+    html,
+    "admin",
   );
   await submissionRef.set({
     notifiedEmail: emailRes.ok === true,
@@ -10729,7 +10750,7 @@ exports.ctSendVerificationEmail = onCall(
 </body>
 </html>`;
 
-    const res = await sendEmailHtml(email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html);
+    const res = await sendEmailHtml(email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html, "seguranca");
     if (!res.ok) {
       console.error("[ctSendVerificationEmail] sendMail erro:", res.error);
       throw new functions.https.HttpsError("internal", res.error || "Falha ao enviar e-mail de verificação.");
