@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
@@ -615,7 +616,8 @@ class ControleTotalApp extends StatefulWidget {
   State<ControleTotalApp> createState() => _ControleTotalAppState();
 }
 
-class _ControleTotalAppState extends State<ControleTotalApp> {
+class _ControleTotalAppState extends State<ControleTotalApp>
+    with WidgetsBindingObserver {
   final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
@@ -623,6 +625,10 @@ class _ControleTotalAppState extends State<ControleTotalApp> {
   void initState() {
     super.initState();
     AppThemeController.instance.addListener(_onThemeChanged);
+    // Idioma (pt-BR · English · Español): troca ao vivo — Configurações › 🌐 Idioma.
+    IdiomaService.instance.addListener(_onThemeChanged);
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(IdiomaService.instance.carregar());
     PushNotificationService.setScaffoldMessengerKey(_scaffoldMessengerKey);
     DelegateAccessService.onDelegateAccessRevoked = (message) {
       final messenger = _scaffoldMessengerKey.currentState;
@@ -651,7 +657,15 @@ class _ControleTotalAppState extends State<ControleTotalApp> {
   @override
   void dispose() {
     AppThemeController.instance.removeListener(_onThemeChanged);
+    IdiomaService.instance.removeListener(_onThemeChanged);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    super.didChangeLocales(locales);
+    IdiomaService.instance.aparelhoTrocouIdioma();
   }
 
   void _onThemeChanged() {
@@ -676,9 +690,11 @@ class _ControleTotalAppState extends State<ControleTotalApp> {
       theme: theme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-      locale: const Locale('pt', 'BR'),
-      supportedLocales: const [Locale('pt', 'BR')],
-      // Material, widgets e Cupertino em pt_BR (datas de picker, A11y, iOS).
+      // Idioma: Automático (aparelho) · pt-BR · English · Español — escolhido
+      // em Configurações › 🌐 Idioma (lib/l10n/). Padrão Português (Brasil).
+      locale: IdiomaService.instance.locale,
+      supportedLocales: kIdiomasSuportados,
+      // Material, widgets e Cupertino no idioma do app (pickers, A11y, iOS).
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

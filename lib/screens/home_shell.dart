@@ -1,6 +1,7 @@
 import '../core/firestore_network_toggle.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -247,7 +248,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   ];
 
   String _currentModuleTitle() {
-    if (_idx >= 0 && _idx < _moduleTitles.length) return _moduleTitles[_idx];
+    if (_idx >= 0 && _idx < _moduleTitles.length) return tr(_moduleTitles[_idx]);
     return 'WISDOMAPP';
   }
 
@@ -1000,7 +1001,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       if (kFooterModuleMeta[i] case final meta?)
                         quickButton(
                           icon: meta.icon,
-                          label: footerNarrow ? meta.narrowLabel : meta.label,
+                          label: tr(footerNarrow ? meta.narrowLabel : meta.label),
                           index: i,
                           accent: meta.accent,
                         ),

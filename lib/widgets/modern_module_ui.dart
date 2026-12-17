@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
@@ -98,7 +99,7 @@ abstract final class ModernModuleUI {
         ),
       ),
       title: Text(
-        title,
+        tr(title),
         style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
       ),
       leading: IconButton(
@@ -163,7 +164,7 @@ abstract final class ModernModuleUI {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              title,
+              tr(title),
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.w900,
@@ -219,7 +220,7 @@ abstract final class ModernModuleUI {
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              text,
+              tr(text),
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.38,
@@ -336,7 +337,7 @@ abstract final class ModernModuleUI {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      tr(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -348,7 +349,7 @@ abstract final class ModernModuleUI {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      tr(subtitle),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -386,7 +387,7 @@ abstract final class ModernModuleUI {
           onPressed: onPressed,
           icon: Icon(icon, size: 20, color: gradient.first),
           label: Text(
-            label,
+            tr(label),
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: gradient.first,
@@ -436,7 +437,7 @@ abstract final class ModernModuleUI {
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    label,
+                    tr(label),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
@@ -501,7 +502,7 @@ abstract final class ModernModuleUI {
                 SizedBox(width: compact ? 6 : 8),
                 Flexible(
                   child: Text(
-                    label,
+                    tr(label),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
@@ -582,13 +583,13 @@ abstract final class ModernModuleUI {
             iconBadge(icon: icon, gradient: gradient, size: 64),
             const SizedBox(height: 20),
             Text(
-              title,
+              tr(title),
               style: moduleTitleStyle(context),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              subtitle,
+              tr(subtitle),
               textAlign: TextAlign.center,
               style: moduleSubtitleStyle(context),
             ),
@@ -651,7 +652,7 @@ abstract final class ModernModuleUI {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  tr(title),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -662,7 +663,7 @@ abstract final class ModernModuleUI {
                 if (subtitle != null && subtitle.isNotEmpty) ...[
                   SizedBox(height: 3),
                   Text(
-                    subtitle,
+                    tr(subtitle),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.92),
                       fontWeight: FontWeight.w600,
@@ -689,7 +690,7 @@ abstract final class ModernModuleUI {
       onPressed: () => Navigator.of(context).maybePop(),
       icon: Icon(Icons.arrow_back_rounded, size: 18, color: fg),
       label: Text(
-        label,
+        tr(label),
         style: TextStyle(fontWeight: FontWeight.w800, color: fg),
       ),
     );
@@ -708,7 +709,7 @@ abstract final class ModernModuleUI {
       onPressed: () => Navigator.of(context).maybePop(),
       icon: Icon(Icons.arrow_back_rounded, size: 20, color: fg),
       label: Text(
-        previewRetornarLabel,
+        tr(previewRetornarLabel),
         style: TextStyle(
           fontWeight: FontWeight.w800,
           color: fg,

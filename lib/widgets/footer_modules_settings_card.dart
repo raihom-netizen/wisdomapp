@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:flutter/services.dart';
 
 import '../services/footer_visible_modules_service.dart';
@@ -201,7 +202,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              meta.label,
+              tr(meta.label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

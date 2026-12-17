@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 import '../constants/admin_master_config.dart';
 import '../models/user_profile.dart';
@@ -131,7 +132,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   /// Saudação pelo relógio de Brasília (nunca pelo fuso do aparelho/web).
   String get _saudacao {
-    final s = raioSaudacaoBrasilia();
+    final s = tr(raioSaudacaoBrasilia());
     return _primeiroNome.isEmpty ? s : '$s, $_primeiroNome';
   }
 
@@ -346,9 +347,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
     final t = raioSemAcento(texto);
     if (RegExp(r'^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)[!. ]*$').hasMatch(t)) {
       return RaioCard.texto(
-        '👋 $_saudacao! Eu sou o Raio ⚡, seu Assessor Digital.\n\n'
-        'Pergunte ou peça o que quiser: previsão do tempo, resumo do mês, contas a pagar, quanto gastou com algo, '
-        'sua agenda, seus objetivos — e eu também lanço despesas, receitas e compromissos para você.',
+        tr(
+            '👋 {0}! Eu sou o Raio ⚡, seu Assessor Digital.\n\n'
+            'Pergunte ou peça o que quiser: previsão do tempo, resumo do mês, contas a pagar, quanto gastou com algo, '
+            'sua agenda, seus objetivos — e eu também lanço despesas, receitas e compromissos para você.',
+            [_saudacao]),
         titulo: 'Olá!',
         emoji: '👋',
         cor: const Color(0xFF16A34A),
@@ -356,7 +359,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     }
     if (RegExp(r'(quem e voce|seu nome|o que voce faz|o que voce sabe)').hasMatch(t)) {
       return RaioCard.texto(
-        'Eu sou o Raio ⚡, o Assessor Digital do WisdomApp. 🤖\n\n'
+        tr('Eu sou o Raio ⚡, o Assessor Digital do WisdomApp. 🤖\n\n'
         '• Busco a previsão do tempo da sua cidade\n'
         '• Mostro seu resumo do mês, contas a pagar e a receber, bancos e saldos\n'
         '• Digo quanto você gastou com cada coisa, no período que quiser\n'
@@ -365,7 +368,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
         '• Marco compromissos: «marca dentista sexta 15h», «aniversário da Ana todo ano 12/03»\n'
         '• Duplico, troco a cor e limpo a agenda (vai para a Lixeira)\n'
         '• Guardo dinheiro nos objetivos e no Projeto 52 semanas\n'
-        '• E respondo qualquer pergunta, com sabedoria bíblica quando couber 🙏',
+        '• E respondo qualquer pergunta, com sabedoria bíblica quando couber 🙏'),
         titulo: 'Raio ⚡ Assessor Digital',
         emoji: '⚡',
         cor: _azul,
@@ -914,7 +917,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
         // por linha, letra normal (dono, 08/12/2026, padrão CT).
         RaioBotoesLegiveis(children: [
           for (final s in _sugestoesOrdenadas)
-            RaioBotaoColorido(emoji: s.emoji, texto: s.texto, cor: s.cor, onTap: () => _enviar(s.texto)),
+            RaioBotaoColorido(emoji: s.emoji, texto: tr(s.texto), cor: s.cor, onTap: () => _enviar(s.texto)),
           RaioBotaoColorido(
               emoji: '✋', texto: 'Organizar a ordem dos botões', cor: const Color(0xFF334155), onTap: _organizarMenu),
         ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
@@ -285,7 +286,7 @@ class AcaoCardMenu<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     const cor = AcaoCardCores.mais;
     return PopupMenuButton<T>(
-      tooltip: dica,
+      tooltip: tr(dica),
       itemBuilder: itemBuilder,
       onSelected: onSelected,
       style: AcaoCard.estilo(context, cor, tamanho),
@@ -341,7 +342,7 @@ class AcaoCardMenuItem extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icone, size: 20, color: c),
       const SizedBox(width: 10),
-      Flexible(child: Text(texto, overflow: TextOverflow.ellipsis)),
+      Flexible(child: Text(tr(texto), overflow: TextOverflow.ellipsis)),
     ]);
   }
 }
@@ -357,8 +358,8 @@ Future<bool> confirmarExclusaoPadrao(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 30),
-      title: Text(titulo, textAlign: TextAlign.center),
-      content: mensagem == null ? null : Text(mensagem),
+      title: Text(tr(titulo), textAlign: TextAlign.center),
+      content: mensagem == null ? null : Text(tr(mensagem)),
       actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
@@ -369,7 +370,7 @@ Future<bool> confirmarExclusaoPadrao(
           style: FilledButton.styleFrom(backgroundColor: AppColors.error),
           onPressed: () => Navigator.of(ctx).pop(true),
           icon: const Icon(Icons.delete_outline_rounded, size: 18),
-          label: Text(rotuloConfirmar),
+          label: Text(tr(rotuloConfirmar)),
         ),
       ],
     ),
@@ -389,7 +390,7 @@ void mostrarDesfazerExclusao(
   m.showSnackBar(
     SnackBar(
       persist: false,
-      content: Text(mensagem),
+      content: Text(tr(mensagem)),
       action: onDesfazer == null
           ? null
           : SnackBarAction(label: 'Desfazer', onPressed: onDesfazer),

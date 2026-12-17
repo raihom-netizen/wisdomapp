@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Rótulo de botão que NUNCA quebra no meio da palavra.
 ///
@@ -17,8 +18,9 @@ class RotuloBotaoUmaLinha extends StatelessWidget {
   Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
+      // Traduz pelo dicionário (lib/l10n/traducoes.dart); sem entrada = pt.
       child: Text(
-        texto,
+        tr(texto),
         style: style,
         maxLines: 1,
         softWrap: false,

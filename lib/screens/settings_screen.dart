@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/seletor_idioma_page.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -935,6 +936,9 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           children: [
+            // 1.º cartão de TODOS os perfis: idioma do app (dono, 17/12/2026).
+            const CartaoIdiomaConfiguracoes(),
+            const SizedBox(height: 14),
             // Card de identidade do usuário: nome, e-mail usado e vencimento da
             // licença. Fica sempre no topo (com ou sem AppBar) — a pedido do
             // usuário, ele precisa saber qual e-mail está usando para entrar.

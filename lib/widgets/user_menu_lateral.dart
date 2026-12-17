@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 import '../services/delegate_access_service.dart';
 import '../services/ios_payments_gate.dart';
 import '../theme/app_colors.dart';
@@ -360,7 +361,7 @@ class UserMenuLateral extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            label,
+                            tr(label),
                             style: TextStyle(
                               color: textColor,
                               fontWeight:
@@ -374,7 +375,7 @@ class UserMenuLateral extends StatelessWidget {
                           if (subtitle != null && subtitle.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(
-                              subtitle,
+                              tr(subtitle),
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontWeight: FontWeight.w500,
