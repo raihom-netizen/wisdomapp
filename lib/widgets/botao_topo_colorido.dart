@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botão moderno e colorido da barra superior (configurações, admin,
 /// notificações, sair): quadrado arredondado com degradê, ícone branco e
@@ -49,10 +50,10 @@ class BotaoTopoColorido extends StatelessWidget {
       child: Icon(icone, color: Colors.white, size: tamanho * 0.55),
     );
     return Tooltip(
-      message: dica,
+      message: trv(dica),
       child: Semantics(
         button: true,
-        label: n > 0 ? '$dica, $n pendente${n == 1 ? '' : 's'}' : dica,
+        label: trv(n > 0 ? '$dica, $n pendente${n == 1 ? '' : 's'}' : dica),
         child: InkResponse(
           onTap: onTap,
           radius: tamanho * 0.8,
@@ -60,7 +61,7 @@ class BotaoTopoColorido extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
             child: n > 0
                 ? Badge(
-                    label: Text(n > 99 ? '99+' : '$n',
+                    label: Text(trv(n > 99 ? '99+' : '$n'),
                         style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
                     backgroundColor: const Color(0xFFEF4444),
                     child: botao,

@@ -95,7 +95,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
         void compartilhar() {
           unawaited(CompartilharItem.abrirPrevia(
             context,
-            titulo: title,
+            titulo: trv(title),
             texto: CompartilharItem.deMeta(
               nome: title,
               alvo: target,
@@ -163,7 +163,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${visual.emoji} $title',
+                          trv('${visual.emoji} $title'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -173,9 +173,9 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          is52
+                          trv(is52
                               ? tr('Projeto 52 semanas - semana {0} de 52', [currentWeek])
-                              : tr('Objetivos Financeiros'),
+                              : tr('Objetivos Financeiros')),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.88),
                             fontWeight: FontWeight.w600,
@@ -195,7 +195,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${(v * 100).round()}%',
+                          trv('${(v * 100).round()}%'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
@@ -301,7 +301,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Esta semana (${DateFormat('dd/MM', 'pt_BR').format(weekEntry.dueDate)})',
+                              trv('Esta semana (${DateFormat('dd/MM', 'pt_BR').format(weekEntry.dueDate)})'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -370,7 +370,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Sem. ${proximos[i].week} · ${DateFormat('dd/MM', 'pt_BR').format(proximos[i].dueDate)}',
+                                trv('Sem. ${proximos[i].week} · ${DateFormat('dd/MM', 'pt_BR').format(proximos[i].dueDate)}'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -693,7 +693,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            label,
+            trv(label),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.88),
               fontSize: 11,
@@ -702,7 +702,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
           ),
         ),
         Text(
-          value,
+          trv(value),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 11.5,
@@ -721,7 +721,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        label,
+        trv(label),
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10,

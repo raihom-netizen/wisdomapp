@@ -247,10 +247,10 @@ class AcaoCard extends StatelessWidget {
       ]),
     );
     return Tooltip(
-      message: dica,
+      message: trv(dica),
       child: Semantics(
         button: true,
-        label: dica,
+        label: trv(dica),
         // Toque na área inteira (≥ 40 px), não só no quadrado.
         child: Material(
           color: Colors.transparent,

@@ -62,7 +62,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
         builder: (ctx, setS) => AlertDialog(
           title: Text(tr('Apelido e meta')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            TextField(controller: nome, decoration: InputDecoration(labelText: tr('Apelido'), hintText: inv.nomeBanco)),
+            TextField(controller: nome, decoration: InputDecoration(labelText: tr('Apelido'), hintText: trv(inv.nomeBanco))),
             if (metas.isNotEmpty) ...[
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
@@ -72,7 +72,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
                 items: [
                   DropdownMenuItem(value: '', child: Text(tr('Nenhuma meta'))),
                   for (final e in metas.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: e.key, child: Text(trv(e.value), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (v) => setS(() => metaId = v ?? ''),
               ),
@@ -178,7 +178,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
   // Quantos lançamentos aparecem (o resto entra no «Mostrar mais»).
   int _movsVisiveis = 15;
 
-  void _avisar(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _avisar(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(t))));
 
   Future<void> _excluirMovimento(Investimento inv, MovimentoInvestimento m) async {
     final motivo = motivoBloqueioMovimento(inv, m);
@@ -191,14 +191,14 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(m.resgate ? tr('Excluir retirada?') : tr('Excluir aplicação?')),
+        title: Text(trv(m.resgate ? tr('Excluir retirada?') : tr('Excluir aplicação?'))),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             MovimentoLinhaCard(
-              titulo: m.resgate ? tr('Retirada (resgate)') : tr('Aplicação'),
+              titulo: trv(m.resgate ? tr('Retirada (resgate)') : tr('Aplicação')),
               valor: m.valor,
               data: m.data,
-              detalhe: m.obs,
+              detalhe: trv(m.obs),
               icone: m.resgate ? Icons.south_west_rounded : Icons.north_east_rounded,
               cor: cor,
             ),
@@ -207,11 +207,11 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             LinhaValor('Fica depois de excluir', brl(depois), cor: corDoValor(ctx, depois - antes), negrito: true),
             const SizedBox(height: 8),
             Text(
-              nTx == 0
+              trv(nTx == 0
                   ? 'Este lançamento não tem nada ligado no Financeiro.'
                   : nTx == 1
                       ? tr('O lançamento ligado no Financeiro também sai — o saldo da conta volta ao de antes.')
-                      : tr('Os {0} lançamentos ligados no Financeiro também saem — o saldo da conta volta ao de antes.', [nTx]),
+                      : tr('Os {0} lançamentos ligados no Financeiro também saem — o saldo da conta volta ao de antes.', [nTx])),
               style: TextStyle(fontSize: 12.5, color: ctx.appTextSecondary),
             ),
           ]),
@@ -338,9 +338,9 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           OutlinedButton.icon(
             onPressed: () => configurarAporteMensal(context, uidDoc: widget.uidDoc, inv: inv),
             icon: const Icon(Icons.event_repeat_rounded),
-            label: Text(inv.aporteMensal == null
+            label: Text(trv(inv.aporteMensal == null
                 ? tr('Repetir aporte mensal')
-                : tr('Aporte mensal: {0} · dia {1}', [brl(inv.aporteMensal!.valor), inv.aporteMensal!.dia])),
+                : tr('Aporte mensal: {0} · dia {1}', [brl(inv.aporteMensal!.valor), inv.aporteMensal!.dia]))),
           ),
         ]);
         final posicaoPainel = auto ? _posicaoBanco(inv, cor) : InvPainel(
@@ -404,9 +404,9 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(m.tipo == 'iof_zero' ? Icons.money_off_rounded : Icons.trending_down_rounded,
                           color: AppColors.accent),
-                      title: Text(m.tipo == 'iof_zero'
+                      title: Text(trv(m.tipo == 'iof_zero'
                           ? 'IOF zera em ${dataBr(m.data)}'
-                          : 'IR cai para ${m.aliquota!.toStringAsFixed(1).replaceAll('.', ',')}% em ${dataBr(m.data)}'),
+                          : 'IR cai para ${m.aliquota!.toStringAsFixed(1).replaceAll('.', ',')}% em ${dataBr(m.data)}')),
                     ),
                 ]),
               );
@@ -431,10 +431,10 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(inv.nomeExibicao, overflow: TextOverflow.ellipsis),
+            title: Text(trv(inv.nomeExibicao), overflow: TextOverflow.ellipsis),
             actions: [
               IconButton(
-                tooltip: auto ? tr('Apelido e meta') : tr('Editar'),
+                tooltip: trv(auto ? tr('Apelido e meta') : tr('Editar')),
                 icon: const Icon(Icons.edit_rounded),
                 onPressed: auto
                     ? () => _editarAutomatica(inv)
@@ -512,7 +512,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              [infoTipo(inv.tipo).rotulo, inv.rotuloTaxaExibicao, if (inv.banco.isNotEmpty) inv.banco].join(' · '),
+              trv([infoTipo(inv.tipo).rotulo, inv.rotuloTaxaExibicao, if (inv.banco.isNotEmpty) inv.banco].join(' · ')),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
@@ -523,9 +523,9 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(brl(p.bruto), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
+          child: Text(trv(brl(p.bruto)), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
         ),
-        Text(inv.automatico ? tr('valor bruto no banco · {0}', [rotuloAtualizadoBanco(inv.atualizadoBancoEm)]) : tr('valor bruto hoje'),
+        Text(trv(inv.automatico ? tr('valor bruto no banco · {0}', [rotuloAtualizadoBanco(inv.atualizadoBancoEm)]) : tr('valor bruto hoje')),
             style: const TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -611,18 +611,18 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       icone: Icons.swap_vert_rounded,
       cor: AppColors.primary,
       titulo: tr('Lançamentos'),
-      subtitulo: n == 0 ? 'Nenhum lançamento ainda.' : '$n ${n == 1 ? 'lançamento' : 'lançamentos'} · toque em Editar ou Excluir',
+      subtitulo: trv(n == 0 ? 'Nenhum lançamento ainda.' : '$n ${n == 1 ? 'lançamento' : 'lançamentos'} · toque em Editar ou Excluir'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final m in visiveis)
           MovimentoLinhaCard(
             key: ValueKey('mov_${m.id}_${m.data}'),
-            titulo: m.resgate ? tr('Retirada (resgate)') : tr('Aplicação'),
+            titulo: trv(m.resgate ? tr('Retirada (resgate)') : tr('Aplicação')),
             valor: m.valor,
             data: m.data,
-            detalhe: [
+            detalhe: trv([
               if (m.obs.isNotEmpty) m.obs,
               if (m.transacoes.isEmpty) 'sem lançamento no Financeiro',
-            ].join(' · '),
+            ].join(' · ')),
             icone: m.resgate ? Icons.south_west_rounded : Icons.north_east_rounded,
             cor: m.resgate ? kCorRetirada : AppColors.primary,
             bloqueadoMotivo: motivoBloqueioMovimento(inv, m),
@@ -646,13 +646,13 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       icone: Icons.swap_vert_rounded,
       cor: AppColors.primary,
       titulo: tr('Movimentações no banco'),
-      subtitulo: movs.isEmpty
+      subtitulo: trv(movs.isEmpty
           ? tr('O banco ainda não enviou movimentações.')
-          : tr('{0} mais recentes · vêm do banco e se atualizam sozinhas', [movs.length]),
+          : tr('{0} mais recentes · vêm do banco e se atualizam sozinhas', [movs.length])),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final m in movs.take(30))
           MovimentoLinhaCard(
-            titulo: rotulos[m['tipo']] ?? 'Movimento',
+            titulo: trv(rotulos[m['tipo']] ?? 'Movimento'),
             valor: ((m['valor'] as num?) ?? 0).toDouble(),
             data: (m['data'] ?? '').toString(),
             icone: m['tipo'] == 'resgate'
@@ -675,8 +675,8 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(r, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-          Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
+          Text(trv(r), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+          Text(trv(v), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
         ]),
       );
 }

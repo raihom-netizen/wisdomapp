@@ -75,7 +75,7 @@ class GoalFinanceAccountField extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
         );
       }
     }
@@ -118,7 +118,7 @@ class GoalFinanceAccountField extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                account.displayName,
+                trv(account.displayName),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
@@ -127,7 +127,7 @@ class GoalFinanceAccountField extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                account.productTypeLabel,
+                trv(account.productTypeLabel),
                 style: TextStyle(
                     fontSize: 10.5,
                     color: context.isDarkMode
@@ -261,7 +261,7 @@ class GoalFinanceAccountField extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      a.displayName,
+                      trv(a.displayName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -273,7 +273,7 @@ class GoalFinanceAccountField extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      a.productTypeLabel,
+                      trv(a.productTypeLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -421,7 +421,7 @@ class GoalFinanceAccountField extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -431,7 +431,7 @@ class GoalFinanceAccountField extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle,
+                        trv(subtitle),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -649,7 +649,7 @@ Widget goalFormDialogHeader({
           children: [
             Builder(
               builder: (context) => Text(
-                title,
+                trv(title),
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w900,
@@ -664,7 +664,7 @@ Widget goalFormDialogHeader({
               const SizedBox(height: 4),
               Builder(
                 builder: (context) => Text(
-                  subtitle,
+                  trv(subtitle),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

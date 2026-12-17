@@ -69,7 +69,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(texto,
+              child: Text(trv(texto),
                   style: TextStyle(fontSize: 13.2, height: 1.35, fontWeight: FontWeight.w700, color: context.appTextPrimary)),
             ),
           ),
@@ -130,7 +130,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
                     Text(tr('Remover banco'),
                         style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 12.5)),
                     const SizedBox(height: 2),
-                    Text(nome,
+                    Text(trv(nome),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
@@ -234,6 +234,6 @@ Widget _selo(IconData icone, String texto, Color cor) => Container(
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icone, size: 13, color: Colors.white),
         const SizedBox(width: 4),
-        Text(texto, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11)),
+        Text(trv(texto), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11)),
       ]),
     );

@@ -311,7 +311,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
             border: Border.all(color: cor.withValues(alpha: 0.55)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(rotulo, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.8))),
+            Text(trv(rotulo), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.8))),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -384,7 +384,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
               Icon(icone, size: 15, color: texto),
               const SizedBox(width: 5),
               Flexible(
-                child: Text(rotulo,
+                child: Text(trv(rotulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -493,7 +493,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
                 final d = pontos[i].dia;
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('${d.day}/${d.month}',
+                  child: Text(trv('${d.day}/${d.month}'),
                       style: TextStyle(fontSize: 10, color: context.appTextSecondary)),
                 );
               },
@@ -540,7 +540,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
   }
 
   Widget _vazio(String texto) => Center(
-        child: Text(texto,
+        child: Text(trv(texto),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: context.appTextSecondary)),
       );

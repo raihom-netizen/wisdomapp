@@ -65,11 +65,11 @@ class FinanceParceiroField extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(receita ? tr('Quem pagou (pessoa ou empresa)') : tr('Para quem (pessoa ou empresa)'),
+                Text(trv(receita ? tr('Quem pagou (pessoa ou empresa)') : tr('Para quem (pessoa ou empresa)')),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
                 const SizedBox(height: 2),
                 Text(
-                  p?.nome ?? 'Opcional · toque para escolher ou incluir',
+                  trv(p?.nome ?? 'Opcional · toque para escolher ou incluir'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -160,7 +160,7 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(widget.receita ? tr('Quem pagou') : tr('Para quem'),
+              child: Text(trv(widget.receita ? tr('Quem pagou') : tr('Para quem')),
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
             ),
           ]),
@@ -223,9 +223,9 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
                 if (lista.isEmpty) {
                   return Center(
                     child: Text(
-                      snap.data!.isEmpty
+                      trv(snap.data!.isEmpty
                           ? tr('Nenhum cadastro ainda. Toque em «Incluir» acima.')
-                          : tr('Nada encontrado.'),
+                          : tr('Nada encontrado.')),
                       style: TextStyle(color: context.appTextSecondary),
                     ),
                   );
@@ -246,11 +246,11 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
                           backgroundColor: cor,
                           child: Icon(iconeParceiro(p.tipo), color: Colors.white, size: 20),
                         ),
-                        title: Text(p.nome, style: const TextStyle(fontWeight: FontWeight.w800)),
-                        subtitle: Text([
+                        title: Text(trv(p.nome), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(trv([
                           p.empresa ? 'Empresa' : 'Pessoa',
                           if (p.documento.isNotEmpty) p.documento,
-                        ].join(' · ')),
+                        ].join(' · '))),
                         trailing: marcado ? Icon(Icons.check_circle_rounded, color: cor) : null,
                         onTap: () => Navigator.pop(context, (parceiro: p, limpar: false)),
                         onLongPress: () => editarParceiro(context, uid: widget.uid, atual: p),
@@ -352,7 +352,7 @@ class _FormParceiroState extends State<_FormParceiro> {
       title: Row(children: [
         Icon(iconeParceiro(_tipo), color: cor),
         const SizedBox(width: 8),
-        Text(widget.atual == null ? tr('Incluir') : tr('Editar'), style: const TextStyle(fontWeight: FontWeight.w900)),
+        Text(trv(widget.atual == null ? tr('Incluir') : tr('Editar')), style: const TextStyle(fontWeight: FontWeight.w900)),
       ]),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -371,7 +371,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             autofocus: true,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: empresa ? tr('Nome da empresa *') : tr('Nome da pessoa *'),
+              labelText: trv(empresa ? tr('Nome da empresa *') : tr('Nome da pessoa *')),
               errorText: _erroNome,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -383,7 +383,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             // CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) automático.
             inputFormatters: [CpfCnpjInputFormatter()],
             decoration: InputDecoration(
-              labelText: empresa ? tr('CNPJ (opcional)') : tr('CPF (opcional)'),
+              labelText: trv(empresa ? tr('CNPJ (opcional)') : tr('CPF (opcional)')),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),

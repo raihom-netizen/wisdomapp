@@ -289,9 +289,9 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _retry != null
+                      trv(_retry != null
                           ? '${_erroSemDados!} Tentando de novo…'
-                          : _erroSemDados!,
+                          : _erroSemDados!),
                       style: TextStyle(
                           fontSize: 12, color: context.appTextSecondary),
                     ),
@@ -388,7 +388,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      titulo,
+                      trv(titulo),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -397,7 +397,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      sub,
+                      trv(sub),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -467,7 +467,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        receita ? tr('A receber') : tr('A pagar'),
+                        trv(receita ? tr('A receber') : tr('A pagar')),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -492,7 +492,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    linha,
+                    trv(linha),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -672,7 +672,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
     if (!mounted) return;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: erro ? _kVermelho : null,
       ),
@@ -754,7 +754,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                widget.receita ? tr('Receitas pendentes') : tr('Despesas pendentes'),
+                trv(widget.receita ? tr('Receitas pendentes') : tr('Despesas pendentes')),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
@@ -778,9 +778,9 @@ class _ListaPendentesState extends State<_ListaPendentes> {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Center(
               child: Text(
-                widget.receita
+                trv(widget.receita
                     ? tr('Nenhuma receita pendente')
-                    : tr('Nenhuma despesa pendente'),
+                    : tr('Nenhuma despesa pendente')),
                 style: TextStyle(
                     color: context.appTextSecondary,
                     fontWeight: FontWeight.w600),
@@ -819,7 +819,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
-              desc.isNotEmpty ? desc : (cat.isNotEmpty ? cat : 'Lançamento'),
+              trv(desc.isNotEmpty ? desc : (cat.isNotEmpty ? cat : 'Lançamento')),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -830,10 +830,10 @@ class _ListaPendentesState extends State<_ListaPendentes> {
             ),
             const SizedBox(height: 2),
             Text(
-              [
+              trv([
                 if (data != null) 'Vence ${_ddmm(data)}',
                 if (cat.isNotEmpty && desc.isNotEmpty) cat,
-              ].join(' · '),
+              ].join(' · ')),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
@@ -843,9 +843,9 @@ class _ListaPendentesState extends State<_ListaPendentes> {
         const SizedBox(width: 8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(
-            widget.ocultarValores
+            trv(widget.ocultarValores
                 ? SensitiveBalancePreferences.formatBrl(valor, hidden: true)
-                : CurrencyFormats.formatBRL(valor),
+                : CurrencyFormats.formatBRL(valor)),
             style: TextStyle(
                 fontWeight: FontWeight.w900, fontSize: 14, color: cor),
           ),
@@ -874,7 +874,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : Text(widget.receita ? tr('Receber') : tr('Pagar')),
+                  : Text(trv(widget.receita ? tr('Receber') : tr('Pagar'))),
             ),
           ),
         ]),

@@ -266,7 +266,7 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    _isDica ? tr('DICA') : tr('CURSO'),
+                    trv(_isDica ? tr('DICA') : tr('CURSO')),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 10,
@@ -284,7 +284,7 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _title,
+                  trv(_title),
                   style: TextStyle(
                     color: CourseYt.text(context),
                     fontWeight: FontWeight.w900,
@@ -316,9 +316,9 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                         size: 20,
                       ),
                       label: Text(
-                        widget.isActive
+                        trv(widget.isActive
                             ? (_hasVideo ? 'Assistindo' : 'Aberta')
-                            : (_hasVideo ? 'Assistir' : 'Abrir'),
+                            : (_hasVideo ? 'Assistir' : 'Abrir')),
                         style: TextStyle(
                           color: CourseYt.text(context),
                           fontWeight: FontWeight.w800,
@@ -345,7 +345,7 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _isDica ? tr('Texto da dica') : tr('Descrição'),
+                            trv(_isDica ? tr('Texto da dica') : tr('Descrição')),
                             style: TextStyle(
                               color: CourseYt.text(context),
                               fontWeight: FontWeight.w800,
@@ -366,9 +366,9 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                           if (_description.length > 100) ...[
                             const SizedBox(height: 6),
                             Text(
-                              _descExpanded
+                              trv(_descExpanded
                                   ? tr('Ver menos')
-                                  : tr('Ver descrição completa'),
+                                  : tr('Ver descrição completa')),
                               style: TextStyle(
                                 color: CourseYt.isDark(context)
                                     ? const Color(0xFF3EA6FF)

@@ -194,10 +194,10 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(widget.inicial != null ? tr('Salvar a retirada?') : tr('Confirmar a retirada?')),
+        title: Text(trv(widget.inicial != null ? tr('Salvar a retirada?') : tr('Confirmar a retirada?'))),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(widget.inv.nomeExibicao, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(trv(widget.inv.nomeExibicao), style: const TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             LinhaResumoRetirada('Data', dataBr(_data)),
             LinhaResumoRetirada('Entra na conta', _nomeConta),
@@ -293,7 +293,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             ActionChip(
               avatar: const Icon(Icons.event_rounded, size: 18),
-              label: Text(_data == hojeBrasilia() ? 'Hoje' : dataBr(_data)),
+              label: Text(trv(_data == hojeBrasilia() ? 'Hoje' : dataBr(_data))),
               onPressed: () async {
                 final r = await escolherData(context, _data);
                 if (r != null) setState(() => _data = r);
@@ -311,7 +311,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
               ),
               items: [
                 for (final c in widget.contas)
-                  DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
               ],
               onChanged: (v) => setState(() => _contaId = v ?? ''),
@@ -348,9 +348,9 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.inicial != null ? tr('Editar retirada') : tr('Retirada (resgate)'),
+          Text(trv(widget.inicial != null ? tr('Editar retirada') : tr('Retirada (resgate)')),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: context.appDeepTitle)),
-          Text(widget.inv.nomeExibicao,
+          Text(trv(widget.inv.nomeExibicao),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.appTextSecondary)),
@@ -366,7 +366,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final v in kPercentuaisRetirada)
               ChoiceChip(
-                label: Text('${_fmtPct(v)}%'),
+                label: Text(trv('${_fmtPct(v)}%')),
                 selected: _pctChip == v,
                 selectedColor: kCorRetirada.withValues(alpha: 0.22),
                 onSelected: (_) => setState(() {
@@ -447,12 +447,12 @@ class LinhaResumoRetirada extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             flex: 5,
-            child: Text(rotulo, style: TextStyle(color: context.appTextSecondary, fontSize: 13.5)),
+            child: Text(trv(rotulo), style: TextStyle(color: context.appTextSecondary, fontSize: 13.5)),
           ),
           const SizedBox(width: 8),
           Expanded(
             flex: 6,
-            child: Text(valor,
+            child: Text(trv(valor),
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   fontWeight: cor != null ? FontWeight.w900 : FontWeight.w600,
@@ -503,7 +503,7 @@ class PreviaRetiradaCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
               child: Text(
-                brl(p.excede ? 0 : p.fica),
+                trv(brl(p.excede ? 0 : p.fica)),
                 key: const ValueKey('fica_valor'),
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: kCorFica),
               ),
@@ -563,12 +563,12 @@ class PreviaRetiradaCard extends StatelessWidget {
         child: Row(children: [
           Icon(i, color: cor, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(r, style: TextStyle(color: context.appTextSecondary, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(trv(r), style: TextStyle(color: context.appTextSecondary, fontWeight: FontWeight.w600))),
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: Text(v, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5, color: cor)),
+              child: Text(trv(v), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5, color: cor)),
             ),
           ),
         ]),
@@ -585,7 +585,7 @@ class PreviaRetiradaCard extends StatelessWidget {
           Icon(i, color: cor, size: 20),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: context.appTextPrimary)),
+            child: Text(trv(t), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: context.appTextPrimary)),
           ),
         ]),
       );

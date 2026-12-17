@@ -136,7 +136,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Não foi possível salvar: ${e.toString().split('\n').first}')));
+          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
     }
   }
 
@@ -169,7 +169,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
           initialValue: _tipo,
           isExpanded: true,
           decoration: InputDecoration(labelText: tr('Tipo')),
-          items: [for (final t in kTiposInvestimento) DropdownMenuItem(value: t.id, child: Text(t.rotulo))],
+          items: [for (final t in kTiposInvestimento) DropdownMenuItem(value: t.id, child: Text(trv(t.rotulo)))],
           onChanged: (v) => v == null ? null : _trocarTipo(v),
         ),
         gap,
@@ -220,7 +220,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             for (final p in atalhosBanco)
               ActionChip(
                 avatar: FinanceBankBrandThumb(preset: p, size: 18, onBrandGradient: false),
-                label: Text(p.name),
+                label: Text(trv(p.name)),
                 onPressed: () => setState(() => _banco.text = p.name),
               ),
           ]),
@@ -267,12 +267,12 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             initialValue: _contas.any((c) => c.id == _contaId) ? _contaId : '',
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: _editando ? tr('Conta de origem (padrão)') : tr('Sai da conta'),
+              labelText: trv(_editando ? tr('Conta de origem (padrão)') : tr('Sai da conta')),
               helperText: _editando ? null : 'O dinheiro sai do saldo da conta — não conta como despesa.',
             ),
             items: [
               for (final c in _contas)
-                DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), overflow: TextOverflow.ellipsis)),
               DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
             ],
             onChanged: (v) => setState(() => _contaId = v ?? ''),
@@ -287,7 +287,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         OutlinedButton.icon(
           icon: const Icon(Icons.event_available_rounded, size: 18),
-          label: Text(_vencimento.isEmpty ? tr('Vencimento (opcional)') : tr('Vence em {0}', [dataBr(_vencimento)])),
+          label: Text(trv(_vencimento.isEmpty ? tr('Vencimento (opcional)') : tr('Vence em {0}', [dataBr(_vencimento)]))),
           onPressed: () async {
             final r = await escolherData(context, _vencimento.isEmpty ? hojeBrasilia() : _vencimento);
             if (r != null) setState(() => _vencimento = r);
@@ -321,7 +321,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             items: [
               DropdownMenuItem(value: '', child: Text(tr('Nenhuma meta'))),
               for (final e in _metas.entries)
-                DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: e.key, child: Text(trv(e.value), overflow: TextOverflow.ellipsis)),
             ],
             onChanged: (v) => setState(() => _metaId = v ?? ''),
           ),
@@ -335,11 +335,11 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       icon: _salvando
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : const Icon(Icons.check_rounded),
-      label: Text(_editando ? tr('Salvar') : tr('Registrar aplicação')),
+      label: Text(trv(_editando ? tr('Salvar') : tr('Registrar aplicação'))),
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(_editando ? tr('Editar aplicação') : tr('Nova aplicação'))),
+      appBar: AppBar(title: Text(trv(_editando ? tr('Editar aplicação') : tr('Nova aplicação')))),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final largo = c.maxWidth >= 900;

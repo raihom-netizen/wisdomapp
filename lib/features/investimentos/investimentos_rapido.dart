@@ -305,7 +305,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Não foi possível salvar: ${e.toString().split('\n').first}')));
+          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
     }
   }
 
@@ -324,10 +324,10 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(m.titulo,
+                Text(trv(m.titulo),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: context.appDeepTitle)),
                 if (m.subtitulo.isNotEmpty)
-                  Text(m.subtitulo, style: TextStyle(fontSize: 12.5, color: context.appTextSecondary)),
+                  Text(trv(m.subtitulo), style: TextStyle(fontSize: 12.5, color: context.appTextSecondary)),
               ]),
             ),
           ]),
@@ -351,7 +351,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             ActionChip(
               avatar: const Icon(Icons.event_rounded, size: 18),
-              label: Text(_data == hojeBrasilia() ? 'Hoje' : dataBr(_data)),
+              label: Text(trv(_data == hojeBrasilia() ? 'Hoje' : dataBr(_data))),
               onPressed: () async {
                 final r = await escolherData(context, _data);
                 if (r != null) setState(() => _data = r);
@@ -377,7 +377,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
             for (final p in _atalhos)
               ChoiceChip(
                 avatar: FinanceBankBrandThumb(preset: p, size: 18, onBrandGradient: false),
-                label: Text(p.name),
+                label: Text(trv(p.name)),
                 selected: presetSel?.id == p.id,
                 onSelected: (_) => setState(() {
                   _banco = p.name;
@@ -387,7 +387,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
               ),
             ActionChip(
               avatar: const Icon(Icons.edit_rounded, size: 16),
-              label: Text(presetSel == null && _banco.isNotEmpty ? _banco : 'Outro'),
+              label: Text(trv(presetSel == null && _banco.isNotEmpty ? _banco : 'Outro')),
               onPressed: () async {
                 final ctrl = TextEditingController(text: presetSel == null ? _banco : '');
                 final r = await showDialog<String>(
@@ -420,7 +420,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
               ),
               items: [
                 for (final c in widget.contas)
-                  DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
               ],
               onChanged: (v) => setState(() => _contaId = v ?? ''),
@@ -530,12 +530,12 @@ class GradeModelos extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _IconeModelo(modelo: m, tamanho: 34),
                   const Spacer(),
-                  Text(m.titulo,
+                  Text(trv(m.titulo),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.15, color: context.appTextPrimary)),
-                  Text(m.subtitulo,
+                  Text(trv(m.subtitulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 10.5, color: context.appTextMuted)),
@@ -562,7 +562,7 @@ Future<void> registrarMovimentoRapido(
   String? mesDoAporteMensal,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
-  void msg(String t) => messenger.showSnackBar(SnackBar(content: Text(t)));
+  void msg(String t) => messenger.showSnackBar(SnackBar(content: Text(trv(t))));
   if (inv.automatico) {
     msg('Esta aplicação vem do banco (Open Finance): aplicações e resgates chegam sozinhos.');
     return;
@@ -600,7 +600,7 @@ Future<void> configurarAporteMensal(BuildContext context, {required String uidDo
       builder: (ctx, setS) => AlertDialog(
         title: Text(tr('Aporte mensal')),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(inv.nomeExibicao, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(trv(inv.nomeExibicao), style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           TextField(
             controller: ctrl,

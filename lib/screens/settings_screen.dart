@@ -87,9 +87,9 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            wantEnable
+            trv(wantEnable
                 ? tr('Digital/facial ativado. Ao voltar do app, pede confirmação.')
-                : tr('Digital/facial desativado. Entrada direta com sessão salva.'),
+                : tr('Digital/facial desativado. Entrada direta com sessão salva.')),
           ),
         ),
       );
@@ -102,9 +102,9 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
       icon: Icons.fingerprint_rounded,
       iconColor: const Color(0xFF0EA5E9),
       title: tr('Acesso por digital ou facial'),
-      subtitle: _enabled
+      subtitle: trv(_enabled
           ? tr('Ativado. Sessão mantida no aparelho; após {0} min em segundo plano, pede digital de novo.', [AppBusinessRules.inactivityTimeoutMinutes])
-          : tr('Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.'),
+          : tr('Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.')),
       onTap: _busy ? null : () => _onToggle(!_enabled),
       trailing: Switch.adaptive(
         value: _enabled,
@@ -272,7 +272,7 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    DelegateAccessService.revokedNoticeMessage,
+                    trv(DelegateAccessService.revokedNoticeMessage),
                     style: TextStyle(
                       color: texto,
                       fontSize: 13,
@@ -407,7 +407,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         backgroundColor: erro ? Colors.red.shade700 : null,
       ),
     );
@@ -458,9 +458,9 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
         String? localErr;
         return StatefulBuilder(
           builder: (context, setLocal) => AlertDialog(
-            title: Text(initial == null
+            title: Text(trv(initial == null
                 ? tr('Adicionar e-mail autorizado')
-                : tr('Editar e-mail autorizado')),
+                : tr('Editar e-mail autorizado'))),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -584,7 +584,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
           Icon(icone, size: 13, color: cor),
           const SizedBox(width: 4),
           Text(
-            texto,
+            trv(texto),
             style: TextStyle(
                 fontSize: 11, fontWeight: FontWeight.w800, color: cor),
           ),
@@ -624,7 +624,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  inv.email,
+                  trv(inv.email),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w800),
                   maxLines: 2,
@@ -634,7 +634,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                 _statusChip(inv),
                 const SizedBox(height: 3),
                 Text(
-                  detalhe,
+                  trv(detalhe),
                   style: TextStyle(
                     fontSize: 11,
                     color: context.appTextMuted,
@@ -718,7 +718,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '${_invites.length}/$max',
+                    trv('${_invites.length}/$max'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
@@ -779,13 +779,13 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   border: Border.all(color: const Color(0xFFFFB74D)),
                 ),
                 child: Text(
-                  _invites.length == 1
+                  trv(_invites.length == 1
                       ? 'Autonomia ativa: ${_emails.first} pode alterar e remover '
                           'lançamentos e compromissos como se fosse o titular.'
                       : 'Autonomia ativa para ${_invites.length} pessoas '
                           '($ativos já ${ativos == 1 ? 'entrou' : 'entraram'}): todas '
                           'podem alterar e remover lançamentos e compromissos como se '
-                          'fossem o titular.',
+                          'fossem o titular.'),
                   style: TextStyle(
                     fontSize: 11.5,
                     height: 1.35,
@@ -804,9 +804,9 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   onPressed:
                       (_busy || restam <= 0) ? null : () => _openEmailDialog(),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(restam > 0
+                  label: Text(trv(restam > 0
                       ? 'Adicionar outra pessoa ($restam restante${restam > 1 ? 's' : ''})'
-                      : 'Limite de $max pessoas atingido'),
+                      : 'Limite de $max pessoas atingido')),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 46),
                   ),
@@ -1112,7 +1112,7 @@ class SettingsScreen extends StatelessWidget {
                 ])
                   ActionChip(
                     avatar: Icon(icone, size: 18, color: cor),
-                    label: Text(rotulo,
+                    label: Text(trv(rotulo),
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: context.appTextPrimary)),
@@ -1298,7 +1298,7 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.35), width: 1),
                 ),
                 child: Text(
-                  initial,
+                  trv(initial),
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -1312,7 +1312,7 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      displayName,
+                      trv(displayName),
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -1324,9 +1324,9 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      DelegateAccessService.isActingAsDelegate
+                      trv(DelegateAccessService.isActingAsDelegate
                           ? 'Sub-login · licença de ${(DelegateAccessService.principalEmail ?? '').trim().isNotEmpty ? DelegateAccessService.principalEmail!.trim() : 'titular'}'
-                          : 'Conta em uso neste aparelho',
+                          : 'Conta em uso neste aparelho'),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.white.withValues(alpha: 0.80),
@@ -1354,11 +1354,11 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    DelegateAccessService.isActingAsDelegate
+                    trv(DelegateAccessService.isActingAsDelegate
                         ? (sessionEmail.isNotEmpty
                             ? 'Sessão: $sessionEmail'
                             : 'E-mail da sessão')
-                        : (email.isEmpty ? 'E-mail não disponível' : email),
+                        : (email.isEmpty ? 'E-mail não disponível' : email)),
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -1414,7 +1414,7 @@ class SettingsScreen extends StatelessWidget {
                         color: Colors.white, size: 15),
                     const SizedBox(width: 6),
                     Text(
-                      planLabel,
+                      trv(planLabel),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -1440,7 +1440,7 @@ class SettingsScreen extends StatelessWidget {
                           color: Colors.white, size: 15),
                       const SizedBox(width: 6),
                       Text(
-                        expText,
+                        trv(expText),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -1463,7 +1463,7 @@ class SettingsScreen extends StatelessWidget {
                     Icon(statusIcon, color: statusFg, size: 15),
                     const SizedBox(width: 6),
                     Text(
-                      statusLabel,
+                      trv(statusLabel),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -1487,10 +1487,10 @@ class SettingsScreen extends StatelessWidget {
           ContaAcaoTile(
             destaque: true,
             icone: temSenha ? Icons.lock_reset_rounded : Icons.password_rounded,
-            titulo: temSenha ? tr('Meu nome e alterar senha') : tr('Meu nome e criar senha'),
-            texto: DelegateAccessService.isActingAsDelegate
+            titulo: trv(temSenha ? tr('Meu nome e alterar senha') : tr('Meu nome e criar senha')),
+            texto: trv(DelegateAccessService.isActingAsDelegate
                 ? 'Defina a senha deste acesso.'
-                : 'Defina sua senha e ajuste como quer ser chamado.',
+                : 'Defina sua senha e ajuste como quer ser chamado.'),
             onTap: profile == null
                 ? null
                 : () => showUserDisplayNameEditSheet(context, profile: profile!),
@@ -1524,7 +1524,7 @@ class SettingsScreen extends StatelessWidget {
     return _SettingsCardTile(
       icon: icon,
       iconColor: iconColor,
-      title: title,
+      title: trv(title),
       subtitle: subtitle,
       onTap: onTap,
     );
@@ -1581,7 +1581,7 @@ class SettingsScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: ctx.appTextSecondary)),
             const SizedBox(height: 16),
             Text(
-              AppVerse.full,
+              trv(AppVerse.full),
               style: TextStyle(
                   fontSize: 10,
                   color: ctx.appTextMuted.withValues(alpha: 0.8),
@@ -1678,7 +1678,7 @@ class _WeeklySummarySettingsDialogState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                v ? tr('Resumo semanal ativado.') : tr('Resumo semanal desativado.'))),
+                trv(v ? tr('Resumo semanal ativado.') : tr('Resumo semanal desativado.')))),
       );
     }
   }
@@ -2058,9 +2058,9 @@ class _PlanningFinanceTipsTileState extends State<_PlanningFinanceTipsTile> {
       icon: Icons.lightbulb_rounded,
       iconColor: const Color(0xFFF59E0B),
       title: tr('Dicas financeiras diárias'),
-      subtitle: _enabled
+      subtitle: trv(_enabled
           ? tr('Ligado — dica bíblica sobre economia e planejamento no Início.')
-          : tr('Desligado — o Início não mostra a dica do dia.'),
+          : tr('Desligado — o Início não mostra a dica do dia.')),
       onTap: widget.blocked ? null : () => _alterar(!_enabled),
       trailing: Switch.adaptive(
         value: _enabled,
@@ -2128,7 +2128,7 @@ class _SettingsCardTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -2140,7 +2140,7 @@ class _SettingsCardTile extends StatelessWidget {
                       if (subtitle != null) ...[
                         const SizedBox(height: 3),
                         Text(
-                          subtitle!,
+                          trv(subtitle!),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.3,

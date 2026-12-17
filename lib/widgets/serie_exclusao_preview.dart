@@ -135,7 +135,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
 
   static final _ddmm = DateFormat('dd/MM', 'pt_BR');
   static final _ddmmaa = DateFormat('dd/MM/yyyy', 'pt_BR');
-  static final _diaSemana = DateFormat('EEE', 'pt_BR');
+  static final _diaSemana = dataNoIdioma('EEE');
 
   @override
   void initState() {
@@ -289,7 +289,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.titulo,
+                  trv(widget.titulo),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -301,7 +301,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  partes.join(' · '),
+                  trv(partes.join(' · ')),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -313,7 +313,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                 if (linhaExtra != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    linhaExtra,
+                    trv(linhaExtra),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -365,7 +365,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
               label: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  rotulo,
+                  trv(rotulo),
                   maxLines: 1,
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
@@ -393,7 +393,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            texto,
+            trv(texto),
             style: TextStyle(
               fontSize: 12,
               height: 1.3,
@@ -529,7 +529,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                         _cardOpcao(
                           context,
                           modo: modo,
-                          titulo: titulo,
+                          titulo: trv(titulo),
                           apoio: apoio,
                           alvo: _opcoes[modo]!.alvo,
                         ),
@@ -642,7 +642,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        titulo,
+                        trv(titulo),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -654,7 +654,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        resumo,
+                        trv(resumo),
                         key: ValueKey('serie_exclusao_resumo_${modo.name}'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -668,7 +668,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        apoio,
+                        trv(apoio),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -704,11 +704,11 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  n == 0
+                  trv(n == 0
                       ? 'Nenhuma data nesta opção'
                       : (_verDatas
                           ? 'Esconder as datas'
-                          : 'Ver as $n ${n == 1 ? 'data' : 'datas'} que saem'),
+                          : 'Ver as $n ${n == 1 ? 'data' : 'datas'} que saem')),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -750,7 +750,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '${_ddmmaa.format(it.dia)} · ${_diaSemana.format(it.dia)}',
+                trv('${_ddmmaa.format(it.dia)} · ${_diaSemana.format(it.dia)}'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

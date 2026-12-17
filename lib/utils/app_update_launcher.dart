@@ -56,9 +56,9 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isIos
+            trv(isIos
                 ? tr('No TestFlight, toque em Atualizar para a nova build.')
-                : tr('Na Play Store, toque em Atualizar.'),
+                : tr('Na Play Store, toque em Atualizar.')),
           ),
         ),
       );

@@ -194,7 +194,7 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              n,
+              trv(n),
               style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -203,7 +203,7 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 14)),
+            child: Text(trv(text), style: const TextStyle(fontSize: 14)),
           ),
         ],
       ),

@@ -2418,8 +2418,10 @@ exports.ctSpeechToTextForSmartInput = onCall(
     const rate = Number((req.data && req.data.sampleRateHertz) || 16000);
     const rateClamped = Math.min(48000, Math.max(8000, Math.floor(Number.isNaN(rate) ? 16000 : rate)));
     const audio = { content: buffer };
+    // 🌐 Voz no idioma do app (pt-BR | en-US | es-ES).
+    const vozIdioma = { "en-US": "en-US", "es-ES": "es-ES" }[String((req.data && req.data.idiomaVoz) || "")] || "pt-BR";
     const sttConfig = {
-      languageCode: "pt-BR",
+      languageCode: vozIdioma,
       enableAutomaticPunctuation: true,
     };
     if (encIn === "LINEAR16") {

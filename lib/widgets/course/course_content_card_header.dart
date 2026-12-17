@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Faixa superior colorida (gradiente) nos cards de curso/dica — admin e módulo Cursos.
 class CourseContentCardHeader extends StatelessWidget {
@@ -60,7 +61,7 @@ class CourseContentCardHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        label,
+        trv(label),
         style: TextStyle(
           color: text,
           fontSize: 8,
@@ -109,7 +110,7 @@ class CourseContentCardHeader extends StatelessWidget {
                   SizedBox(height: compact ? 3 : 4),
                 ],
                 Text(
-                  title,
+                  trv(title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -123,7 +124,7 @@ class CourseContentCardHeader extends StatelessWidget {
                 if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    subtitle!,
+                    trv(subtitle!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

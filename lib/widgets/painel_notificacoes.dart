@@ -55,7 +55,7 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
             child: ElevatedButton.icon(
               onPressed: _enviando ? null : _dispararNotificacao,
               icon: const Icon(Icons.send, color: Colors.white),
-              label: Text(_enviando ? tr('ENVIANDO...') : tr('DISPARAR PARA TODOS'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              label: Text(trv(_enviando ? tr('ENVIANDO...') : tr('DISPARAR PARA TODOS')), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orangeAccent,
                 padding: const EdgeInsets.symmetric(vertical: 18),
@@ -74,7 +74,7 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
       maxLines: maxLines,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: trv(label),
         labelStyle: const TextStyle(color: Colors.white70),
         filled: true,
         fillColor: Colors.black26,

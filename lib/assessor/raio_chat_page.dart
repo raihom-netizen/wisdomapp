@@ -268,7 +268,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     }
     final historico = [for (final m in _msgs) if (!_previas.containsKey(m)) m];
     setState(() {
-      _msgs.add(RaioMensagem(deMim: true, texto: texto, em: DateTime.now()));
+      _msgs.add(RaioMensagem(deMim: true, texto: trv(texto), em: DateTime.now()));
       _entrarNoModulo(_msgs.length - 1);
       _pensando = true;
     });
@@ -390,18 +390,18 @@ class _RaioChatPageState extends State<RaioChatPage> {
     const numeros = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
     return RaioCard(
       tipo: 'ajuda',
-      titulo: tema.titulo,
+      titulo: trv(tema.titulo),
       emoji: tema.emoji,
       cor: tema.moduloInfo.cor,
       subtitulo: tr('{0} {1} · passo a passo', [tema.moduloInfo.emoji, tema.moduloInfo.titulo]),
       linhas: [
         for (var k = 0; k < tema.passos.length; k++)
-          RaioCardLinha(emoji: k < numeros.length ? numeros[k] : '•', texto: tema.passos[k]),
+          RaioCardLinha(emoji: k < numeros.length ? numeros[k] : '•', texto: trv(tema.passos[k])),
       ],
       dicas: [if (tema.dica.isNotEmpty) '💡 ${tema.dica}'],
       botoes: [
         RaioBotao(
-          rotulo: tema.temVideo ? tr('Ver vídeo e prints') : tr('Abrir o tema'),
+          rotulo: trv(tema.temVideo ? tr('Ver vídeo e prints') : tr('Abrir o tema')),
           emoji: tema.temVideo ? '▶️' : '📖',
           comando: 'tema:${tema.chave}',
           cor: tema.moduloInfo.cor,
@@ -426,7 +426,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
         return;
       }
       _responder(_svc.cardCompromisso(a,
-          titulo: i.alvos.length > 1 ? tr('Achei {0} — este é o mais próximo', [i.alvos.length]) : tr('Achei este compromisso')));
+          titulo: trv(i.alvos.length > 1 ? tr('Achei {0} — este é o mais próximo', [i.alvos.length]) : tr('Achei este compromisso'))));
       await _editarCompromisso(a);
       return;
     }
@@ -775,7 +775,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                novas.length == 1 ? tr('Mensagem nova do Raio') : tr('{0} mensagens novas do Raio', [novas.length]),
+                trv(novas.length == 1 ? tr('Mensagem nova do Raio') : tr('{0} mensagens novas do Raio', [novas.length])),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _azul),
@@ -793,7 +793,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
               onPressed: () => setState(() => _verAnteriores = !_verAnteriores),
               icon: Icon(_verAnteriores ? Icons.expand_less_rounded : Icons.mark_email_read_rounded, color: _azul),
               label: Text(
-                _verAnteriores ? tr('Esconder mensagens anteriores') : tr('Mensagens anteriores do Raio ({0})', [antigas.length]),
+                trv(_verAnteriores ? tr('Esconder mensagens anteriores') : tr('Mensagens anteriores do Raio ({0})', [antigas.length])),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: _azul, fontWeight: FontWeight.w800),
@@ -899,7 +899,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('👋 $_saudacao!',
+              Text(trv('👋 $_saudacao!'),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
               const SizedBox(height: 4),
               Text(tr('Eu sou o Raio ⚡, seu Assessor Digital.'),
@@ -957,7 +957,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
               bottomRight: Radius.circular(4),
             ),
           ),
-          child: SelectableText(m.texto, style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.35)),
+          child: SelectableText(trv(m.texto), style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.35)),
         ),
       );
     }

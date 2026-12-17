@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../constants/currency_formats.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// PDF financeiro: cabeçalho moderno + cards de resumo + lista de movimentos (estilo extrato app), sem tabela.
 ///
@@ -216,7 +217,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           ),
           pw.SizedBox(height: 2),
           pw.Text(
-            'Emitido em $emitido  |  Pag. ${ctx.pageNumber} de ${ctx.pagesCount}',
+            trv('Emitido em $emitido  |  Pag. ${ctx.pageNumber} de ${ctx.pagesCount}'),
             style: pw.TextStyle(fontSize: 8, color: muted),
           ),
         ],
@@ -251,7 +252,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                 ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  nomeRelatorio,
+                  trv(nomeRelatorio),
                   style: pw.TextStyle(fontSize: 11, color: onPrimary),
                 ),
               ],
@@ -265,7 +266,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
               borderRadius: pw.BorderRadius.circular(10),
             ),
             child: pw.Text(
-              periodo.isEmpty ? 'Período' : _clamp('Período: $periodo', 90),
+              trv(periodo.isEmpty ? 'Período' : _clamp('Período: $periodo', 90)),
               maxLines: 4,
               textAlign: pw.TextAlign.right,
               style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold, color: onPrimary),
@@ -294,7 +295,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.Expanded(
           flex: 2,
           child: _cardResumo(
-            label: soReceita ? 'Total de receitas · $qtd' : 'Total de despesas · $qtd',
+            label: trv(soReceita ? 'Total de receitas · $qtd' : 'Total de despesas · $qtd'),
             valor: CurrencyFormats.formatBRL(total),
             cor: cor,
             fundo: fundo,
@@ -391,7 +392,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                     style: pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF0F172A))),
               ),
               pw.Text(
-                '${CurrencyFormats.formatBRL(valor)}  ${(fracao * 100).round()}%',
+                trv('${CurrencyFormats.formatBRL(valor)}  ${(fracao * 100).round()}%'),
                 style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: muted),
               ),
             ]),
@@ -436,7 +437,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text(soReceita ? 'De onde veio o dinheiro' : 'Para onde foi o dinheiro',
+          pw.Text(trv(soReceita ? 'De onde veio o dinheiro' : 'Para onde foi o dinheiro'),
               style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
           pw.SizedBox(height: 8),
           for (final e in top) linha(e.key, e.value),
@@ -460,9 +461,9 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           children: [
           pw.Expanded(
             child: pw.Text(
-              soReceita
+              trv(soReceita
                   ? 'A maior parte das receitas veio de «${_clamp(insightTopDespesa, 48)}» neste período.'
-                  : 'Você gastou mais com «${_clamp(insightTopDespesa, 48)}» neste período.',
+                  : 'Você gastou mais com «${_clamp(insightTopDespesa, 48)}» neste período.'),
               style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF14532D)),
             ),
           ),
@@ -531,7 +532,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           ),
           pw.SizedBox(width: 10),
           pw.Text(
-            '$sinal $valorTxt',
+            trv('$sinal $valorTxt'),
             style: pw.TextStyle(
               fontSize: 12.5,
               fontWeight: pw.FontWeight.bold,
@@ -626,7 +627,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
 
     movimentoWidgets.add(
       blocoMovimento(
-        titulo: titulo,
+        titulo: trv(titulo),
         categoria: categoria,
         observacao: (t['observacao'] ?? '').toString().trim(),
         isReceita: isReceita,
@@ -674,13 +675,13 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.Container(
           alignment: a,
           padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          child: pw.Text(s,
+          child: pw.Text(trv(s),
               style: pw.TextStyle(fontSize: 9, color: c, fontWeight: bold ? pw.FontWeight.bold : null)),
         );
     String pct(double v) =>
         base <= 0 ? '-' : '${(v / base * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
     return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Text(titulo, style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
+      pw.Text(trv(titulo), style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
       pw.SizedBox(height: 6),
       if (chaves.isEmpty)
         pw.Text('Nenhum lançamento.', style: pw.TextStyle(fontSize: 9, color: muted))
@@ -776,11 +777,11 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         headerBand(),
         pw.SizedBox(height: 12),
         pw.Text(
-          'Utilizador: ${nomeUsuario.isEmpty ? '-' : _clamp(nomeUsuario, 80)}',
+          trv('Utilizador: ${nomeUsuario.isEmpty ? '-' : _clamp(nomeUsuario, 80)}'),
           style: pw.TextStyle(fontSize: 9.5, color: muted),
         ),
         pw.Text(
-          'Conta: ${conta.isEmpty ? 'Todas as contas' : _clamp(conta, 80)}',
+          trv('Conta: ${conta.isEmpty ? 'Todas as contas' : _clamp(conta, 80)}'),
           style: pw.TextStyle(fontSize: 9.5, color: muted),
         ),
         pw.SizedBox(height: 14),
@@ -857,7 +858,7 @@ pw.Widget? _blocoTotaisPorMes(
       pw.Container(
         alignment: a,
         padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        child: pw.Text(s,
+        child: pw.Text(trv(s),
             style: pw.TextStyle(
                 fontSize: 9, color: cor, fontWeight: bold ? pw.FontWeight.bold : null)),
       );
@@ -940,7 +941,7 @@ pw.Widget _cardResumo({
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          label.toUpperCase(),
+          trv(label.toUpperCase()),
           style: pw.TextStyle(
             fontSize: destaque ? 8.5 : 7.5,
             fontWeight: pw.FontWeight.bold,
@@ -950,7 +951,7 @@ pw.Widget _cardResumo({
         ),
         pw.SizedBox(height: destaque ? 8 : 6),
         pw.Text(
-          valor,
+          trv(valor),
           maxLines: 2,
           style: pw.TextStyle(
             fontSize: destaque ? 13 : 10.5,

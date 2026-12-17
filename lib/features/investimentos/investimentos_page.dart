@@ -348,12 +348,12 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         ]),
         const SizedBox(height: 6),
         Text(
-          ativas.isEmpty
+          trv(ativas.isEmpty
               ? 'Conecte seu banco e suas aplicações (CDB, LCI/LCA, Tesouro, fundos e ações) chegam sozinhas, com o valor do banco.'
               : com.isEmpty
                   ? 'Seus bancos estão conectados sem a permissão de investimentos. Atualize a autorização para trazer as aplicações.'
                   : '${autos.length} ${autos.length == 1 ? 'aplicação' : 'aplicações'} de ${com.length} '
-                      '${com.length == 1 ? 'banco' : 'bancos'} · ${rotuloAtualizadoBanco(ultima)}',
+                      '${com.length == 1 ? 'banco' : 'bancos'} · ${rotuloAtualizadoBanco(ultima)}'),
           style: TextStyle(fontSize: 12.5, color: context.appTextSecondary),
         ),
         const SizedBox(height: 8),
@@ -369,7 +369,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             OutlinedButton.icon(
               onPressed: () => _abrirConexao(banco: (c['institutionName'] ?? '').toString(), atualizar: true),
               icon: const Icon(Icons.verified_user_rounded, size: 18),
-              label: Text('Atualizar autorização · ${(c['institutionName'] ?? 'banco').toString()}',
+              label: Text(trv('Atualizar autorização · ${(c['institutionName'] ?? 'banco').toString()}'),
                   overflow: TextOverflow.ellipsis),
             ),
         ]),
@@ -395,9 +395,9 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(i.nomeExibicao,
+                  Text(trv(i.nomeExibicao),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(brl(i.aporteMensal!.valor),
+                  Text(trv(brl(i.aporteMensal!.valor)),
                       style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.accent)),
                 ]),
               ),
@@ -762,7 +762,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: Text(g == null ? tr('Patrimônio investido') : tr('Investido em {0}', [g.banco.nome]),
+            child: Text(trv(g == null ? tr('Patrimônio investido') : tr('Investido em {0}', [g.banco.nome])),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
@@ -809,7 +809,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(brl(t.bruto),
+          child: Text(trv(brl(t.bruto)),
               style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
         ),
         Text(tr('Líquido se resgatar hoje: {0}', [brl(t.liquido)]),
@@ -842,17 +842,17 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                rendPeriodo == null
+                trv(rendPeriodo == null
                     ? '${_periodo.rendeuNo}: calculando…'
                     : '${rendeuNaFaixa(_periodo, serie!.faixas.last)}: ${brl(rendPeriodo)}'
-                        '${cdiPeriodo == null ? '' : ' · no CDI 100%: ${brl(cdiPeriodo)}'}',
+                        '${cdiPeriodo == null ? '' : ' · no CDI 100%: ${brl(cdiPeriodo)}'}'),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
               ),
             ),
           ]),
         ),
         const SizedBox(height: 8),
-        Text('$kAvisoEstimativa${idx.ultimaAtualizacao.isEmpty ? '' : ' Taxas até ${dataBr(idx.ultimaAtualizacao)}.'}',
+        Text(trv('$kAvisoEstimativa${idx.ultimaAtualizacao.isEmpty ? '' : ' Taxas até ${dataBr(idx.ultimaAtualizacao)}.'}'),
             style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
       ]),
     );
@@ -865,14 +865,14 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(r,
+          Text(trv(r),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
+            child: Text(trv(v), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
           ),
         ]),
       );
@@ -913,7 +913,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           final vis = _visualBanco(g);
           final n = g.itens.length;
           return InvBancoCard(
-            titulo: g.banco.nome,
+            titulo: trv(g.banco.nome),
             valor: brl(t.bruto),
             info: rendeu(s, t),
             etiqueta: '$n ${n == 1 ? 'aplicação' : 'aplicações'}',
@@ -970,7 +970,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 Expanded(
                     child: Text(tr('Reserva de emergência'),
                         style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle))),
-                Text('${(pct * 100).round()}%',
+                Text(trv('${(pct * 100).round()}%'),
                     style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent)),
               ]),
               const SizedBox(height: 6),
@@ -1134,9 +1134,9 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           ]),
           const SizedBox(height: 8),
           Text(
-            dif.abs() < 0.005
+            trv(dif.abs() < 0.005
                 ? 'Hoje a carteira está igual ao CDI 100%.'
-                : 'Hoje a carteira está ${brl(dif.abs())} ${dif > 0 ? 'acima' : 'abaixo'} do CDI 100%.',
+                : 'Hoje a carteira está ${brl(dif.abs())} ${dif > 0 ? 'acima' : 'abaixo'} do CDI 100%.'),
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: corDoValor(context, dif)),
           ),
           const SizedBox(height: 4),
@@ -1203,18 +1203,18 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(s.automatico ? Icons.sync_rounded : Icons.edit_rounded, size: 15, color: cor),
             const SizedBox(width: 6),
-            Text(s.automatico ? tr('Automático') : tr('Manual'),
+            Text(trv(s.automatico ? tr('Automático') : tr('Manual')),
                 style: TextStyle(color: cor, fontWeight: FontWeight.w900, fontSize: 12.5)),
           ]),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text('${s.automatico ? 'Open Finance · ' : ''}${s.qtd} ${s.qtd == 1 ? 'aplicação' : 'aplicações'}',
+          child: Text(trv('${s.automatico ? 'Open Finance · ' : ''}${s.qtd} ${s.qtd == 1 ? 'aplicação' : 'aplicações'}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: context.appTextMuted)),
         ),
-        Text(brl(s.total), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+        Text(trv(brl(s.total)), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
       ]),
     );
   }
@@ -1227,7 +1227,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         if (k == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text(g == null ? tr('Aplicações por banco') : tr('Aplicações · {0}', [g.banco.nome]),
+            child: Text(trv(g == null ? tr('Aplicações por banco') : tr('Aplicações · {0}', [g.banco.nome])),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appDeepTitle)),
           );
         }
@@ -1293,13 +1293,13 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(g.banco.nome,
+                Text(trv(g.banco.nome),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                 Text(
-                  '${lista.length} ${lista.length == 1 ? 'aplicação' : 'aplicações'}'
-                  '${rend == null ? '' : ' · ${rendeuNaFaixa(_periodo, s!.faixas.last).toLowerCase()} ${brl(rend)}'}',
+                  trv('${lista.length} ${lista.length == 1 ? 'aplicação' : 'aplicações'}'
+                  '${rend == null ? '' : ' · ${rendeuNaFaixa(_periodo, s!.faixas.last).toLowerCase()} ${brl(rend)}'}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
@@ -1309,7 +1309,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(tr('Subtotal'), style: TextStyle(fontSize: 10.5, color: context.appTextMuted)),
-              Text(brl(subtotal), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+              Text(trv(brl(subtotal)), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
             ]),
           ]),
         ),
@@ -1353,16 +1353,16 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(i.nomeExibicao,
+                    Text(trv(i.nomeExibicao),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
                     Text(
-                      [
+                      trv([
                         i.rotuloTaxaExibicao,
                         if (i.vencimento.isNotEmpty) 'vence ${dataBr(i.vencimento)}',
                         if (i.liquidezDiaria) 'liquidez diária',
-                      ].join(' · '),
+                      ].join(' · ')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: context.appTextMuted),
@@ -1371,13 +1371,13 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 ),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(brl(p?.bruto ?? 0),
+                  Text(trv(brl(p?.bruto ?? 0)),
                       style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                   if (i.automatico && i.valorLiquidoBanco != null)
                     Text(tr('líquido {0}', [brl(i.valorLiquidoBanco)]),
                         style: TextStyle(fontSize: 12, color: context.appTextMuted))
                   else if (valorPeriodo != null)
-                    Text('${rendPeriodo != null ? rotuloPeriodo : 'mês'} ${brl(valorPeriodo)}',
+                    Text(trv('${rendPeriodo != null ? rotuloPeriodo : 'mês'} ${brl(valorPeriodo)}'),
                         style: TextStyle(fontSize: 12, color: corDoValor(context, valorPeriodo))),
                 ]),
               ]),
@@ -1442,7 +1442,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           ),
           onPressed: onTap,
           icon: Icon(icone, size: 16),
-          label: Text(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+          label: Text(trv(rotulo), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
         ),
       );
 
@@ -1456,9 +1456,9 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            i.saldoPendente
+            trv(i.saldoPendente
                 ? tr('Automático · aguardando o banco')
-                : tr('Automático · {0}', [rotuloAtualizadoBanco(i.atualizadoBancoEm)]),
+                : tr('Automático · {0}', [rotuloAtualizadoBanco(i.atualizadoBancoEm)])),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 11),

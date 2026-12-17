@@ -208,7 +208,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                 if (_error != null) ...[
                   const SizedBox(height: 16),
                   Text(
-                    _error!,
+                    trv(_error!),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.red.shade700, fontSize: 13),
                   ),

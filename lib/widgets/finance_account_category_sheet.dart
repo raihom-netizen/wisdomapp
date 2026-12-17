@@ -275,7 +275,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           ),
           titleSpacing: 4,
           title: Text(
-            widget.account?.displayName ?? 'Todas as contas',
+            trv(widget.account?.displayName ?? 'Todas as contas'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -348,7 +348,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  compact ? '$msg Mostrando os dados já carregados.' : msg,
+                  trv(compact ? '$msg Mostrando os dados já carregados.' : msg),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
@@ -742,13 +742,13 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      desc.isEmpty ? (isIncome ? 'Receita' : 'Despesa') : desc,
+                      trv(desc.isEmpty ? (isIncome ? 'Receita' : 'Despesa') : desc),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
                     ),
                     const Spacer(),
-                    Text(dateStr,
+                    Text(trv(dateStr),
                         style: TextStyle(
                             fontSize: 11,
                             color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600)),
@@ -787,7 +787,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
             borderRadius: BorderRadius.circular(99),
           ),
           child: Text(
-            '$count',
+            trv('$count'),
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: AppColors.primary),
           ),
         ),
@@ -888,7 +888,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                   _gridSelectionMode ? Icons.close_rounded : Icons.checklist_rounded,
                   size: 20,
                 ),
-                label: Text(_gridSelectionMode ? tr('Fechar') : tr('Selecionar')),
+                label: Text(trv(_gridSelectionMode ? tr('Fechar') : tr('Selecionar'))),
               ),
             ],
           ),
@@ -997,7 +997,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           children: [
             Icon(icone, size: 17),
             const SizedBox(width: 4),
-            Text(texto, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            Text(trv(texto), maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           ],
         ),
       );
@@ -1064,7 +1064,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
             ),
             const SizedBox(height: 10),
             Text(
-              periodo,
+              trv(periodo),
               style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 14),
@@ -1199,11 +1199,11 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.account!.displayName,
+                      trv(widget.account!.displayName),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17, height: 1.2),
                     ),
                     Text(
-                      widget.account!.productTypeLabel,
+                      trv(widget.account!.productTypeLabel),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -1218,7 +1218,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           ),
           const SizedBox(height: 10),
           Text(
-            periodo,
+            trv(periodo),
             style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 14),
@@ -1329,7 +1329,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 11, fontWeight: FontWeight.w700)),
+          Text(trv(label), style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 11, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -1418,9 +1418,9 @@ class _CategoryPanel extends StatelessWidget {
                 size: 44, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade400),
             const SizedBox(height: 12),
             Text(
-              consolidated
+              trv(consolidated
                   ? (type == 'expense' ? 'Nenhuma despesa no período consolidado.' : 'Nenhuma receita no período consolidado.')
-                  : (type == 'expense' ? 'Nenhuma despesa nesta conta no período.' : 'Nenhuma receita nesta conta no período.'),
+                  : (type == 'expense' ? 'Nenhuma despesa nesta conta no período.' : 'Nenhuma receita nesta conta no período.')),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 14,
@@ -1480,7 +1480,7 @@ class _CategoryPanel extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      type == 'expense' ? tr('Despesas por categoria') : tr('Receitas por categoria'),
+                      trv(type == 'expense' ? tr('Despesas por categoria') : tr('Receitas por categoria')),
                       style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -1510,7 +1510,7 @@ class _CategoryPanel extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      type == 'expense' ? tr('Total despesas') : tr('Total receitas'),
+                      trv(type == 'expense' ? tr('Total despesas') : tr('Total receitas')),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: accent),
                     ),
                     FittedBox(
@@ -1564,7 +1564,7 @@ class _CategoryPanel extends StatelessWidget {
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
-                                        pieRows[i].category,
+                                        trv(pieRows[i].category),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),

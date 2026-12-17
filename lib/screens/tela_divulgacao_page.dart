@@ -479,7 +479,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                               _buildSectionLabel(_landing.divLabelComece),
                               const SizedBox(height: 10),
                               Text(
-                                _landing.divComeceParagraph,
+                                trv(_landing.divComeceParagraph),
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.inter(
                                   fontSize: 17,
@@ -497,7 +497,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                               _buildSectionLabel(_landing.divLabelPlanos),
                               const SizedBox(height: 8),
                               Text(
-                                _landing.divPlanosSubtitle,
+                                trv(_landing.divPlanosSubtitle),
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
@@ -516,7 +516,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                       child: _buildPlanoCard(
                                         context,
                                         c: _landing,
-                                        titulo: _landing.divBasicoTitulo,
+                                        titulo: trv(_landing.divBasicoTitulo),
                                         mensal: _landing.divBasicoMensal,
                                         anual: _landing.divBasicoAnual,
                                         beneficios:
@@ -529,7 +529,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                       child: _buildPlanoCard(
                                         context,
                                         c: _landing,
-                                        titulo: _landing.divPremiumTitulo,
+                                        titulo: trv(_landing.divPremiumTitulo),
                                         mensal: _landing.divPremiumMensal,
                                         anual: _landing.divPremiumAnual,
                                         beneficios:
@@ -550,7 +550,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                       child: _buildPlanoCard(
                                         context,
                                         c: _landing,
-                                        titulo: _landing.divBasicoTitulo,
+                                        titulo: trv(_landing.divBasicoTitulo),
                                         mensal: _landing.divBasicoMensal,
                                         anual: _landing.divBasicoAnual,
                                         beneficios:
@@ -563,7 +563,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                       child: _buildPlanoCard(
                                         context,
                                         c: _landing,
-                                        titulo: _landing.divPremiumTitulo,
+                                        titulo: trv(_landing.divPremiumTitulo),
                                         mensal: _landing.divPremiumMensal,
                                         anual: _landing.divPremiumAnual,
                                         beneficios:
@@ -580,7 +580,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                 _buildPlanoCard(
                                   context,
                                   c: _landing,
-                                  titulo: _landing.divBasicoTitulo,
+                                  titulo: trv(_landing.divBasicoTitulo),
                                   mensal: _landing.divBasicoMensal,
                                   anual: _landing.divBasicoAnual,
                                   beneficios: _landing.divBasicoBeneficiosList,
@@ -590,7 +590,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                                 _buildPlanoCard(
                                   context,
                                   c: _landing,
-                                  titulo: _landing.divPremiumTitulo,
+                                  titulo: trv(_landing.divPremiumTitulo),
                                   mensal: _landing.divPremiumMensal,
                                   anual: _landing.divPremiumAnual,
                                   beneficios: _landing.divPremiumBeneficiosList,
@@ -666,7 +666,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
           onPressed: enabled ? () => unawaited(openUrlPreferChrome(url)) : null,
           icon: icon,
           label: Text(
-            label,
+            trv(label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -733,7 +733,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                       color: _divThemeAccent.withValues(alpha: 0.45)),
                 ),
                 child: Text(
-                  badge,
+                  trv(badge),
                   style: GoogleFonts.inter(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -749,7 +749,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
           imageWidget,
           const SizedBox(height: 12),
           Text(
-            title,
+            trv(title),
             style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 24,
@@ -759,7 +759,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
           ),
           const SizedBox(height: 4),
           Text(
-            subtitle,
+            trv(subtitle),
             style: GoogleFonts.inter(
               color: Colors.white.withValues(alpha: 0.92),
               fontWeight: FontWeight.w600,
@@ -776,7 +776,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
           ),
           const SizedBox(height: 8),
           Text(
-            launchText,
+            trv(launchText),
             style: GoogleFonts.inter(
               color: Colors.white.withValues(alpha: 0.9),
               fontSize: 13,
@@ -795,7 +795,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  mentorName,
+                  trv(mentorName),
                   style: GoogleFonts.inter(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -804,7 +804,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  mentorRole,
+                  trv(mentorRole),
                   style: GoogleFonts.inter(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w500,
@@ -817,7 +817,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                     if (instaUrl.isNotEmpty)
                       linkButton(
                         icon: const FaIcon(FontAwesomeIcons.instagram, size: 18),
-                        label: instaLabel,
+                        label: trv(instaLabel),
                         url: instaUrl,
                         color: const Color(0xFFBE185D),
                       ),
@@ -826,7 +826,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                     if (ytUrl.isNotEmpty)
                       linkButton(
                         icon: const FaIcon(FontAwesomeIcons.youtube, size: 18),
-                        label: ytLabel,
+                        label: trv(ytLabel),
                         url: ytUrl,
                         color: const Color(0xFFDC2626),
                       ),
@@ -930,7 +930,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                       icon: Icon(Icons.home_rounded,
                           size: 18, color: Colors.white.withValues(alpha: 0.9)),
                       label: Text(
-                        c.divNavInicio,
+                        trv(c.divNavInicio),
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.w700,
                           color: Colors.white.withValues(alpha: 0.92),
@@ -952,7 +952,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               ),
               const SizedBox(height: 12),
               Text(
-                c.divHeroTagline,
+                trv(c.divHeroTagline),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 14,
@@ -984,7 +984,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                   ],
                 ),
                 child: Text(
-                  c.divHeroBadge,
+                  trv(c.divHeroBadge),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 10,
@@ -996,7 +996,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               ),
               const SizedBox(height: 14),
               Text(
-                c.divHeroHeadline,
+                trv(c.divHeroHeadline),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 16,
@@ -1036,7 +1036,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                         Navigator.pushNamed(context, '/login-para-plano');
                       },
                       child: Text(
-                        c.divHeroBtnPlanos,
+                        trv(c.divHeroBtnPlanos),
                         style: GoogleFonts.inter(
                             fontSize: 16, fontWeight: FontWeight.w800),
                       ),
@@ -1073,7 +1073,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               radius: 22,
               backgroundColor: _lpViolet.withValues(alpha: 0.15),
               child: Text(
-                '$n',
+                trv('$n'),
                 style: GoogleFonts.inter(
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
@@ -1087,7 +1087,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    trv(title),
                     style: GoogleFonts.inter(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -1096,7 +1096,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    body,
+                    trv(body),
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       height: 1.4,
@@ -1153,7 +1153,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
           Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.88)),
           const SizedBox(width: 6),
           Text(
-            label,
+            trv(label),
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -1181,7 +1181,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            text.toUpperCase(),
+            trv(text.toUpperCase()),
             style: GoogleFonts.inter(
               fontSize: 11,
               fontWeight: FontWeight.w900,
@@ -1291,7 +1291,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                           color: _lpGold, size: 14),
                       const SizedBox(width: 6),
                       Text(
-                        c.divGerencieTopBadge,
+                        trv(c.divGerencieTopBadge),
                         style: GoogleFonts.inter(
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
@@ -1341,11 +1341,11 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                             end: Alignment.centerRight,
                           ).createShader(
                               Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
-                          child: Text(c.divGerencieTitle, style: titleStyle),
+                          child: Text(trv(c.divGerencieTitle), style: titleStyle),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          c.divGerencieSubtitle,
+                          trv(c.divGerencieSubtitle),
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1378,7 +1378,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               ),
               const SizedBox(height: 12),
               Text(
-                c.divGerencieParagraph,
+                trv(c.divGerencieParagraph),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 13,
@@ -1460,7 +1460,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
             ),
             const SizedBox(height: 14),
             Text(
-              c.divTrialTitleWithDays(UserProfile.newUserTrialDays),
+              trv(c.divTrialTitleWithDays(UserProfile.newUserTrialDays)),
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 19,
@@ -1471,7 +1471,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
             ),
             const SizedBox(height: 10),
             Text(
-              c.divTrialBody,
+              trv(c.divTrialBody),
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 14,
@@ -1536,7 +1536,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                titulo,
+                trv(titulo),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
@@ -1550,7 +1550,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               if (premiumSubtitle != null && premiumSubtitle.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
-                  premiumSubtitle,
+                  trv(premiumSubtitle),
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -1587,7 +1587,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          extrasLine.trim(),
+                          trv(extrasLine.trim()),
                           style: GoogleFonts.inter(
                             fontSize: 12.5,
                             height: 1.35,
@@ -1607,7 +1607,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               ],
               const SizedBox(height: 18),
               Text(
-                c.divIncluiLabel,
+                trv(c.divIncluiLabel),
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -1630,7 +1630,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          b,
+                          trv(b),
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             height: 1.35,
@@ -1664,7 +1664,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                 ],
               ),
               child: Text(
-                premiumRibbon,
+                trv(premiumRibbon),
                 style: GoogleFonts.inter(
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
@@ -1685,7 +1685,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            text,
+            trv(text),
             style: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -1729,7 +1729,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
         child: Column(
           children: [
             Text(
-              c.divFooterDomain,
+              trv(c.divFooterDomain),
               style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -1745,14 +1745,14 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               children: [
                 TextButton(
                   onPressed: _goHome,
-                  child: Text(c.divFooterHome,
+                  child: Text(trv(c.divFooterHome),
                       style: GoogleFonts.inter(
                           fontWeight: FontWeight.w700, color: _txtDeep)),
                 ),
                 Text('·', style: TextStyle(color: Colors.grey.shade400)),
                 TextButton(
                   onPressed: () => Navigator.pushNamed(context, '/termos'),
-                  child: Text(c.divFooterTerms,
+                  child: Text(trv(c.divFooterTerms),
                       style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
                           color: _dk
@@ -1762,7 +1762,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                 Text('·', style: TextStyle(color: Colors.grey.shade400)),
                 TextButton(
                   onPressed: () => Navigator.pushNamed(context, '/privacidade'),
-                  child: Text(c.divFooterPrivacy,
+                  child: Text(trv(c.divFooterPrivacy),
                       style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
                           color: _dk
@@ -1793,7 +1793,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             backgroundColor: _dk ? context.appSurface : Colors.white,
           ),
-          child: Text(text,
+          child: Text(trv(text),
               style:
                   GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w800)),
         ),
@@ -1840,7 +1840,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
-                      text,
+                      trv(text),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 16,

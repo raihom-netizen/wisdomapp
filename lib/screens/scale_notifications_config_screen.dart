@@ -202,7 +202,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
                         value: min,
                         groupValue: _reminderMinutes,
                         onChanged: (v) => setState(() => _reminderMinutes = v ?? 60),
-                        title: Text(label),
+                        title: Text(trv(label)),
                         activeColor: AppColors.primary,
                       );
                     }),

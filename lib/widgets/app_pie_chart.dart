@@ -127,7 +127,7 @@ class AppPieChart extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            s.label,
+                            trv(s.label),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -138,7 +138,7 @@ class AppPieChart extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${CurrencyFormats.formatBRLTight(s.value)} · ${CurrencyFormats.formatPercentBr(pct)}',
+                            trv('${CurrencyFormats.formatBRLTight(s.value)} · ${CurrencyFormats.formatPercentBr(pct)}'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -229,7 +229,7 @@ class AppPieChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            trv(title),
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 14.5,
@@ -239,7 +239,7 @@ class AppPieChart extends StatelessWidget {
           if (subtitle != null && subtitle.trim().isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              subtitle,
+              trv(subtitle),
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,

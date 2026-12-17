@@ -108,7 +108,7 @@ class AgendaFormFooterActions extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    busyLabel,
+                    trv(busyLabel),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
@@ -125,7 +125,7 @@ class AgendaFormFooterActions extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    saveLabel,
+                    trv(saveLabel),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,

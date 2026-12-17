@@ -232,7 +232,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    trv(title),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -242,7 +242,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   if (subtitle != null && subtitle.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -351,7 +351,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FilterChip(
-                  label: Text(todasSel ? tr('Desmarcar todas deste dia') : tr('Selecionar todas neste dia')),
+                  label: Text(trv(todasSel ? tr('Desmarcar todas deste dia') : tr('Selecionar todas neste dia'))),
                   avatar: Icon(
                     todasSel ? Icons.check_box : Icons.check_box_outline_blank,
                     size: 18,
@@ -378,9 +378,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       : null,
                   icon: const Icon(Icons.event_busy_rounded, size: 20),
                   label: Text(
-                    selParaAcao.isEmpty
+                    trv(selParaAcao.isEmpty
                         ? tr('Limpar data da folga (selecione os RAI)')
-                        : tr('Limpar data da folga ({0})', [selParaAcao.length]),
+                        : tr('Limpar data da folga ({0})', [selParaAcao.length])),
                   ),
                   style: FilledButton.styleFrom(
                     foregroundColor: context.isDarkMode ? context.appTextPrimary : AppColors.deepBlueDark,
@@ -447,16 +447,16 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            ids.length == 1
+            trv(ids.length == 1
                 ? tr('Data da folga removida. O calendário de Escalas foi atualizado.')
-                : tr('Datas da folga removidas ({0}). O calendário de Escalas foi atualizado.', [ids.length]),
+                : tr('Datas da folga removidas ({0}). O calendário de Escalas foi atualizado.', [ids.length])),
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Não foi possível atualizar: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('Não foi possível atualizar: ${e.toString().split('\n').first}'))),
         );
       }
     }
@@ -837,7 +837,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         SizedBox(
           width: 132,
           child: Text(
-            titulo,
+            trv(titulo),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -847,7 +847,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         ),
         Expanded(
           child: Text(
-            valor,
+            trv(valor),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
@@ -1056,8 +1056,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       ),
                                       children: [
                                         SelectableText(
-                                          snap.error?.toString() ??
-                                              'erro desconhecido',
+                                          trv(snap.error?.toString() ??
+                                              'erro desconhecido'),
                                           style: TextStyle(
                                             fontSize: 11,
                                             color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -1149,7 +1149,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   const SizedBox(height: 24),
                   if (!embeddedInShell && AppVerse.short.isNotEmpty)
                     Text(
-                      AppVerse.short,
+                      trv(AppVerse.short),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11,
@@ -1233,7 +1233,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      _topoExpandido ? tr('Recolher') : tr('Expandir filtros'),
+                      trv(_topoExpandido ? tr('Recolher') : tr('Expandir filtros')),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -1320,7 +1320,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     switch (_resumoPeriodo) {
       case _ResumoPeriodo.mesAtual:
       case _ResumoPeriodo.mesAnterior:
-        final monthYear = DateFormat('MMM/yyyy', 'pt_BR').format(start);
+        final monthYear = dataNoIdioma('MMM/yyyy').format(start);
         return '$monthYear '
             '(${DateTimeFormats.dateBR.format(start)} a ${DateTimeFormats.dateBR.format(end)})';
       case _ResumoPeriodo.anual:
@@ -1373,7 +1373,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               Icon(icon, size: 22, color: AppColors.deepBlueDark),
               const SizedBox(height: 6),
               Text(
-                label,
+                trv(label),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -1385,7 +1385,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                valor,
+                trv(valor),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -1397,7 +1397,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                secondary,
+                trv(secondary),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -1462,7 +1462,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   ],
           ),
           child: Text(
-            label,
+            trv(label),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
@@ -1583,7 +1583,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    label,
+                    trv(label),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -1599,7 +1599,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          fmt.format(value),
+                          trv(fmt.format(value)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1780,7 +1780,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          periodLabel,
+                          trv(periodLabel),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -1994,7 +1994,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    natureza.isEmpty ? 'Ocorrência' : natureza,
+                    trv(natureza.isEmpty ? 'Ocorrência' : natureza),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: context.isDarkMode ? context.appTextPrimary : const Color(0xFF0F172A),
@@ -2005,9 +2005,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    temFolga
+                    trv(temFolga
                         ? tr('Folga em {0} · ocorrência {1}', [formatDateOrDash(folga), formatDateOrDash(dt)])
-                        : tr('Data: {0}', [formatDateOrDash(dt)]),
+                        : tr('Data: {0}', [formatDateOrDash(dt)])),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -2027,7 +2027,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '$pts pts',
+                trv('$pts pts'),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: accent,
@@ -2164,7 +2164,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         color: selected ? accent : context.appTextSecondary,
       ),
       label: Text(
-        label,
+        trv(label),
         style: TextStyle(
           fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
           color: selected ? accent : context.appTextSecondary,
@@ -2314,7 +2314,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           : null,
                       icon: const Icon(Icons.event_available_rounded, size: 22),
                       label: Text(
-                        narrow ? tr('Confirmar folga') : tr('Revisar e confirmar folga'),
+                        trv(narrow ? tr('Confirmar folga') : tr('Revisar e confirmar folga')),
                       ),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.logoOrange,
@@ -2456,7 +2456,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao gerar PDF: ${e.toString().split('\n').first}'),
+          content: Text(trv('Erro ao gerar PDF: ${e.toString().split('\n').first}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2574,7 +2574,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           : 'PDF gerado, folga registada no calendário de Escalas e ocorrências marcadas.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(msg),
+          content: Text(trv(msg)),
           backgroundColor: AppColors.success,
         ),
       );
@@ -2584,7 +2584,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
   Widget _buildObservacaoTile(dynamic observacao) {
     final s = (observacao ?? '').toString().trim();
     if (s.isEmpty) return const SizedBox.shrink();
-    return _ObservacaoExpansivel(texto: s);
+    return _ObservacaoExpansivel(texto: trv(s));
   }
 
   Future<({Uint8List bytes, String fileName, String contentType, String extension})?> _pickAnexoOcorrencia(BuildContext context) async {
@@ -2752,7 +2752,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(err.userMessage),
+              content: Text(trv(err.userMessage)),
               backgroundColor: AppColors.error,
               duration: const Duration(seconds: 5),
             ),
@@ -2871,7 +2871,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ),
           const SizedBox(width: 12),
           Text(
-            title,
+            trv(title),
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w900,
@@ -2953,7 +2953,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               ),
                             ),
                             child: Text(
-                              '${e['pontuacao'] ?? 0} pts',
+                              trv('${e['pontuacao'] ?? 0} pts'),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w900,
@@ -2971,9 +2971,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       : WrapAlignment.end,
                                   children: [
                                     Tooltip(
-                                      message: hasAnexo
+                                      message: trv(hasAnexo
                                           ? tr('Trocar anexo (PDF / print)')
-                                          : tr('Anexar PDF ou print'),
+                                          : tr('Anexar PDF ou print')),
                                       child: FilledButton.tonal(
                                         onPressed: () =>
                                             _trocarAnexoOcorrencia(id, e),
@@ -3045,9 +3045,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       ),
                                     ),
                                     Tooltip(
-                                      message: hasAnexo
+                                      message: trv(hasAnexo
                                           ? tr('Remover anexo')
-                                          : tr('Sem anexo'),
+                                          : tr('Sem anexo')),
                                       child: FilledButton.tonal(
                                         onPressed: hasAnexo
                                             ? () => _removerAnexoOcorrencia(
@@ -3159,7 +3159,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                dataDisplay.isEmpty ? 'Data não informada' : dataDisplay,
+                                trv(dataDisplay.isEmpty ? 'Data não informada' : dataDisplay),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: context.appTextMuted,
@@ -3168,7 +3168,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                naturezaDisplay,
+                                trv(naturezaDisplay),
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
@@ -3182,7 +3182,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
-                                    'Nº $numeroDisplay',
+                                    trv('Nº $numeroDisplay'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: context.appTextSecondary,
@@ -3420,7 +3420,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ),
           const SizedBox(height: 18),
           Text(
-            message,
+            trv(message),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.appTextSecondary,
@@ -3499,7 +3499,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           (n) => Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              n.label,
+                              trv(n.label),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               softWrap: true,
@@ -3514,7 +3514,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       items: [
                         ..._naturezas.map((n) => DropdownMenuItem(
                               value: n,
-                              child: Text(n.label, overflow: TextOverflow.ellipsis, maxLines: 2, softWrap: true),
+                              child: Text(trv(n.label), overflow: TextOverflow.ellipsis, maxLines: 2, softWrap: true),
                             )),
                         DropdownMenuItem<OcorrenciaNatureza?>(
                           value: null,
@@ -3555,7 +3555,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         children: [
                           Icon(Icons.star_rounded, color: AppColors.amber, size: 22),
                           const SizedBox(width: 12),
-                          Text('$pontuacao pts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
+                          Text(trv('$pontuacao pts'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -3610,7 +3610,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             },
                             icon: const Icon(Icons.attach_file_rounded, size: 18),
                             label: Text(
-                              anexoFileName == null ? tr('Anexar arquivo') : tr('Trocar arquivo'),
+                              trv(anexoFileName == null ? tr('Anexar arquivo') : tr('Trocar arquivo')),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -3802,9 +3802,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(isPdf
+              content: Text(trv(isPdf
                   ? tr('Ocorrência salva com PDF anexado.')
-                  : tr('Ocorrência salva com print anexado (otimizado).')),
+                  : tr('Ocorrência salva com print anexado (otimizado).'))),
             ),
           );
       }
@@ -3817,14 +3817,14 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
 
   Widget _buildLabelObrigatorio(String label) => Row(
         children: [
-          Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: context.appTextPrimary)),
+          Text(trv(label), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: context.appTextPrimary)),
           const SizedBox(width: 4),
           Text('*', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w800)),
         ],
       );
 
   Widget _buildLabelOpcional(String label) => Text(
-        label,
+        trv(label),
         style: TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 14,
@@ -3833,7 +3833,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       );
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
-        hintText: hint,
+        hintText: trv(hint),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: AppColors.textMuted.withValues(alpha: 0.35)),
@@ -4000,9 +4000,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             title: _dialogGradientTitle(
               icon: Icons.edit_calendar_rounded,
               title: tr('Editar ocorrência'),
-              subtitle: jaTemFolgaInicial
+              subtitle: trv(jaTemFolgaInicial
                   ? tr('Pode atualizar nº (RAI), observação e anexo. Data, natureza e folga ficam fixas.')
-                  : tr('Ajuste data, natureza ou número (RAI)'),
+                  : tr('Ajuste data, natureza ou número (RAI)')),
             ),
             contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
             content: KeyboardAwareDialogScrollBody(
@@ -4027,9 +4027,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Esta ocorrência já foi baixada para folga em '
+                                trv('Esta ocorrência já foi baixada para folga em '
                                 '${_formatDateAny(current['folgaDate'])}. '
-                                'Data da ocorrência, natureza, RAI e folga permanecem fixos.',
+                                'Data da ocorrência, natureza, RAI e folga permanecem fixos.'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -4105,7 +4105,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               initialValue: naturezaSelecionada,
                               isExpanded: true,
                               decoration: _inputDecoration('Selecione a natureza'),
-                              items: _naturezas.map((n) => DropdownMenuItem(value: n, child: Text(n.label, overflow: TextOverflow.ellipsis, maxLines: 2))).toList(),
+                              items: _naturezas.map((n) => DropdownMenuItem(value: n, child: Text(trv(n.label), overflow: TextOverflow.ellipsis, maxLines: 2))).toList(),
                               onChanged: (v) => setDialogState(() => naturezaSelecionada = v),
                             ),
                             if (naturezaSelecionada != null) ...[
@@ -4147,7 +4147,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                 children: [
                                   Icon(Icons.star_rounded, color: AppColors.amber, size: 22),
                                   const SizedBox(width: 12),
-                                  Text('$pontuacao pts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
+                                  Text(trv('$pontuacao pts'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
@@ -4227,7 +4227,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             },
                             icon: const Icon(Icons.attach_file_rounded, size: 18),
                             label: Text(
-                              anexoAtualUrl.isNotEmpty || novoAnexoBytes != null ? tr('Trocar anexo') : tr('Anexar arquivo'),
+                              trv(anexoAtualUrl.isNotEmpty || novoAnexoBytes != null ? tr('Trocar anexo') : tr('Anexar arquivo')),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -4489,7 +4489,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ],
         ),
         content: Text(
-          '${_formatDate(e['date'])} — ${e['naturezaLabel']} (${e['pontuacao']} pts). Esta ação não pode ser desfeita.',
+          trv('${_formatDate(e['date'])} — ${e['naturezaLabel']} (${e['pontuacao']} pts). Esta ação não pode ser desfeita.'),
           style: const TextStyle(
             fontSize: 14,
             height: 1.35,
@@ -4705,9 +4705,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           child: ListTile(
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             tileColor: ctx.isDarkMode ? ctx.appChipIdleBg : const Color(0xFFF8FAFC),
-                            title: Text(n.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            title: Text(trv(n.label), style: const TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: Text(
-                              '${n.pontos} pontos',
+                              trv('${n.pontos} pontos'),
                               style: TextStyle(
                                 color: AppColors.accent.withValues(alpha: 0.95),
                                 fontWeight: FontWeight.w700,
@@ -4942,7 +4942,7 @@ class _ObservacaoExpansivelState extends State<_ObservacaoExpansivel> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _expandido ? tr('Ocultar observação') : tr('Ver observação completa'),
+                    trv(_expandido ? tr('Ocultar observação') : tr('Ver observação completa')),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -4963,7 +4963,7 @@ class _ObservacaoExpansivelState extends State<_ObservacaoExpansivel> {
                 border: Border.all(color: context.isDarkMode ? context.appBorderSubtle : AppColors.deepBlueDark.withValues(alpha: 0.15)),
               ),
               child: SelectableText(
-                widget.texto,
+                trv(widget.texto),
                 style: TextStyle(
                   fontSize: 11,
                   color: context.appTextSecondary,

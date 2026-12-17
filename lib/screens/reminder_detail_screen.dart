@@ -93,7 +93,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
       if (!mounted) return;
       setState(() => _removingAnexo = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao remover anexo: ${e.toString().split('\n').first}')),
+        SnackBar(content: Text(trv('Erro ao remover anexo: ${e.toString().split('\n').first}'))),
       );
     }
   }
@@ -170,9 +170,9 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          (title.isEmpty || title == 'Audiência')
+                          trv((title.isEmpty || title == 'Audiência')
                               ? 'Compromisso'
-                              : title,
+                              : title),
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.appDeepTitle),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -184,17 +184,17 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                     const SizedBox(height: 16),
                     Text(tr('Título'), style: labelStyle),
                     const SizedBox(height: 4),
-                    Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(trv(title), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                   if (date != null || timeStr.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(tr('Data e horário'), style: labelStyle),
                     const SizedBox(height: 4),
                     Text(
-                      [
+                      trv([
                         if (date != null) DateFormat('dd/MM/yyyy', 'pt_BR').format(date),
                         if (timeStr.isNotEmpty) timeStr,
-                      ].join(' · '),
+                      ].join(' · ')),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -202,32 +202,32 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                     const SizedBox(height: 16),
                     Text(tr('Observações'), style: labelStyle),
                     const SizedBox(height: 4),
-                    Text(notes, style: bodyStyle),
+                    Text(trv(notes), style: bodyStyle),
                   ],
                   if (isAudiencia) ...[
                     if (numeroSei.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(tr('Número SEI'), style: labelStyle),
                       const SizedBox(height: 4),
-                      Text(numeroSei, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(trv(numeroSei), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (numeroOcorrencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(tr('Nº Ocorrência'), style: labelStyle),
                       const SizedBox(height: 4),
-                      Text(numeroOcorrencia, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(trv(numeroOcorrencia), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (resumoRelato.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(tr('Resumo relato'), style: labelStyle),
                       const SizedBox(height: 4),
-                      Text(resumoRelato, style: bodyStyle),
+                      Text(trv(resumoRelato), style: bodyStyle),
                     ],
                     if (localAudiencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(tr('Local'), style: labelStyle),
                       const SizedBox(height: 4),
-                      Text(localAudiencia, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(trv(localAudiencia), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (isAudiencia && linkSalaAudiencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
@@ -269,7 +269,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
-                            linkSalaAudiencia,
+                            trv(linkSalaAudiencia),
                             style: TextStyle(
                               fontSize: 13,
                               color: isDark
@@ -307,7 +307,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                               );
                             },
                             icon: const Icon(Icons.visibility_rounded, size: 18),
-                            label: Text(oficioFileName.isEmpty ? tr('Ver anexo') : tr('Ver anexo · {0}', [oficioFileName])),
+                            label: Text(trv(oficioFileName.isEmpty ? tr('Ver anexo') : tr('Ver anexo · {0}', [oficioFileName]))),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
@@ -322,7 +322,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
                                 : const Icon(Icons.link_off_rounded, size: 18),
-                            label: Text(_removingAnexo ? tr('Removendo…') : tr('Remover anexo')),
+                            label: Text(trv(_removingAnexo ? tr('Removendo…') : tr('Remover anexo'))),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.orange.shade800,
                               side: BorderSide(color: Colors.orange.shade700),

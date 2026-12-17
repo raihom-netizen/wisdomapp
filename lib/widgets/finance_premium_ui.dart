@@ -94,7 +94,7 @@ PreferredSizeWidget financePremiumGradientAppBar({
       ),
     ),
     title: Text(
-      title,
+      trv(title),
       style: const TextStyle(
         color: Colors.white,
         fontSize: 18,
@@ -181,7 +181,7 @@ class FinancePremiumSheetHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -195,7 +195,7 @@ class FinancePremiumSheetHeader extends StatelessWidget {
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
                       SizedBox(height: 4),
                       Text(
-                        subtitle!,
+                        trv(subtitle!),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -288,7 +288,7 @@ class FinancePremiumFieldTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        label,
+                        trv(label),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -298,7 +298,7 @@ class FinancePremiumFieldTile extends StatelessWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        value,
+                        trv(value),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -330,7 +330,7 @@ InputDecoration financePremiumDropdownDecoration(
   return InputDecoration(
     filled: true,
     fillColor: context.appSurface,
-    labelText: label,
+    labelText: trv(label),
     labelStyle: TextStyle(
         fontWeight: FontWeight.w700, color: context.appTextSecondary, fontSize: 13),
     prefixIcon: prefixIcon != null
@@ -405,7 +405,7 @@ class FinancePremiumSheetActions extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: confirmEnabled ? onConfirm : null,
             icon: Icon(confirmIcon, size: 22),
-            label: Text(confirmLabel,
+            label: Text(trv(confirmLabel),
                 style:
                     const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
             style: FilledButton.styleFrom(
@@ -422,7 +422,7 @@ class FinancePremiumSheetActions extends StatelessWidget {
           SizedBox(height: 8),
           TextButton(
             onPressed: onCancel,
-            child: Text(cancelLabel,
+            child: Text(trv(cancelLabel),
                 style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
@@ -522,7 +522,7 @@ class FinancePremiumTypeToggle extends StatelessWidget {
                       : (dark ? Colors.grey.shade400 : Colors.grey.shade600)),
               SizedBox(width: 6),
               Text(
-                label,
+                trv(label),
                 style: TextStyle(
                   color: selected
                       ? Colors.white
@@ -606,7 +606,7 @@ Future<T?> showFinancePremiumEditDialog<T>({
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        title,
+                        trv(title),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -683,7 +683,7 @@ Future<T?> showFinancePremiumEditDialog<T>({
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14)),
                           ),
-                          child: Text(saveLabel,
+                          child: Text(trv(saveLabel),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w900)),
                         ),
@@ -789,7 +789,7 @@ class FinancePremiumFormFooterActions extends StatelessWidget {
                         strokeWidth: 2.2, color: Colors.white),
                   ),
                   SizedBox(width: 10),
-                  Text(busyLabel,
+                  Text(trv(busyLabel),
                       style: const TextStyle(
                           fontWeight: FontWeight.w900, fontSize: 15)),
                 ] else ...[
@@ -797,7 +797,7 @@ class FinancePremiumFormFooterActions extends StatelessWidget {
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      saveLabel,
+                      trv(saveLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -893,7 +893,7 @@ class FinancePremiumAccountCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -903,7 +903,7 @@ class FinancePremiumAccountCard extends StatelessWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        subtitle,
+                        trv(subtitle),
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -911,7 +911,7 @@ class FinancePremiumAccountCard extends StatelessWidget {
                       ),
                       SizedBox(height: 6),
                       Text(
-                        balanceText,
+                        trv(balanceText),
                         style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 17,
@@ -1052,7 +1052,7 @@ class FinanceInsightPeriodTotalizer extends StatelessWidget {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  label,
+                  trv(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1068,7 +1068,7 @@ class FinanceInsightPeriodTotalizer extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              value,
+              trv(value),
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
@@ -1144,7 +1144,7 @@ class FinanceInsightTransactionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        category,
+                        trv(category),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
@@ -1153,7 +1153,7 @@ class FinanceInsightTransactionCard extends StatelessWidget {
                       if (description.isNotEmpty) ...[
                         SizedBox(height: 3),
                         Text(
-                          description,
+                          trv(description),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1195,7 +1195,7 @@ class FinanceInsightTransactionCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '${percent.toStringAsFixed(1)}%',
+                    trv('${percent.toStringAsFixed(1)}%'),
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -1266,7 +1266,7 @@ class FinanceFilterSearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: trv(hintText),
           hintStyle: TextStyle(
               color: context.appTextMuted.withValues(alpha: 0.9), fontSize: 14),
           prefixIcon: Icon(Icons.search_rounded,

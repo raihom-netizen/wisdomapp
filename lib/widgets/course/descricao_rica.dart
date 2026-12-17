@@ -207,7 +207,7 @@ class _DescricaoRicaTextoState extends State<DescricaoRicaTexto> {
       final toque = TapGestureRecognizer()..onTap = () => _abrir(link);
       _toques.add(toque);
       spans.add(TextSpan(
-        text: link,
+        text: trv(link),
         style: base.copyWith(
           color: corLink,
           decoration: TextDecoration.underline,
@@ -240,12 +240,12 @@ class _DescricaoRicaTextoState extends State<DescricaoRicaTexto> {
     final out = <InlineSpan>[];
     var pos = 0;
     for (final m in _reItalico.allMatches(s)) {
-      if (m.start > pos) out.add(TextSpan(text: s.substring(pos, m.start), style: base));
+      if (m.start > pos) out.add(TextSpan(text: trv(s.substring(pos, m.start)), style: base));
       out.add(TextSpan(
           text: m.group(1), style: base.copyWith(fontStyle: FontStyle.italic)));
       pos = m.end;
     }
-    if (pos < s.length) out.add(TextSpan(text: s.substring(pos), style: base));
+    if (pos < s.length) out.add(TextSpan(text: trv(s.substring(pos)), style: base));
     return out;
   }
 
@@ -422,7 +422,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
 
   void _aviso(String msg) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-      content: Text(msg),
+      content: Text(trv(msg)),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -443,7 +443,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                   borderRadius: BorderRadius.circular(10),
                   onTap: () => Navigator.pop(ctx, e),
                   child: Center(
-                      child: Text(e, style: const TextStyle(fontSize: 24))),
+                      child: Text(trv(e), style: const TextStyle(fontSize: 24))),
                 ),
             ],
           ),
@@ -487,7 +487,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    widget.titulo,
+                    trv(widget.titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -502,7 +502,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '$n/2.200',
+                    trv('$n/2.200'),
                     style: TextStyle(
                       color: corContador,
                       fontWeight: FontWeight.w900,
@@ -580,7 +580,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                 ])
                   ChoiceChip(
                     avatar: Icon(o.$3, size: 16),
-                    label: Text(o.$2),
+                    label: Text(trv(o.$2)),
                     selected: _previa == o.$1,
                     onSelected: (_) => setState(() => _previa = o.$1),
                   ),
@@ -598,9 +598,9 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                 keyboardType: TextInputType.multiline,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  hintText: widget.dica ??
+                  hintText: trv(widget.dica ??
                       'Conte do que se trata o vídeo. Use *negrito*, '
-                          '_itálico_, listas e emojis.',
+                          '_itálico_, listas e emojis.'),
                   filled: true,
                   fillColor: escuro
                       ? Colors.white.withValues(alpha: 0.04)
@@ -615,7 +615,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
           else if (_previa == 1)
             _PreviaApp(texto: _c.text, titulo: widget.tituloDoConteudo)
           else
-            _PreviaInstagram(texto: textoParaInstagram(_c.text)),
+            _PreviaInstagram(texto: trv(textoParaInstagram(_c.text))),
           if (passou)
             Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 6),
@@ -675,7 +675,7 @@ class _BotaoEmoji extends StatelessWidget {
             color: const Color(0xFFF59E0B).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(emoji, style: const TextStyle(fontSize: 20)),
+          child: Text(trv(emoji), style: const TextStyle(fontSize: 20)),
         ),
       ),
     );
@@ -712,7 +712,7 @@ class _BotaoFerramenta extends StatelessWidget {
               children: [
                 Icon(icone, size: 18, color: cor),
                 const SizedBox(width: 4),
-                Text(rotulo,
+                Text(trv(rotulo),
                     style: TextStyle(
                         color: cor, fontWeight: FontWeight.w800, fontSize: 12.5)),
               ],
@@ -746,7 +746,7 @@ class _PreviaApp extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if ((titulo ?? '').trim().isNotEmpty) ...[
-            Text(titulo!.trim(),
+            Text(trv(titulo!.trim()),
                 style: const TextStyle(
                     fontWeight: FontWeight.w900, fontSize: 15)),
             const SizedBox(height: 6),
@@ -816,7 +816,7 @@ class _PreviaInstagram extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
             child: Text(
-              texto.trim().isEmpty ? 'A legenda aparece aqui.' : texto,
+              trv(texto.trim().isEmpty ? 'A legenda aparece aqui.' : texto),
               style: const TextStyle(
                   color: Colors.black, fontSize: 13.5, height: 1.4),
             ),

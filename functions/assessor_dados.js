@@ -814,12 +814,24 @@ const wisdomAssessorDados = functions
   .https.onCall(async (data, context) => {
     const uid = context.auth && context.auth.uid;
     const d = data || {};
-    const texto = String(d.texto || '').slice(0, 300);
+    // 🌐 Idioma do app: frase em inglês/espanhol vira português para a detecção
+    // e o período; o cartão volta traduzido (functions/idioma_bot.js).
+    const idiomaBot = require('./idioma_bot');
+    const ia = require('./assessor_ia')._ia;
+    const idioma = await idiomaBot.idiomaDe(db(), uid, d.idioma);
+    const noIdioma = async (r) => {
+      if (idioma === 'pt' || !r) return r;
+      if (r.card) return { ...r, card: await idiomaBot.traduzirCard(ia, r.card, idioma) };
+      if (r.mensagem) return { ...r, mensagem: (await idiomaBot.traduzirLista(ia, [r.mensagem], idioma))[0] };
+      return r;
+    };
+    let texto = String(d.texto || '').slice(0, 300);
     let acao = String(d.acao || '').trim();
+    if (idioma !== 'pt' && texto) texto = String(await idiomaBot.entradaParaPt(ia, texto, idioma)).slice(0, 300);
     if (!ACOES.has(acao)) acao = detectarAcao(texto) || '';
     if (!acao) return { ok: false, motivo: 'sem_acao', mensagem: '' };
     if (!uid && acao !== 'clima') {
-      return { ok: false, motivo: 'sem_login', mensagem: 'Entre na sua conta para eu ver as suas finanças.' };
+      return noIdioma({ ok: false, motivo: 'sem_login', mensagem: 'Entre na sua conta para eu ver as suas finanças.' });
     }
     try {
       let c;
@@ -832,12 +844,12 @@ const wisdomAssessorDados = functions
       else if (acao === 'objetivos') c = await cardObjetivos(uid);
       // Estatística do Raio (Admin › Uso do Raio) — gravada só aqui, no servidor.
       await registrarUsoRaio(context, { tipo: 'cartao', acao, ok: !!c, plataforma: d.plataforma });
-      if (!c) return { ok: false, motivo: 'indisponivel', mensagem: 'Entre na sua conta para eu ver a previsão.' };
-      return { ok: true, card: c };
+      if (!c) return noIdioma({ ok: false, motivo: 'indisponivel', mensagem: 'Entre na sua conta para eu ver a previsão.' });
+      return noIdioma({ ok: true, card: c });
     } catch (e) {
       console.warn(`[wisdomAssessorDados] ${acao}: ${String((e && e.message) || e)}`);
       await registrarUsoRaio(context, { tipo: 'cartao', acao, ok: false, plataforma: d.plataforma });
-      return { ok: false, motivo: 'indisponivel', mensagem: 'Não consegui buscar agora. Tente de novo em instantes.' };
+      return noIdioma({ ok: false, motivo: 'indisponivel', mensagem: 'Não consegui buscar agora. Tente de novo em instantes.' });
     }
   });
 

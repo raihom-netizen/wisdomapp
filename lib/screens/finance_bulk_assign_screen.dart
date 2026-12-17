@@ -374,7 +374,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
       final msg = _modo == _MigracaoModo.semConta
           ? '${targets.length} lançamento(s) vinculados a ${_accountLabel(accounts, dest)}.'
           : '${targets.length} lançamento(s) transferidos para ${_accountLabel(accounts, dest)}.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
       await _reloadList();
     } catch (e) {
       if (mounted) {
@@ -462,9 +462,9 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            _modo == _MigracaoModo.semConta
+            trv(_modo == _MigracaoModo.semConta
                 ? tr('Vincule receitas e despesas sem banco a uma conta de destino.')
-                : tr('Transfira lançamentos de um banco/cartão para outro — por período, tipo e seleção.'),
+                : tr('Transfira lançamentos de um banco/cartão para outro — por período, tipo e seleção.')),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
               fontSize: 13,
@@ -507,7 +507,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
     return FilterChip(
       selected: selected,
       avatar: Icon(icon, size: 18, color: selected ? Colors.white : color),
-      label: Text(label, style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : color)),
+      label: Text(trv(label), style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : color)),
       selectedColor: color,
       backgroundColor: color.withValues(alpha: 0.1),
       side: BorderSide(color: color.withValues(alpha: 0.45)),
@@ -547,7 +547,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       ),
-      hint: Text(hint),
+      hint: Text(trv(hint)),
       items: items
           .map(
             (a) => DropdownMenuItem<String>(
@@ -561,7 +561,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(a.displayName, overflow: TextOverflow.ellipsis),
+                    child: Text(trv(a.displayName), overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
@@ -600,9 +600,9 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _modo == _MigracaoModo.semConta
+                trv(_modo == _MigracaoModo.semConta
                     ? tr('Nenhum lançamento sem banco neste período ({0}).', [periodo])
-                    : tr('Nenhum lançamento do banco de origem neste período/filtro.'),
+                    : tr('Nenhum lançamento do banco de origem neste período/filtro.')),
                 style: TextStyle(
                     fontSize: 13,
                     height: 1.35,
@@ -647,7 +647,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(periodo,
+          Text(trv(periodo),
               style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -909,7 +909,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       ] else ...[
                         const SizedBox(height: 8),
                         Text(
-                          '${DateTimeFormats.dateBR.format(_from)} → ${DateTimeFormats.dateBR.format(_to)}',
+                          trv('${DateTimeFormats.dateBR.format(_from)} → ${DateTimeFormats.dateBR.format(_to)}'),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ],
@@ -978,7 +978,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       else if (_listError != null)
                         Padding(
                           padding: const EdgeInsets.all(12),
-                          child: Text(_listError!, style: TextStyle(color: AppColors.error)),
+                          child: Text(trv(_listError!), style: TextStyle(color: AppColors.error)),
                         )
                       else ...[
                         Text(
@@ -995,9 +995,9 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 20),
                             child: Text(
-                              _modo == _MigracaoModo.transferirBanco && (_sourceAccountId == null || _sourceAccountId!.isEmpty)
+                              trv(_modo == _MigracaoModo.transferirBanco && (_sourceAccountId == null || _sourceAccountId!.isEmpty)
                                   ? tr('Selecione o banco de origem para listar os lançamentos.')
-                                  : tr('Nenhum lançamento neste filtro. Amplie o período ou mude o tipo.'),
+                                  : tr('Nenhum lançamento neste filtro. Amplie o período ou mude o tipo.')),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color: context.isDarkMode
@@ -1023,11 +1023,11 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                           )
                         : Icon(_modo == _MigracaoModo.semConta ? Icons.link_rounded : Icons.swap_horiz_rounded),
                     label: Text(
-                      _loadingApply
+                      trv(_loadingApply
                           ? 'Aplicando…'
                           : _modo == _MigracaoModo.semConta
                               ? tr('Vincular selecionados ao destino')
-                              : tr('Transferir selecionados para destino'),
+                              : tr('Transferir selecionados para destino')),
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: _modo == _MigracaoModo.semConta ? AppColors.primary : const Color(0xFF7C3AED),

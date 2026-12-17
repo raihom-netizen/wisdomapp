@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Ação do card do «Resumo do dia» (ícone + toque).
 class AgendaDiaResumoAcao {
@@ -99,7 +100,7 @@ class AgendaDiaResumoCard extends StatelessWidget {
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  label,
+                  trv(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -175,7 +176,7 @@ class AgendaDiaResumoCard extends StatelessWidget {
                                     children: [
                                       if ((etiqueta ?? '').isNotEmpty)
                                         Text(
-                                          etiqueta!.toUpperCase(),
+                                          trv(etiqueta!.toUpperCase()),
                                           style: TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w900,
@@ -184,7 +185,7 @@ class AgendaDiaResumoCard extends StatelessWidget {
                                           ),
                                         ),
                                       Text(
-                                        titulo,
+                                        trv(titulo),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -218,7 +219,7 @@ class AgendaDiaResumoCard extends StatelessWidget {
                             if ((notas ?? '').isNotEmpty) ...[
                               const SizedBox(height: 6),
                               Text(
-                                notas!,
+                                trv(notas!),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -238,7 +239,7 @@ class AgendaDiaResumoCard extends StatelessWidget {
                                   children: [
                                     for (final a in acoes)
                                       IconButton(
-                                        tooltip: a.tooltip,
+                                        tooltip: trv(a.tooltip),
                                         visualDensity: VisualDensity.compact,
                                         onPressed: a.onPressed,
                                         icon: Icon(a.icon,

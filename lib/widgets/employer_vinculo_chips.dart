@@ -55,7 +55,7 @@ class EmployerVinculoChips {
               Icon(icon, size: iconSz, color: fg),
               SizedBox(height: dense ? 3 : 4),
               Text(
-                label,
+                trv(label),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

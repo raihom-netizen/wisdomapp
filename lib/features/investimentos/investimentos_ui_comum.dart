@@ -91,7 +91,7 @@ class AvisoEstimativa extends StatelessWidget {
           Icon(Icons.info_outline_rounded, size: 16, color: context.appTextMuted),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('$kAvisoEstimativa$extra',
+            child: Text(trv('$kAvisoEstimativa$extra'),
                 style: TextStyle(fontSize: 12, color: context.appTextMuted, height: 1.3)),
           ),
         ],
@@ -112,8 +112,8 @@ class LinhaValor extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
-            Expanded(child: Text(rotulo, style: TextStyle(color: context.appTextSecondary, fontSize: 13.5))),
-            Text(valor,
+            Expanded(child: Text(trv(rotulo), style: TextStyle(color: context.appTextSecondary, fontSize: 13.5))),
+            Text(trv(valor),
                 style: TextStyle(
                   fontWeight: negrito ? FontWeight.w800 : FontWeight.w600,
                   fontSize: negrito ? 15 : 13.5,
@@ -194,13 +194,13 @@ Future<MovimentoEscolhido?> dialogoMovimento(
         sim = simularResgate(inv, idx, data, valor, tudo: tudo);
       }
       return AlertDialog(
-        title: Text(titulo ?? (resgate ? 'Resgatar' : 'Aplicar mais')),
+        title: Text(trv(titulo ?? (resgate ? 'Resgatar' : 'Aplicar mais'))),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(inv.nomeExibicao, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(trv(inv.nomeExibicao), style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               if (!tudo)
                 TextField(
@@ -209,7 +209,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: CurrencyFormats.brlInputFormatters,
                   decoration: InputDecoration(
-                    labelText: resgate ? tr('Valor que caiu na conta (líquido)') : tr('Valor aplicado'),
+                    labelText: trv(resgate ? tr('Valor que caiu na conta (líquido)') : tr('Valor aplicado')),
                     prefixText: 'R\$ ',
                   ),
                   onChanged: (_) => setS(() {}),
@@ -235,9 +235,9 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                 DropdownButtonFormField<String>(
                   initialValue: semConta ? '' : conta?.id,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: resgate ? tr('Entra na conta') : tr('Sai da conta')),
+                  decoration: InputDecoration(labelText: trv(resgate ? tr('Entra na conta') : tr('Sai da conta'))),
                   items: [
-                    for (final c in contas) DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
+                    for (final c in contas) DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
                   ],
                   onChanged: (v) => setS(() {
@@ -297,7 +297,7 @@ class CampoTaxa extends StatelessWidget {
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,\.]'))],
-        decoration: InputDecoration(labelText: rotulo, suffixText: sufixo),
+        decoration: InputDecoration(labelText: trv(rotulo), suffixText: trv(sufixo)),
       );
 }
 

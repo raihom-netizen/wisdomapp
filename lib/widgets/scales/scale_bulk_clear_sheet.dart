@@ -23,7 +23,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final monthLabel = DateFormat('MMMM/yyyy', 'pt_BR').format(ref);
+    final monthLabel = dataNoIdioma('MMMM/yyyy').format(ref);
     return SafeArea(
       child: Container(
         decoration: BoxDecoration(
@@ -111,7 +111,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
               _ClearOptionTile(
                 title: tr('Semana'),
                 subtitle:
-                    'Plantões da semana do dia ${DateFormat('dd/MM').format(ref)}',
+                    trv('Plantões da semana do dia ${DateFormat('dd/MM').format(ref)}'),
                 icon: Icons.view_week_rounded,
                 colors: const [Color(0xFF0EA5E9), Color(0xFF2563EB)],
                 onTap: () {
@@ -222,7 +222,7 @@ class _ClearOptionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
@@ -233,7 +233,7 @@ class _ClearOptionTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

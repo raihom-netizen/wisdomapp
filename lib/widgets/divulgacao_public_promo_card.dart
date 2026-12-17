@@ -236,7 +236,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          lc.t('promoIosTitle'),
+                          trv(lc.t('promoIosTitle')),
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -245,7 +245,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          lc.t('promoIosBody'),
+                          trv(lc.t('promoIosBody')),
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -255,7 +255,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          lc.t('promoIosLink'),
+                          trv(lc.t('promoIosLink')),
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -305,7 +305,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          lc.t('promoBadge'),
+                          trv(lc.t('promoBadge')),
                           style: GoogleFonts.inter(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -320,7 +320,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    promo.title,
+                    trv(promo.title),
                     style: GoogleFonts.inter(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -331,10 +331,10 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    lc
+                    trv(lc
                         .t('promoDurationLine')
                         .replaceAll('{preco}', promo.priceLabel)
-                        .replaceAll('{dias_licenca}', '${promo.durationDays}'),
+                        .replaceAll('{dias_licenca}', '${promo.durationDays}')),
                     style: GoogleFonts.inter(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -344,7 +344,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    promo.urgencyLine,
+                    trv(promo.urgencyLine),
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -364,16 +364,16 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         elevation: 0,
                       ),
                       child: Text(
-                        FirebaseAuth.instance.currentUser != null
+                        trv(FirebaseAuth.instance.currentUser != null
                             ? lc.t('promoCtaLogged')
-                            : lc.t('promoCtaGuest'),
+                            : lc.t('promoCtaGuest')),
                         style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w800),
                       ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    lc.t('promoFootnote'),
+                    trv(lc.t('promoFootnote')),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.inter(
                         fontSize: 11,
@@ -444,7 +444,7 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
             ),
             const SizedBox(height: 8),
             Text(
-              promo.title,
+              trv(promo.title),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

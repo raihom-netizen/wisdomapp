@@ -109,7 +109,7 @@ class BrDateTextField extends StatelessWidget {
       keyboardType: TextInputType.number,
       inputFormatters: [BrDateInputFormatter()],
       decoration: InputDecoration(
-        labelText: labelText,
+        labelText: trv(labelText),
         hintText: tr('dd/mm/aaaa'),
         prefixIcon: const Icon(Icons.calendar_today_rounded, size: 20),
         border: const OutlineInputBorder(),
@@ -141,7 +141,7 @@ class BrTimeTextField extends StatelessWidget {
       keyboardType: TextInputType.number,
       inputFormatters: [BrTimeInputFormatter()],
       decoration: InputDecoration(
-        labelText: labelText,
+        labelText: trv(labelText),
         hintText: tr('hh:mm:ss'),
         prefixIcon: const Icon(Icons.schedule_rounded, size: 20),
         border: const OutlineInputBorder(),

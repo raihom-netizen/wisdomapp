@@ -13,6 +13,7 @@ import '../services/pdf_launcher.dart';
 import '../theme/app_colors.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'anexo_viewer_stub.dart' if (dart.library.html) 'anexo_viewer_web.dart' as anexo_web;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exibe comprovante (PDF ou imagem) dentro do app.
 class AnexoViewerScreen extends StatefulWidget {
@@ -231,7 +232,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao compartilhar: ${e.toString().split('\n').first}'),
+            content: Text(trv('Erro ao compartilhar: ${e.toString().split('\n').first}')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -254,7 +255,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao baixar: ${e.toString().split('\n').first}'),
+            content: Text(trv('Erro ao baixar: ${e.toString().split('\n').first}')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -281,7 +282,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
         ),
         leadingWidth: 100,
         title: Text(
-          title.length > 35 ? '${title.substring(0, 32)}...' : title,
+          trv(title.length > 35 ? '${title.substring(0, 32)}...' : title),
           style: const TextStyle(fontSize: 16),
           overflow: TextOverflow.ellipsis,
         ),
@@ -408,13 +409,13 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
             Icon(Icons.broken_image_outlined, size: 56, color: Colors.red.shade300),
             const SizedBox(height: 16),
             Text(
-              title,
+              trv(title),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              subtitle,
+              trv(subtitle),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: 14),
             ),

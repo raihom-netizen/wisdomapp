@@ -121,7 +121,7 @@ class PremiumProMyAccountsCard extends StatelessWidget {
                                 ),
                               ),
                       icon: const Icon(Icons.add_rounded, size: 20),
-                      label: Text(full ? tr('Limite') : tr('Adicionar')),
+                      label: Text(trv(full ? tr('Limite') : tr('Adicionar'))),
                     ),
                   ],
                 ),

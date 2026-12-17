@@ -281,7 +281,7 @@ class FinanceSmartTipsInsightBlock extends StatelessWidget {
               if (!previewMode) ...[
                 const SizedBox(height: 8),
                 Text(
-                  freshness,
+                  trv(freshness),
                   style: TextStyle(
                     fontSize: 10.5,
                     height: 1.35,
@@ -454,7 +454,7 @@ class _SmartTipTile extends StatelessWidget {
                     border: Border.all(color: accent.withValues(alpha: 0.28)),
                   ),
                   child: Text(
-                    personalized ? tr('Para você') : tr('Mercado & educação'),
+                    trv(personalized ? tr('Para você') : tr('Mercado & educação')),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -473,7 +473,7 @@ class _SmartTipTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              tip.title,
+              trv(tip.title),
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -483,7 +483,7 @@ class _SmartTipTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              tip.body,
+              trv(tip.body),
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.42,

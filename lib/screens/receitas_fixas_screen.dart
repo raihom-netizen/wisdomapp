@@ -48,7 +48,7 @@ InputDecoration _fixedFlowPremiumInputDeco(
   const radius = BorderRadius.all(Radius.circular(14));
   final side = BorderSide(color: context.appChipIdleBorder);
   return InputDecoration(
-    labelText: labelText,
+    labelText: trv(labelText),
     hintText: hintText,
     helperText: helperText,
     filled: true,
@@ -405,9 +405,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              isEdit
+                              trv(isEdit
                                   ? tr('Editar receita fixa')
-                                  : tr('Nova receita fixa'),
+                                  : tr('Nova receita fixa')),
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
@@ -466,7 +466,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                 itemBuilder: (context, i) {
                                   final s = descriptionSuggestionsShown[i];
                                   return ActionChip(
-                                    label: Text(s,
+                                    label: Text(trv(s),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(fontSize: 12.5)),
@@ -553,7 +553,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(
-                                            'Erro ao salvar: ${e.toString().split('\n').first}')),
+                                            trv('Erro ao salvar: ${e.toString().split('\n').first}'))),
                                   );
                                 }
                               }
@@ -787,10 +787,10 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                           SizedBox(height: 16),
                           ListTile(
                             tileColor: context.appChipIdleBg,
-                            title: Text(mode ==
+                            title: Text(trv(mode ==
                                     FixedIncomeService.modeInstallments
                                 ? tr('Data da primeira parcela (que você controla)')
-                                : tr('Data início')),
+                                : tr('Data início'))),
                             subtitle: Text(
                                 DateFormat('dd/MM/yyyy').format(startDate)),
                             trailing: Icon(Icons.edit_calendar_rounded,
@@ -816,9 +816,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             ListTile(
                               tileColor: context.appChipIdleBg,
                               title: Text(tr('Data fim (opcional)')),
-                              subtitle: Text(endDate == null
+                              subtitle: Text(trv(endDate == null
                                   ? 'Sem data fim'
-                                  : DateFormat('dd/MM/yyyy').format(endDate!)),
+                                  : DateFormat('dd/MM/yyyy').format(endDate!))),
                               trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -1004,7 +1004,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                            'Erro ao gerar parcelas no Financeiro: ${e.toString().split('\n').first}'),
+                                            trv('Erro ao gerar parcelas no Financeiro: ${e.toString().split('\n').first}')),
                                         backgroundColor: AppColors.error,
                                       ),
                                     );
@@ -1022,7 +1022,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              'Erro: ${e.toString().split('\n').first}')));
+                                              trv('Erro: ${e.toString().split('\n').first}'))));
                                 }
                               }
                             },
@@ -1164,7 +1164,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                 Icon(Icons.check_rounded, color: Colors.white, size: 22),
                 SizedBox(width: 10),
                 Text(
-                  isEdit ? tr('Salvar alterações') : tr('Criar receita fixa'),
+                  trv(isEdit ? tr('Salvar alterações') : tr('Criar receita fixa')),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -1191,7 +1191,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${item['description']} não gerará mais lançamentos.'),
+            Text(trv('${item['description']} não gerará mais lançamentos.')),
             const SizedBox(height: 16),
             Text(
               tr('Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já recebidos permanecem.'),
@@ -1230,9 +1230,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              removed > 0
+              trv(removed > 0
                   ? tr('Receita fixa excluída. {0} lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.', [removed])
-                  : tr('Receita fixa excluída. Nenhum pendente restante na Agenda.'),
+                  : tr('Receita fixa excluída. Nenhum pendente restante na Agenda.')),
             ),
           ),
         );
@@ -1241,7 +1241,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')));
+            SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))));
       }
     }
   }
@@ -1406,7 +1406,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                 leading: financeCategoryLeadingTile(catName,
                                     isIncome: true),
                                 title: Text(
-                                  catName,
+                                  trv(catName),
                                   style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: context.appTextPrimary,
@@ -1420,7 +1420,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        '${(e['description'] ?? '').toString()} · ${_subtitleFixedIncome(e, day, start, end, includeCategory: false)}',
+                                        trv('${(e['description'] ?? '').toString()} · ${_subtitleFixedIncome(e, day, start, end, includeCategory: false)}'),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(

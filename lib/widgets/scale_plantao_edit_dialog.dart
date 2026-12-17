@@ -97,8 +97,8 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
     Widget? suffix,
   }) =>
       InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: trv(label),
+        hintText: trv(hint),
         helperText: helper,
         isDense: true,
         filled: true,
@@ -190,7 +190,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -202,7 +202,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        subtitle,
+                        trv(subtitle),
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.35,

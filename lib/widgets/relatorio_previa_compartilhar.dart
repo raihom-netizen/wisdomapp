@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/report_preview_screen.dart';
 import '../services/compartilhar_item_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Prévia do TEXTO (Retornar no topo · Copiar · WhatsApp · Compartilhar · PDF).
 Future<void> relatorioAbrirPreviaTexto(
@@ -18,8 +19,8 @@ Future<void> relatorioAbrirPreviaTexto(
 }) =>
     CompartilharItem.abrirPrevia(
       context,
-      titulo: titulo,
-      texto: texto,
+      titulo: trv(titulo),
+      texto: trv(texto),
       assunto: assunto,
       cor: cor,
       icone: Icons.insert_chart_outlined_rounded,

@@ -327,7 +327,7 @@ class _NotificationDespertadorScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: erro ? const Color(0xFFDC2626) : null,
       ));
@@ -452,7 +452,7 @@ class _NotificationDespertadorScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(m.titulo,
+                      Text(trv(m.titulo),
                           style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -513,7 +513,7 @@ class _NotificationDespertadorScreenState
                                 for (final v in NotificationSonecaService.vezesValidas) ...[
                                   Expanded(
                                     child: _opcao(
-                                      texto: '$v vezes',
+                                      texto: trv('$v vezes'),
                                       marcado: s.vezes == v,
                                       cor: cor,
                                       onTap: () => _mudarSoneca(m.chave, (x) => x.vezes = v),
@@ -531,7 +531,7 @@ class _NotificationDespertadorScreenState
                                 for (final i in NotificationSonecaService.intervalosValidos) ...[
                                   Expanded(
                                     child: _opcao(
-                                      texto: 'a cada $i min',
+                                      texto: trv('a cada $i min'),
                                       marcado: s.intervalo == i,
                                       cor: cor,
                                       onTap: () =>
@@ -637,7 +637,7 @@ class _NotificationDespertadorScreenState
   Widget _rotulo(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 6, left: 2),
         child: Text(
-          t.toUpperCase(),
+          trv(t.toUpperCase()),
           style: TextStyle(
             fontSize: 11,
             letterSpacing: 0.8,
@@ -671,7 +671,7 @@ class _NotificationDespertadorScreenState
                 : null,
           ),
           child: Text(
-            texto,
+            trv(texto),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.w800,
@@ -756,11 +756,11 @@ class _PreviaNotificacao extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${soneca.ativa ? '⏰ ' : ''}${modulo.exemploTitulo}',
+            trv('${soneca.ativa ? '⏰ ' : ''}${modulo.exemploTitulo}'),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
           ),
           const SizedBox(height: 2),
-          Text(modulo.exemploCorpo,
+          Text(trv(modulo.exemploCorpo),
               style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
           if (soneca.ativa) ...[
             const SizedBox(height: 10),
@@ -776,7 +776,7 @@ class _PreviaNotificacao extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: FittedBox(
-                        child: Text(b,
+                        child: Text(trv(b),
                             style: TextStyle(
                                 color: b.startsWith('✔️') ? const Color(0xFF6EE7B7) : Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -822,7 +822,7 @@ class _LinhaDoTempo extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(marcos[i],
+              Text(trv(marcos[i]),
                   style: const TextStyle(color: Colors.white60, fontSize: 10, fontWeight: FontWeight.w700)),
             ],
           ),
@@ -861,12 +861,12 @@ class _ListaDeToques extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(titulo,
+            child: Text(trv(titulo),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: context.appTextPrimary)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-            child: Text(sub,
+            child: Text(trv(sub),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.appTextSecondary)),
           ),
           for (final item in itens)
@@ -882,7 +882,7 @@ class _ListaDeToques extends StatelessWidget {
                         tocandoEste ? player.stop() : player.playBundledById(item.id),
                     icon: Icon(tocandoEste ? Icons.stop_rounded : Icons.play_arrow_rounded),
                   ),
-                  title: Text(item.displayName,
+                  title: Text(trv(item.displayName),
                       style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                   subtitle: Text(
                     [

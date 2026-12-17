@@ -130,7 +130,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     return CompartilharItem.abrirPrevia(
       context,
       titulo: tr('Acessos dos Cursos'),
-      subtitulo: d.periodoRotulo,
+      subtitulo: trv(d.periodoRotulo),
       texto: CursosAcessosRelatorio.texto(d),
       icone: Icons.insights_rounded,
       cor: _kRoxo,
@@ -188,7 +188,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: ChoiceChip(
-                label: Text(o.$2),
+                label: Text(trv(o.$2)),
                 selected: _dias == o.$1,
                 selectedColor: _kRoxo,
                 labelStyle: TextStyle(
@@ -231,7 +231,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     Widget botao(String r, IconData i, Color c, VoidCallback f) => FilledButton.icon(
           onPressed: f,
           icon: Icon(i, size: 18),
-          label: Text(r, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: Text(trv(r), maxLines: 1, overflow: TextOverflow.ellipsis),
           style: FilledButton.styleFrom(
             backgroundColor: c,
             foregroundColor: Colors.white,
@@ -308,7 +308,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     final cor = _graficoTempo ? _kRoxo : _kVermelho;
     final passo = serie.length <= 8 ? 1 : (serie.length / 6).ceil();
     return _Cartao(
-      titulo: semanal ? tr('Por semana') : tr('Por dia'),
+      titulo: trv(semanal ? tr('Por semana') : tr('Por dia')),
       icone: Icons.show_chart_rounded,
       cor: cor,
       acao: SegmentedButton<bool>(
@@ -353,7 +353,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
                           getTitlesWidget: (v, meta) => SideTitleWidget(
                             axisSide: meta.axisSide,
                             child: Text(
-                              v.round().toString(),
+                              trv(v.round().toString()),
                               style: TextStyle(
                                   fontSize: 10, color: CourseYt.textMuted(context)),
                             ),
@@ -375,9 +375,9 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
                             return SideTitleWidget(
                               axisSide: meta.axisSide,
                               child: Text(
-                                dia.length >= 10
+                                trv(dia.length >= 10
                                     ? '${dia.substring(8, 10)}/${dia.substring(5, 7)}'
-                                    : dia,
+                                    : dia),
                                 style: TextStyle(
                                     fontSize: 10, color: CourseYt.textMuted(context)),
                               ),
@@ -620,7 +620,7 @@ class _KpiCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        k.rotulo,
+                        trv(k.rotulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -639,7 +639,7 @@ class _KpiCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    k.valor,
+                    trv(k.valor),
                     maxLines: 1,
                     style: const TextStyle(
                       color: Colors.white,
@@ -696,7 +696,7 @@ class _Cartao extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    titulo,
+                    trv(titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -773,7 +773,7 @@ class _LinhaCurso extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    c.titulo,
+                    trv(c.titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -833,7 +833,7 @@ class _Avatar extends StatelessWidget {
         gradient: LinearGradient(colors: [Color.lerp(cor, Colors.black, 0.2)!, cor]),
       ),
       child: Text(
-        ini,
+        trv(ini),
         style: TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w900,
@@ -866,7 +866,7 @@ class _LinhaAluno extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    u.nome,
+                    trv(u.nome),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -951,7 +951,7 @@ class _PaginaPreviaState extends State<_PaginaPrevia> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PreviaCabecalho(
-            titulo: widget.titulo,
+            titulo: trv(widget.titulo),
             subtitulo: widget.subtitulo,
             icone: widget.icone,
             cor: widget.cor,
@@ -1042,7 +1042,7 @@ class _AlunosPageState extends State<_AlunosPage> {
       _OrdemAlunos.nome: 'Nome',
     };
     return _PaginaPrevia(
-      titulo: widget.titulo,
+      titulo: trv(widget.titulo),
       subtitulo: tr('{0} aluno(s) · {1}', [lista.length, widget.dados.periodoRotulo]),
       icone: Icons.people_alt_rounded,
       cor: _kAzul,
@@ -1074,7 +1074,7 @@ class _AlunosPageState extends State<_AlunosPage> {
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
-                        label: Text(rotulos[o]!),
+                        label: Text(trv(rotulos[o]!)),
                         selected: _ordem == o,
                         selectedColor: _kAzul,
                         labelStyle: TextStyle(
@@ -1128,7 +1128,7 @@ class _AlunoDetalhePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = usuario;
     return _PaginaPrevia(
-      titulo: u.nome,
+      titulo: trv(u.nome),
       subtitulo: u.email.isEmpty ? null : u.email,
       icone: Icons.person_rounded,
       cor: _kRoxo,
@@ -1137,7 +1137,7 @@ class _AlunoDetalhePage extends StatelessWidget {
         icon: const Icon(Icons.share_rounded, color: Colors.white),
         onPressed: () => CompartilharItem.abrirPrevia(
           context,
-          titulo: u.nome,
+          titulo: trv(u.nome),
           texto: CursosAcessosRelatorio.textoUsuario(u),
           icone: Icons.person_rounded,
           cor: _kRoxo,
@@ -1195,7 +1195,7 @@ class _Selo extends StatelessWidget {
           const SizedBox(width: 5),
           Flexible(
             child: Text(
-              texto,
+              trv(texto),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.w800, color: cor, fontSize: 12.5),
@@ -1226,7 +1226,7 @@ class _CartaoCursoDoAluno extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           title: Text(
-            c.titulo,
+            trv(c.titulo),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontWeight: FontWeight.w800, color: CourseYt.text(context)),
@@ -1239,9 +1239,9 @@ class _CartaoCursoDoAluno extends StatelessWidget {
                 _Barra(fracao: c.progresso, cor: cor),
                 const SizedBox(height: 4),
                 Text(
-                  '${_pct(c.progresso)} · ${c.aulasConcluidas}/${c.aulasTotal} aulas · '
+                  trv('${_pct(c.progresso)} · ${c.aulasConcluidas}/${c.aulasTotal} aulas · '
                   '${formatarTempoAcesso(c.tempoSeg)} · ${_quando(c.ultimoAcessoMs)}'
-                  '${c.curtiu ? ' · curtiu' : ''}',
+                  '${c.curtiu ? ' · curtiu' : ''}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: CourseYt.textMuted(context)),
@@ -1263,7 +1263,7 @@ class _CartaoCursoDoAluno extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        a.titulo,
+                        trv(a.titulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: CourseYt.text(context), fontSize: 13),
@@ -1338,8 +1338,8 @@ class _CursoDetalhePage extends StatelessWidget {
         .toList();
     final maxAula = c.aulas.fold<int>(1, (a, x) => x.alunos > a ? x.alunos : a);
     return _PaginaPrevia(
-      titulo: c.titulo,
-      subtitulo: dados.periodoRotulo,
+      titulo: trv(c.titulo),
+      subtitulo: trv(dados.periodoRotulo),
       icone: Icons.ondemand_video_rounded,
       cor: _kVermelho,
       filhos: [
@@ -1373,7 +1373,7 @@ class _CursoDetalhePage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                a.titulo,
+                                trv(a.titulo),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

@@ -71,7 +71,7 @@ class ReportKpiCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                rotulo,
+                trv(rotulo),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -90,7 +90,7 @@ class ReportKpiCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              valor,
+              trv(valor),
               maxLines: 1,
               style: const TextStyle(
                 fontSize: 20,
@@ -103,7 +103,7 @@ class ReportKpiCard extends StatelessWidget {
           if (detalhe != null && detalhe!.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              detalhe!,
+              trv(detalhe!),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -117,7 +117,7 @@ class ReportKpiCard extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: '$rotulo: $valor',
+      label: trv('$rotulo: $valor'),
       button: onTap != null,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -317,7 +317,7 @@ class ReportStatusPilula extends StatelessWidget {
         border: Border.all(color: cor.withValues(alpha: 0.35)),
       ),
       child: Text(
-        texto,
+        trv(texto),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -403,7 +403,7 @@ class ReportItemCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: emoji != null
-                        ? Text(emoji!, style: const TextStyle(fontSize: 19))
+                        ? Text(trv(emoji!), style: const TextStyle(fontSize: 19))
                         : Icon(icone, color: Colors.white, size: 20),
                   ),
                   const SizedBox(width: 10),
@@ -413,7 +413,7 @@ class ReportItemCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          titulo,
+                          trv(titulo),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -424,7 +424,7 @@ class ReportItemCard extends StatelessWidget {
                         ),
                         if (subtitulo.isNotEmpty)
                           Text(
-                            subtitulo,
+                            trv(subtitulo),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -437,7 +437,7 @@ class ReportItemCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
-                              detalhe,
+                              trv(detalhe),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -458,7 +458,7 @@ class ReportItemCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          valor,
+                          trv(valor),
                           maxLines: 1,
                           style: TextStyle(
                             fontWeight: FontWeight.w900,

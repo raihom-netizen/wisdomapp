@@ -232,11 +232,11 @@ class RaioPreviaCartao extends StatelessWidget {
             decoration: BoxDecoration(gradient: LinearGradient(colors: [cor, escuro])),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text(raioEmojiPrevia(i), style: const TextStyle(fontSize: 22)),
+                Text(trv(raioEmojiPrevia(i)), style: const TextStyle(fontSize: 22)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    cancelado ? 'Cancelado — nada foi gravado' : raioTituloPrevia(i),
+                    trv(cancelado ? 'Cancelado — nada foi gravado' : raioTituloPrevia(i)),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5),
@@ -253,7 +253,7 @@ class RaioPreviaCartao extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(raioBrl(i.valor!),
+                  child: Text(trv(raioBrl(i.valor!)),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 30)),
                 ),
               ],
@@ -272,7 +272,7 @@ class RaioPreviaCartao extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0x73F5B301)),
                   ),
-                  child: Text('👉 $falta', style: const TextStyle(fontSize: 13, color: Color(0xFF5B4A0E))),
+                  child: Text(trv('👉 $falta'), style: const TextStyle(fontSize: 13, color: Color(0xFF5B4A0E))),
                 ),
             ]),
           ),
@@ -355,10 +355,10 @@ class RaioPreviaCartao extends StatelessWidget {
         border: Border(left: BorderSide(color: cor, width: 3)),
       ),
       child: Row(children: [
-        Text(emoji, style: const TextStyle(fontSize: 16)),
+        Text(trv(emoji), style: const TextStyle(fontSize: 16)),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(texto,
+          child: Text(trv(texto),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0F172A))),
@@ -367,7 +367,7 @@ class RaioPreviaCartao extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             flex: 0,
-            child: Text(valor,
+            child: Text(trv(valor),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: Color.lerp(cor, Colors.black, 0.3))),
@@ -398,7 +398,7 @@ class RaioPreviaCartao extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(nome,
+            child: Text(trv(nome),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0F172A))),
@@ -421,7 +421,7 @@ class RaioPreviaCartao extends StatelessWidget {
             onSelected: (_) => onTap(id),
             label: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 220),
-              child: Text(rotulo, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(trv(rotulo), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
       ]),
@@ -464,11 +464,11 @@ class _TopoTelaCheia extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titulo,
+                Text(trv(titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                Text(subtitulo,
+                Text(trv(subtitulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Color(0xFFFFE08A), fontSize: 12.5, fontWeight: FontWeight.w600)),
@@ -517,7 +517,7 @@ class _RaioPaletaPageState extends State<_RaioPaletaPage> {
       body: Column(children: [
         _TopoTelaCheia(
           titulo: tr('Cor no calendário'),
-          subtitulo: widget.titulo.isEmpty ? 'Toque numa cor da paleta da Agenda' : widget.titulo,
+          subtitulo: trv(widget.titulo.isEmpty ? 'Toque numa cor da paleta da Agenda' : widget.titulo),
           cor: _sel == null ? _azulRaio : cor,
         ),
         Expanded(
@@ -611,12 +611,12 @@ Future<bool> abrirRaioListaLimpar(BuildContext context, RaioIntencao i) async {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${x['title'] ?? ''}',
+                        Text(trv('${x['title'] ?? ''}'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                         Text(
-                          '${raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? DateTime.now())} · ${x['time'] ?? ''}',
+                          trv('${raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? DateTime.now())} · ${x['time'] ?? ''}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
@@ -834,7 +834,7 @@ class _EditarSheetState extends State<_EditarSheet> {
     final svc = RaioAcoesService.instance;
     final campos = <Widget>[];
     InputDecoration dec(String r, IconData ic) => InputDecoration(
-          labelText: r,
+          labelText: trv(r),
           prefixIcon: Icon(ic),
           filled: true,
           fillColor: const Color(0xFFF1F5F9),
@@ -847,7 +847,7 @@ class _EditarSheetState extends State<_EditarSheet> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           icon: Icon(ic),
-          label: Text(rotulo, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: Text(trv(rotulo), maxLines: 1, overflow: TextOverflow.ellipsis),
         );
 
     if (i.alvos.length > 1 && i.acao != RaioAcao.limparAgenda && i.acao != RaioAcao.corCompromisso) {
@@ -860,9 +860,9 @@ class _EditarSheetState extends State<_EditarSheet> {
             DropdownMenuItem(
               value: d.id,
               child: Text(
-                i.ehFinanceiro
+                trv(i.ehFinanceiro
                     ? '${d.data()['description'] ?? ''} · ${raioBrl(((d.data()['amount'] as num?) ?? 0).toDouble().abs())}'
-                    : '${d.data()['title'] ?? ''} · ${raioRotuloDia(CompromissoReminderService.dateFromDoc(d.data()) ?? DateTime.now())}',
+                    : '${d.data()['title'] ?? ''} · ${raioRotuloDia(CompromissoReminderService.dateFromDoc(d.data()) ?? DateTime.now())}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -905,7 +905,7 @@ class _EditarSheetState extends State<_EditarSheet> {
           initialValue: cats.contains(_cat) ? _cat : null,
           isExpanded: true,
           decoration: dec('Categoria', Icons.sell_rounded),
-          items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(c, maxLines: 1, overflow: TextOverflow.ellipsis))],
+          items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(trv(c), maxLines: 1, overflow: TextOverflow.ellipsis))],
           onChanged: (v) => setState(() => _cat = v),
         ));
       } else if (_receita != i.receita) {
@@ -920,7 +920,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         decoration: dec('Conta / cartão', Icons.account_balance_rounded),
         items: [
           for (final c in contas)
-            DropdownMenuItem(value: c.id, child: Text(c.displayName, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (!i.contas.any((c) => c.isVaultProduct))
             DropdownMenuItem(value: RaioAcoesService.contaCofre, child: Text(tr('Dinheiro (Cofre pessoal)'))),
         ],
@@ -935,7 +935,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         items: [
           for (final m in i.metas)
             if (i.acao == RaioAcao.depositoMeta || FiftyTwoWeeksPlan.is52WeeksGoal(m.data()))
-              DropdownMenuItem(value: m.id, child: Text('${m.data()['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              DropdownMenuItem(value: m.id, child: Text(trv('${m.data()['title'] ?? ''}'), maxLines: 1, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: (id) => setState(() => _meta = i.metas.firstWhere((m) => m.id == id)),
       ));
@@ -945,7 +945,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         contentPadding: EdgeInsets.zero,
         value: _fixa,
         onChanged: (v) => setState(() => _fixa = v),
-        title: Text(_receita ? tr('Receita fixa (todo mês)') : tr('Despesa fixa (todo mês)')),
+        title: Text(trv(_receita ? tr('Receita fixa (todo mês)') : tr('Despesa fixa (todo mês)'))),
       ));
       if (_fixa) {
         campos.add(DropdownButtonFormField<int>(
@@ -961,7 +961,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         contentPadding: EdgeInsets.zero,
         value: _pendente,
         onChanged: (v) => setState(() => _pendente = v),
-        title: Text(_receita ? tr('Ainda vou receber (pendente)') : tr('Ainda vou pagar (pendente)')),
+        title: Text(trv(_receita ? tr('Ainda vou receber (pendente)') : tr('Ainda vou pagar (pendente)'))),
       ));
     }
     if (_mostraData || _mostraHora) {
@@ -1000,7 +1000,7 @@ class _EditarSheetState extends State<_EditarSheet> {
       ));
     }
     if (campos.isEmpty) {
-      campos.add(Text(svc.falta(i).isEmpty ? 'Nada para editar aqui.' : svc.falta(i)));
+      campos.add(Text(trv(svc.falta(i).isEmpty ? 'Nada para editar aqui.' : svc.falta(i))));
     }
 
     return Padding(
@@ -1009,7 +1009,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text(raioEmojiPrevia(i), style: const TextStyle(fontSize: 22)),
+            Text(trv(raioEmojiPrevia(i)), style: const TextStyle(fontSize: 22)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(tr('Editar antes de gravar'),

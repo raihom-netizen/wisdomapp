@@ -117,7 +117,7 @@ class FinanceContasHubCard extends StatelessWidget {
                 child: Icon(icone, color: Colors.white, size: 20),
               ),
               const SizedBox(height: 6),
-              Text(rotulo,
+              Text(trv(rotulo),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11, height: 1.15)),

@@ -190,10 +190,10 @@ class _Step extends StatelessWidget {
             height: 24,
             decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text('$number', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+            child: Text(trv('$number'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.35))),
+          Expanded(child: Text(trv(text), style: const TextStyle(fontSize: 14, height: 1.35))),
         ],
       ),
     );

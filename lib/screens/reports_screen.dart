@@ -300,7 +300,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(width: 6),
                 ],
                 Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -786,7 +786,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return FilledButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 20),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+      label: Text(trv(label), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
       style: FilledButton.styleFrom(
         backgroundColor: bg,
         foregroundColor: Colors.white,
@@ -1177,7 +1177,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 rotulo: tr('Dias com agenda'),
                 valor: '$nDias',
                 cores: ReportKpiCores.ciano,
-                detalhe: qtd(comData.length),
+                detalhe: trv(qtd(comData.length)),
                 onTap: () => _abrirPreviaCompromissos(items,
                     titulo: tr('Compromissos do período'),
                     cor: const Color(0xFF0E7490),
@@ -1353,7 +1353,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(message,
+                    child: Text(trv(message),
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ],
@@ -1367,7 +1367,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               ValueListenableBuilder<String?>(
                 valueListenable: _reportLoadProgress,
                 builder: (context, msg, _) => Text(
-                  msg ?? 'Montando o documento…',
+                  trv(msg ?? 'Montando o documento…'),
                   style: TextStyle(fontSize: 12.5, color: _reportOnSurfaceVar),
                 ),
               ),
@@ -1806,7 +1806,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     await relatorioAbrirPreviaTexto(
       context,
       titulo: tr('Relatório'),
-      texto: text.trim(),
+      texto: trv(text.trim()),
       assunto: subject,
       cor: AppColors.deepBlue,
       onPdf: _exportarOuImprimir,
@@ -1822,7 +1822,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Text(
-        '$label: $total',
+        trv('$label: $total'),
         style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
       ),
     );
@@ -1840,7 +1840,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Text(
-        label,
+        trv(label),
         style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 11),
       ),
     );
@@ -1906,25 +1906,25 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                   final dt = _extractAnyDateDynamic(e['date']);
                   final folgaDt = _extractAnyDateDynamic(e['folgaDate']);
                   return DataRow(cells: [
-                    DataCell(Text(dt == null ? '-' : DateTimeFormats.dateBR.format(dt))),
+                    DataCell(Text(trv(dt == null ? '-' : DateTimeFormats.dateBR.format(dt)))),
                     DataCell(
                       Text(
-                        ((e['numeroOcorrencia'] ?? '').toString().trim()).isEmpty
+                        trv(((e['numeroOcorrencia'] ?? '').toString().trim()).isEmpty
                             ? '-'
-                            : (e['numeroOcorrencia'] ?? '').toString(),
+                            : (e['numeroOcorrencia'] ?? '').toString()),
                       ),
                     ),
                     DataCell(
                       Text(
-                        ((e['naturezaLabel'] ?? '').toString().trim()).isEmpty
+                        trv(((e['naturezaLabel'] ?? '').toString().trim()).isEmpty
                             ? '-'
-                            : (e['naturezaLabel'] ?? '').toString(),
+                            : (e['naturezaLabel'] ?? '').toString()),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    DataCell(Text('${_toIntDynamic(e['pontuacao'])}')),
+                    DataCell(Text(trv('${_toIntDynamic(e['pontuacao'])}'))),
                     DataCell(_statusFolgaChip(folgaDt)),
-                    DataCell(Text(folgaDt == null ? '-' : DateTimeFormats.dateBR.format(folgaDt))),
+                    DataCell(Text(trv(folgaDt == null ? '-' : DateTimeFormats.dateBR.format(folgaDt)))),
                   ]);
                 }).toList(),
               ),
@@ -1980,7 +1980,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               _sectionTitle('Relatório Produtividade / Ocorrências'),
               const SizedBox(height: 8),
               Text(
-                '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}',
+                trv('${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}'),
                 style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar),
               ),
               const SizedBox(height: 6),
@@ -2042,7 +2042,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               _sectionTitle('Relatório Banco de Horas'),
               const SizedBox(height: 8),
               Text(
-                '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}',
+                trv('${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}'),
                 style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar),
               ),
               const SizedBox(height: 6),
@@ -2064,7 +2064,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        RelatorioService.kNotaPadraoGoias,
+                        trv(RelatorioService.kNotaPadraoGoias),
                         style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
                       ),
                     ),
@@ -2231,7 +2231,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 rotulo: tr('Receitas'),
                 valor: CurrencyFormats.formatBRL(totalReceitas),
                 cores: ReportKpiCores.receitas,
-                detalhe: qtd(incomeList.length),
+                detalhe: trv(qtd(incomeList.length)),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
                   titulo: tr('Receitas do período'),
@@ -2246,7 +2246,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 rotulo: tr('Despesas'),
                 valor: CurrencyFormats.formatBRL(totalDespesas),
                 cores: ReportKpiCores.despesas,
-                detalhe: qtd(expenseList.length),
+                detalhe: trv(qtd(expenseList.length)),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
                   titulo: tr('Despesas do período'),
@@ -2281,7 +2281,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 rotulo: tr('Pendentes'),
                 valor: CurrencyFormats.formatBRL(totalPendentes),
                 cores: ReportKpiCores.pendentes,
-                detalhe: '${pendentes.length} a pagar/receber',
+                detalhe: trv('${pendentes.length} a pagar/receber'),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
                   titulo: tr('Pendentes do período'),
@@ -2302,9 +2302,9 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 rotulo: tr('Por categoria'),
                 valor: '$nCategorias ${nCategorias == 1 ? 'categoria' : 'categorias'}',
                 cores: ReportKpiCores.categorias,
-                detalhe: maiorCategoria == null
+                detalhe: trv(maiorCategoria == null
                     ? 'Sem despesas no período'
-                    : 'Maior: $maiorCategoria',
+                    : 'Maior: $maiorCategoria'),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
                   titulo: tr('Por categoria'),
@@ -2320,7 +2320,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 rotulo: tr('Saldo de abertura'),
                 valor: CurrencyFormats.formatBRL(saldoAbertura),
                 cores: ReportKpiCores.abertura,
-                detalhe: 'Antes de ${DateTimeFormats.dateBR.format(_dateStart)}',
+                detalhe: trv('Antes de ${DateTimeFormats.dateBR.format(_dateStart)}'),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
                   titulo: tr('Lançamentos do período'),
@@ -2487,7 +2487,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      msg,
+                      trv(msg),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12.5, color: _reportOnSurfaceVar),
                     ),
@@ -2532,7 +2532,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            title,
+            trv(title),
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w900,
@@ -2582,7 +2582,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$rotulo · $qtd ${qtd == 1 ? singular : plural}',
+              trv('$rotulo · $qtd ${qtd == 1 ? singular : plural}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -2629,7 +2629,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             children: [
               Expanded(
                 child: Text(
-                  '${items.length} ${items.length == 1 ? 'lançamento' : 'lançamentos'}',
+                  trv('${items.length} ${items.length == 1 ? 'lançamento' : 'lançamentos'}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -2698,12 +2698,12 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     }
 
     return ReportItemCard(
-      titulo: desc.isNotEmpty ? desc : catLabel,
-      subtitulo: desc.isNotEmpty ? catLabel : (income ? 'Receita' : 'Despesa'),
-      detalhe: [
+      titulo: trv(desc.isNotEmpty ? desc : catLabel),
+      subtitulo: trv(desc.isNotEmpty ? catLabel : (income ? 'Receita' : 'Despesa')),
+      detalhe: trv([
         DateTimeFormats.dateBR.format(date),
         if (conta.isNotEmpty) conta,
-      ].join(' · '),
+      ].join(' · ')),
       valor: CurrencyFormats.formatBRL(amount),
       icone: visual.icon,
       cor: accentColor,
@@ -2717,7 +2717,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           AcaoCard(
             icone: Icons.check_circle_rounded,
             cor: AppColors.success,
-            dica: income ? tr('Confirmar recebimento') : tr('Confirmar pagamento'),
+            dica: trv(income ? tr('Confirmar recebimento') : tr('Confirmar pagamento')),
             tamanho: 36,
             onPressed: () => _confirmarPagamentoTx(context, docId, onRefresh),
           ),
@@ -2749,7 +2749,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final income = _txTipo(e) == 'income';
     return CompartilharItem.abrirPrevia(
       context,
-      titulo: income ? tr('Receita') : tr('Despesa'),
+      titulo: trv(income ? tr('Receita') : tr('Despesa')),
       texto: CompartilharItem.deFinanceiro(e, contaNome: conta),
       cor: income ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
       icone: Icons.receipt_long_rounded,
@@ -2794,14 +2794,14 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
+        content: Text(trv(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.'))),
         behavior: SnackBarBehavior.floating,
       ));
       onRefresh?.call();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Erro ao confirmar: ${e.toString().split('\n').first}'),
+        content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
         backgroundColor: AppColors.error,
       ));
     }
@@ -2861,10 +2861,10 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final nome = desc.isNotEmpty ? desc : (category.isEmpty ? 'Lançamento' : category);
     final ok = await confirmarExclusaoPadrao(
       context,
-      titulo: type == 'income' ? tr('Excluir receita?') : tr('Excluir despesa?'),
-      mensagem: '$nome · ${CurrencyFormats.formatBRL(amount)}\n\n'
+      titulo: trv(type == 'income' ? tr('Excluir receita?') : tr('Excluir despesa?')),
+      mensagem: trv('$nome · ${CurrencyFormats.formatBRL(amount)}\n\n'
           '${pairId.isNotEmpty ? 'É uma transferência: as duas partes serão excluídas.\n\n' : ''}'
-          'Esta ação não pode ser desfeita.',
+          'Esta ação não pode ser desfeita.'),
     );
     if (!ok || !mounted) return false;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -2892,7 +2892,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       }
     } catch (err) {
       messenger?.showSnackBar(SnackBar(
-        content: Text('Erro ao excluir: ${err.toString().split('\n').first}'),
+        content: Text(trv('Erro ao excluir: ${err.toString().split('\n').first}')),
         backgroundColor: AppColors.error,
       ));
       return false;
@@ -3045,11 +3045,11 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         result: result,
         userDocId: _userDocId,
       );
-      messenger?.showSnackBar(SnackBar(content: Text(msg)));
+      messenger?.showSnackBar(SnackBar(content: Text(trv(msg))));
       return true;
     } catch (err) {
       messenger?.showSnackBar(SnackBar(
-        content: Text('Erro ao atualizar: ${err.toString().split('\n').first}'),
+        content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
         backgroundColor: AppColors.error,
       ));
       return false;
@@ -3133,7 +3133,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     }
 
     return ReportItemCard(
-      titulo: title.isEmpty ? 'Compromisso' : title,
+      titulo: trv(title.isEmpty ? 'Compromisso' : title),
       subtitulo: _compromissoHorario(e),
       detalhe: _compromissoDetalhe(e),
       emoji: _compromissoEmoji(e),
@@ -3147,8 +3147,8 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           tamanho: 36,
           onPressed: () => unawaited(CompartilharItem.abrirPrevia(
             context,
-            titulo: title.isEmpty ? 'Compromisso' : title,
-            texto: compromissoShareText(e),
+            titulo: trv(title.isEmpty ? 'Compromisso' : title),
+            texto: trv(compromissoShareText(e)),
             cor: _compromissoCor(e),
             icone: Icons.event_available_rounded,
           )),
@@ -3214,12 +3214,12 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          (e['label'] ?? '').toString(),
+                          trv((e['label'] ?? '').toString()),
                           style: TextStyle(
                               color: _reportOnSurfaceVar, fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          'Nº escala: ${scaleNumber.isEmpty ? '-' : scaleNumber}',
+                          trv('Nº escala: ${scaleNumber.isEmpty ? '-' : scaleNumber}'),
                           style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, fontWeight: FontWeight.w600),
                         ),
                         Text(
@@ -3240,7 +3240,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                           ),
                         ),
                         Text(
-                          'Obs.: ${notesStr.isEmpty ? '-' : notesStr}',
+                          trv('Obs.: ${notesStr.isEmpty ? '-' : notesStr}'),
                           style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -3324,7 +3324,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         border: Border.all(color: c.withValues(alpha: 0.35)),
       ),
       child: Text(
-        label,
+        trv(label),
         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: c),
       ),
     );
@@ -3399,7 +3399,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     } catch (err) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao atualizar: ${err.toString().split('\n').first}'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error),
         );
       }
     }
@@ -3458,7 +3458,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     } catch (err) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao remover: ${err.toString().split('\n').first}'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Erro ao remover: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error),
         );
       }
     }
@@ -3472,7 +3472,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
+          Text(trv(label),
               style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -3483,7 +3483,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              valor,
+              trv(valor),
               maxLines: 1,
               style: TextStyle(
                   fontSize: 18, fontWeight: FontWeight.w900, color: corValor),
@@ -3667,7 +3667,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            trv(title),
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -3677,7 +3677,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           ),
           const SizedBox(height: 6),
           Text(
-            value,
+            trv(value),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w900,
@@ -3701,7 +3701,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              c.titulo,
+              trv(c.titulo),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.primary),
             ),
             const SizedBox(height: 4),
@@ -3735,13 +3735,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           children: [
             Expanded(
               child: Text(
-                esq,
+                trv(esq),
                 style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, height: 1.25),
               ),
             ),
             const SizedBox(width: 8),
             Text(
-              dir,
+              trv(dir),
               textAlign: TextAlign.right,
               style: const TextStyle(
                   fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
@@ -3778,7 +3778,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         border: _reportDark ? Border.all(color: _cs.outline.withValues(alpha: 0.28)) : null,
       ),
       child: Center(
-        child: Text(message, style: TextStyle(color: _reportOnSurfaceVar, fontSize: 14)),
+        child: Text(trv(message), style: TextStyle(color: _reportOnSurfaceVar, fontSize: 14)),
       ),
     );
   }

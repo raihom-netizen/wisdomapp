@@ -105,12 +105,12 @@ Future<bool> showAgendaBulkClearPreview(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title,
+                            Text(trv(title),
                                 style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
                                     fontSize: 16)),
-                            Text(periodLabel,
+                            Text(trv(periodLabel),
                                 style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontWeight: FontWeight.w600,
@@ -125,7 +125,7 @@ Future<bool> showAgendaBulkClearPreview(
                           color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text('${itens.length}',
+                        child: Text(trv('${itens.length}'),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w900,
@@ -156,7 +156,7 @@ Future<bool> showAgendaBulkClearPreview(
                               children: [
                                 Icon(o.icon, size: 18, color: o.cor),
                                 const SizedBox(width: 6),
-                                Text('${conta(o.key)} ${o.label}',
+                                Text(trv('${conta(o.key)} ${o.label}'),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w800,
                                         color: escuro ? textoPri : o.cor)),
@@ -170,12 +170,12 @@ Future<bool> showAgendaBulkClearPreview(
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
                     child: Text(
-                      [
+                      trv([
                         if (financeiros > 0)
                           'Financeiro: só sai do calendário — o lançamento continua no Financeiro.',
                         if (externos > 0)
                           'Google/Apple: apaga só as ocorrências deste período (nunca a série inteira).',
-                      ].join('\n'),
+                      ].join('\n')),
                       style: TextStyle(
                           fontSize: 12,
                           height: 1.35,
@@ -192,7 +192,7 @@ Future<bool> showAgendaBulkClearPreview(
                       for (final e in porDia.entries) ...[
                         Padding(
                           padding: const EdgeInsets.only(top: 6, bottom: 4),
-                          child: Text(e.key,
+                          child: Text(trv(e.key),
                               style: TextStyle(
                                   fontWeight: FontWeight.w900, color: accent2)),
                         ),
@@ -206,7 +206,7 @@ Future<bool> showAgendaBulkClearPreview(
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    i.title.isEmpty ? '(sem título)' : i.title,
+                                    trv(i.title.isEmpty ? '(sem título)' : i.title),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: textoPri),

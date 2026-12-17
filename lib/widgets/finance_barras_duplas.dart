@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um ponto da série: [chave] `aaaa-mm` (destaca o mês corrente) e os dois
 /// valores lado a lado.
@@ -43,7 +44,7 @@ class FinanceBarrasDuplas extends StatelessWidget {
     final maior = serie.map((m) => math.max(m.a, m.b)).fold<double>(0, (x, y) => y > x ? y : x);
     if (serie.isEmpty || maior <= 0) {
       return Center(
-        child: Text(textoVazio,
+        child: Text(trv(textoVazio),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: context.appTextSecondary)),
       );
@@ -89,7 +90,7 @@ class FinanceBarrasDuplas extends StatelessWidget {
                 final atual = serie[i].chave == chaveAtual;
                 return Padding(
                   padding: const EdgeInsets.only(top: 5),
-                  child: Text(serie[i].rotulo,
+                  child: Text(trv(serie[i].rotulo),
                       style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: atual ? FontWeight.w900 : FontWeight.w700,

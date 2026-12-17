@@ -145,7 +145,7 @@ Widget _financeFilterChip({
                 size: 17, color: selected ? accent : context.appTextMuted),
             SizedBox(width: 6),
             Text(
-              label,
+              trv(label),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 12.5,
@@ -202,7 +202,7 @@ Widget _financePeriodChip({
               : null,
         ),
         child: Text(
-          period,
+          trv(period),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -592,7 +592,7 @@ class _FinanceTransactionsFullscreenPageState
                     size: 16, color: AppColors.primary),
                 SizedBox(width: 8),
                 Text(
-                  day == null ? 'Sem data' : DateTimeFormats.formatDate(day),
+                  trv(day == null ? 'Sem data' : DateTimeFormats.formatDate(day)),
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -951,7 +951,7 @@ class _FinanceTransactionsFullscreenPageState
                                       ...accounts.map(
                                         (a) => DropdownMenuItem<String?>(
                                             value: a.id,
-                                            child: Text(a.displayName,
+                                            child: Text(trv(a.displayName),
                                                 overflow:
                                                     TextOverflow.ellipsis)),
                                       ),
@@ -1077,9 +1077,9 @@ class _FinanceTransactionsFullscreenPageState
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    hasMoreTx
+                                    trv(hasMoreTx
                                         ? tr('{0} de {1} lançamentos', [docsVisible.length, docs.length])
-                                        : tr('{0} lançamento(s)', [docs.length]),
+                                        : tr('{0} lançamento(s)', [docs.length])),
                                     style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
@@ -1132,7 +1132,7 @@ class _FinanceTransactionsFullscreenPageState
                                               final confirm = await confirmarExclusaoPadrao(
   context,
   titulo: tr('Excluir selecionados?'),
-  mensagem: '${_gridSelectedIds.length} lançamento(s). Esta ação não pode ser desfeita.',
+  mensagem: trv('${_gridSelectedIds.length} lançamento(s). Esta ação não pode ser desfeita.'),
 );
                                               if (confirm != true) return;
                                               if (!context.mounted) return;

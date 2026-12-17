@@ -4,6 +4,7 @@ import '../services/goal_deposit_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/fifty_two_weeks_plan.dart';
 import 'brl_amount_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Verde destacado para ações de depósito (paridade com sheet 52 semanas).
 class GoalDepositUi {
@@ -48,7 +49,7 @@ class GoalDepositUi {
               Icon(icon, color: Colors.white, size: 20),
               const SizedBox(width: 8),
               Text(
-                label,
+                trv(label),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
@@ -94,7 +95,7 @@ class GoalDepositAmountField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          label,
+          trv(label),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 13,
@@ -136,7 +137,7 @@ class GoalDepositAmountField extends StatelessWidget {
                   : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: hint ?? 'R\$ 0,00',
+              hintText: trv(hint ?? 'R\$ 0,00'),
               hintStyle: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
@@ -237,7 +238,7 @@ class GoalDepositWeeksPreviewBanner extends StatelessWidget {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              msg,
+              trv(msg),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -281,7 +282,7 @@ class GoalDepositWeeksUnmarkBanner extends StatelessWidget {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              info.deleteImpactMessage(),
+              trv(info.deleteImpactMessage()),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,

@@ -219,7 +219,7 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: w * 0.08),
                     child: Text(
-                      widget.titulo.trim(),
+                      trv(widget.titulo.trim()),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

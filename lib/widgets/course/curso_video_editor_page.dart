@@ -143,7 +143,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           Icon(erro ? Icons.error_outline_rounded : Icons.check_circle_rounded,
               color: Colors.white),
           const SizedBox(width: 10),
-          Expanded(child: Text(msg)),
+          Expanded(child: Text(trv(msg))),
         ],
       ),
     ));
@@ -686,7 +686,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PreviaCabecalho(
-              titulo: _editando ? tr('Editar vídeo') : tr('Novo vídeo'),
+              titulo: trv(_editando ? tr('Editar vídeo') : tr('Novo vídeo')),
               subtitulo:
                   tr('Passo {0} de 4 · {1}', [_passo + 1, _passos[_passo].$1]),
               icone: _editando
@@ -760,9 +760,9 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
                             : Icon(_editando
                                 ? Icons.save_rounded
                                 : Icons.rocket_launch_rounded),
-                        label: Text(_editando
+                        label: Text(trv(_editando
                             ? 'Salvar alterações'
-                            : (_publicado ? 'Publicar' : 'Salvar oculto')),
+                            : (_publicado ? 'Publicar' : 'Salvar oculto'))),
                       ),
                   ],
                 ),
@@ -779,13 +779,13 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t,
+            Text(trv(t),
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: CourseYt.text(context))),
             if (sub != null)
-              Text(sub,
+              Text(trv(sub),
                   style: TextStyle(
                       fontSize: 13, color: CourseYt.textSecondary(context))),
           ],
@@ -832,14 +832,14 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         _CartaoInfo(
           cor: const Color(0xFF0EA5E9),
           icone: Icons.check_circle_rounded,
-          texto: 'Este curso já tem vídeo. Escolha outro só se quiser '
-              'TROCAR — o antigo é apagado depois que o novo subir.',
+          texto: trv('Este curso já tem vídeo. Escolha outro só se quiser '
+              'TROCAR — o antigo é apagado depois que o novo subir.'),
         ),
       if (!temNovo)
         _AreaSoltar(onTap: _escolherVideo)
       else
         _CartaoArquivo(
-          nome: _nome,
+          nome: trv(_nome),
           tamanho: _tamanho,
           duracao: _duracao,
           quadro: _quadro,
@@ -854,9 +854,9 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           cor: const Color(0xFF7C3AED),
           icone: Icons.compress_rounded,
           titulo: tr('Compactar para 720p antes de enviar'),
-          subtitulo: _tamanho > 100 * 1024 * 1024
+          subtitulo: trv(_tamanho > 100 * 1024 * 1024
               ? tr('Recomendado: arquivo grande — envio bem mais rápido.')
-              : tr('Deixa o arquivo menor; leva alguns instantes no aparelho.'),
+              : tr('Deixa o arquivo menor; leva alguns instantes no aparelho.')),
           valor: _compactar,
           onChanged: (v) => setState(() => _compactar = v),
         ),
@@ -957,7 +957,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
             onTap: () => setState(() => _tipo = 'dica'),
           ),
           _ChipCor(
-            rotulo: _publicado ? tr('Publicado') : tr('Oculto'),
+            rotulo: trv(_publicado ? tr('Publicado') : tr('Oculto')),
             icone: _publicado
                 ? Icons.visibility_rounded
                 : Icons.visibility_off_rounded,
@@ -1047,7 +1047,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
             onTap: () => setState(() => _capa = _Capa.automatica),
           ),
           _ChipCor(
-            rotulo: _capaBytes == null ? tr('Enviar imagem') : tr('Minha imagem'),
+            rotulo: trv(_capaBytes == null ? tr('Enviar imagem') : tr('Minha imagem')),
             icone: Icons.add_photo_alternate_rounded,
             cor: const Color(0xFFF59E0B),
             selecionado: _capa == _Capa.enviar,
@@ -1095,24 +1095,24 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
     final desc = _descCtrl.text.trim();
     final chips = <Widget>[
       _Selo(
-          texto: _tipo == 'dica' ? 'Dica' : 'Curso',
+          texto: trv(_tipo == 'dica' ? 'Dica' : 'Curso'),
           cor: _tipo == 'dica'
               ? const Color(0xFFF59E0B)
               : const Color(0xFF2563EB)),
       _Selo(
-          texto: _publicado ? 'Publicado' : 'Oculto',
+          texto: trv(_publicado ? 'Publicado' : 'Oculto'),
           cor: _publicado ? const Color(0xFF16A34A) : const Color(0xFF64748B)),
       if (_origem == _Origem.youtube)
         const _Selo(texto: 'YouTube', cor: Color(0xFFDC2626))
       else if (_temArquivoNovo) ...[
         _Selo(
-            texto: cursoFormatarBytes(_tamanho), cor: const Color(0xFF0EA5E9)),
+            texto: trv(cursoFormatarBytes(_tamanho)), cor: const Color(0xFF0EA5E9)),
         if (_compactar)
           const _Selo(texto: 'Compactar 720p', cor: Color(0xFF7C3AED)),
       ],
       if (_duracao != null)
         _Selo(
-            texto: cursoFormatarDuracao(Duration(seconds: _duracao!.round())),
+            texto: trv(cursoFormatarDuracao(Duration(seconds: _duracao!.round()))),
             cor: Colors.black87),
     ];
     return [
@@ -1150,7 +1150,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    titulo.isEmpty ? 'Sem título' : titulo,
+                    trv(titulo.isEmpty ? 'Sem título' : titulo),
                     style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
@@ -1179,9 +1179,9 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         cor: const Color(0xFF16A34A),
         icone: Icons.visibility_rounded,
         titulo: tr('Mostrar na vitrine dos alunos'),
-        subtitulo: _publicado
+        subtitulo: trv(_publicado
             ? tr('Aparece assim que terminar.')
-            : tr('Fica oculto — só a equipe vê.'),
+            : tr('Fica oculto — só a equipe vê.')),
         valor: _publicado,
         onChanged: (v) => setState(() => _publicado = v),
       ),
@@ -1245,7 +1245,7 @@ class _BarraPassos extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${i + 1}. ${passos[i].$1}',
+                        trv('${i + 1}. ${passos[i].$1}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1305,7 +1305,7 @@ class _OpcaoGrande extends StatelessWidget {
                 Icon(icone, size: 32, color: selecionado ? Colors.white : cor),
                 const SizedBox(height: 6),
                 Text(
-                  rotulo,
+                  trv(rotulo),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1425,8 +1425,8 @@ class _CartaoArquivo extends StatelessWidget {
                       right: 8,
                       bottom: 8,
                       child: _Selo(
-                        texto: cursoFormatarDuracao(
-                            Duration(seconds: duracao!.round())),
+                        texto: trv(cursoFormatarDuracao(
+                            Duration(seconds: duracao!.round()))),
                         cor: Colors.black87,
                       ),
                     ),
@@ -1449,16 +1449,16 @@ class _CartaoArquivo extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(nome,
+                      Text(trv(nome),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               fontWeight: FontWeight.w800,
                               color: CourseYt.text(context))),
                       Text(
-                        lendo != null
+                        trv(lendo != null
                             ? 'Carregando arquivo… ${(lendo! * 100).round()}%'
-                            : cursoFormatarBytes(tamanho),
+                            : cursoFormatarBytes(tamanho)),
                         style: TextStyle(
                             fontSize: 12.5,
                             color: CourseYt.textSecondary(context)),
@@ -1521,11 +1521,11 @@ class _CartaoChave extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titulo,
+                Text(trv(titulo),
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: CourseYt.text(context))),
-                Text(subtitulo,
+                Text(trv(subtitulo),
                     style: TextStyle(
                         fontSize: 12.5,
                         color: CourseYt.textSecondary(context))),
@@ -1566,7 +1566,7 @@ class _CartaoInfo extends StatelessWidget {
           Icon(icone, color: cor, size: 20),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(texto,
+            child: Text(trv(texto),
                 style: TextStyle(
                     fontSize: 13,
                     height: 1.35,
@@ -1608,7 +1608,7 @@ class _ChipCor extends StatelessWidget {
             children: [
               Icon(icone, size: 18, color: selecionado ? Colors.white : cor),
               const SizedBox(width: 6),
-              Text(rotulo,
+              Text(trv(rotulo),
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: selecionado ? Colors.white : cor)),
@@ -1634,7 +1634,7 @@ class _Selo extends StatelessWidget {
         color: cor,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(texto,
+      child: Text(trv(texto),
           style: const TextStyle(
               color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5)),
     );

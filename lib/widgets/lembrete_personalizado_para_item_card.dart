@@ -70,9 +70,9 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
             ),
             SizedBox(height: dense ? 4 : 6),
             Text(
-              useCustom
+              trv(useCustom
                   ? tr('Personalizado para este {0}', [itemLabel])
-                  : tr('Usa o padrão global (Configurações → Notificações)'),
+                  : tr('Usa o padrão global (Configurações → Notificações)')),
               style: TextStyle(
                 fontSize: dense ? 11 : 11.5,
                 color: context.appTextMuted,
@@ -110,7 +110,7 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
                 children: [
                   for (final opt in kReminderLeadChipPresets)
                     FilterChip(
-                      label: Text(opt.label),
+                      label: Text(trv(opt.label)),
                       selected: selectedMinutes.contains(opt.minutes),
                       onSelected: (v) {
                         final next = List<int>.from(selectedMinutes);

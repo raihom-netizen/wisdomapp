@@ -163,10 +163,10 @@ Future<RaioCard> _senha(BuildContext context, UserProfile? profile) async {
     linhas: [
       RaioCardLinha(
         emoji: temSenha ? '✅' : 'ℹ️',
-        texto: temSenha ? 'Sua conta tem senha' : 'Sua conta ainda não tem senha',
-        detalhe: temSenha
+        texto: trv(temSenha ? 'Sua conta tem senha' : 'Sua conta ainda não tem senha'),
+        detalhe: trv(temSenha
             ? 'Você entra com ${FirebaseAuth.instance.currentUser?.email ?? 'seu e-mail'} e a senha (além de Google/Apple).'
-            : 'Quando quiser, peça «criar senha» de novo.',
+            : 'Quando quiser, peça «criar senha» de novo.'),
       ),
     ],
     dicas: const ['🔒 Abri a tela oficial de Configurações. Eu nunca peço, guardo nem mostro sua senha no chat.'],
@@ -202,7 +202,7 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
       _bloco(cor: _cinza, filhos: [
         Text(tr('Nome atual'), style: TextStyle(fontSize: 12, color: _cinza, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text(atual.isEmpty ? '(sem nome)' : atual,
+        Text(trv(atual.isEmpty ? '(sem nome)' : atual),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
       ]),
       _bloco(cor: _verde, filhos: [
@@ -224,7 +224,7 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
           decoration: InputDecoration(labelText: tr('Sobrenome (opcional)'), border: OutlineInputBorder(), counterText: ''),
         ),
         const SizedBox(height: 10),
-        Text('Vai aparecer: ${UserProfile.composeDisplayNameParts(first.text, last.text).trim().isEmpty ? '—' : UserProfile.composeDisplayNameParts(first.text, last.text)}',
+        Text(trv('Vai aparecer: ${UserProfile.composeDisplayNameParts(first.text, last.text).trim().isEmpty ? '—' : UserProfile.composeDisplayNameParts(first.text, last.text)}'),
             style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF334155))),
       ]),
     ],
@@ -291,7 +291,7 @@ RaioCard _cardAcessos(List<DelegateInvite> invites, {String titulo = 'Quem tem a
   const max = DelegateAccessService.maxAuthorizedEmails;
   return RaioCard(
     tipo: 'conta',
-    titulo: titulo,
+    titulo: trv(titulo),
     emoji: '👥',
     cor: const Color(0xFF7C3AED),
     topoGrande: '${invites.length} de $max',
@@ -299,7 +299,7 @@ RaioCard _cardAcessos(List<DelegateInvite> invites, {String titulo = 'Quem tem a
     topoTexto: 'pessoas autorizadas',
     linhas: invites.isEmpty
         ? const [RaioCardLinha(emoji: '🔒', texto: 'Ninguém além de você tem acesso.')]
-        : [for (final i in invites) RaioCardLinha(emoji: _emojiStatus(i), texto: i.email, detalhe: _rotuloStatus(i))],
+        : [for (final i in invites) RaioCardLinha(emoji: _emojiStatus(i), texto: trv(i.email), detalhe: _rotuloStatus(i))],
     dicas: [
       if (dica.isNotEmpty) dica,
       '💡 Para dar acesso: «compartilhar minha conta com fulano@email.com». Para tirar: «remover acesso de fulano».',
@@ -348,7 +348,7 @@ Future<RaioCard> _compartilhar(
             child: Row(children: [
               Text(_emojiStatus(i)),
               const SizedBox(width: 8),
-              Expanded(child: Text(i.email, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Expanded(child: Text(trv(i.email), maxLines: 1, overflow: TextOverflow.ellipsis)),
             ]),
           ),
         if (invites.length >= max)
@@ -434,7 +434,7 @@ Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String princi
               RadioListTile<String>(
                 value: i.email,
                 contentPadding: EdgeInsets.zero,
-                title: Text(i.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+                title: Text(trv(i.email), maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(_rotuloStatus(i), maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
           ]),
@@ -516,11 +516,11 @@ Future<bool> _abrirTela(
                     const SizedBox(width: 6),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(titulo,
+                        Text(trv(titulo),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                        Text(subtitulo,
+                        Text(trv(subtitulo),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Color(0xFFFFE08A), fontSize: 12.5, fontWeight: FontWeight.w600)),
@@ -564,7 +564,7 @@ Future<bool> _abrirTela(
                       icon: Icon(iconeConfirmar),
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(rotuloConfirmar, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        child: Text(trv(rotuloConfirmar), style: const TextStyle(fontWeight: FontWeight.w800)),
                       ),
                     ),
                   ),

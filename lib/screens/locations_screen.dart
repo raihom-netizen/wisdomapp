@@ -366,9 +366,9 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 Icon(Icons.error_outline_rounded, size: 48, color: Colors.orange.shade700),
                 const SizedBox(height: 12),
                 Text(
-                  sessionOnly
+                  trv(sessionOnly
                       ? tr('A sessão com o servidor ainda não ficou pronta neste dispositivo.')
-                      : tr('Não foi possível carregar os plantões. Os dados permanecem no servidor — verifique a rede e tente de novo.'),
+                      : tr('Não foi possível carregar os plantões. Os dados permanecem no servidor — verifique a rede e tente de novo.')),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.35),
                 ),
@@ -571,7 +571,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                                 leading: Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800),
                                 title: Text(tr('Plantão com dados inválidos')),
                                 subtitle: Text(
-                                  doc.id,
+                                  trv(doc.id),
                                   style: TextStyle(fontSize: 12, color: context.appTextMuted),
                                 ),
                                 trailing: IconButton(
@@ -618,8 +618,8 @@ class _LocationsScreenState extends State<LocationsScreen> {
                                 builder: (ctx) => AlertDialog(
                                   title: Text(tr('Excluir local')),
                                   content: Text(
-                                    'Excluir "${loc.name.isNotEmpty ? loc.name : (loc.abbreviation.isNotEmpty ? loc.abbreviation : "este plantão")}"? '
-                                    'Plantões já agendados não serão removidos.',
+                                    trv('Excluir "${loc.name.isNotEmpty ? loc.name : (loc.abbreviation.isNotEmpty ? loc.abbreviation : "este plantão")}"? '
+                                    'Plantões já agendados não serão removidos.'),
                                   ),
                                   actions: [
                                     TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
@@ -708,12 +708,12 @@ class _LocationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${location.startTime} - ${location.endTime}',
+                      trv('${location.startTime} - ${location.endTime}'),
                       style: TextStyle(fontSize: 13, color: context.appTextMuted),
                     ),
                   ],

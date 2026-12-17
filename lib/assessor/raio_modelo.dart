@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:controle_total_premium/l10n/idioma_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raio ⚡ Assessor Digital do WISDOMAPP (29/11/2026) — mesmo padrão do
 /// Controle Total / MOOVAUP: primeiro as ROTAS DE DADOS (tempo, resumo,
@@ -211,10 +213,10 @@ class RaioCard {
   factory RaioCard.texto(String texto, {String titulo = 'Raio responde', String emoji = '⚡', Color? cor}) {
     return RaioCard(
       tipo: 'texto',
-      titulo: titulo,
+      titulo: trv(titulo),
       emoji: emoji,
       cor: cor ?? raioCorDoAssunto(texto),
-      mensagem: texto,
+      mensagem: trv(texto),
     );
   }
 
@@ -330,6 +332,8 @@ class RaioService {
       // Na web `call<Map<String,dynamic>>` rebenta no cast: `.call()` cru.
       final res = await _fn('wisdomAssessorDados', 30).call({
         'acao': acao,
+        // 🌐 O servidor devolve o cartão no idioma do app.
+        'idioma': IdiomaService.instance.codigo,
         'texto': texto.length > 300 ? texto.substring(0, 300) : texto,
       });
       final raw = res.data;
@@ -356,6 +360,7 @@ class RaioService {
     try {
       final res = await _fn('wisdomAssessorIa', 60).call({
         'pergunta': pergunta,
+        'idioma': IdiomaService.instance.codigo,
         'historico': trocas,
         if (nome.isNotEmpty) 'nome': nome,
         if (modulo.isNotEmpty) 'modulo': modulo,

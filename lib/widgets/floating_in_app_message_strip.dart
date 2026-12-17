@@ -53,7 +53,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        payload.title,
+                        trv(payload.title),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
@@ -65,7 +65,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        payload.body,
+                        trv(payload.body),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.92),
                           fontSize: 11,
@@ -92,7 +92,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        payload.bannerActionLabel,
+                        trv(payload.bannerActionLabel),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
                       ),
                     ),

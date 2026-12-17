@@ -294,10 +294,10 @@ class _CameraDocumentoFiscalPageState
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
-                _aviso.isNotEmpty
+                trv(_aviso.isNotEmpty
                     ? _aviso
                     : 'Aponte para o código de barras do boleto ou para o QR '
-                        'da nota. Eu paro sozinho quando reconhecer.',
+                        'da nota. Eu paro sozinho quando reconhecer.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 12.5, height: 1.3),

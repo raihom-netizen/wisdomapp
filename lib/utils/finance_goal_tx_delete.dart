@@ -38,13 +38,13 @@ Future<bool> confirmFinanceTransactionDelete({
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title:
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(trv(title), style: const TextStyle(fontWeight: FontWeight.w900)),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(baseText, style: const TextStyle(height: 1.35)),
+                Text(trv(baseText), style: const TextStyle(height: 1.35)),
                 if (metas.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   for (final m in metas) ...[
@@ -73,7 +73,7 @@ Future<bool> confirmFinanceTransactionDelete({
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444),
               ),
-              child: Text(ehFixa ? tr('Só este mês') : tr('Excluir')),
+              child: Text(trv(ehFixa ? tr('Só este mês') : tr('Excluir'))),
             ),
           ],
         ),

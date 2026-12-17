@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 Future<Uint8List> gerarPdfFinanceiro(List<Map<String, dynamic>> transacoes) async {
   final pdf = pw.Document();
@@ -31,9 +32,9 @@ Future<Uint8List> gerarPdfFinanceiro(List<Map<String, dynamic>> transacoes) asyn
           style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 10),
-        pw.Text('Total Receitas: R\$ ${totalReceitas.toStringAsFixed(2)}'),
-        pw.Text('Total Despesas: R\$ ${totalDespesas.toStringAsFixed(2)}'),
-        pw.Text('Saldo: R\$ ${saldo.toStringAsFixed(2)}'),
+        pw.Text(trv('Total Receitas: R\$ ${totalReceitas.toStringAsFixed(2)}')),
+        pw.Text(trv('Total Despesas: R\$ ${totalDespesas.toStringAsFixed(2)}')),
+        pw.Text(trv('Saldo: R\$ ${saldo.toStringAsFixed(2)}')),
         pw.SizedBox(height: 20),
         pw.Text(
           'Transacoes:',

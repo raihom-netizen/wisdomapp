@@ -97,9 +97,9 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           icone: Icons.cloud_upload_rounded,
           gradiente: kGradBackupAzul,
           titulo: tr('Backup (Exportar dados)'),
-          subtitulo: kIsWeb
+          subtitulo: trv(kIsWeb
               ? tr('Baixe uma cópia de todos os seus dados.')
-              : tr('Salve uma cópia na pasta do aparelho ou no Google Drive.'),
+              : tr('Salve uma cópia na pasta do aparelho ou no Google Drive.')),
           selo: _seloUltimo,
           seloCor: _cfg.ultimoBackupEm == null
               ? const Color(0xFFD97706)
@@ -178,7 +178,7 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
                             color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700)),
-                    Text(descreverDestino(_cfg.destino, pasta: _pasta),
+                    Text(trv(descreverDestino(_cfg.destino, pasta: _pasta)),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -218,7 +218,7 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           Icon(i, color: Colors.white, size: 16),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(texto,
+            child: Text(trv(texto),
                 style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12.5,
@@ -275,13 +275,13 @@ class _CardAcao extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(titulo,
+                      Text(trv(titulo),
                           style: const TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w900,
                               height: 1.2)),
                       const SizedBox(height: 3),
-                      Text(subtitulo,
+                      Text(trv(subtitulo),
                           style: TextStyle(
                               fontSize: 12.5,
                               height: 1.35,
@@ -295,7 +295,7 @@ class _CardAcao extends StatelessWidget {
                               alpha: context.isDarkMode ? 0.25 : 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(selo,
+                        child: Text(trv(selo),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,

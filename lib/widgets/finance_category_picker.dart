@@ -179,7 +179,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
       added = await showDialog<bool>(
             context: context,
             builder: (dialogCtx) => AlertDialog(
-              title: Text(widget.isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa')),
+              title: Text(trv(widget.isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa'))),
               content: FastTextField(
                 controller: ctrl,
                 autofocus: true,
@@ -214,7 +214,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
         );
       }
     }
@@ -242,7 +242,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
           ),
         ),
         title: Text(
-          title,
+          trv(title),
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
@@ -360,7 +360,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                         child: Icon(vis.icon, color: vis.color, size: 22),
                       ),
                       title: Text(
-                        c,
+                        trv(c),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14.5,

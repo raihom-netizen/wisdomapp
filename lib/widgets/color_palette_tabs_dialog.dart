@@ -180,7 +180,7 @@ class _ColorPaletteTabsDialogState extends State<ColorPaletteTabsDialog> {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              widget.titulo,
+              trv(widget.titulo),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -256,7 +256,7 @@ class _ColorPaletteTabsDialogState extends State<ColorPaletteTabsDialog> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              rotulo,
+              trv(rotulo),
               maxLines: 1,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
@@ -402,7 +402,7 @@ Future<String?> mostrarSeletorDeCores(
   return showDialog<String>(
     context: context,
     builder: (_) => ColorPaletteTabsDialog(
-      titulo: titulo,
+      titulo: trv(titulo),
       selecionadaHex: selecionadaHex,
       cores: cores,
     ),

@@ -92,7 +92,7 @@ class _EditorDivulgacaoScreenState extends State<EditorDivulgacaoScreen> {
       maxLines: maxLines,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: trv(label),
         labelStyle: const TextStyle(color: Colors.white70),
         filled: true,
         fillColor: const Color(0xFF1D1E33),

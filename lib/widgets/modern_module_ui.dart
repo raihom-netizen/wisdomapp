@@ -538,7 +538,7 @@ abstract final class ModernModuleUI {
       child: gradientFilledButton(
         onPressed: onShare,
         icon: Icons.share_rounded,
-        label: shareLabel,
+        label: trv(shareLabel),
         gradient: const [Color(0xFF22C55E), Color(0xFF16A34A)],
         height: height,
         fontSize: 13.5,
@@ -549,7 +549,7 @@ abstract final class ModernModuleUI {
       child: gradientFilledButton(
         onPressed: onSave,
         icon: Icons.folder_open_rounded,
-        label: saveLabel,
+        label: trv(saveLabel),
         gradient: const [Color(0xFF2563EB), Color(0xFF3B82F6)],
         height: height,
         fontSize: 13.5,
@@ -597,7 +597,7 @@ abstract final class ModernModuleUI {
             centeredPickButton(
               gradient: gradient,
               icon: buttonIcon,
-              label: buttonLabel,
+              label: trv(buttonLabel),
               onPressed: onPressed,
             ),
           ],
@@ -698,7 +698,7 @@ abstract final class ModernModuleUI {
 
   /// Atalho padrão «Retornar» nos previews do módulo Escalas e fluxos relacionados.
   static Widget previewRetornarButton(BuildContext context) =>
-      previewVoltarButton(context, label: previewRetornarLabel);
+      previewVoltarButton(context, label: trv(previewRetornarLabel));
 
   /// Leading do AppBar com texto «Retornar» (lista plantões, telas empurradas).
   static Widget appBarRetornarLeading(BuildContext context, {Color? color}) {

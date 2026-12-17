@@ -177,7 +177,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
 
   void _snack(String t) {
     ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(t)));
+        ?.showSnackBar(SnackBar(content: Text(trv(t))));
   }
 
   void _cancelar() {
@@ -198,12 +198,12 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
           children: [
             BackupTopo(
               chaveRetornar: const ValueKey('backup_exportar_retornar'),
-              titulo: _etapa == _Etapa.sucesso
+              titulo: trv(_etapa == _Etapa.sucesso
                   ? tr('Backup pronto!')
-                  : tr('Fazer backup agora'),
-              subtitulo: _etapa == _Etapa.sucesso
+                  : tr('Fazer backup agora')),
+              subtitulo: trv(_etapa == _Etapa.sucesso
                   ? tr('Uma cópia dos seus dados está guardada com você.')
-                  : tr('Uma cópia de todos os seus dados num arquivo .json.'),
+                  : tr('Uma cópia de todos os seus dados num arquivo .json.')),
               icone: _etapa == _Etapa.sucesso
                   ? Icons.verified_rounded
                   : Icons.cloud_upload_rounded,
@@ -275,8 +275,8 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
             key: ValueKey('backup_destino_${o.$1.name}'),
             icone: o.$2,
             gradiente: o.$3,
-            titulo: o.$4,
-            subtitulo: o.$5,
+            titulo: trv(o.$4),
+            subtitulo: trv(o.$5),
             selecionado: _destino == o.$1,
             onTap: () => setState(() => _destino = o.$1),
           ),
@@ -377,9 +377,9 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
         if (_puladas.isNotEmpty) ...[
           const SizedBox(height: 14),
           BackupAviso(
-            texto: 'Não deu para ler (ficaram de fora): '
+            texto: trv('Não deu para ler (ficaram de fora): '
                 '${_puladas.map(rotuloColecao).join(', ')}. '
-                'O resto foi salvo normalmente.',
+                'O resto foi salvo normalmente.'),
             icone: Icons.warning_amber_rounded,
             cor: const Color(0xFFD97706),
           ),
@@ -415,9 +415,9 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(rotulo,
+              Text(trv(rotulo),
                   style: TextStyle(fontSize: 12, color: context.appTextMuted)),
-              Text(valor,
+              Text(trv(valor),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700)),
             ],
@@ -432,7 +432,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BackupAviso(
-          texto: 'Não foi possível fazer o backup: ${_erro ?? ''}',
+          texto: trv('Não foi possível fazer o backup: ${_erro ?? ''}'),
           icone: Icons.error_rounded,
           cor: const Color(0xFFDC2626),
         ),

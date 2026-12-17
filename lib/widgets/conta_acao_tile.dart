@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Ação do card da conta nas Configurações: ícone, título, explicação e seta,
 /// em vidro sobre o degradê. O texto quebra em linhas em vez de ser cortado,
@@ -67,7 +68,7 @@ class ContaAcaoTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          titulo,
+                          trv(titulo),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -76,7 +77,7 @@ class ContaAcaoTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          texto,
+                          trv(texto),
                           style: TextStyle(
                             fontSize: 11.5,
                             height: 1.3,

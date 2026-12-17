@@ -1,0 +1,96 @@
+// Idioma total (dono, 17/12/2026): em English/Español a tela inteira muda —
+// nenhum português visível. Telas: Termos de Uso e Política de Privacidade
+// (textos vêm de listas const, traduzidos no ponto de exibição com trv()).
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:controle_total_premium/l10n/idioma_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/screens/privacidade_screen.dart';
+import 'package:controle_total_premium/screens/termos_screen.dart';
+
+Widget _app(Widget home) => MaterialApp(
+      locale: IdiomaService.instance.locale,
+      supportedLocales: kIdiomasSuportados,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: home,
+    );
+
+/// Palavras que só existem em português (nem em inglês nem em espanhol).
+/// (Separa por letras Unicode: o `\b` do Dart não entende «á», «ç»…)
+const _palavrasPt = {
+  'você', 'não', 'são', 'das', 'seu', 'seus', 'sua', 'suas', 'nosso',
+  'nossos', 'um', 'uma', 'ou', 'também', 'então', 'já', 'até', 'após',
+};
+final _letras = RegExp(r'[\p{L}]+', unicode: true);
+
+bool _emPortugues(String s) {
+  for (final m in _letras.allMatches(s.toLowerCase())) {
+    final w = m.group(0)!;
+    if (_palavrasPt.contains(w)) return true;
+    if (w.endsWith('ção') || w.endsWith('ções') || w.endsWith('ão') || w.endsWith('ões')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+List<String> _textosVisiveis(WidgetTester t) {
+  final out = <String>[];
+  for (final e in find.byType(RichText).evaluate()) {
+    final s = (e.widget as RichText).text.toPlainText().trim();
+    if (s.isNotEmpty) out.add(s);
+  }
+  return out;
+}
+
+Future<void> _rolarTudo(WidgetTester t, Set<String> vistos) async {
+  for (var i = 0; i < 40; i++) {
+    vistos.addAll(_textosVisiveis(t));
+    final rol = find.byType(Scrollable);
+    if (rol.evaluate().isEmpty) break;
+    await t.drag(rol.first, const Offset(0, -400));
+    await t.pumpAndSettle();
+  }
+  vistos.addAll(_textosVisiveis(t));
+}
+
+void main() {
+  test('trv: texto montado casa com o modelo {0}; dado do usuário passa intacto', () {
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.en);
+    expect(trv('Maria Fulano de Tal'), 'Maria Fulano de Tal');
+    expect(trv('Configurações'), 'Settings');
+    expect(vozDoIdioma(), 'en-US');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.es);
+    expect(vozDoIdioma(), 'es-ES');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
+    expect(vozDoIdioma(), 'pt-BR');
+    expect(trv('Configurações'), 'Configurações');
+  });
+
+  for (final idioma in [IdiomaPreferencia.en, IdiomaPreferencia.es]) {
+    for (final (nome, tela) in [
+      ('Termos', const TermosScreen()),
+      ('Privacidade', const PrivacidadeScreen()),
+    ]) {
+      testWidgets('$nome em $idioma: nenhum português visível', (t) async {
+        t.view.physicalSize = const Size(390 * 3, 844 * 3);
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        IdiomaService.instance.definirParaTeste(idioma);
+        await t.pumpWidget(_app(tela));
+        await t.pumpAndSettle();
+        final vistos = <String>{};
+        await _rolarTudo(t, vistos);
+        expect(t.takeException(), isNull);
+        final emPt = vistos.where(_emPortugues).toList();
+        expect(emPt, isEmpty, reason: 'ainda em português:\n${emPt.join('\n')}');
+        expect(vistos.length, greaterThan(5));
+      });
+    }
+  }
+}

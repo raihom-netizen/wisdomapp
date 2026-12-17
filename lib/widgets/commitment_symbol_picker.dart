@@ -203,7 +203,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
             const SizedBox(width: 6),
           ],
           Text(
-            t,
+            trv(t),
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w900,
@@ -227,7 +227,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
         return _celula(
           marcado: widget.atual?.emoji == e,
           onTap: () => _escolher(CommitmentSymbol.emoji(e)),
-          child: Text(e, style: const TextStyle(fontSize: 36, height: 1)),
+          child: Text(trv(e), style: const TextStyle(fontSize: 36, height: 1)),
         );
       },
     );
@@ -388,7 +388,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
                           ? Icons.auto_awesome_rounded
                           : Icons.backspace_outlined,
                       size: 18),
-                  label: Text(widget.atual == null ? tr('Automático') : tr('Remover')),
+                  label: Text(trv(widget.atual == null ? tr('Automático') : tr('Remover'))),
                 ),
               ],
             ),

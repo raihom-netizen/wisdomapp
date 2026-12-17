@@ -399,8 +399,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
   InputDecoration _inputDecoration(String label, String hint,
           {Widget? suffixIcon, Widget? prefixIcon}) =>
       InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: trv(label),
+        hintText: trv(hint),
         isDense: true,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -468,7 +468,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label,
+                    Text(trv(label),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -478,7 +478,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                           letterSpacing: 0.2,
                         )),
                     const SizedBox(height: 2),
-                    Text(value,
+                    Text(trv(value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -501,7 +501,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
 
   String get _dateFieldLabel {
     if (!_multiDateMode || _selectedDates.length <= 1) {
-      return DateFormat("dd/MM (EEE)", 'pt_BR').format(_date);
+      return dataNoIdioma("dd/MM (EEE)").format(_date);
     }
     return '${_selectedDates.length} dias';
   }
@@ -661,16 +661,16 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         final escolha = await mostrarEscolhaTelaCheia<String>(
           context,
           titulo: tr('Alterar compromisso anual'),
-          subtitulo: '«$title»',
+          subtitulo: trv('«$title»'),
           icone: Icons.event_repeat_rounded,
           cor: const Color(0xFF0F766E),
-          mensagem: 'Este compromisso faz parte de uma série que repete todo '
-              'ano. Onde aplicar a alteração?',
+          mensagem: trv('Este compromisso faz parte de uma série que repete todo '
+              'ano. Onde aplicar a alteração?'),
           rodape: 'A série continua a mesma: nada é perdido.',
           opcoes: [
             EscolhaOpcao(
               valor: 'este',
-              titulo: 'Só este ano${ano != null ? ' ($ano)' : ''}',
+              titulo: trv('Só este ano${ano != null ? ' ($ano)' : ''}'),
               subtitulo:
                   tr('Este vira um compromisso avulso com as mudanças; os outros anos ficam como estão.'),
               icone: Icons.event_rounded,
@@ -841,18 +841,18 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         subtitulo: tr('«{0}» · {1} dias', [title, total]),
         icone: Icons.date_range_rounded,
         cor: const Color(0xFFC2410C),
-        mensagem: 'Este compromisso foi criado junto com outros ($total no '
-            'total). Onde aplicar a alteração?',
+        mensagem: trv('Este compromisso foi criado junto com outros ($total no '
+            'total). Onde aplicar a alteração?'),
         rodape: 'Muda título, horário, duração, cor, local, observações, '
             'lembrete e emoji. A data de cada um continua a mesma.',
         opcoes: [
           EscolhaOpcao(
             valor: 'este',
             titulo: tr('Só este (1)'),
-            subtitulo: dEste == null
+            subtitulo: trv(dEste == null
                 ? 'Os outros ficam como estão.'
                 : '${DateFormat('dd/MM/yy', 'pt_BR').format(dEste)} — os '
-                    'outros ${total - 1} ficam como estão.',
+                    'outros ${total - 1} ficam como estão.'),
             icone: Icons.event_rounded,
             cor: const Color(0xFF0EA5E9),
           ),
@@ -905,9 +905,9 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       titulo: tr('Prévia da alteração'),
       icone: Icons.preview_rounded,
       cor: const Color(0xFF0F766E),
-      mensagem: '${mud.isEmpty ? 'Nenhum campo mudou (grava igual).' : 'Vai mudar:\n${mud.join('\n')}'}'
+      mensagem: trv('${mud.isEmpty ? 'Nenhum campo mudou (grava igual).' : 'Vai mudar:\n${mud.join('\n')}'}'
           '\n\nEm $n compromisso${n == 1 ? '' : 's'} ($rotulo):\n'
-          '${_datasResumo(alvo, max: 20)}',
+          '${_datasResumo(alvo, max: 20)}'),
       rotuloConfirmar: 'Aplicar em $n',
       subConfirmar: 'Escalas, notificações e calendários conectados '
           'acompanham.',
@@ -993,9 +993,9 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                     ),
                   ),
                   Text(
-                    _symbol == null
+                    trv(_symbol == null
                         ? tr('Automático pelo título')
-                        : tr('Escolhido por você'),
+                        : tr('Escolhido por você')),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: context.appTextSecondary,
@@ -1083,7 +1083,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           ),
         ),
         title: Text(
-          title,
+          trv(title),
           style:
               const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
@@ -1264,9 +1264,9 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                           // Mesma contagem do campo DATA (antes o «1 dia» ao lado
                           // parecia a contagem e contradizia os «4 dias»).
                           label: Text(
-                            _selectedDates.length > 1
+                            trv(_selectedDates.length > 1
                                 ? tr('Personalizar · {0} dias', [_selectedDates.length])
-                                : tr('Personalizar · 1 dia'),
+                                : tr('Personalizar · 1 dia')),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1396,7 +1396,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    trv(title),
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -1550,7 +1550,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      rotulo,
+                      trv(rotulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1624,7 +1624,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            explica,
+            trv(explica),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

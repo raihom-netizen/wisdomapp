@@ -102,7 +102,7 @@ class _CompromissoSchedulePersonalizeBodyState
     Widget b(String t, Set<int> dias) {
       final ativo = dias.isNotEmpty && _weekdays.length == dias.length && _weekdays.containsAll(dias);
       return ChoiceChip(
-        label: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+        label: Text(trv(t), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
         selected: ativo,
         selectedColor: accent.withValues(alpha: 0.22),
         onSelected: (_) => setState(() {
@@ -154,7 +154,7 @@ class _CompromissoSchedulePersonalizeBodyState
         });
       },
       decoration: InputDecoration(
-        labelText: rotulo,
+        labelText: trv(rotulo),
         hintText: tr('dd/mm/aaaa'),
         isDense: true,
         prefixIcon: Icon(icone, size: 18, color: c),
@@ -281,7 +281,7 @@ class _CompromissoSchedulePersonalizeBodyState
   @override
   Widget build(BuildContext context) {
     final refLabel =
-        DateFormat('MMMM yyyy', 'pt_BR').format(widget.referenceMonth);
+        dataNoIdioma('MMMM yyyy').format(widget.referenceMonth);
     final preview = _preview;
     final previewCount = preview.length;
     final accent = widget.accent;
@@ -561,9 +561,9 @@ class _CompromissoSchedulePersonalizeBodyState
                                                 const SizedBox(width: 6),
                                                 Expanded(
                                                   child: Text(
-                                                    previewCount == 0
+                                                    trv(previewCount == 0
                                                         ? tr('Nenhum dia neste intervalo.')
-                                                        : tr('{0} dia(s) serão adicionados à seleção.', [previewCount]),
+                                                        : tr('{0} dia(s) serão adicionados à seleção.', [previewCount])),
                                                     style: TextStyle(
                                                       fontWeight:
                                                           FontWeight.w800,
@@ -673,7 +673,7 @@ class _CompromissoSchedulePersonalizeBodyState
                 : null,
           ),
           child: Text(
-            label,
+            trv(label),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w900,
@@ -737,7 +737,7 @@ class _CompromissoSchedulePersonalizeBodyState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    label,
+                    trv(label),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -759,7 +759,7 @@ class _CompromissoSchedulePersonalizeBodyState
   /// Prévia das primeiras datas que vão entrar (só leitura).
   Widget _previewChips(List<DateTime> dates, Color accent, Color on) {
     const max = 12;
-    final fmt = DateFormat('dd/MM EEE', 'pt_BR');
+    final fmt = dataNoIdioma('dd/MM EEE');
     return Wrap(
       spacing: 5,
       runSpacing: 5,
@@ -772,7 +772,7 @@ class _CompromissoSchedulePersonalizeBodyState
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(
-              fmt.format(d),
+              trv(fmt.format(d)),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -789,7 +789,7 @@ class _CompromissoSchedulePersonalizeBodyState
               border: Border.all(color: context.appBorderSubtle),
             ),
             child: Text(
-              '+${dates.length - max}',
+              trv('+${dates.length - max}'),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
@@ -860,8 +860,8 @@ class _CompromissoSchedulePersonalizeBodyState
     return CompromissoSectionCard(
       icon: icon,
       color: color,
-      title: title,
-      subtitle: subtitle,
+      title: trv(title),
+      subtitle: trv(subtitle),
       child: child,
     );
   }

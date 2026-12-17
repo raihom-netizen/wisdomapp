@@ -293,7 +293,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         if (email.isNotEmpty) ...[
           SizedBox(height: isCompact ? 2 : 3),
           Text(
-            isDelegate ? 'Titular: $email' : email,
+            trv(isDelegate ? 'Titular: $email' : email),
             style: TextStyle(
               fontSize: smallFontSize,
               fontWeight: FontWeight.w600,
@@ -321,7 +321,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ],
         SizedBox(height: isCompact ? 2 : 4),
         Text(
-          resumoLic,
+          trv(resumoLic),
           style: TextStyle(
             fontSize: smallFontSize,
             fontWeight: FontWeight.w700,
@@ -930,7 +930,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       ),
                       SizedBox(height: isUltraNarrow ? 2 : 3),
                       Text(
-                        label,
+                        trv(label),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
@@ -1295,7 +1295,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (!r.precisaToque) {
       if (!rotaAtual) return;
       messenger.showSnackBar(SnackBar(
-        content: Text('Backup automático salvo: ${r.caminho ?? ''}'),
+        content: Text(trv('Backup automático salvo: ${r.caminho ?? ''}')),
         backgroundColor: AppColors.success,
         behavior: SnackBarBehavior.floating,
         margin: margemAviso,
@@ -1593,11 +1593,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          isDelegate
+                          trv(isDelegate
                               ? 'Licença do titular bloqueada'
                               : (profile.isLicenseExpired
                                   ? 'Licença vencida'
-                                  : 'Acesso bloqueado'),
+                                  : 'Acesso bloqueado')),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 20,
@@ -1606,12 +1606,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          isDelegate
+                          trv(isDelegate
                               ? 'A licença de ${titularEmail.isNotEmpty ? titularEmail : 'quem autorizou seu acesso'} está vencida ou sem pagamento. '
                                   'Você fica bloqueado até o titular renovar — quando pagar, seu acesso volta automaticamente.'
                               : (profile.isLicenseExpired
                                   ? 'Sua licença expirou. Renove agora para continuar usando o WISDOMAPP.'
-                                  : 'Assine um plano para acessar o sistema.'),
+                                  : 'Assine um plano para acessar o sistema.')),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,
@@ -1631,9 +1631,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               },
                               icon: const Icon(Icons.upgrade_rounded, size: 22),
                               label: Text(
-                                profile.isLicenseExpired
+                                trv(profile.isLicenseExpired
                                     ? tr('Renovar licença')
-                                    : tr('Ver planos'),
+                                    : tr('Ver planos')),
                               ),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
@@ -2264,9 +2264,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  profile.email.trim().isEmpty
+                                  trv(profile.email.trim().isEmpty
                                       ? 'E-mail não disponível'
-                                      : profile.email.trim(),
+                                      : profile.email.trim()),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -2291,7 +2291,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  profile.planDisplayLabelForUi,
+                                  trv(profile.planDisplayLabelForUi),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.95),
                                     fontWeight: FontWeight.w800,
@@ -2307,7 +2307,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           if (profile.licenseExpiresAt != null) ...[
                             const SizedBox(height: 6),
                             Text(
-                              'Válido até ${profile.licenseExpiresAt!.day.toString().padLeft(2, '0')}/${profile.licenseExpiresAt!.month.toString().padLeft(2, '0')}/${profile.licenseExpiresAt!.year}',
+                              trv('Válido até ${profile.licenseExpiresAt!.day.toString().padLeft(2, '0')}/${profile.licenseExpiresAt!.month.toString().padLeft(2, '0')}/${profile.licenseExpiresAt!.year}'),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.82),
                                 fontWeight: FontWeight.w600,
@@ -2447,7 +2447,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                     : _drawerModuleAccent(item.$1),
                               ),
                               title: Text(
-                                item.$3,
+                                trv(item.$3),
                                 maxLines: item.$1 == 7 ? 2 : 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -2561,7 +2561,7 @@ class _FullscreenModuleWrapper extends StatelessWidget {
         leadingWidth: leadingW,
         leading: _buildVoltarButtonFullscreen(context),
         title: Text(
-          title,
+          trv(title),
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -2722,9 +2722,9 @@ class _ReadOnlyBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                isLicenseExpired
+                trv(isLicenseExpired
                     ? tr('Licença vencida. Você pode visualizar, mas não lançar receitas, despesas, escalas, ocorrências nem emitir relatórios. Renove para continuar.')
-                    : tr('Modo somente visualização. Assine o plano Premium para lançar e emitir relatórios.'),
+                    : tr('Modo somente visualização. Assine o plano Premium para lançar e emitir relatórios.')),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -2748,7 +2748,7 @@ class _ReadOnlyBanner extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                 ),
                 child: Text(
-                  isLicenseExpired ? tr('Renovar') : tr('Assinar'),
+                  trv(isLicenseExpired ? tr('Renovar') : tr('Assinar')),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -2912,7 +2912,7 @@ class _LicenseBannerState extends State<_LicenseBanner> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                msg,
+                trv(msg),
                 style: TextStyle(
                     fontSize: 12,
                     color: context.isDarkMode

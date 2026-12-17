@@ -127,7 +127,7 @@ class _CoursePhotoLightboxState extends State<CoursePhotoLightbox> {
                     children: [
                       if (widget.title != null && widget.title!.isNotEmpty)
                         Text(
-                          widget.title!,
+                          trv(widget.title!),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

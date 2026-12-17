@@ -57,7 +57,7 @@ Future<bool> showAgendaBulkClearConfirm(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          trv(title),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
@@ -66,7 +66,7 @@ Future<bool> showAgendaBulkClearConfirm(
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          periodLabel,
+                          trv(periodLabel),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.9),
                             fontWeight: FontWeight.w600,
@@ -103,7 +103,7 @@ Future<bool> showAgendaBulkClearConfirm(
                       border: Border.all(color: accent.withValues(alpha: 0.28)),
                     ),
                     child: Text(
-                      '$count compromisso${count == 1 ? '' : 's'} particular${count == 1 ? '' : 'es'}',
+                      trv('$count compromisso${count == 1 ? '' : 's'} particular${count == 1 ? '' : 'es'}'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 22,

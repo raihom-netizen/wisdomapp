@@ -54,7 +54,7 @@ class AppVersionFooter extends StatelessWidget {
           if (showInternalRow) ...[
             SizedBox(height: compact ? 3 : 2),
             Text(
-              AppVersion.internalLabel,
+              trv(AppVersion.internalLabel),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: compact ? 8 : 10,
@@ -68,7 +68,7 @@ class AppVersionFooter extends StatelessWidget {
         if (showVerse) ...[
           if (effectiveShowVersion) SizedBox(height: verseGap),
           Text(
-            AppVerse.full,
+            trv(AppVerse.full),
             textAlign: TextAlign.center,
             maxLines: shellBottomBar ? 2 : null,
             overflow: shellBottomBar ? TextOverflow.ellipsis : TextOverflow.visible,
@@ -102,8 +102,8 @@ class AppVersionFooter extends StatelessWidget {
           return Padding(
             padding: EdgeInsets.only(top: compact ? 3 : 10),
             child: OfficialChannelsCard(
-              title: (data['divChannelsTitle'] ?? 'Canais oficiais').toString(),
-              subtitle: (data['divChannelsSubtitle'] ?? '').toString(),
+              title: trv((data['divChannelsTitle'] ?? 'Canais oficiais').toString()),
+              subtitle: trv((data['divChannelsSubtitle'] ?? '').toString()),
               youtubeUrl: youtube,
               instagramUrl: instagram,
               whatsappUrl: whatsapp,

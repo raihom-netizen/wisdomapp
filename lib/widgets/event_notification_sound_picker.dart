@@ -332,9 +332,9 @@ class _EventNotificationSoundPickerState
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  selected == null
+                  trv(selected == null
                       ? tr('Toque (banco do app)')
-                      : tr('Toque: {0}', [selected.displayName]),
+                      : tr('Toque: {0}', [selected.displayName])),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: dense ? 12 : 12.5,
@@ -460,7 +460,7 @@ class _EventNotificationSoundPickerState
           ),
         ),
         title: Text(
-          item.displayName,
+          trv(item.displayName),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: dense ? 13 : 14,
@@ -469,7 +469,7 @@ class _EventNotificationSoundPickerState
         ),
         subtitle: item.description != null
             ? Text(
-                item.description!,
+                trv(item.description!),
                 style: TextStyle(
                   fontSize: dense ? 11 : 11.5,
                   color: context.appTextMuted,
@@ -567,7 +567,7 @@ class _ModeButton extends StatelessWidget {
             const SizedBox(height: 4),
             FittedBox(
               child: Text(
-                data.title,
+                trv(data.title),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: dense ? 11.5 : 12.5,
@@ -578,7 +578,7 @@ class _ModeButton extends StatelessWidget {
             const SizedBox(height: 1),
             FittedBox(
               child: Text(
-                data.subtitle,
+                trv(data.subtitle),
                 style: TextStyle(
                   fontSize: dense ? 9 : 10,
                   fontWeight: FontWeight.w600,
@@ -614,7 +614,7 @@ class _PreviewPlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = dense ? 44.0 : 48.0;
     return Tooltip(
-      message: tooltip,
+      message: trv(tooltip),
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),

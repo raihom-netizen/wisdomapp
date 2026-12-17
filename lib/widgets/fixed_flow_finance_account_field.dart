@@ -110,7 +110,7 @@ class _FixedFlowFinanceAccountFieldState extends State<FixedFlowFinanceAccountFi
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        a.displayName,
+                        trv(a.displayName),
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),

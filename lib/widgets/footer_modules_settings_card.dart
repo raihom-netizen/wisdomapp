@@ -69,7 +69,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
 
   void _aviso(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+      SnackBar(content: Text(trv(msg)), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -193,7 +193,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
               shape: BoxShape.circle,
             ),
             child: Text(
-              '${fixo ? 1 : posicao + 2}',
+              trv('${fixo ? 1 : posicao + 2}'),
               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
             ),
           ),
@@ -283,7 +283,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _carregando ? tr('Carregando…') : tr('{0} de {1} aparecendo na barra', [_visiveis, _totalLista]),
+                        trv(_carregando ? tr('Carregando…') : tr('{0} de {1} aparecendo na barra', [_visiveis, _totalLista])),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -351,9 +351,9 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
               ),
               icon: const Icon(Icons.settings_backup_restore_rounded, size: 20),
               label: Text(
-                _ordemPadrao && _ocultos.isEmpty
+                trv(_ordemPadrao && _ocultos.isEmpty
                     ? tr('Padrão WISDOMAPP (em uso)')
-                    : tr('Restaurar padrão WISDOMAPP'),
+                    : tr('Restaurar padrão WISDOMAPP')),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),

@@ -293,7 +293,7 @@ class _LogsBodyState extends State<_LogsBody> {
                     padding: const EdgeInsets.only(right: 6),
                     child: FilterChip(
                       avatar: Icon(_iconeModulo(m).$1, size: 16, color: _iconeModulo(m).$2),
-                      label: Text(m),
+                      label: Text(trv(m)),
                       selected: _modulo == m,
                       onSelected: (_) {
                         _modulo = _modulo == m ? null : m;
@@ -321,9 +321,9 @@ class _LogsBodyState extends State<_LogsBody> {
           else if (_docs.isNotEmpty || _erro == null) ...[
             if (visiveis.isEmpty && !_carregando)
               AdminVazio(
-                texto: _docs.isEmpty
+                texto: trv(_docs.isEmpty
                     ? 'Nenhum log neste período.'
-                    : 'Nenhum log corresponde à busca.',
+                    : 'Nenhum log corresponde à busca.'),
                 icone: Icons.history_toggle_off_rounded,
               )
             else
@@ -354,7 +354,7 @@ class _LogsBodyState extends State<_LogsBody> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.expand_more_rounded),
-                  label: Text(_carregando ? tr('Carregando…') : tr('Carregar mais {0}', [_pagina])),
+                  label: Text(trv(_carregando ? tr('Carregando…') : tr('Carregar mais {0}', [_pagina]))),
                 ),
               )
             else if (_docs.isNotEmpty)
@@ -428,7 +428,7 @@ class _LogLinha extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  (log['acao'] ?? '').toString(),
+                  trv((log['acao'] ?? '').toString()),
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
                 ),
                 const SizedBox(height: 2),
@@ -439,7 +439,7 @@ class _LogLinha extends StatelessWidget {
                   children: [
                     if (modulo.isNotEmpty) AdminSelo(modulo, cor: cor),
                     Text(
-                      (log['adminEmail'] ?? '—').toString(),
+                      trv((log['adminEmail'] ?? '—').toString()),
                       style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 12),
                     ),
                   ],
@@ -447,7 +447,7 @@ class _LogLinha extends StatelessWidget {
                 if (detalhes.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    detalhes,
+                    trv(detalhes),
                     style: TextStyle(
                       color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
                       fontSize: 12,
@@ -460,7 +460,7 @@ class _LogLinha extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            data == null ? '—' : DateFormat('dd/MM HH:mm').format(data),
+            trv(data == null ? '—' : DateFormat('dd/MM HH:mm').format(data)),
             style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 11.5,

@@ -57,7 +57,7 @@ class AgendaReminderListTile extends StatelessWidget {
               color: AppColors.primary,
             ),
             title: Text(
-              (title.isEmpty || title == 'Audiência') ? 'Compromisso' : title,
+              trv((title.isEmpty || title == 'Audiência') ? 'Compromisso' : title),
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -65,11 +65,11 @@ class AgendaReminderListTile extends StatelessWidget {
             ),
             subtitle: (date != null || timeStr.isNotEmpty)
                 ? Text(
-                    [
+                    trv([
                       if (date != null)
                         DateFormat('dd/MM/yyyy', 'pt_BR').format(date),
                       if (timeStr.isNotEmpty) timeStr,
-                    ].join(' · '),
+                    ].join(' · ')),
                     style: TextStyle(
                       fontSize: 13,
                       color: context.isDarkMode

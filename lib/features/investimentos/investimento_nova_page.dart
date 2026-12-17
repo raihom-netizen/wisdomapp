@@ -165,7 +165,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _salvando = false);
-      messenger.showSnackBar(SnackBar(content: Text('Não foi possível salvar: ${e.toString().split('\n').first}')));
+      messenger.showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
     }
   }
 
@@ -181,8 +181,8 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
             for (final i in c)
               ListTile(
                 leading: Icon(iconeDoTipo(i.tipo), color: kCorPorTipo[i.tipo]),
-                title: Text(i.nomeExibicao),
-                subtitle: Text(rotuloTaxa(i)),
+                title: Text(trv(i.nomeExibicao)),
+                subtitle: Text(trv(rotuloTaxa(i))),
                 onTap: () => Navigator.pop(ctx, i),
               ),
           ]),
@@ -254,7 +254,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
                   padding: const EdgeInsets.only(right: 6),
                   child: ActionChip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(ex, style: const TextStyle(fontSize: 12)),
+                    label: Text(trv(ex), style: const TextStyle(fontSize: 12)),
                     onPressed: () {
                       _texto.text = ex;
                       _entender();
@@ -292,10 +292,10 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
           Icon(p.resgate ? Icons.south_west_rounded : Icons.north_east_rounded, color: cor),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(p.resgate ? tr('Resgate') : tr('Aplicação'),
+            child: Text(trv(p.resgate ? tr('Resgate') : tr('Aplicação')),
                 style: TextStyle(fontWeight: FontWeight.w900, color: context.appDeepTitle)),
           ),
-          Text(p.tudo ? 'tudo' : brl(p.valor),
+          Text(trv(p.tudo ? 'tudo' : brl(p.valor)),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: context.appTextPrimary)),
         ]),
         const Divider(height: 18),
@@ -309,7 +309,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
               FinanceBankBrandThumb(preset: preset, size: 18, onBrandGradient: false),
               const SizedBox(width: 6),
             ],
-            Text(p.banco.isEmpty ? '—' : p.banco, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(trv(p.banco.isEmpty ? '—' : p.banco), style: const TextStyle(fontWeight: FontWeight.w600)),
           ]),
         ),
         LinhaValor('Data', dataBr(p.data)),
@@ -336,7 +336,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
             decoration: InputDecoration(labelText: tr('Sai da conta'), isDense: true),
             items: [
               for (final c in _contas)
-                DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: c.id, child: Text(trv(c.displayName), overflow: TextOverflow.ellipsis)),
               DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
             ],
             onChanged: (v) => setState(() => _contaId = v ?? ''),
@@ -361,7 +361,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.check_rounded),
-              label: Text(p.resgate ? tr('Continuar') : tr('Confirmar')),
+              label: Text(trv(p.resgate ? tr('Continuar') : tr('Confirmar'))),
             ),
           ),
         ]),

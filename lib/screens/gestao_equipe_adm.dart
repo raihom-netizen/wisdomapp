@@ -199,7 +199,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         backgroundColor: erro ? AppColors.error : null,
       ),
     );
@@ -260,7 +260,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(titulo),
+          title: Text(trv(titulo)),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -322,7 +322,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, selected),
-              child: Text(confirmar),
+              child: Text(trv(confirmar)),
             ),
           ],
         ),
@@ -364,9 +364,9 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Remover da equipe?')),
         content: Text(
-          '${m.nome.isEmpty ? m.email : '${m.nome} (${m.email})'} perde o acesso '
+          trv('${m.nome.isEmpty ? m.email : '${m.nome} (${m.email})'} perde o acesso '
           'ao Painel Admin e volta a ser usuário comum. O plano e a licença '
-          'dele continuam como estão.',
+          'dele continuam como estão.'),
         ),
         actions: [
           TextButton(
@@ -561,9 +561,9 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
               ),
             if (visiveis.isEmpty)
               AdminVazio(
-                texto: membros.isEmpty
+                texto: trv(membros.isEmpty
                     ? 'Ninguém na equipe ainda.'
-                    : 'Nenhum membro neste filtro.',
+                    : 'Nenhum membro neste filtro.'),
                 icone: Icons.group_off_rounded,
               )
             else
@@ -610,13 +610,13 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            m.nome.isEmpty ? '—' : m.nome,
+            trv(m.nome.isEmpty ? '—' : m.nome),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
           ),
           Text(
-            m.email,
+            trv(m.email),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
@@ -694,16 +694,16 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    ult == null
+                    trv(ult == null
                         ? 'Sem registro de acesso'
-                        : '${df.format(ult)}${m.plataforma.isEmpty ? '' : ' · ${m.plataforma}'}',
+                        : '${df.format(ult)}${m.plataforma.isEmpty ? '' : ' · ${m.plataforma}'}'),
                     style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
-                    m.criadoEm == null ? '' : 'Desde ${DateFormat('MM/yyyy').format(m.criadoEm!)}',
+                    trv(m.criadoEm == null ? '' : 'Desde ${DateFormat('MM/yyyy').format(m.criadoEm!)}'),
                     style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context)),
                   ),
                 ),
@@ -758,7 +758,7 @@ class _MatrizPermissoes extends StatelessWidget {
                             color: TeamRoleConfig.color(papel))),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(resumo,
+                      child: Text(trv(resumo),
                           style: TextStyle(fontSize: 11.5, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700)),
                     ),
                   ],

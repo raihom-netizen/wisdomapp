@@ -265,9 +265,9 @@ class _FixasAbaState extends State<_FixasAba>
               ),
               onPressed: () => unawaited(_gerenciar()),
               icon: const Icon(Icons.edit_note_rounded),
-              label: Text(widget.receita
+              label: Text(trv(widget.receita
                   ? tr('Cadastrar e editar receitas fixas')
-                  : tr('Cadastrar e editar despesas fixas')),
+                  : tr('Cadastrar e editar despesas fixas'))),
             ),
           ),
         ],

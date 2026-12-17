@@ -142,10 +142,10 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                     20, 0, 20, 20 + MediaQuery.paddingOf(ctx).bottom),
                 children: [
                   FinancePremiumSheetHeader(
-                    title: confirmTitle,
-                    subtitle: isIncome
+                    title: trv(confirmTitle),
+                    subtitle: trv(isIncome
                         ? tr('Escolha banco/conta, data e comprovante se quiser')
-                        : tr('Escolha banco/conta, data do pagamento e comprovante'),
+                        : tr('Escolha banco/conta, data do pagamento e comprovante')),
                     icon: isIncome
                         ? Icons.arrow_downward_rounded
                         : Icons.payments_rounded,
@@ -164,7 +164,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                   ],
                   SizedBox(height: 16),
                   FinancePremiumFieldTile(
-                    label: confirmDateLabel,
+                    label: trv(confirmDateLabel),
                     value: DateFormat('dd/MM/yyyy · HH:mm')
                         .format(dataConfirmacao),
                     icon: Icons.event_available_rounded,
@@ -241,9 +241,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                                 AppColors.logoOrange.withValues(alpha: 0.28)),
                       ),
                       child: Text(
-                        rawOrphan.isNotEmpty
+                        trv(rawOrphan.isNotEmpty
                             ? tr('Conta anterior removida. Cadastre em Bancos e cartões para vincular.')
-                            : tr('Cadastre ao menos uma conta em Bancos e cartões para vincular o lançamento.'),
+                            : tr('Cadastre ao menos uma conta em Bancos e cartões para vincular o lançamento.')),
                         style: TextStyle(
                             fontSize: 12.5,
                             color: context.appTextPrimary,
@@ -266,7 +266,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                         ...financeAccounts.map(
                           (a) => DropdownMenuItem<String?>(
                             value: a.id,
-                            child: Text(a.displayName,
+                            child: Text(trv(a.displayName),
                                 overflow: TextOverflow.ellipsis),
                           ),
                         ),
@@ -364,9 +364,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      receiptBytes != null
+                                      trv(receiptBytes != null
                                           ? tr('Comprovante anexado')
-                                          : tr('Anexar comprovante'),
+                                          : tr('Anexar comprovante')),
                                       style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 14,
@@ -376,9 +376,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                                     ),
                                     SizedBox(height: 3),
                                     Text(
-                                      receiptBytes != null
+                                      trv(receiptBytes != null
                                           ? receiptName
-                                          : 'PDF, PNG ou JPG · até 5 MB (opcional)',
+                                          : 'PDF, PNG ou JPG · até 5 MB (opcional)'),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -428,9 +428,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isIncome
+                              trv(isIncome
                                   ? tr('Selecione o banco/conta do recebimento.')
-                                  : tr('Selecione o banco/conta do pagamento.'),
+                                  : tr('Selecione o banco/conta do pagamento.')),
                             ),
                           ),
                         );
@@ -624,14 +624,14 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
   List<Widget> construirCampos(BuildContext ctx, StateSetter setModalState) {
     return [
                   FinancePremiumSheetHeader(
-                    title: confirmTitle,
-                    subtitle: creditCardFaturaPayment
+                    title: trv(confirmTitle),
+                    subtitle: trv(creditCardFaturaPayment
                         ? (cardLabel.isNotEmpty
                             ? 'De qual banco sairá o pagamento da fatura de $cardLabel? ($itemCount lançamento(s))'
                             : 'Escolha o banco de onde sairá o dinheiro ($itemCount lançamento(s))')
                         : (isIncome
                             ? 'Mesma data e banco/conta de recebimento para os $itemCount itens'
-                            : 'Mesma data e banco/conta para os $itemCount itens · sem comprovante em lote'),
+                            : 'Mesma data e banco/conta para os $itemCount itens · sem comprovante em lote')),
                     icon: Icons.done_all_rounded,
                     iconGradient: iconGradient,
                     onBack: () => Navigator.pop(ctx, false),
@@ -724,7 +724,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                           context,
                           icon: Icons.error_outline_rounded,
                           texto:
-                              'O valor pago não pode passar do total selecionado (${CurrencyFormats.formatBRL(totalSelecionado)}). Selecione mais lançamentos ou ajuste o valor.',
+                              trv('O valor pago não pode passar do total selecionado (${CurrencyFormats.formatBRL(totalSelecionado)}). Selecione mais lançamentos ou ajuste o valor.'),
                           cor: AppColors.error,
                         );
                       }
@@ -743,7 +743,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                           context,
                           icon: Icons.account_balance_rounded,
                           texto:
-                              'Pagando a fatura fechada pelo banco. ${CurrencyFormats.formatBRL(diferenca)} em ${fora.length} lançamento(s) já são de fatura(s) futuras e continuam em aberto.',
+                              trv('Pagando a fatura fechada pelo banco. ${CurrencyFormats.formatBRL(diferenca)} em ${fora.length} lançamento(s) já são de fatura(s) futuras e continuam em aberto.'),
                           cor: confirmAccent,
                         );
                       }
@@ -751,16 +751,16 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                         context,
                         icon: Icons.info_outline_rounded,
                         texto:
-                            'Pagamento parcial: ${CurrencyFormats.formatBRL(diferenca)} continua(m) em aberto em ${fora.length} lançamento(s) — os mais antigos entram como pagos primeiro.',
+                            trv('Pagamento parcial: ${CurrencyFormats.formatBRL(diferenca)} continua(m) em aberto em ${fora.length} lançamento(s) — os mais antigos entram como pagos primeiro.'),
                         cor: AppColors.logoOrange,
                       );
                     }),
                   ],
                   SizedBox(height: 16),
                   FinancePremiumFieldTile(
-                    label: creditCardFaturaPayment
+                    label: trv(creditCardFaturaPayment
                         ? 'Data do pagamento / fechamento'
-                        : confirmDateLabel,
+                        : confirmDateLabel),
                     value: DateFormat('dd/MM/yyyy · HH:mm')
                         .format(dataConfirmacao),
                     icon: Icons.event_available_rounded,
@@ -852,7 +852,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Pagamento em ${DateFormat('dd/MM/yyyy').format(payDay)}',
+                                    trv('Pagamento em ${DateFormat('dd/MM/yyyy').format(payDay)}'),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 13,
@@ -902,9 +902,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                             ),
                             SizedBox(height: 8),
                             Text(
-                              faturaFutureMode.autoDebitOnDueDate
+                              trv(faturaFutureMode.autoDebitOnDueDate
                                   ? 'Em ${DateFormat('dd/MM/yyyy').format(payDay)} o valor sairá automaticamente da conta escolhida (ao abrir o app nessa data).'
-                                  : 'Os lançamentos ficam na fatura até ${DateFormat('dd/MM/yyyy').format(payDay)} para você confirmar o pagamento manualmente.',
+                                  : 'Os lançamentos ficam na fatura até ${DateFormat('dd/MM/yyyy').format(payDay)} para você confirmar o pagamento manualmente.'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 height: 1.35,
@@ -919,9 +919,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                   ],
                   SizedBox(height: 14),
                   Text(
-                    creditCardFaturaPayment
+                    trv(creditCardFaturaPayment
                         ? tr('Banco que paga a fatura')
-                        : tr('Banco / conta (todos)'),
+                        : tr('Banco / conta (todos)')),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 13,
@@ -985,7 +985,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                         ...financeAccounts.map(
                           (a) => DropdownMenuItem<String?>(
                             value: a.id,
-                            child: Text(a.displayName,
+                            child: Text(trv(a.displayName),
                                 overflow: TextOverflow.ellipsis),
                           ),
                         ),
@@ -1056,9 +1056,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                           ScaffoldMessenger.of(ctx).showSnackBar(
                             SnackBar(
                               content: Text(
-                                isIncome
+                                trv(isIncome
                                     ? tr('Selecione o banco/conta para todos os recebimentos.')
-                                    : tr('Selecione o banco/conta para todos os pagamentos.'),
+                                    : tr('Selecione o banco/conta para todos os pagamentos.')),
                               ),
                             ),
                           );
@@ -1308,7 +1308,7 @@ Widget _avisoValorPago(
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            texto,
+            trv(texto),
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cor, height: 1.3),
           ),
         ),
@@ -1375,7 +1375,7 @@ class _ValorPagoQuickPick extends StatelessWidget {
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      label,
+                      trv(label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1400,7 +1400,7 @@ class _ValorPagoQuickPick extends StatelessWidget {
               ),
               SizedBox(height: 2),
               Text(
-                sublabel,
+                trv(sublabel),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -1472,7 +1472,7 @@ class _BatchConfirmCountCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$count ${isIncome ? 'receita(s)' : 'despesa(s)'} selecionada(s)',
+                    trv('$count ${isIncome ? 'receita(s)' : 'despesa(s)'} selecionada(s)'),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
@@ -1556,8 +1556,8 @@ class _ConfirmAmountPreviewCard extends StatelessWidget {
             if (cat.isNotEmpty || desc.isNotEmpty) ...[
               SizedBox(height: 6),
               Text(
-                [if (cat.isNotEmpty) cat, if (desc.isNotEmpty) desc]
-                    .join(' · '),
+                trv([if (cat.isNotEmpty) cat, if (desc.isNotEmpty) desc]
+                    .join(' · ')),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

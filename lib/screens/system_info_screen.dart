@@ -155,7 +155,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      AppBrand.idealizerName,
+                      trv(AppBrand.idealizerName),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -169,7 +169,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      AppBrand.developerName,
+                      trv(AppBrand.developerName),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -242,7 +242,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                 icon: _sending
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : Icon(_sent ? Icons.check_rounded : Icons.send_rounded, size: 20),
-                label: Text(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar')),
+                label: Text(trv(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar'))),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -253,14 +253,14 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
             FutureBuilder<PackageInfo>(
               future: PackageInfo.fromPlatform(),
               builder: (context, snap) => Text(
-                snap.hasData ? 'Versão ${snap.data!.version}+${snap.data!.buildNumber}' : '',
+                trv(snap.hasData ? 'Versão ${snap.data!.version}+${snap.data!.buildNumber}' : ''),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: context.appTextMuted),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              AppVerse.full,
+              trv(AppVerse.full),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,

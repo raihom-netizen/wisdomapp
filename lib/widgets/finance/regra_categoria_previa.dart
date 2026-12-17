@@ -115,9 +115,9 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
         }
       }
       msg.showSnackBar(SnackBar(
-        content: Text(n > 0
+        content: Text(trv(n > 0
             ? tr('Regra salva: os próximos de «{0}» já caem em {1}. {2} anterior(es) atualizado(s).', [widget.fragmento, widget.categoria, n])
-            : tr('Regra salva: os próximos de «{0}» já caem em {1}.', [widget.fragmento, widget.categoria])),
+            : tr('Regra salva: os próximos de «{0}» já caem em {1}.', [widget.fragmento, widget.categoria]))),
       ));
       nav.pop();
     } catch (_) {

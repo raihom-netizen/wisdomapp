@@ -86,7 +86,7 @@ class AppBarChart extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          labels[i],
+                          trv(labels[i]),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 9.5, color: context.appTextSecondary, fontWeight: FontWeight.w600),
                           maxLines: 2,
@@ -170,7 +170,7 @@ class AppBarChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.isDarkMode ? context.appTextPrimary : null)),
+          Text(trv(title), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.isDarkMode ? context.appTextPrimary : null)),
           SizedBox(height: 14),
           child,
         ],

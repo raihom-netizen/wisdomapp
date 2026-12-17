@@ -211,8 +211,8 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     child: ListTile(
-                      title: Text(n.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${n.pontos} pontos'),
+                      title: Text(trv(n.label), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(trv('${n.pontos} pontos')),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

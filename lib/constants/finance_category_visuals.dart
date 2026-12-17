@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Atalho visual (ícone rápido antes do valor): preenche categoria + descrição sugerida.
 @immutable
@@ -247,7 +248,7 @@ Widget financeCategoryDropdownMenuRow(
       const SizedBox(width: 10),
       Flexible(
         child: Text(
-          categoryName,
+          trv(categoryName),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),

@@ -141,7 +141,7 @@ class _ContactChip extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        subtitle,
+                        trv(subtitle),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -153,7 +153,7 @@ class _ContactChip extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        label,
+                        trv(label),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

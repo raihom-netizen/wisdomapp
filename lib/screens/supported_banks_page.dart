@@ -118,7 +118,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          p.premiumMonthlyLine,
+                          trv(p.premiumMonthlyLine),
                           style: const TextStyle(
                               fontSize: 22, fontWeight: FontWeight.w900),
                         ),
@@ -287,7 +287,7 @@ class _BankBrandTile extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    bank.shortLabel,
+                    trv(bank.shortLabel),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -298,7 +298,7 @@ class _BankBrandTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                bank.name,
+                trv(bank.name),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

@@ -125,7 +125,7 @@ class _QuickChip extends StatelessWidget {
               ),
               SizedBox(width: 8),
               Text(
-                _shortLabel,
+                trv(_shortLabel),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 12.5,

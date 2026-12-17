@@ -120,7 +120,7 @@ class _OnboardingPageViewState extends State<_OnboardingPageView> {
                           ),
                           const SizedBox(height: 28),
                           Text(
-                            title,
+                            trv(title),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 22,
@@ -130,7 +130,7 @@ class _OnboardingPageViewState extends State<_OnboardingPageView> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            subtitle,
+                            trv(subtitle),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 15,

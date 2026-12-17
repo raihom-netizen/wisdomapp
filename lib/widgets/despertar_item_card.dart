@@ -149,11 +149,11 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        ativo
+                        trv(ativo
                             ? (_v.soVibrar
                                 ? 'Ligado · só vibrar'
                                 : 'Ligado · $_nomeDoToque')
-                            : 'Desligado · toque para ligar',
+                            : 'Desligado · toque para ligar'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -218,10 +218,10 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
                         ],
                         const SizedBox(height: 8),
                         Text(
-                          'Toca até você tocar em Encerrar (ou Adiar). '
+                          trv('Toca até você tocar em Encerrar (ou Adiar). '
                           'Vale só para ${widget.descricaoItem}. Repetições e '
                           'toque padrão: Notificações › Despertador e sons.'
-                          '${_ios ? ' No iPhone cada toque dura até 30 s (limite da Apple).' : ''}',
+                          '${_ios ? ' No iPhone cada toque dura até 30 s (limite da Apple).' : ''}'),
                           style: TextStyle(
                             fontSize: 11.5,
                             height: 1.3,
@@ -268,7 +268,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  rotulo,
+                  trv(rotulo),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
@@ -310,7 +310,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
           ),
           Expanded(
             child: Text(
-              _nomeDoToque,
+              trv(_nomeDoToque),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
@@ -372,13 +372,13 @@ class _ListaDeToquesDespertar extends StatelessWidget {
                         ? Icons.stop_rounded
                         : Icons.play_arrow_rounded),
                   ),
-            title: Text(titulo,
+            title: Text(trv(titulo),
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: context.appTextPrimary)),
             subtitle: sub.isEmpty
                 ? null
-                : Text(sub,
+                : Text(trv(sub),
                     style: TextStyle(
                         fontSize: 12, color: context.appTextSecondary)),
             trailing: marcado
@@ -397,7 +397,7 @@ class _ListaDeToquesDespertar extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(titulo,
+            child: Text(trv(titulo),
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -405,7 +405,7 @@ class _ListaDeToquesDespertar extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-            child: Text(sub,
+            child: Text(trv(sub),
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -415,7 +415,7 @@ class _ListaDeToquesDespertar extends StatelessWidget {
             linha(
               id: item.id,
               previa: item.id,
-              titulo: item.displayName,
+              titulo: trv(item.displayName),
               sub: [
                 if (item.duracaoSeg != null) '${item.duracaoSeg} s',
                 item.description ?? '',

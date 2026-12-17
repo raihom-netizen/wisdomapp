@@ -90,7 +90,7 @@ class _PeriodoCamposState extends State<PeriodoCampos> {
           },
           onSubmitted: (_) => _tentarAplicar(avisar: true),
           decoration: InputDecoration(
-            labelText: rotulo,
+            labelText: trv(rotulo),
             hintText: tr('dd/mm/aaaa'),
             isDense: true,
             filled: true,
@@ -130,7 +130,7 @@ class _PeriodoCamposState extends State<PeriodoCampos> {
         if (_erro != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(_erro!, style: TextStyle(fontSize: 12, color: Theme.of(ctx).colorScheme.error)),
+            child: Text(trv(_erro!), style: TextStyle(fontSize: 12, color: Theme.of(ctx).colorScheme.error)),
           ),
       ],
     );

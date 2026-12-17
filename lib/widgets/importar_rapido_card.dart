@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// De onde vem o arquivo: câmera, galeria (print) ou arquivo (PDF/OFX/CSV).
 enum ImportarRapidoOrigem { camera, galeria, arquivo }
@@ -91,13 +92,13 @@ class ImportarRapidoCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      ocupado ? textoOcupado : titulo,
+                      trv(ocupado ? textoOcupado : titulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: ctx.appTextPrimary),
                     ),
                     Text(
-                      ocupado ? 'Isso leva um instante.' : subtitulo,
+                      trv(ocupado ? 'Isso leva um instante.' : subtitulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11.5, color: ctx.appTextMuted),
@@ -146,7 +147,7 @@ class ImportarRapidoCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Flexible(
                       child: Text(
-                        rotulo,
+                        trv(rotulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white),

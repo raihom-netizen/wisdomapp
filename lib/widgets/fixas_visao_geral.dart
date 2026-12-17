@@ -173,7 +173,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
                           pago: l.data.isBefore(inicioHoje),
                           categoria: l.categoria,
                           fixaId: l.fixaId,
-                          descricao: l.descricao,
+                          descricao: trv(l.descricao),
                           controle: l.controle,
                           conferidoNoBanco: l.conferidoNoBanco,
                         ))
@@ -217,12 +217,12 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(titulo,
+                      Text(trv(titulo),
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 13.5,
                               color: sel ? Colors.white : ctx.appTextPrimary)),
-                      Text(sub,
+                      Text(trv(sub),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -253,7 +253,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: ChoiceChip(
-          label: Text(rotulo),
+          label: Text(trv(rotulo)),
           selected: sel,
           onSelected: (_) => (onTap ?? () => _mudar(p))(),
           labelStyle: TextStyle(
@@ -363,11 +363,11 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  _previsao
+                  trv(_previsao
                       ? (widget.receita ? 'Previsão de receitas no período' : 'Previsão de despesas no período')
                       : widget.pendentes
                       ? (widget.receita ? 'A receber no período' : 'A pagar no período')
-                      : (widget.receita ? 'Receitas fixas no período' : 'Despesas fixas no período'),
+                      : (widget.receita ? 'Receitas fixas no período' : 'Despesas fixas no período')),
                   style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w700),
                 ),
               ),
@@ -402,7 +402,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
           border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(rotulo.toUpperCase(),
+          Text(trv(rotulo.toUpperCase()),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white.withValues(alpha: 0.8), letterSpacing: 0.4)),
@@ -543,7 +543,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
                 if (i < 0 || i >= meses.length) return const SizedBox.shrink();
                 return FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(valorCompactoBarra(meses[i].total),
+                  child: Text(trv(valorCompactoBarra(meses[i].total)),
                       style: TextStyle(fontSize: meses.length > 8 ? 8.5 : 10, fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),
                 );
               },
@@ -560,7 +560,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
                 final atual = m.year == agora.year && m.month == agora.month;
                 return Padding(
                   padding: const EdgeInsets.only(top: 5),
-                  child: Text(_meses[m.month - 1],
+                  child: Text(trv(_meses[m.month - 1]),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: atual ? FontWeight.w900 : FontWeight.w700,
@@ -596,7 +596,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
   Widget _aviso(BuildContext ctx, String texto) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 18),
         child: Center(
-          child: Text(texto, style: TextStyle(fontSize: 13, color: ctx.appTextSecondary)),
+          child: Text(trv(texto), style: TextStyle(fontSize: 13, color: ctx.appTextSecondary)),
         ),
       );
 }

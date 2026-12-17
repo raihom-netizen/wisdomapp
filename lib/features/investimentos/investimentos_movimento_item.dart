@@ -12,6 +12,7 @@ import '../../theme/theme_context.dart';
 import 'investimentos_calculo.dart';
 import 'investimentos_origem.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String kMotivoMovimentoDoBanco = 'Veio do banco, atualiza sozinho.';
 
@@ -102,18 +103,18 @@ class MovimentoLinhaCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(titulo,
+              Text(trv(titulo),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
-              Text([dataBr(data), if (detalhe.isNotEmpty) detalhe].join(' · '),
+              Text(trv([dataBr(data), if (detalhe.isNotEmpty) detalhe].join(' · ')),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: context.appTextMuted)),
             ]),
           ),
           const SizedBox(width: 8),
-          Text(brl(valor), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: cor)),
+          Text(trv(brl(valor)), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: cor)),
         ]),
         const SizedBox(height: 4),
         if (!bloqueado && onEditar == null && onExcluir == null)
@@ -125,7 +126,7 @@ class MovimentoLinhaCard extends StatelessWidget {
               Icon(Icons.lock_outline_rounded, size: 15, color: context.appTextMuted),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(bloqueadoMotivo!,
+                child: Text(trv(bloqueadoMotivo!),
                     style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: context.appTextMuted)),
               ),
             ]),

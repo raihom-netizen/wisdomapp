@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'cursos_acessos_service.dart';
 import 'relatorio_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Relatório dos ACESSOS dos Cursos — PDF (gráficos + tabelas) e TEXTO para
 /// WhatsApp/compartilhar (29/11/2026).
@@ -114,10 +115,10 @@ abstract final class CursosAcessosRelatorio {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text(rotulo,
+                pw.Text(trv(rotulo),
                     style: const pw.TextStyle(fontSize: 8, color: _cinza)),
                 pw.SizedBox(height: 3),
-                pw.Text(valor,
+                pw.Text(trv(valor),
                     style: pw.TextStyle(
                         fontSize: 14, fontWeight: pw.FontWeight.bold, color: cor)),
               ],
@@ -147,7 +148,7 @@ abstract final class CursosAcessosRelatorio {
                   mainAxisAlignment: pw.MainAxisAlignment.end,
                   children: [
                     if (e.reproducoes > 0)
-                      pw.Text('${e.reproducoes}',
+                      pw.Text(trv('${e.reproducoes}'),
                           style: const pw.TextStyle(fontSize: 5.5, color: _cinza)),
                     pw.Container(
                       height: 80.0 * e.reproducoes / maxV + 1,
@@ -163,7 +164,7 @@ abstract final class CursosAcessosRelatorio {
                       ),
                     ),
                     pw.SizedBox(height: 2),
-                    pw.Text(e.dia.length >= 10 ? e.dia.substring(8, 10) : e.dia,
+                    pw.Text(trv(e.dia.length >= 10 ? e.dia.substring(8, 10) : e.dia),
                         style: const pw.TextStyle(fontSize: 5.5, color: _cinza)),
                   ],
                 ),
@@ -184,7 +185,7 @@ abstract final class CursosAcessosRelatorio {
             child: pw.Row(children: [
               pw.SizedBox(
                 width: 150,
-                child: pw.Text(c.titulo,
+                child: pw.Text(trv(c.titulo),
                     maxLines: 1,
                     overflow: pw.TextOverflow.clip,
                     style: const pw.TextStyle(fontSize: 8)),
@@ -214,7 +215,7 @@ abstract final class CursosAcessosRelatorio {
               ),
               pw.SizedBox(
                 width: 60,
-                child: pw.Text('  ${c.alunos} aluno(s)',
+                child: pw.Text(trv('  ${c.alunos} aluno(s)'),
                     style: const pw.TextStyle(fontSize: 7.5, color: _cinza)),
               ),
             ]),
@@ -229,7 +230,7 @@ abstract final class CursosAcessosRelatorio {
             gradient: pw.LinearGradient(colors: [cor, _azul]),
             borderRadius: pw.BorderRadius.circular(6),
           ),
-          child: pw.Text(t,
+          child: pw.Text(trv(t),
               style: pw.TextStyle(
                   color: PdfColors.white, fontSize: 10, fontWeight: pw.FontWeight.bold)),
         );
@@ -267,7 +268,7 @@ abstract final class CursosAcessosRelatorio {
                           color: PdfColors.white,
                           fontSize: 14,
                           fontWeight: pw.FontWeight.bold)),
-                  pw.Text('${d.periodoRotulo} · gerado em ${_data.format(d.geradoEm)}',
+                  pw.Text(trv('${d.periodoRotulo} · gerado em ${_data.format(d.geradoEm)}'),
                       style: const pw.TextStyle(color: _dourado, fontSize: 8)),
                 ],
               ),
@@ -279,7 +280,7 @@ abstract final class CursosAcessosRelatorio {
         ),
         footer: (ctx) => pw.Align(
           alignment: pw.Alignment.centerRight,
-          child: pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}',
+          child: pw.Text(trv('Página ${ctx.pageNumber} de ${ctx.pagesCount}'),
               style: const pw.TextStyle(fontSize: 7, color: _cinza)),
         ),
         build: (ctx) => [
@@ -349,8 +350,8 @@ abstract final class CursosAcessosRelatorio {
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 8),
             child: pw.Text(
-              'Tempo assistido é registrado desde 29/11/2026; antes disso, '
-              'usa-se a posição do vídeo como estimativa.',
+              trv('Tempo assistido é registrado desde 29/11/2026; antes disso, '
+              'usa-se a posição do vídeo como estimativa.'),
               style: const pw.TextStyle(fontSize: 7, color: _cinza),
             ),
           ),

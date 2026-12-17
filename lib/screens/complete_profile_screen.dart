@@ -49,7 +49,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
+        SnackBar(content: Text(trv('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -94,7 +94,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             FilledButton.icon(
               onPressed: _saving ? null : _save,
               icon: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.check_rounded),
-              label: Text(_saving ? tr('Salvando...') : tr('Concluir')),
+              label: Text(trv(_saving ? tr('Salvando...') : tr('Concluir'))),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 padding: const EdgeInsets.symmetric(vertical: 16),

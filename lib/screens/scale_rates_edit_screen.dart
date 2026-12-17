@@ -179,7 +179,7 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(8),
-                            child: Text(_weekdayLabels[i], style: const TextStyle(fontWeight: FontWeight.w500)),
+                            child: Text(trv(_weekdayLabels[i]), style: const TextStyle(fontWeight: FontWeight.w500)),
                           ),
                           Padding(
                             padding: const EdgeInsets.all(4),
@@ -207,7 +207,7 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
                   FilledButton.icon(
                     onPressed: _saving ? null : _save,
                     icon: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.save_rounded),
-                    label: Text(_saving ? tr('Salvando...') : tr('Salvar minha personalização')),
+                    label: Text(trv(_saving ? tr('Salvando...') : tr('Salvar minha personalização'))),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       backgroundColor: const Color(0xFF2D5BFF),

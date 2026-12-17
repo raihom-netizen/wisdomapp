@@ -238,7 +238,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(
-          content: Text(msg), behavior: SnackBarBehavior.floating));
+          content: Text(trv(msg)), behavior: SnackBarBehavior.floating));
   }
 
   Future<void> _editar(GoalDepositEntry e) async {
@@ -265,8 +265,8 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.delete_forever_rounded,
             color: AppColors.error, size: 32),
-        title: Text(titulo),
-        content: Text(texto),
+        title: Text(trv(titulo)),
+        content: Text(trv(texto)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -274,7 +274,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(botao),
+            child: Text(trv(botao)),
           ),
         ],
       ),
@@ -286,8 +286,8 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     final ok = await _confirmar(
       titulo: tr('Excluir depósito?'),
       texto:
-          '${CurrencyFormats.formatBRL(e.amount)} de ${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)}.\n\n'
-          'O valor será descontado da meta e removido do Financeiro, se vinculado.',
+          trv('${CurrencyFormats.formatBRL(e.amount)} de ${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)}.\n\n'
+          'O valor será descontado da meta e removido do Financeiro, se vinculado.'),
       botao: 'Excluir',
     );
     if (!ok) return;
@@ -309,10 +309,10 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     final soma = alvo.fold<double>(0, (a, b) => a + b.amount);
     final n = alvo.length;
     final ok = await _confirmar(
-      titulo: n == 1 ? tr('Excluir 1 depósito?') : tr('Excluir {0} depósitos?', [n]),
-      texto: 'Somam ${CurrencyFormats.formatBRL(soma)}.\n\n'
+      titulo: trv(n == 1 ? tr('Excluir 1 depósito?') : tr('Excluir {0} depósitos?', [n])),
+      texto: trv('Somam ${CurrencyFormats.formatBRL(soma)}.\n\n'
           'Os valores serão descontados da meta e os lançamentos vinculados '
-          'serão removidos do Financeiro.',
+          'serão removidos do Financeiro.'),
       botao: n == 1 ? 'Excluir' : 'Excluir $n',
     );
     if (!ok) return;
@@ -553,7 +553,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                 children: [
                   _Header(
                     visual: visual,
-                    title: title,
+                    title: trv(title),
                     is52: is52,
                     currentWeek: currentWeek,
                     deposited: deposited,
@@ -610,7 +610,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Não foi possível carregar os lançamentos.\n${e.toString().split('\n').first}',
+            trv('Não foi possível carregar os lançamentos.\n${e.toString().split('\n').first}'),
             textAlign: TextAlign.center,
             style: TextStyle(color: context.appTextSecondary),
           ),
@@ -798,7 +798,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
           PopupMenuItem(value: _kSemConta, child: Text(tr('Sem conta'))),
       ],
       child: _FiltroChip(
-        label: label,
+        label: trv(label),
         icon: Icons.account_balance_rounded,
         trailing: Icons.arrow_drop_down_rounded,
         selected: _conta != _kContaTodas,
@@ -830,7 +830,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     return Row(children: [
       Expanded(
         child: Text(
-          '$n ${n == 1 ? 'lançamento' : 'lançamentos'} · ${CurrencyFormats.formatBRL(soma)}',
+          trv('$n ${n == 1 ? 'lançamento' : 'lançamentos'} · ${CurrencyFormats.formatBRL(soma)}'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -877,7 +877,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${sel.length} ${sel.length == 1 ? 'selecionado' : 'selecionados'}',
+                trv('${sel.length} ${sel.length == 1 ? 'selecionado' : 'selecionados'}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -896,7 +896,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
           ),
         ),
         IconButton(
-          tooltip: todos ? tr('Desmarcar todos') : tr('Selecionar todos'),
+          tooltip: trv(todos ? tr('Desmarcar todos') : tr('Selecionar todos')),
           onPressed: () => setState(() {
             if (todos) {
               _selecionados.clear();
@@ -982,7 +982,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       if (e.note.isEmpty) const SizedBox(width: 4),
       Flexible(
         child: Text(
-          texto,
+          trv(texto),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -1010,7 +1010,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        txt,
+        trv(txt),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -1100,7 +1100,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                   ]),
                   const SizedBox(height: 3),
                   Text(
-                    '${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)} · ${_contaNome(e.accountId, contas)}',
+                    trv('${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)} · ${_contaNome(e.accountId, contas)}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1152,7 +1152,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
           children: [
-            Text(t, style: estiloCab.copyWith(color: ativo ? cor : null)),
+            Text(trv(t), style: estiloCab.copyWith(color: ativo ? cor : null)),
             const SizedBox(width: 2),
             Icon(
               !ativo
@@ -1200,7 +1200,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: context.appTextPrimary)),
-                    Text(DateFormat('EEEE', 'pt_BR').format(e.date),
+                    Text(dataNoIdioma('EEEE').format(e.date),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1478,7 +1478,7 @@ class _FiltroChip extends StatelessWidget {
         ],
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 160),
-          child: Text(label,
+          child: Text(trv(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1588,7 +1588,7 @@ class _Header extends StatelessWidget {
                       duration: const Duration(milliseconds: 700),
                       curve: Curves.easeOutCubic,
                       builder: (context, v, _) => Text(
-                        '${(v * 100).round()}%',
+                        trv('${(v * 100).round()}%'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
@@ -1616,7 +1616,7 @@ class _Header extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            title,
+                            trv(title),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1626,9 +1626,9 @@ class _Header extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            is52
+                            trv(is52
                                 ? tr('Lançamentos · semana {0} de 52 · meta {1}', [currentWeek, CurrencyFormats.formatBRL(target)])
-                                : tr('Lançamentos · meta {0}', [CurrencyFormats.formatBRL(target)]),
+                                : tr('Lançamentos · meta {0}', [CurrencyFormats.formatBRL(target)])),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1733,7 +1733,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label,
+                Text(trv(label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1743,7 +1743,7 @@ class _Header extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value,
+                  child: Text(trv(value),
                       maxLines: 1,
                       style: const TextStyle(
                           color: Colors.white,
@@ -1832,14 +1832,14 @@ class _VazioIlustrado extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 18),
-                  Text(titulo,
+                  Text(trv(titulo),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                           color: context.appTextPrimary)),
                   const SizedBox(height: 6),
-                  Text(texto,
+                  Text(trv(texto),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 13.5,

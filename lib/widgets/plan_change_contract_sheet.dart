@@ -120,7 +120,7 @@ class _TermSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
+          Text(trv(title),
               style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
@@ -129,7 +129,7 @@ class _TermSection extends StatelessWidget {
                       : const Color(0xFF0F172A))),
           const SizedBox(height: 6),
           Text(
-            body,
+            trv(body),
             style: TextStyle(
                 fontSize: 14,
                 height: 1.5,

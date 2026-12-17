@@ -80,7 +80,7 @@ String agendaPeriodLabelFor({
 }) {
   switch (period) {
     case AgendaPeriodKeys.mesAtual:
-      return DateFormat('MMMM/yyyy', 'pt_BR').format(rangeStart);
+      return dataNoIdioma('MMMM/yyyy').format(rangeStart);
     case AgendaPeriodKeys.anual:
       return 'Ano ${rangeStart.year}';
     case AgendaPeriodKeys.porPeriodo:
@@ -402,7 +402,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
               Flexible(
                 fit: expanded ? FlexFit.loose : FlexFit.loose,
                 child: Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontSize: expanded
                         ? 11
@@ -471,19 +471,19 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         alignment: WrapAlignment.start,
         children: [
           _periodChip(
-            label: AgendaPeriodKeys.mesAtual,
+            label: trv(AgendaPeriodKeys.mesAtual),
             icon: Icons.calendar_month_rounded,
             selected: _period == AgendaPeriodKeys.mesAtual,
             onTap: () => _setPeriod(AgendaPeriodKeys.mesAtual),
           ),
           _periodChip(
-            label: AgendaPeriodKeys.anual,
+            label: trv(AgendaPeriodKeys.anual),
             icon: Icons.calendar_view_month_rounded,
             selected: _period == AgendaPeriodKeys.anual,
             onTap: () => _setPeriod(AgendaPeriodKeys.anual),
           ),
           _periodChip(
-            label: AgendaPeriodKeys.porPeriodo,
+            label: trv(AgendaPeriodKeys.porPeriodo),
             icon: Icons.date_range_rounded,
             selected: showPorPeriodo,
             onTap: () => _setPeriod(AgendaPeriodKeys.porPeriodo),
@@ -547,7 +547,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
             if (!showPorPeriodo) ...[
               const SizedBox(height: 6),
               Text(
-                value.label,
+                trv(value.label),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -599,7 +599,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
       ],
       decoration: InputDecoration(
         isDense: true,
-        labelText: label,
+        labelText: trv(label),
         labelStyle: onGrad
             ? TextStyle(color: Colors.white.withValues(alpha: 0.85))
             : null,

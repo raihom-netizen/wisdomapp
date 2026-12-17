@@ -347,7 +347,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
             ? Text(tr('Rendimento: aguardando taxas do Banco Central'), style: estiloRend)
             : Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: 'Rendeu no mês ${brl(dados.mes)}'),
+                  TextSpan(text: trv('Rendeu no mês ${brl(dados.mes)}')),
                   if (pct != null) ...[
                     const TextSpan(text: ' ('),
                     WidgetSpan(
@@ -355,7 +355,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
                       child: Icon(dados.mes < 0 ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
                           size: 12, color: corRend),
                     ),
-                    TextSpan(text: ' ${_pct(pct)})'),
+                    TextSpan(text: trv(' ${_pct(pct)})')),
                   ],
                 ]),
                 style: estiloRend,
@@ -368,7 +368,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(brl(dados.bruto),
+            child: Text(trv(brl(dados.bruto)),
                 style: const TextStyle(
                     fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.4)),
           ),
@@ -386,7 +386,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final b in mostrar) _chipBanco(b),
-              if (extras > 0) _chip(Text('+$extras', style: _chipTexto)),
+              if (extras > 0) _chip(Text(trv('+$extras'), style: _chipTexto)),
             ]),
           ],
         ];
@@ -417,11 +417,11 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
             ),
-            child: Text(b.nome.trim().isEmpty ? '?' : b.nome.trim()[0].toUpperCase(),
+            child: Text(trv(b.nome.trim().isEmpty ? '?' : b.nome.trim()[0].toUpperCase()),
                 style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Colors.white)),
           );
     return Semantics(
-      label: '${b.nome}: ${brl(b.valor)}',
+      label: trv('${b.nome}: ${brl(b.valor)}'),
       child: _chip(Row(mainAxisSize: MainAxisSize.min, children: [
         logo,
         const SizedBox(width: 5),

@@ -79,9 +79,9 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
         ),
         child: Text(
-          readOnly
+          trv(readOnly
               ? tr('Nenhum período cadastrado ainda.')
-              : tr('Toque em "Criar novo padrão" para iniciar sua linha do tempo.'),
+              : tr('Toque em "Criar novo padrão" para iniciar sua linha do tempo.')),
           style: TextStyle(
             color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
             fontSize: 13,
@@ -107,7 +107,7 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            trv(title),
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
           ),
           const SizedBox(height: 12),
@@ -166,7 +166,7 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          p.label,
+                          trv(p.label),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: theme.fg,
@@ -175,7 +175,7 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${_formatFrom(p.effectiveFrom)} → ${_formatUntil(until)}',
+                          trv('${_formatFrom(p.effectiveFrom)} → ${_formatUntil(until)}'),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.35,
@@ -184,7 +184,7 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
                         ),
                         if (p.notes != null && p.notes!.isNotEmpty)
                           Text(
-                            p.notes!,
+                            trv(p.notes!),
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.fg.withValues(alpha: 0.7),

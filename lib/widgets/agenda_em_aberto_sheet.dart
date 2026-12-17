@@ -290,7 +290,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _title,
+                      trv(_title),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -334,7 +334,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  _periodValue.label,
+                  trv(_periodValue.label),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -430,14 +430,14 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                                 size: 56, color: Colors.grey.shade300),
                             const SizedBox(height: 16),
                             Text(
-                              switch (widget.filter) {
+                              trv(switch (widget.filter) {
                                 AgendaAbertoFilter.apenasCompromissos =>
                                   'Nenhum compromisso em aberto neste período',
                                 AgendaAbertoFilter.apenasAudiencias =>
                                   'Nenhum compromisso em aberto neste período',
                                 _ =>
                                   'Nenhum compromisso em aberto neste período',
-                              },
+                              }),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 16,
@@ -449,7 +449,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              _periodValue.label,
+                              trv(_periodValue.label),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13,

@@ -84,7 +84,7 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
           Icon(erro ? Icons.error_outline_rounded : Icons.check_circle_rounded,
               color: Colors.white),
           const SizedBox(width: 10),
-          Expanded(child: Text(msg)),
+          Expanded(child: Text(trv(msg))),
         ],
       ),
     ));
@@ -335,7 +335,7 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                           Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text('${f.$2} · ${_conta(f.$1)}'),
+                              label: Text(trv('${f.$2} · ${_conta(f.$1)}')),
                               selected: _filtro == f.$1,
                               selectedColor: f.$3,
                               labelStyle: TextStyle(
@@ -372,9 +372,9 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                         size: 56, color: CourseYt.textMuted(context)),
                     const SizedBox(height: 8),
                     Text(
-                      _cache.docs.isEmpty
+                      trv(_cache.docs.isEmpty
                           ? tr('Nenhum vídeo ainda. Toque em «Novo vídeo».')
-                          : tr('Nada encontrado com esse filtro.'),
+                          : tr('Nada encontrado com esse filtro.')),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: CourseYt.textSecondary(context)),
                     ),
@@ -524,9 +524,9 @@ class _PainelFila extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    ativos > 0
+                    trv(ativos > 0
                         ? tr('Envios em andamento · {0}', [ativos])
-                        : tr('Envios recentes'),
+                        : tr('Envios recentes')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -622,7 +622,7 @@ class _LinhaEnvio extends StatelessWidget {
                   color: cor,
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Text(j.rotuloEstado,
+                child: Text(trv(j.rotuloEstado),
                     style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -630,7 +630,7 @@ class _LinhaEnvio extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(j.titulo,
+                child: Text(trv(j.titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -692,7 +692,7 @@ class _LinhaEnvio extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 4),
-          Text(detalhe,
+          Text(trv(detalhe),
               style: TextStyle(
                   fontSize: 12,
                   color: j.estado == CursoEnvioEstado.erro
@@ -816,7 +816,7 @@ class _CartaoVideoGestao extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
             child: Text(
-              titulo.isEmpty ? 'Sem título' : titulo,
+              trv(titulo.isEmpty ? 'Sem título' : titulo),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -851,7 +851,7 @@ class _CartaoVideoGestao extends StatelessWidget {
                     icone: publicado
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
-                    rotulo: publicado ? tr('Ocultar') : tr('Mostrar'),
+                    rotulo: trv(publicado ? tr('Ocultar') : tr('Mostrar')),
                     cor: publicado
                         ? const Color(0xFF64748B)
                         : const Color(0xFF16A34A),
@@ -899,7 +899,7 @@ class _AcaoRapida extends StatelessWidget {
             children: [
               Icon(icone, size: 16, color: c),
               const SizedBox(width: 4),
-              Text(rotulo,
+              Text(trv(rotulo),
                   style: TextStyle(
                       color: c, fontWeight: FontWeight.w800, fontSize: 12)),
             ],
@@ -924,7 +924,7 @@ class _Pilula extends StatelessWidget {
         color: cor,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(texto,
+      child: Text(trv(texto),
           style: const TextStyle(
               color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5)),
     );
@@ -974,7 +974,7 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      titulo.isEmpty ? 'Sem título' : titulo,
+                      trv(titulo.isEmpty ? 'Sem título' : titulo),
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
@@ -1002,7 +1002,7 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
                                 color: Color(0xFFDC2626)),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(t,
+                              child: Text(trv(t),
                                   style: TextStyle(
                                       color: CourseYt.text(context))),
                             ),
@@ -1108,7 +1108,7 @@ class _AtalhoGestao extends StatelessWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    rotulo,
+                    trv(rotulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -1200,14 +1200,14 @@ class _CursosOrdemPageState extends State<CursosOrdemPage> {
       if (!mounted) return;
       _montar();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(gravados == 0
+        content: Text(trv(gravados == 0
             ? 'Nada mudou.'
-            : 'Ordem salva ($gravados ${gravados == 1 ? 'item' : 'itens'}).'),
+            : 'Ordem salva ($gravados ${gravados == 1 ? 'item' : 'itens'}).')),
       ));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(cursoMensagemAmigavel(e))),
+        SnackBar(content: Text(trv(cursoMensagemAmigavel(e)))),
       );
     } finally {
       if (mounted) setState(() => _salvando = false);
@@ -1241,7 +1241,7 @@ class _CursosOrdemPageState extends State<CursosOrdemPage> {
               children: [
                 for (final t in const [('curso', 'Cursos'), ('dica', 'Dicas')])
                   ChoiceChip(
-                    label: Text(t.$2),
+                    label: Text(trv(t.$2)),
                     selected: _tipo == t.$1,
                     onSelected: _salvando
                         ? null
@@ -1349,7 +1349,7 @@ class _LinhaOrdem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                '$posicao',
+                trv('$posicao'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   color: Color(0xFF0369A1),
@@ -1381,7 +1381,7 @@ class _LinhaOrdem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    titulo,
+                    trv(titulo),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1391,7 +1391,7 @@ class _LinhaOrdem extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    publicado ? tr('Ativo na vitrine') : tr('Desativado (oculto)'),
+                    trv(publicado ? tr('Ativo na vitrine') : tr('Desativado (oculto)')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

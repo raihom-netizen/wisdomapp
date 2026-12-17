@@ -150,7 +150,7 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                 Icon(icon, size: 18, color: accent),
                 const SizedBox(height: 6),
                 Text(
-                  label,
+                  trv(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -282,9 +282,9 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                   subtitle: Text(
-                    '${_monthStart.day.toString().padLeft(2, '0')}/${_monthStart.month.toString().padLeft(2, '0')}/${_monthStart.year}'
+                    trv('${_monthStart.day.toString().padLeft(2, '0')}/${_monthStart.month.toString().padLeft(2, '0')}/${_monthStart.year}'
                     ' — '
-                    '${_monthEnd.day.toString().padLeft(2, '0')}/${_monthEnd.month.toString().padLeft(2, '0')}/${_monthEnd.year}',
+                    '${_monthEnd.day.toString().padLeft(2, '0')}/${_monthEnd.month.toString().padLeft(2, '0')}/${_monthEnd.year}'),
                     style: TextStyle(
                       fontSize: 12,
                       color: context.isDarkMode
@@ -303,11 +303,11 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                   onPressed: _pickRange,
                   icon: const Icon(Icons.date_range_rounded),
                   label: Text(
-                    _customStart != null && _customEnd != null
+                    trv(_customStart != null && _customEnd != null
                         ? '${_customStart!.day.toString().padLeft(2, '0')}/${_customStart!.month.toString().padLeft(2, '0')}/${_customStart!.year}'
                           ' — '
                           '${_customEnd!.day.toString().padLeft(2, '0')}/${_customEnd!.month.toString().padLeft(2, '0')}/${_customEnd!.year}'
-                        : 'Escolher intervalo de datas',
+                        : 'Escolher intervalo de datas'),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   style: OutlinedButton.styleFrom(

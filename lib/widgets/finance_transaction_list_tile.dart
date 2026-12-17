@@ -225,11 +225,11 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  pagamentoFatura
+                                  trv(pagamentoFatura
                                       ? 'Pagamento da fatura'
                                       : rotuloFora != null
                                       ? 'Fora dos totais'
-                                      : (isIncome ? 'Receita' : 'Despesa'),
+                                      : (isIncome ? 'Receita' : 'Despesa')),
                                   style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
@@ -237,10 +237,10 @@ class FinanceTransactionListTile extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                rotuloFora ??
+                                trv(rotuloFora ??
                                     (category.isNotEmpty
                                         ? category
-                                        : (isIncome ? 'Receita' : 'Despesa')),
+                                        : (isIncome ? 'Receita' : 'Despesa'))),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 15,
@@ -259,7 +259,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                                 SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    financeAccLabel,
+                                    trv(financeAccLabel),
                                     style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -274,7 +274,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                           if (description.isNotEmpty) ...[
                             SizedBox(height: 4),
                             Text(
-                              description,
+                              trv(description),
                               style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -296,7 +296,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
-                                    d['observacao'].toString().trim(),
+                                    trv(d['observacao'].toString().trim()),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontStyle: FontStyle.italic,
@@ -321,7 +321,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                                     color: accent.withValues(alpha: 0.22)),
                               ),
                               child: Text(
-                                '$installmentIndex/$installmentCount',
+                                trv('$installmentIndex/$installmentCount'),
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
@@ -346,7 +346,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  status,
+                                  trv(status),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -410,9 +410,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          pagamentoFatura
+                          trv(pagamentoFatura
                               ? '${CurrencyFormats.formatBRL(amount.abs())}$parcelInfo'
-                              : '${isIncome ? '+ ' : ''}${isIncome ? CurrencyFormats.formatBRL(amount) : CurrencyFormats.formatBRL(-amount.abs())}$parcelInfo',
+                              : '${isIncome ? '+ ' : ''}${isIncome ? CurrencyFormats.formatBRL(amount) : CurrencyFormats.formatBRL(-amount.abs())}$parcelInfo'),
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -520,9 +520,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                         AcaoCard.compartilhar(
                           onPressed: () => unawaited(CompartilharItem.abrirPrevia(
                             context,
-                            titulo: description.trim().isEmpty
+                            titulo: trv(description.trim().isEmpty
                                 ? (isIncome ? 'Receita' : 'Despesa')
-                                : description.trim(),
+                                : description.trim()),
                             texto: CompartilharItem.deFinanceiro(
                               d,
                               contaNome: financeAccLabel ?? '',
@@ -690,7 +690,7 @@ class FinanceContraparteBloco extends StatelessWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  texto,
+                  trv(texto),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -738,7 +738,7 @@ class FinanceContraparteBloco extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  receita ? tr('RECEBIDO DE') : tr('PAGO A'),
+                  trv(receita ? tr('RECEBIDO DE') : tr('PAGO A')),
                   style: TextStyle(
                     fontSize: 10,
                     letterSpacing: 0.8,
@@ -748,7 +748,7 @@ class FinanceContraparteBloco extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  nome.isNotEmpty ? nome : (pj ? 'Empresa' : 'Pessoa'),
+                  trv(nome.isNotEmpty ? nome : (pj ? 'Empresa' : 'Pessoa')),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -760,7 +760,7 @@ class FinanceContraparteBloco extends StatelessWidget {
                 if (doc.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    doc,
+                    trv(doc),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,

@@ -92,7 +92,7 @@ class CompromissoSectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -104,7 +104,7 @@ class CompromissoSectionCard extends StatelessWidget {
                     ),
                     if (subtitle != null)
                       Text(
-                        subtitle!,
+                        trv(subtitle!),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -227,7 +227,7 @@ class CompromissoHeroPreview extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      heading,
+                      trv(heading),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -239,7 +239,7 @@ class CompromissoHeroPreview extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -307,7 +307,7 @@ class CompromissoHeroPreview extends StatelessWidget {
                           builder: (_, v, __) {
                             final t = v.text.trim();
                             return Text(
-                              t.isEmpty ? placeholderTitle : t,
+                              trv(t.isEmpty ? placeholderTitle : t),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -323,7 +323,7 @@ class CompromissoHeroPreview extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        timeLabel,
+                        trv(timeLabel),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
@@ -365,7 +365,7 @@ class CompromissoHeroPreview extends StatelessWidget {
           Icon(icon, size: 13, color: on),
           const SizedBox(width: 5),
           Text(
-            label,
+            trv(label),
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
@@ -509,7 +509,7 @@ class CompromissoSaveFooter extends StatelessWidget {
                               Icon(saveIcon, size: 22, color: on),
                             const SizedBox(width: 8),
                             Text(
-                              isBusy ? busyLabel : saveLabel,
+                              trv(isBusy ? busyLabel : saveLabel),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 15.5,

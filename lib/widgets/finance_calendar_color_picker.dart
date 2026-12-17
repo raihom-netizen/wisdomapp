@@ -49,7 +49,7 @@ abstract final class FinanceCalendarColorPicker {
 
     return await mostrarSeletorDeCores(
       context,
-      titulo: isIncome ? tr('Cor da receita no calendário') : tr('Cor da despesa no calendário'),
+      titulo: trv(isIncome ? tr('Cor da receita no calendário') : tr('Cor da despesa no calendário')),
       selecionadaHex: currentSix,
     );
   }

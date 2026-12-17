@@ -277,7 +277,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
               }
             },
             icon: const Icon(Icons.android_rounded, size: 22),
-            label: Text(showIos ? 'Android — ${p.promoButtonLabel}' : p.promoButtonLabel),
+            label: Text(trv(showIos ? 'Android — ${p.promoButtonLabel}' : p.promoButtonLabel)),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.success,
               foregroundColor: Colors.white,
@@ -303,7 +303,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
             }
           },
           icon: const Icon(Icons.apple_rounded, size: 22),
-          label: Text(showAndroid ? 'iPhone — ${p.promoButtonLabel}' : p.promoButtonLabel),
+          label: Text(trv(showAndroid ? 'iPhone — ${p.promoButtonLabel}' : p.promoButtonLabel)),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white,
@@ -319,8 +319,8 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       headerIcon: Icons.workspace_premium_rounded,
       logosAppRaio: true,
       tipoAviso: isAppUpdate ? TipoAviso.melhorias : TipoAviso.manutencao,
-      title: isAppUpdate ? tr('Novidades e melhorias') : tr('Aviso da Equipe WisdomApp'),
-      subtitle: subtitle,
+      title: trv(isAppUpdate ? tr('Novidades e melhorias') : tr('Aviso da Equipe WisdomApp')),
+      subtitle: trv(subtitle),
       bodyText: p.body,
       extraActions: extras,
       primaryButton: null,
@@ -348,8 +348,8 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       await showPremiumCenterMessageDialog<void>(
         context: ctx,
         headerIcon: isWeekly ? Icons.summarize_rounded : Icons.notifications_active_rounded,
-        title: payload.title,
-        subtitle: isWeekly ? tr('Super premium · WISDOMAPP') : tr('Mensagem para você'),
+        title: trv(payload.title),
+        subtitle: trv(isWeekly ? tr('Super premium · WISDOMAPP') : tr('Mensagem para você')),
         bodyText: hasStruct ? '' : payload.body,
         customBody: hasStruct ? WeeklySummaryPremiumBody(data: payload.weeklyStructured!) : null,
         signature: '',

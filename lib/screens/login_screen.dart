@@ -585,7 +585,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 22),
                     Text(
-                      "Bem-vindo ao\nWISDOMAPP",
+                      trv("Bem-vindo ao\nWISDOMAPP"),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: nativePremium ? 30 : 28,
@@ -599,7 +599,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      "Sua gestão financeira e de escalas de forma simples e profissional.",
+                      trv("Sua gestão financeira e de escalas de forma simples e profissional."),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: nativePremium
@@ -651,7 +651,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         children: [
                           Text(
-                            "Acesse sua conta",
+                            trv("Acesse sua conta"),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 18,
@@ -662,9 +662,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            AuthService.isSignInWithAppleAvailable
+                            trv(AuthService.isSignInWithAppleAvailable
                                 ? tr('Entre com Google ou Apple para acessar sua conta.')
-                                : tr('Entre com Google para acessar sua conta.'),
+                                : tr('Entre com Google para acessar sua conta.')),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
@@ -714,7 +714,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           minimumSize: const Size(48, 48),
                           tapTargetSize: MaterialTapTargetSize.padded),
                       child: Text(
-                        "Cadastro rápido (nome + e-mail)",
+                        trv("Cadastro rápido (nome + e-mail)"),
                         style: TextStyle(
                           color: nativePremium
                               ? const Color(0xFF2DD4BF)
@@ -782,7 +782,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     const SizedBox(height: 40),
                     Text(
-                      "Ao entrar, você concorda com nossos\nTermos de Uso e Privacidade.",
+                      trv("Ao entrar, você concorda com nossos\nTermos de Uso e Privacidade."),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: nativePremium

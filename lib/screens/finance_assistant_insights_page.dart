@@ -74,7 +74,7 @@ class FinanceAssistantInsightsPage extends StatefulWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            label.toUpperCase(),
+            trv(label.toUpperCase()),
             style: TextStyle(
               fontSize: 9,
               fontWeight: FontWeight.w800,
@@ -250,7 +250,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      periodo,
+                      trv(periodo),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
                         fontWeight: FontWeight.w600,
@@ -279,7 +279,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                       child: Row(
                         children: [
                           Text(
-                            '$scorePeriodo',
+                            trv('$scorePeriodo'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -311,7 +311,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  hintFinanceHealthTier(tierPeriodo),
+                                  trv(hintFinanceHealthTier(tierPeriodo)),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: 11.5,
@@ -519,7 +519,7 @@ class _AssistantAlertCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    insight.title,
+                    trv(insight.title),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -529,7 +529,7 @@ class _AssistantAlertCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    insight.body,
+                    trv(insight.body),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.42,
@@ -612,7 +612,7 @@ class _FirestoreTipInsightTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    insight.titulo,
+                    trv(insight.titulo),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -622,7 +622,7 @@ class _FirestoreTipInsightTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    insight.descricao,
+                    trv(insight.descricao),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.42,
@@ -727,7 +727,7 @@ class _BankTipTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    entry.titulo,
+                    trv(entry.titulo),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -737,7 +737,7 @@ class _BankTipTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    entry.descricao,
+                    trv(entry.descricao),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.42,
@@ -806,7 +806,7 @@ class _ComposerTipTile extends StatelessWidget {
                     border: Border.all(color: accent.withValues(alpha: 0.28)),
                   ),
                   child: Text(
-                    personalized ? tr('Para você') : tr('Mercado & educação'),
+                    trv(personalized ? tr('Para você') : tr('Mercado & educação')),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -825,7 +825,7 @@ class _ComposerTipTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              tip.title,
+              trv(tip.title),
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -835,7 +835,7 @@ class _ComposerTipTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              tip.body,
+              trv(tip.body),
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.42,

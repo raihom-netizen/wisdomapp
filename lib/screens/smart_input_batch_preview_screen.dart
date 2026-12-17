@@ -565,7 +565,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(okCount == txIds.length ? tr('Comprovante associado a todos.') : tr('Comprovante enviado para {0} de {1}.', [okCount, txIds.length]))),
+        SnackBar(content: Text(trv(okCount == txIds.length ? tr('Comprovante associado a todos.') : tr('Comprovante enviado para {0} de {1}.', [okCount, txIds.length])))),
       );
     }
   }
@@ -769,7 +769,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                     Icon(Icons.event_rounded, size: 16, color: scheme.primary),
                     const SizedBox(width: 4),
                     Text(
-                      '${row.date.day.toString().padLeft(2, '0')}/${row.date.month.toString().padLeft(2, '0')}/${row.date.year}',
+                      trv('${row.date.day.toString().padLeft(2, '0')}/${row.date.month.toString().padLeft(2, '0')}/${row.date.year}'),
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ],
@@ -892,7 +892,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               isExpanded: true,
               isDense: true,
               value: accountVal,
-              hint: Text(row.isIncome ? tr('Sem conta') : tr('Conta')),
+              hint: Text(trv(row.isIncome ? tr('Sem conta') : tr('Conta'))),
               items: [
                 if (row.isIncome)
                   DropdownMenuItem<String?>(
@@ -906,7 +906,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                       children: [
                         FinanceBankBrandThumb(preset: a.preset, size: 20),
                         const SizedBox(width: 6),
-                        Expanded(child: Text(a.displayName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
+                        Expanded(child: Text(trv(a.displayName), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
                       ],
                     ),
                   ),
@@ -1040,7 +1040,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                       icon: Icon(Icons.delete_outline_rounded, size: 20, color: scheme.error.withValues(alpha: 0.85)),
                     ),
                     IconButton(
-                      tooltip: row.listUiExpanded ? tr('Recolher') : tr('Editar detalhes'),
+                      tooltip: trv(row.listUiExpanded ? tr('Recolher') : tr('Editar detalhes')),
                       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                       onPressed: () => setState(() => row.listUiExpanded = !row.listUiExpanded),
@@ -1088,7 +1088,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: Text(
-              header,
+              trv(header),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, letterSpacing: 0.2, color: scheme.primary),
             ),
           ),
@@ -1140,9 +1140,9 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                     },
               avatar: const Icon(Icons.filter_alt_rounded, size: 16),
               label: Text(
-                _onlyUncategorized
+                trv(_onlyUncategorized
                     ? tr('Somente sem categoria ({0})', [uncategorizedTotal])
-                    : tr('Filtrar: sem categoria ({0})', [uncategorizedTotal]),
+                    : tr('Filtrar: sem categoria ({0})', [uncategorizedTotal])),
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
               visualDensity: VisualDensity.compact,
@@ -1343,9 +1343,9 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : const Icon(Icons.save_rounded),
                           label: Text(
-                            _saving
+                            trv(_saving
                                 ? tr('A gravar…')
-                                : tr('Gravar {0} documento(s) ({1} linha(s))', [_previewDocumentCount(), _selectedCount]),
+                                : tr('Gravar {0} documento(s) ({1} linha(s))', [_previewDocumentCount(), _selectedCount])),
                           ),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),

@@ -172,7 +172,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
               color: sel ? null : context.appChipIdleBg,
               border: Border.all(color: sel ? Colors.transparent : context.appChipIdleBorder),
             ),
-            child: Text(r,
+            child: Text(trv(r),
                 style: TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextSecondary)),
           ),
@@ -210,7 +210,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           Expanded(
-            child: Text(_rotulo,
+            child: Text(trv(_rotulo),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
           ),
@@ -439,7 +439,7 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
               color: sel ? cor : context.appChipIdleBg,
               border: Border.all(color: sel ? cor : context.appChipIdleBorder),
             ),
-            child: Text(r,
+            child: Text(trv(r),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextSecondary)),
           ),
@@ -518,7 +518,7 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
                           if (i < 0 || i >= baldes.length) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 5),
-                            child: Text(baldes[i].rotulo,
+                            child: Text(trv(baldes[i].rotulo),
                                 style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: i == _tocada ? FontWeight.w900 : FontWeight.w700,
@@ -579,11 +579,11 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
       if (widget.onAbrir != null && maior > 0)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('Toque numa barra para ver e editar os lançamentos daquele ${switch (_g) {
+          child: Text(trv('Toque numa barra para ver e editar os lançamentos daquele ${switch (_g) {
             Granularidade.dia => 'dia',
             Granularidade.semana => 'semana',
             Granularidade.mes => 'mês',
-          }}.',
+          }}.'),
               textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: context.appTextMuted)),
         ),
     ]);
@@ -598,7 +598,7 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
             border: Border.all(color: cor.withValues(alpha: 0.35)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(rotulo, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
+            Text(trv(rotulo), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,

@@ -132,7 +132,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         return Card(
           child: ListTile(
             leading: const Icon(Icons.download, color: Colors.blueGrey),
-            title: Text('WISDOMAPP (TestFlight)${version != null && version.isNotEmpty ? ' (v$version)' : ''}'),
+            title: Text(trv('WISDOMAPP (TestFlight)${version != null && version.isNotEmpty ? ' (v$version)' : ''}')),
             subtitle: Text(tr('Toque para instalar no iPhone (beta)')),
             trailing: IconButton(
               icon: const Icon(Icons.open_in_new),
@@ -190,7 +190,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           return Card(
             child: ListTile(
               leading: const Icon(Icons.shop_rounded, color: Colors.green),
-              title: Text('WISDOMAPP — Google Play${version != null && version.isNotEmpty ? ' (v$version)' : ''}'),
+              title: Text(trv('WISDOMAPP — Google Play${version != null && version.isNotEmpty ? ' (v$version)' : ''}')),
               subtitle: Text(tr('Abrir na loja para instalar ou atualizar')),
               trailing: IconButton(
                 icon: const Icon(Icons.open_in_new),
@@ -239,8 +239,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         return Card(
           child: ListTile(
             leading: Icon(iconData),
-            title: Text(title),
-            subtitle: Text(subtitle.isEmpty ? 'Link disponível' : subtitle),
+            title: Text(trv(title)),
+            subtitle: Text(trv(subtitle.isEmpty ? 'Link disponível' : subtitle)),
             trailing: url.isEmpty
                 ? const Icon(Icons.link_off)
                 : IconButton(
@@ -356,7 +356,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
       transacoes.sort((a, b) => (a['sortMs'] as int).compareTo(b['sortMs'] as int));
 
       final mes = _from.month == _to.month && _from.year == _to.year
-          ? '${DateFormat('MMMM', 'pt_BR').format(_from)}/${_from.year}'
+          ? '${dataNoIdioma('MMMM').format(_from)}/${_from.year}'
           : 'De ${DateFormat('dd/MM/yyyy').format(_from)} a ${DateFormat('dd/MM/yyyy').format(_to)}';
 
       if (!context.mounted) return;
@@ -503,7 +503,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             child: ListTile(
               leading: const Icon(Icons.receipt_long),
               title: Text(tr('Comprovantes')),
-              subtitle: Text('Período: ${_from.day.toString().padLeft(2, '0')}/${_from.month.toString().padLeft(2, '0')}/${_from.year} até ${_to.day.toString().padLeft(2, '0')}/${_to.month.toString().padLeft(2, '0')}/${_to.year}'),
+              subtitle: Text(trv('Período: ${_from.day.toString().padLeft(2, '0')}/${_from.month.toString().padLeft(2, '0')}/${_from.year} até ${_to.day.toString().padLeft(2, '0')}/${_to.month.toString().padLeft(2, '0')}/${_to.year}')),
               trailing: IconButton(icon: const Icon(Icons.filter_alt), onPressed: _pickFrom),
             ),
           ),
@@ -531,7 +531,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                     context: context,
                     builder: (_) => AlertDialog(
                       title: Text(tr('CSV (copiar)')),
-                      content: SingleChildScrollView(child: Text(csv)),
+                      content: SingleChildScrollView(child: Text(trv(csv))),
                       actions: [
                         TextButton(
                           onPressed: () async {
@@ -586,8 +586,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   return Card(
                     child: ListTile(
                       leading: const Icon(Icons.cloud_download),
-                      title: Text(name),
-                      subtitle: Text(date == null ? '' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'),
+                      title: Text(trv(name)),
+                      subtitle: Text(trv(date == null ? '' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}')),
                       trailing: link.isEmpty
                           ? const Icon(Icons.link_off)
                           : IconButton(
@@ -602,7 +602,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                                       context: context,
                                       builder: (_) => AlertDialog(
                                         title: Text(tr('Link do comprovante')),
-                                        content: Text(link),
+                                        content: Text(trv(link)),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(context),

@@ -89,7 +89,7 @@ Widget sheetWideVoltarButton(
       child: FilledButton.tonalIcon(
         onPressed: onPressed ?? () => Navigator.of(context).pop(),
         icon: const Icon(Icons.arrow_back_rounded, size: 22),
-        label: Text(label),
+        label: Text(trv(label)),
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),

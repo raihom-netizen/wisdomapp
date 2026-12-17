@@ -347,14 +347,14 @@ abstract final class FinanceAccountCategorySheetLauncher {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
+          content: Text(trv(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.'))),
         ),
       );
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao confirmar: ${e.toString().split('\n').first}'),
+          content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -515,7 +515,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao exportar PDF: ${e.toString().split('\n').first}'),
+            content: Text(trv('Erro ao exportar PDF: ${e.toString().split('\n').first}')),
             backgroundColor: AppColors.error,
           ),
         );

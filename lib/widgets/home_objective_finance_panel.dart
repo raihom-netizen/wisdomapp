@@ -145,9 +145,9 @@ class _HomeObjectiveFinancePanelState extends State<HomeObjectiveFinancePanel> {
                 onPressed: onOpenObjetivoModule,
                 icon: const Icon(Icons.flag_rounded, size: 20),
                 label: Text(
-                  hiddenCount == 1
+                  trv(hiddenCount == 1
                       ? tr('Veja mais 1 objetivo em Objetivos Financeiros')
-                      : tr('Veja mais {0} objetivos em Objetivos Financeiros', [hiddenCount]),
+                      : tr('Veja mais {0} objetivos em Objetivos Financeiros', [hiddenCount])),
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                 ),
                 style: OutlinedButton.styleFrom(

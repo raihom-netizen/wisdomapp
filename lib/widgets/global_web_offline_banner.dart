@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../services/pending_storage_upload_service.dart';
 import '../services/scale_rates_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'global_web_offline_stub.dart'
     if (dart.library.html) 'global_web_offline_web.dart' as impl;
 
@@ -160,7 +161,7 @@ class _GlobalWebOfflineBannerState extends State<GlobalWebOfflineBanner> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          content.text,
+                          trv(content.text),
                           style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600),
                         ),
                       ),

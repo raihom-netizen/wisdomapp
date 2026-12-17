@@ -55,7 +55,7 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
   Future<void> _dividir() async {
     final r = vendasCalcularParcelamento(_valor, _cfg);
     if (!r.ok || r.plano.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.ok ? 'Escolha 2 parcelas ou mais.' : r.erro)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(r.ok ? 'Escolha 2 parcelas ou mais.' : r.erro))));
       return;
     }
     setState(() => _gravando = true);
@@ -72,14 +72,14 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('➗ Dividido em ${r.plano.length}x — todas pendentes em ${_receita ? 'Contas a receber' : 'Contas a pagar'}.'),
+        content: Text(trv('➗ Dividido em ${r.plano.length}x — todas pendentes em ${_receita ? 'Contas a receber' : 'Contas a pagar'}.')),
       ));
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _gravando = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(e is StateError ? e.message : tr('Não consegui dividir agora. Tente de novo.')),
+        content: Text(trv(e is StateError ? e.message : tr('Não consegui dividir agora. Tente de novo.'))),
         backgroundColor: const Color(0xFFDC2626),
       ));
     }
@@ -158,9 +158,9 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(desc.isNotEmpty ? desc : (cat.isNotEmpty ? cat : (_receita ? 'Receita' : 'Despesa')),
+                Text(trv(desc.isNotEmpty ? desc : (cat.isNotEmpty ? cat : (_receita ? 'Receita' : 'Despesa'))),
                     maxLines: 2, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                Text('${_receita ? 'A receber' : 'A pagar'} · ${CurrencyFormats.formatBRL(_valor)}',
+                Text(trv('${_receita ? 'A receber' : 'A pagar'} · ${CurrencyFormats.formatBRL(_valor)}'),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
               ]),
             ),

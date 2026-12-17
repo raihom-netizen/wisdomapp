@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/finance_sort_preference.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_fatura_transaction_sort.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Seletor de ordenação compartilhado nas grids de lançamentos do Financeiro.
 ///
@@ -110,7 +111,7 @@ class _Botao extends StatelessWidget {
             Icon(icone, size: compacto ? 15 : 16, color: texto),
             const SizedBox(width: 5),
             Text(
-              rotulo,
+              trv(rotulo),
               style: TextStyle(
                 fontSize: compacto ? 12 : 12.5,
                 fontWeight: selecionado ? FontWeight.w900 : FontWeight.w700,

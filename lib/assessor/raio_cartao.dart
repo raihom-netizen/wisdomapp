@@ -80,7 +80,7 @@ class RaioAcoesResposta extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icone, size: 16, color: cor),
               const SizedBox(width: 6),
-              Text(rotulo, style: TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 12.5)),
+              Text(trv(rotulo), style: TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 12.5)),
             ]),
           ),
         ),
@@ -125,7 +125,7 @@ class RaioCartao extends StatelessWidget {
         secao = l.secao;
         linhas.add(Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 2),
-          child: Text(secao, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: escuro)),
+          child: Text(trv(secao), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: escuro)),
         ));
       }
       linhas.add(_linha(l, cor));
@@ -146,10 +146,10 @@ class RaioCartao extends StatelessWidget {
           decoration: BoxDecoration(gradient: LinearGradient(colors: [cor, escuro])),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(card.emoji, style: const TextStyle(fontSize: 22)),
+              Text(trv(card.emoji), style: const TextStyle(fontSize: 22)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(card.titulo,
+                child: Text(trv(card.titulo),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5)),
@@ -158,14 +158,14 @@ class RaioCartao extends StatelessWidget {
             if (card.topoGrande.isNotEmpty || card.topoTexto.isNotEmpty) ...[
               const SizedBox(height: 10),
               Row(children: [
-                if (card.topoEmoji.isNotEmpty) Text(card.topoEmoji, style: const TextStyle(fontSize: 34)),
+                if (card.topoEmoji.isNotEmpty) Text(trv(card.topoEmoji), style: const TextStyle(fontSize: 34)),
                 if (card.topoGrande.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   Flexible(
                     flex: 0,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(card.topoGrande,
+                      child: Text(trv(card.topoGrande),
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 30)),
                     ),
                   ),
@@ -174,12 +174,12 @@ class RaioCartao extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (card.topoTexto.isNotEmpty)
-                      Text(card.topoTexto,
+                      Text(trv(card.topoTexto),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5)),
                     if (card.topoDetalhe.isNotEmpty)
-                      Text(card.topoDetalhe,
+                      Text(trv(card.topoDetalhe),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12)),
@@ -189,7 +189,7 @@ class RaioCartao extends StatelessWidget {
             ],
             if (card.subtitulo.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(card.subtitulo, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
+              Text(trv(card.subtitulo), style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
             ],
           ]),
         ),
@@ -201,7 +201,7 @@ class RaioCartao extends StatelessWidget {
                   ? _blocosDeTexto(card.mensagem, cor)
                   : Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(card.mensagem, style: const TextStyle(fontSize: 14.5, height: 1.35)),
+                      child: Text(trv(card.mensagem), style: const TextStyle(fontSize: 14.5, height: 1.35)),
                     ),
             ...linhas,
             for (final d in card.dicas)
@@ -213,12 +213,12 @@ class RaioCartao extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0x73F5B301)),
                 ),
-                child: Text(d, style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFF5B4A0E))),
+                child: Text(trv(d), style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFF5B4A0E))),
               ),
             if (card.rodape.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(card.rodape, style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                child: Text(trv(card.rodape), style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
               ),
             if (abrir)
               Padding(
@@ -232,7 +232,7 @@ class RaioCartao extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD54F)),
-                    label: Text(card.acaoRotulo.isEmpty ? 'Abrir' : card.acaoRotulo),
+                    label: Text(trv(card.acaoRotulo.isEmpty ? 'Abrir' : card.acaoRotulo)),
                   ),
                 ),
               ),
@@ -291,7 +291,7 @@ class RaioCartao extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border(left: BorderSide(color: cor, width: 3)),
           ),
-          child: SelectableText(p, style: const TextStyle(fontSize: 14.5, height: 1.4, color: Color(0xFF0F172A))),
+          child: SelectableText(trv(p), style: const TextStyle(fontSize: 14.5, height: 1.4, color: Color(0xFF0F172A))),
         ),
     ]);
   }
@@ -308,22 +308,22 @@ class RaioCartao extends StatelessWidget {
       ),
       child: Row(children: [
         if (l.emoji.isNotEmpty) ...[
-          Text(l.emoji, style: const TextStyle(fontSize: 17)),
+          Text(trv(l.emoji), style: const TextStyle(fontSize: 17)),
           const SizedBox(width: 8),
         ],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.texto,
+            Text(trv(l.texto),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0F172A))),
             if (l.detalhe.isNotEmpty)
-              Text(l.detalhe, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              Text(trv(l.detalhe), style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
           ]),
         ),
         if (l.valor.isNotEmpty) ...[
           const SizedBox(width: 8),
-          Text(l.valor,
+          Text(trv(l.valor),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 13.5,

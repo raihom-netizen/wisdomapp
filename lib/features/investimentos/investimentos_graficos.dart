@@ -25,6 +25,7 @@ import '../../widgets/finance_barras_duplas.dart';
 import '../../widgets/finance_sparkline.dart';
 import '../../widgets/report_finance_charts_panel.dart';
 import '../../widgets/report_layout_responsive.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const Color kInvTooltip = Color(0xFF0F172A);
 
@@ -73,12 +74,12 @@ class InvPainel extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(titulo,
+                Text(trv(titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                 if (subtitulo != null)
-                  Text(subtitulo!,
+                  Text(trv(subtitulo!),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11.5, height: 1.25, color: context.appTextSecondary)),
@@ -126,7 +127,7 @@ class InvLegenda extends StatelessWidget {
           child: Text.rich(
             TextSpan(children: [
               TextSpan(
-                  text: valor == null ? rotulo : '$rotulo  ',
+                  text: trv(valor == null ? rotulo : '$rotulo  '),
                   style: TextStyle(fontWeight: FontWeight.w700, color: context.appTextSecondary)),
               if (valor != null)
                 TextSpan(text: valor, style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
@@ -244,7 +245,7 @@ class InvLinhaChart extends StatelessWidget {
                     return SideTitleWidget(
                       axisSide: meta.axisSide,
                       space: 6,
-                      child: Text(reportRotuloEixo(v),
+                      child: Text(trv(reportRotuloEixo(v)),
                           maxLines: 1,
                           style: TextStyle(
                               fontSize: labelFs, fontWeight: FontWeight.w600, color: context.appTextSecondary)),
@@ -267,7 +268,7 @@ class InvLinhaChart extends StatelessWidget {
                     return SideTitleWidget(
                       axisSide: meta.axisSide,
                       space: 5,
-                      child: Text(rotulos[i],
+                      child: Text(trv(rotulos[i]),
                           style: TextStyle(
                               fontSize: labelFs, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
                     );
@@ -480,7 +481,7 @@ class InvBancoCard extends StatelessWidget {
                                   color: Colors.white.withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: Text(etiqueta!.toUpperCase(),
+                                child: Text(trv(etiqueta!.toUpperCase()),
                                     style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w900,
@@ -490,7 +491,7 @@ class InvBancoCard extends StatelessWidget {
                             ),
                     ),
                     const SizedBox(height: 3),
-                    Text(titulo,
+                    Text(trv(titulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
@@ -498,7 +499,7 @@ class InvBancoCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(valor,
+                      child: Text(trv(valor),
                           style: const TextStyle(
                               color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: -0.2)),
                     ),
@@ -508,7 +509,7 @@ class InvBancoCard extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: Text(info,
+                        child: Text(trv(info),
                             maxLines: 1,
                             style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.88),
@@ -560,7 +561,7 @@ class InvSeletorPeriodo<T> extends StatelessWidget {
                       : null,
                 ),
                 alignment: Alignment.center,
-                child: Text(rotulo(o),
+                child: Text(trv(rotulo(o)),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,

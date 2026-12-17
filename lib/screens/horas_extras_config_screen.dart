@@ -269,9 +269,9 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              period.effectiveFrom.isAfter(DateTime.now())
+              trv(period.effectiveFrom.isAfter(DateTime.now())
                   ? tr('Período agendado para {0}.', [DateTimeFormats.formatDateTimeSeconds(period.effectiveFrom)])
-                  : tr('Período salvo na sua linha do tempo.'),
+                  : tr('Período salvo na sua linha do tempo.')),
             ),
           ),
         );
@@ -489,9 +489,9 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+          Expanded(child: Text(trv(label), style: const TextStyle(fontSize: 13))),
           Text(
-            '${CurrencyFormats.formatBRL(value)}/h',
+            trv('${CurrencyFormats.formatBRL(value)}/h'),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
@@ -670,8 +670,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         children: [
           const Icon(Icons.check_circle_outline, size: 18, color: Color(0xFF059669)),
           const SizedBox(width: 8),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+          Expanded(child: Text(trv(label), style: const TextStyle(fontSize: 13))),
+          Text(trv(value), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
         ],
       ),
     );
@@ -769,7 +769,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                         SizedBox(
                           width: 40,
                           child: Text(
-                            _weekdayLabels[i],
+                            trv(_weekdayLabels[i]),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),

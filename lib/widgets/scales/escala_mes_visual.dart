@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../shared/utils/holiday_helper.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais do módulo Agenda/Escala (calendário, resumo do mês, estados
 /// vazios). **Só aparência:** nada aqui calcula horas/valores, lê ou grava
@@ -61,7 +62,7 @@ class EscalaCalendarioHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nomeMes = DateFormat('MMMM', 'pt_BR').format(mes).toUpperCase();
+    final nomeMes = dataNoIdioma('MMMM').format(mes).toUpperCase();
     final agora = DateTime.now();
     final ehMesAtual = agora.year == mes.year && agora.month == mes.month;
     final dark = context.isDarkMode;
@@ -70,7 +71,7 @@ class EscalaCalendarioHeader extends StatelessWidget {
         : EscalaVisual.gradCalendario;
     Widget seta(IconData icon, VoidCallback onTap, String tip) {
       return Tooltip(
-        message: tip,
+        message: trv(tip),
         child: Material(
           color: Colors.white.withValues(alpha: 0.14),
           shape: const CircleBorder(),
@@ -132,7 +133,7 @@ class EscalaCalendarioHeader extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          nomeMes,
+                          trv(nomeMes),
                           style: TextStyle(
                             fontSize: compacto ? 19 : 21,
                             fontWeight: FontWeight.w900,
@@ -143,7 +144,7 @@ class EscalaCalendarioHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${mes.year}',
+                          trv('${mes.year}'),
                           style: TextStyle(
                             fontSize: compacto ? 15 : 16,
                             fontWeight: FontWeight.w700,
@@ -164,7 +165,7 @@ class EscalaCalendarioHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        subtitulo ?? 'Mês atual',
+                        trv(subtitulo ?? 'Mês atual'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -205,7 +206,7 @@ class EscalaCalendarioLegenda extends StatelessWidget {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                rotulo,
+                trv(rotulo),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -312,7 +313,7 @@ class EscalaDiaPontos extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 1),
             child: Text(
-              '+$extra',
+              trv('+$extra'),
               style: const TextStyle(
                 fontSize: 7.5,
                 fontWeight: FontWeight.w900,
@@ -378,7 +379,7 @@ class EscalaSecaoTitulo extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                titulo,
+                trv(titulo),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -388,7 +389,7 @@ class EscalaSecaoTitulo extends StatelessWidget {
               ),
               if (subtitulo != null)
                 Text(
-                  subtitulo!,
+                  trv(subtitulo!),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -488,7 +489,7 @@ class EscalaKpiCard extends StatelessWidget {
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
-                      rotulo.toUpperCase(),
+                      trv(rotulo.toUpperCase()),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -510,7 +511,7 @@ class EscalaKpiCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  valor,
+                  trv(valor),
                   maxLines: 1,
                   style: const TextStyle(
                     fontSize: 21,
@@ -523,7 +524,7 @@ class EscalaKpiCard extends StatelessWidget {
               if (detalhe != null) ...[
                 const SizedBox(height: 3),
                 Text(
-                  detalhe!,
+                  trv(detalhe!),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -609,7 +610,7 @@ class EscalaBarraProgresso extends StatelessWidget {
         if (rotulo != null) ...[
           const SizedBox(height: 3),
           Text(
-            rotulo!,
+            trv(rotulo!),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -774,7 +775,7 @@ class EscalaEstadoVazio extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            titulo,
+            trv(titulo),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
@@ -785,7 +786,7 @@ class EscalaEstadoVazio extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            mensagem,
+            trv(mensagem),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
@@ -852,7 +853,7 @@ class EscalaCardTopo extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    DateFormat('EEE', 'pt_BR')
+                    dataNoIdioma('EEE')
                         .format(d)
                         .replaceAll('.', '')
                         .toUpperCase(),
@@ -866,7 +867,7 @@ class EscalaCardTopo extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    d.day.toString().padLeft(2, '0'),
+                    trv(d.day.toString().padLeft(2, '0')),
                     style: TextStyle(
                       fontSize: 19,
                       height: 1.05,
@@ -902,7 +903,7 @@ class EscalaCardTopo extends StatelessWidget {
                     ],
                     Flexible(
                       child: Text(
-                        titulo,
+                        trv(titulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -916,7 +917,7 @@ class EscalaCardTopo extends StatelessWidget {
                 ),
                 if (subtitulo != null)
                   Text(
-                    subtitulo!,
+                    trv(subtitulo!),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

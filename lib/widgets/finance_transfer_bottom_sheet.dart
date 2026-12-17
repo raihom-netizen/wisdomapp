@@ -210,7 +210,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _hasReceipt ? _receiptName : 'Toque para anexar comprovante',
+                      trv(_hasReceipt ? _receiptName : 'Toque para anexar comprovante'),
                       style: TextStyle(
                         fontWeight: _hasReceipt ? FontWeight.w700 : FontWeight.w600,
                         fontSize: 13.5,
@@ -274,7 +274,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                child: Text(trv(title), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ),
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.45),
@@ -287,8 +287,8 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                     final sel = a.id == selectedId;
                     return ListTile(
                       leading: _TransferAccountThumb(account: a),
-                      title: Text(a.displayName, style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text(vis.badgeLabel, style: TextStyle(fontSize: 12, color: vis.isCreditCardStyle ? const Color(0xFF4F46E5) : ctx.appTextMuted)),
+                      title: Text(trv(a.displayName), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      subtitle: Text(trv(vis.badgeLabel), style: TextStyle(fontSize: 12, color: vis.isCreditCardStyle ? const Color(0xFF4F46E5) : ctx.appTextMuted)),
                       trailing: sel ? Icon(Icons.check_circle_rounded, color: AppColors.primary) : null,
                       onTap: () => Navigator.pop(ctx, a.id),
                     );
@@ -619,10 +619,10 @@ class _TransferAccountPickerTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: accent)),
+                      Text(trv(label), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: accent)),
                       const SizedBox(height: 2),
-                      Text(account.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-                      Text(vis.badgeLabel, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: vis.isCreditCardStyle ? const Color(0xFF4F46E5) : context.appTextMuted)),
+                      Text(trv(account.displayName), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                      Text(trv(vis.badgeLabel), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: vis.isCreditCardStyle ? const Color(0xFF4F46E5) : context.appTextMuted)),
                     ],
                   ),
                 ),
@@ -800,7 +800,7 @@ class _FinanceTransferEdit {
                             DropdownButtonFormField<String>(
                               initialValue: editFromId,
                               decoration: InputDecoration(labelText: tr('Conta de origem (saída)'), border: OutlineInputBorder()),
-                              items: accounts.where((a) => a.id != editToId).map((a) => DropdownMenuItem(value: a.id, child: Text(a.displayName))).toList(),
+                              items: accounts.where((a) => a.id != editToId).map((a) => DropdownMenuItem(value: a.id, child: Text(trv(a.displayName)))).toList(),
                               onChanged: (v) {
                                 if (v == null) return;
                                 setState(() => editFromId = v);
@@ -810,7 +810,7 @@ class _FinanceTransferEdit {
                             DropdownButtonFormField<String>(
                               initialValue: editToId,
                               decoration: InputDecoration(labelText: tr('Conta de destino (entrada)'), border: OutlineInputBorder()),
-                              items: accounts.where((a) => a.id != editFromId).map((a) => DropdownMenuItem(value: a.id, child: Text(a.displayName))).toList(),
+                              items: accounts.where((a) => a.id != editFromId).map((a) => DropdownMenuItem(value: a.id, child: Text(trv(a.displayName)))).toList(),
                               onChanged: (v) {
                                 if (v == null) return;
                                 setState(() => editToId = v);
@@ -870,9 +870,9 @@ class _FinanceTransferEdit {
                                 size: 18,
                               ),
                               label: Text(
-                                (receiptLink.trim().isNotEmpty && !removeReceipt) || newReceiptBytes != null
+                                trv((receiptLink.trim().isNotEmpty && !removeReceipt) || newReceiptBytes != null
                                     ? tr('Trocar comprovante')
-                                    : tr('Anexar comprovante (PDF, PNG, JPG)'),
+                                    : tr('Anexar comprovante (PDF, PNG, JPG)')),
                               ),
                               onPressed: () async {
                                 final picked = await ReceiptAttachmentUtils.pickValidated(context);
@@ -982,7 +982,7 @@ class _FinanceTransferEdit {
       return true;
     } catch (err) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: ${err.toString().split('\n').first}'), backgroundColor: AppColors.error));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv('Erro: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error));
       }
       amountCtrl.dispose();
       noteCtrl.dispose();

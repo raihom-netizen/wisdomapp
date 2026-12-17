@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'commitment_presets.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Símbolo que o usuário escolhe para o compromisso: um emoji ou um ícone
 /// moderno. Fica em um campo só, `commitmentSymbol`, no reminder e no espelho
@@ -1492,7 +1493,7 @@ Widget commitmentSymbolWidget({
   Color? color,
 }) {
   if (symbol?.emoji != null) {
-    return Text(symbol!.emoji!,
+    return Text(trv(symbol!.emoji!),
         style: TextStyle(fontSize: size * 0.95, height: 1.0));
   }
   final visual = resolveCommitmentVisual(title);

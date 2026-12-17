@@ -157,7 +157,7 @@ class Goal52WeeksSummaryPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            label,
+            trv(label),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
               fontSize: compact ? 9.5 : 10,
@@ -166,7 +166,7 @@ class Goal52WeeksSummaryPanel extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            value,
+            trv(value),
             style: TextStyle(
               color: Colors.white,
               fontSize: compact ? 12 : 13.5,
@@ -233,7 +233,7 @@ class Goal52WeeksPdfButton extends StatelessWidget {
                   const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  label,
+                  trv(label),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,

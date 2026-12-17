@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Paleta super premium dos mini-cards Audiências / Compromissos (Painel + Agenda).
 class AgendaResumoCountPalette {
@@ -154,7 +155,7 @@ class AgendaResumoCountCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -166,7 +167,7 @@ class AgendaResumoCountCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$count',
+                  trv('$count'),
                   style: TextStyle(
                     fontSize: countFontSize,
                     fontWeight: FontWeight.w900,

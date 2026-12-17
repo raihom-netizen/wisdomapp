@@ -106,7 +106,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
       erro = 'A meta tem ${CurrencyFormats.formatBRL(widget.savedAmount)} guardado.';
     }
     if (erro != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(erro))));
       return;
     }
     setState(() => _saving = true);
@@ -125,7 +125,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+        SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -259,7 +259,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Data do resgate: ${DateFormat('dd/MM/yyyy').format(_date)}',
+                  trv('Data do resgate: ${DateFormat('dd/MM/yyyy').format(_date)}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

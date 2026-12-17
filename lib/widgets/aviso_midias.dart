@@ -115,7 +115,7 @@ class AvisoMidiasTela extends StatelessWidget {
                 if (midias.any((m) => m.tipo == sec.$1)) ...[
                   Padding(
                     padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
-                    child: Text(sec.$2,
+                    child: Text(trv(sec.$2),
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF0A2540), fontFamilyFallback: ['Emoji'])),
                   ),
@@ -161,7 +161,7 @@ class AvisoMidiasTela extends StatelessWidget {
         if (m.rotulo.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 4),
-            child: Text(m.rotulo, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0A2540))),
+            child: Text(trv(m.rotulo), style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0A2540))),
           ),
       ]);
     }
@@ -201,7 +201,7 @@ class AvisoMidiasTela extends StatelessWidget {
               bottom: 12,
               child: Row(children: [
                 Expanded(
-                  child: Text(m.rotulo.isNotEmpty ? m.rotulo : tr('Assistir vídeo'),
+                  child: Text(trv(m.rotulo.isNotEmpty ? m.rotulo : tr('Assistir vídeo')),
                       maxLines: 2,
                       style: const TextStyle(
                           color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14, fontFamilyFallback: ['Emoji'])),
@@ -244,9 +244,9 @@ class AvisoMidiasTela extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(m.rotulo.isNotEmpty ? m.rotulo : (video ? 'Assistir vídeo' : 'Abrir link'),
+                Text(trv(m.rotulo.isNotEmpty ? m.rotulo : (video ? 'Assistir vídeo' : 'Abrir link')),
                     style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0A2540))),
-                Text(m.url, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
+                Text(trv(m.url), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
               ]),
             ),
             Icon(Icons.open_in_new_rounded, color: cor),

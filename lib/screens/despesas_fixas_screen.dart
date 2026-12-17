@@ -48,7 +48,7 @@ InputDecoration _fixedFlowPremiumInputDeco(
   const radius = BorderRadius.all(Radius.circular(14));
   final side = BorderSide(color: context.appChipIdleBorder);
   return InputDecoration(
-    labelText: labelText,
+    labelText: trv(labelText),
     hintText: hintText,
     helperText: helperText,
     filled: true,
@@ -334,9 +334,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              isEdit
+                              trv(isEdit
                                   ? tr('Editar despesa fixa')
-                                  : tr('Nova despesa fixa'),
+                                  : tr('Nova despesa fixa')),
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
@@ -439,7 +439,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(
-                                            'Erro ao salvar: ${e.toString().split('\n').first}')),
+                                            trv('Erro ao salvar: ${e.toString().split('\n').first}'))),
                                   );
                                 }
                               }
@@ -673,10 +673,10 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                           SizedBox(height: 16),
                           ListTile(
                             tileColor: context.appChipIdleBg,
-                            title: Text(mode ==
+                            title: Text(trv(mode ==
                                     FixedExpenseService.modeInstallments
                                 ? tr('Data da primeira parcela (que você controla)')
-                                : tr('Data início')),
+                                : tr('Data início'))),
                             subtitle: Text(
                                 DateFormat('dd/MM/yyyy').format(startDate)),
                             trailing: Icon(Icons.edit_calendar_rounded,
@@ -702,9 +702,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             ListTile(
                               tileColor: context.appChipIdleBg,
                               title: Text(tr('Data fim (opcional)')),
-                              subtitle: Text(endDate == null
+                              subtitle: Text(trv(endDate == null
                                   ? 'Sem data fim'
-                                  : DateFormat('dd/MM/yyyy').format(endDate!)),
+                                  : DateFormat('dd/MM/yyyy').format(endDate!))),
                               trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -893,7 +893,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                            'Erro ao gerar parcelas no Financeiro: ${e.toString().split('\n').first}'),
+                                            trv('Erro ao gerar parcelas no Financeiro: ${e.toString().split('\n').first}')),
                                         backgroundColor: AppColors.error,
                                       ),
                                     );
@@ -911,7 +911,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              'Erro: ${e.toString().split('\n').first}')));
+                                              trv('Erro: ${e.toString().split('\n').first}'))));
                                 }
                               }
                             },
@@ -1049,7 +1049,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                 Icon(Icons.check_rounded, color: Colors.white, size: 22),
                 SizedBox(width: 10),
                 Text(
-                  isEdit ? tr('Salvar alterações') : tr('Criar despesa fixa'),
+                  trv(isEdit ? tr('Salvar alterações') : tr('Criar despesa fixa')),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -1076,7 +1076,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${item['description']} não gerará mais lançamentos.'),
+            Text(trv('${item['description']} não gerará mais lançamentos.')),
             const SizedBox(height: 16),
             Text(
               tr('Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já pagos permanecem.'),
@@ -1115,9 +1115,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              removed > 0
+              trv(removed > 0
                   ? tr('Despesa fixa excluída. {0} lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.', [removed])
-                  : tr('Despesa fixa excluída. Nenhum pendente restante na Agenda.'),
+                  : tr('Despesa fixa excluída. Nenhum pendente restante na Agenda.')),
             ),
           ),
         );
@@ -1126,7 +1126,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')));
+            SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))));
       }
     }
   }
@@ -1291,7 +1291,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                 leading: financeCategoryLeadingTile(catName,
                                     isIncome: false),
                                 title: Text(
-                                  catName,
+                                  trv(catName),
                                   style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: context.appTextPrimary,
@@ -1305,7 +1305,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        '${(e['description'] ?? '').toString()} · ${_subtitleFixedExpense(e, day, start, end, includeCategory: false)}',
+                                        trv('${(e['description'] ?? '').toString()} · ${_subtitleFixedExpense(e, day, start, end, includeCategory: false)}'),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(

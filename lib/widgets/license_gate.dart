@@ -207,9 +207,9 @@ class _PerfilCarregandoState extends State<PerfilCarregando> {
                       size: 44, color: Theme.of(context).colorScheme.error),
                   const SizedBox(height: 12),
                   Text(
-                    widget.erro
+                    trv(widget.erro
                         ? tr('Não foi possível abrir seus dados agora.')
-                        : tr('Está demorando mais que o normal para abrir.'),
+                        : tr('Está demorando mais que o normal para abrir.')),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w800),

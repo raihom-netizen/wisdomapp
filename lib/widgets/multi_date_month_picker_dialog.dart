@@ -164,7 +164,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
   }) {
     final enabled = onTap != null;
     return Tooltip(
-      message: tooltip,
+      message: trv(tooltip),
       child: Material(
         color: Colors.transparent,
         clipBehavior: Clip.antiAlias,
@@ -311,7 +311,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
 
   @override
   Widget build(BuildContext context) {
-    final tituloMes = DateFormat('MMMM yyyy', 'pt_BR')
+    final tituloMes = dataNoIdioma('MMMM yyyy')
         .format(DateTime(_viewYear, _viewMonth, 1))
         .toUpperCase();
     final feriadosMes =
@@ -350,7 +350,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
           ),
         ),
         title: Text(
-          isSingle ? tr('Selecione a data') : tr('Selecione a(s) data(s)'),
+          trv(isSingle ? tr('Selecione a data') : tr('Selecione a(s) data(s)')),
           style: const TextStyle(
             fontWeight: FontWeight.w900,
             letterSpacing: 0.2,
@@ -405,7 +405,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
-                              tituloMes,
+                              trv(tituloMes),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 16,
@@ -444,7 +444,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                             );
                             return Expanded(
                               child: Text(
-                                w,
+                                trv(w),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 12,
@@ -498,7 +498,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                                         child: Semantics(
                                           button: true,
                                           label:
-                                              'Dia $day de $tituloMes. Toque para ${sel ? 'desmarcar' : 'selecionar'}.',
+                                              trv('Dia $day de $tituloMes. Toque para ${sel ? 'desmarcar' : 'selecionar'}.'),
                                           child: AnimatedContainer(
                                             duration: const Duration(
                                                 milliseconds: 160),
@@ -569,7 +569,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                                                   : null,
                                             ),
                                             child: Text(
-                                              '$day',
+                                              trv('$day'),
                                               style: TextStyle(
                                                 fontWeight: redDay
                                                     ? FontWeight.w900
@@ -677,7 +677,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                                               ),
                                             ),
                                             TextSpan(
-                                              text: ' — ${f.name}',
+                                              text: trv(' — ${f.name}'),
                                               style: TextStyle(
                                                 fontWeight: f.isOptional
                                                     ? FontWeight.w600
@@ -750,9 +750,9 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                             size: 16, color: AppColors.accent),
                         SizedBox(width: 6),
                         Text(
-                          isSingle
+                          trv(isSingle
                               ? tr('1 dia selecionado')
-                              : tr('{0} dia(s) selecionado(s)', [_selected.length]),
+                              : tr('{0} dia(s) selecionado(s)', [_selected.length])),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,

@@ -137,8 +137,8 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                             ),
                           ),
                           child: Text(
-                            'Período: ${DateFormat('dd/MM/yyyy').format(dataInicial)}'
-                            ' — ${DateFormat('dd/MM/yyyy').format(dataFinal)}',
+                            trv('Período: ${DateFormat('dd/MM/yyyy').format(dataInicial)}'
+                            ' — ${DateFormat('dd/MM/yyyy').format(dataFinal)}'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12.5,

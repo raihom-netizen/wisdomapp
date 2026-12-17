@@ -255,7 +255,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(titulo,
+                    Text(trv(titulo),
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                     Text(tr('Fixas de {0}', [_meses[_hoje.month - 1]]),
@@ -270,12 +270,12 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
             context,
             icone: aPagar.isEmpty ? Icons.check_circle_rounded : Icons.schedule_rounded,
             cor: aPagar.isEmpty ? _kVerde : _kAzul,
-            texto: aPagar.isEmpty
+            texto: trv(aPagar.isEmpty
                 ? (widget.receita
                     ? 'Tudo recebido neste mês'
                     : 'Tudo pago neste mês')
                 : 'Você tem ${aPagar.length} ${aPagar.length == 1 ? 'conta' : 'contas'} '
-                    '$verbo até ${_ddmm(ate)} · ${CurrencyFormats.formatBRL(soma(aPagar))}',
+                    '$verbo até ${_ddmm(ate)} · ${CurrencyFormats.formatBRL(soma(aPagar))}'),
           ),
           if (vencidas.isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -283,8 +283,8 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
               context,
               icone: Icons.warning_amber_rounded,
               cor: _kVermelho,
-              texto: '${vencidas.length} ${widget.receita ? (vencidas.length == 1 ? 'atrasada' : 'atrasadas') : (vencidas.length == 1 ? 'vencida' : 'vencidas')}'
-                  ' · ${CurrencyFormats.formatBRL(soma(vencidas))}',
+              texto: trv('${vencidas.length} ${widget.receita ? (vencidas.length == 1 ? 'atrasada' : 'atrasadas') : (vencidas.length == 1 ? 'vencida' : 'vencidas')}'
+                  ' · ${CurrencyFormats.formatBRL(soma(vencidas))}'),
             ),
           ],
           if (vencidas.isNotEmpty)
@@ -299,7 +299,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                 soma(pagas),
                 acao: TextButton(
                   onPressed: () => setState(() => _verPagas = !_verPagas),
-                  child: Text(_verPagas ? tr('Esconder') : tr('Ver')),
+                  child: Text(trv(_verPagas ? tr('Esconder') : tr('Ver'))),
                 )),
             if (_verPagas)
               for (final i in pagas) _linhaPaga(context, i),
@@ -332,7 +332,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
           Icon(icone, size: 18, color: cor),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(texto,
+            child: Text(trv(texto),
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: cor)),
           ),
         ],
@@ -350,7 +350,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
               width: 10, height: 10, decoration: BoxDecoration(color: cor, shape: BoxShape.circle)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('$titulo ($n)',
+            child: Text(trv('$titulo ($n)'),
                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: cor)),
           ),
           Text(CurrencyFormats.formatBRL(total),
@@ -390,7 +390,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
           color: cor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text('${i.venc.day}',
+        child: Text(trv('${i.venc.day}'),
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: cor)),
       );
 
@@ -412,13 +412,13 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(i.descricao,
+                Text(trv(i.descricao),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
                 Text(
-                  [_quando(i), if (i.contaNome.isNotEmpty) i.contaNome].join(' · '),
+                  trv([_quando(i), if (i.contaNome.isNotEmpty) i.contaNome].join(' · ')),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
@@ -445,7 +445,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                   child: ocupado
                       ? const SizedBox(
                           width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(widget.receita ? tr('Receber') : tr('Pagar')),
+                      : Text(trv(widget.receita ? tr('Receber') : tr('Pagar'))),
                 ),
               ),
             ],
@@ -473,19 +473,19 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(i.descricao,
+                Text(trv(i.descricao),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 13.5, color: context.appTextPrimary)),
                 Text(
-                  [
+                  trv([
                     if (pagoEm != null)
                       '${widget.receita ? 'Recebido' : 'Pago'} em ${_ddmm(pagoEm)}'
                     else
                       'Venc. ${_ddmm(i.venc)}',
                     if (i.contaNome.isNotEmpty) i.contaNome,
-                  ].join(' · '),
+                  ].join(' · ')),
                   style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
                 ),
               ],
@@ -502,7 +502,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
   void _snack(String msg, {bool erro = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
+      content: Text(trv(msg)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: erro ? _kVermelho : null,
     ));

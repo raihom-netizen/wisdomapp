@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:controle_total_premium/l10n/idioma_perfil_sync.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart'
@@ -251,7 +252,7 @@ void main() async {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    details.exception.toString().split('\n').first,
+                    trv(details.exception.toString().split('\n').first),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white, fontSize: 14),
                   ),
@@ -418,7 +419,7 @@ class _FirebaseInitErrorApp extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  message,
+                  trv(message),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
@@ -630,6 +631,8 @@ class _ControleTotalAppState extends State<ControleTotalApp>
     IdiomaService.instance.addListener(_onThemeChanged);
     WidgetsBinding.instance.addObserver(this);
     unawaited(IdiomaService.instance.carregar());
+    // Grava users/{uid}.idioma — o Raio ⚡ e o Telegram respondem no mesmo idioma.
+    IdiomaPerfilSync.instance.iniciar();
     PushNotificationService.setScaffoldMessengerKey(_scaffoldMessengerKey);
     DelegateAccessService.onDelegateAccessRevoked = (message) {
       final messenger = _scaffoldMessengerKey.currentState;
@@ -637,7 +640,7 @@ class _ControleTotalAppState extends State<ControleTotalApp>
       messenger.hideCurrentSnackBar();
       final controller = messenger.showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(trv(message)),
           duration: const Duration(seconds: 10),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(

@@ -126,10 +126,10 @@ class FinanceFaturaAtualBotao extends StatelessWidget {
                             ),
                           ),
                     Text(
-                      [
+                      trv([
                         '$compras ${compras == 1 ? 'compra' : 'compras'} em aberto',
                         if (fech.isNotEmpty) fech,
-                      ].join(' · '),
+                      ].join(' · ')),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 11.5),
                     ),
                   ]),

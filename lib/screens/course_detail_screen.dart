@@ -251,7 +251,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     await _svc.setLessonDone(_courseId, l.key, done);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(done ? tr('Aula marcada como concluída.') : tr('Aula desmarcada.')),
+      content: Text(trv(done ? tr('Aula marcada como concluída.') : tr('Aula desmarcada.'))),
       duration: const Duration(seconds: 2),
     ));
   }
@@ -339,14 +339,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           onPressed: () => courseScreenGoBack(context),
         ),
         title: Text(
-          _title,
+          trv(_title),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
-            tooltip: _progress.liked ? tr('Remover «Gostei»') : tr('Gostei'),
+            tooltip: trv(_progress.liked ? tr('Remover «Gostei»') : tr('Gostei')),
             icon: Icon(
               _progress.liked
                   ? Icons.thumb_up_alt_rounded
@@ -554,13 +554,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               else if (CourseLessons.isNew(widget.data))
                 _Badge(label: tr('NOVO'), color: _kRed, icon: Icons.fiber_new_rounded),
               _Badge(
-                label: '${keys.length} ${keys.length == 1 ? 'aula' : 'aulas'}',
+                label: trv('${keys.length} ${keys.length == 1 ? 'aula' : 'aulas'}'),
                 color: const Color(0xFF3B82F6),
                 icon: Icons.video_library_rounded,
               ),
               if (durationLabel != null)
                 _Badge(
-                  label: durationLabel,
+                  label: trv(durationLabel),
                   color: const Color(0xFF8B5CF6),
                   icon: Icons.schedule_rounded,
                 ),
@@ -568,7 +568,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            _title,
+            trv(_title),
             style: TextStyle(
               color: CourseYt.text(context),
               fontSize: 20,
@@ -593,7 +593,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               const SizedBox(width: 10),
               Text(
-                '${(frac * 100).round()}% · $done/${keys.length}',
+                trv('${(frac * 100).round()}% · $done/${keys.length}'),
                 style: TextStyle(
                   color: CourseYt.textSecondary(context),
                   fontSize: 12,
@@ -618,7 +618,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   ),
                   icon: Icon(completed ? Icons.replay_rounded : Icons.play_arrow_rounded),
                   label: Text(
-                    ctaLabel,
+                    trv(ctaLabel),
                     style: const TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),
@@ -753,7 +753,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 TextButton(
                   onPressed: () => setState(() => _descExpanded = !_descExpanded),
                   style: TextButton.styleFrom(foregroundColor: _kRed),
-                  child: Text(_descExpanded ? tr('Ver menos') : tr('Ver tudo')),
+                  child: Text(trv(_descExpanded ? tr('Ver menos') : tr('Ver tudo'))),
                 ),
             ],
           ),
@@ -849,7 +849,7 @@ class _LessonTile extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              '${lesson.index + 1}',
+                              trv('${lesson.index + 1}'),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10.5,
@@ -870,7 +870,7 @@ class _LessonTile extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                dur,
+                                trv(dur),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,
@@ -901,7 +901,7 @@ class _LessonTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      lesson.title,
+                      trv(lesson.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -912,7 +912,7 @@ class _LessonTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      subtitleParts.join(' · '),
+                      trv(subtitleParts.join(' · ')),
                       style: TextStyle(
                         color: CourseYt.textSecondary(context),
                         fontSize: 11.5,
@@ -935,7 +935,7 @@ class _LessonTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: done ? tr('Desmarcar concluída') : tr('Marcar como concluída'),
+                tooltip: trv(done ? tr('Desmarcar concluída') : tr('Marcar como concluída')),
                 onPressed: onToggleDone,
                 icon: Icon(
                   done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
@@ -972,7 +972,7 @@ class _Badge extends StatelessWidget {
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 4),
           Text(
-            label,
+            trv(label),
             style: TextStyle(
               color: color,
               fontSize: 11,
@@ -1092,7 +1092,7 @@ class _CourseFullscreenPlayerState extends State<CourseFullscreenPlayer> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      widget.title,
+                      trv(widget.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

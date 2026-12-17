@@ -163,7 +163,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
     final confirm = await confirmarExclusaoGoal(
       context,
       titulo: tr('Excluir meta'),
-      mensagem: 'Excluir «$titulo»? Esta ação não pode ser desfeita.',
+      mensagem: trv('Excluir «$titulo»? Esta ação não pode ser desfeita.'),
       rotuloExcluir: 'Excluir meta',
       extras: (ctx, setDlg) => [
         if (links.contributions > 0)
@@ -224,7 +224,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content:
-                Text('Erro ao excluir: ${e.toString().split('\n').first}')));
+                Text(trv('Erro ao excluir: ${e.toString().split('\n').first}'))));
       }
     }
   }
@@ -660,7 +660,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                     width: w,
                     child: _kpi(
                       icone: Icons.trending_up_rounded,
-                      rotulo: andamento == 1 ? tr('Falta · 1 meta') : tr('Faltam · {0} metas', [andamento]),
+                      rotulo: trv(andamento == 1 ? tr('Falta · 1 meta') : tr('Faltam · {0} metas', [andamento])),
                       valor: CurrencyFormats.formatBRL(faltam),
                       cor: const Color(0xFFFB923C),
                       onTap: () => _abrirPrevia(context, docs,
@@ -731,7 +731,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        valor,
+                        trv(valor),
                         maxLines: 1,
                         style: const TextStyle(
                           color: Colors.white,
@@ -741,7 +741,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                       ),
                     ),
                     Text(
-                      rotulo,
+                      trv(rotulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -891,7 +891,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
-                      label,
+                      trv(label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -962,7 +962,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                 const SizedBox(width: 5),
               ],
               Text(
-                label,
+                trv(label),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13,

@@ -1,5 +1,7 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'dart:convert';
+
+import 'package:controle_total_premium/l10n/traducoes.dart';
 class FunctionsService {
   /// Mesma região das Cloud Functions em `functions/index.js` (ex.: mpWebhook, ctCreateMpPixPayment).
   final FirebaseFunctions _fn = FirebaseFunctions.instanceFor(region: 'us-central1');
@@ -379,6 +381,8 @@ class FunctionsService {
       'base64': base64,
       'sampleRateHertz': sampleRateHertz,
       'encoding': encoding,
+      // 🌐 Ditado no idioma do app (en-US / es-ES / pt-BR).
+      'idiomaVoz': vozDoIdioma(),
     });
     final data = res.data;
     if (data is! Map) return null;

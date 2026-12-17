@@ -25,7 +25,7 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              platform == 'ios' ? tr('Abrindo TestFlight…') : tr('Abrindo Google Play…'),
+              trv(platform == 'ios' ? tr('Abrindo TestFlight…') : tr('Abrindo Google Play…')),
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -147,7 +147,7 @@ class _StoreUpdateButton extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        label,
+                        trv(label),
                         style: TextStyle(
                           color: foreground,
                           fontWeight: FontWeight.w800,
@@ -157,7 +157,7 @@ class _StoreUpdateButton extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        subtitle,
+                        trv(subtitle),
                         style: TextStyle(
                           color: foreground.withValues(alpha: 0.88),
                           fontSize: compact ? 11 : 12,

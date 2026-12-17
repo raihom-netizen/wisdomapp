@@ -58,7 +58,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
   void _msg(String t, {bool erro = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(t),
+      content: Text(trv(t)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: erro ? const Color(0xFFB91C1C) : null,
     ));
@@ -97,7 +97,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.delete_forever_rounded, color: Color(0xFFB91C1C), size: 34),
-        title: Text(n == 1 ? tr('Excluir de vez?') : tr('Excluir {0} itens de vez?', [n])),
+        title: Text(trv(n == 1 ? tr('Excluir de vez?') : tr('Excluir {0} itens de vez?', [n]))),
         content: Text(tr('Esta ação não pode ser desfeita: o compromisso não poderá mais ser restaurado.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
@@ -191,7 +191,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                                       Padding(
                                         padding: const EdgeInsets.only(right: 8),
                                         child: ChoiceChip(
-                                          label: Text(f,
+                                          label: Text(trv(f),
                                               style: TextStyle(
                                                   fontWeight: FontWeight.w800,
                                                   color: _filtro == f ? Colors.white : null)),
@@ -265,8 +265,8 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                   boxShadow: [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))],
                 ),
                 child: Column(children: [
-                  Text(n, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
-                  Text(r,
+                  Text(trv(n), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+                  Text(trv(r),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11.5)),
@@ -293,14 +293,14 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
         child: Column(children: [
           const Icon(Icons.delete_outline_rounded, size: 44, color: Color(0xFF94A3B8)),
           const SizedBox(height: 8),
-          Text(t, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(trv(t), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
       );
 
   Widget _card(AgendaLixeiraItem e, bool dark) {
     final c = _corItem(e);
     final sel = _sel.contains(e.id);
-    final fmt = DateFormat("EEE, dd/MM/yyyy", 'pt_BR');
+    final fmt = dataNoIdioma("EEE, dd/MM/yyyy");
     final hora = (e.dados['time'] ?? '').toString().trim();
     final excl = e.excluidoEm == null ? '' : DateFormat('dd/MM HH:mm', 'pt_BR').format(e.excluidoEm!);
     void alternar() => setState(() => sel ? _sel.remove(e.id) : _sel.add(e.id));
@@ -339,7 +339,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.titulo,
+                    Text(trv(e.titulo),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -347,15 +347,15 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                             fontSize: 15,
                             color: dark ? Colors.white : const Color(0xFF0F172A))),
                     if (e.data != null)
-                      Text('${fmt.format(e.data!)}${hora.isEmpty ? '' : ' · $hora'}',
+                      Text(trv('${fmt.format(e.data!)}${hora.isEmpty ? '' : ' · $hora'}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: c)),
                     Text(
-                      [
+                      trv([
                         if (excl.isNotEmpty) 'Excluído em $excl',
                         e.diasRestantes == 1 ? 'some em 1 dia' : 'some em ${e.diasRestantes} dias',
-                      ].join(' · '),
+                      ].join(' · ')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

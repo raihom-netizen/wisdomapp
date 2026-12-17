@@ -134,7 +134,7 @@ class _PluggyConnectWebViewScreenState extends State<PluggyConnectWebViewScreen>
         children: [
           if (_error != null)
             MaterialBanner(
-              content: Text(_error!),
+              content: Text(trv(_error!)),
               backgroundColor: Theme.of(context).brightness == Brightness.dark
                   ? Colors.red.withValues(alpha: 0.18)
                   : Colors.red.shade50,

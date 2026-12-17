@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/url_launcher_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Diálogo central estilo “push” premium: cantos amplos, sombra, hierarquia clara.
 /// O corpo fica em área rolável com altura máxima para o botão inferior e ações sempre visíveis.
@@ -144,7 +145,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  title,
+                                  trv(title),
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -158,7 +159,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                                 if (subtitle != null && subtitle.isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    subtitle,
+                                    trv(subtitle),
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
@@ -179,7 +180,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             child: Text(
-                              laterLabel,
+                              trv(laterLabel),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
@@ -222,7 +223,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                                   if (customBody == null && signature.isNotEmpty) ...[
                                     const SizedBox(height: 10),
                                     Text(
-                                      signature,
+                                      trv(signature),
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontStyle: FontStyle.italic,
@@ -234,7 +235,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                                     if (logosAppRaio) ...[
                                       const SizedBox(height: 6),
                                       Text(
-                                        '📖 ${AppVerse.full}',
+                                        trv('📖 ${AppVerse.full}'),
                                         key: const ValueKey('aviso.versiculo'),
                                         style: TextStyle(
                                           fontSize: 12,
@@ -272,7 +273,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                           child: TextButton(
                             onPressed: dismiss,
                             child: Text(
-                              laterLabel,
+                              trv(laterLabel),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
@@ -313,12 +314,12 @@ class _SelectableLinkBody extends StatelessWidget {
     var start = 0;
     for (final m in _urlRe.allMatches(text)) {
       if (m.start > start) {
-        spans.add(TextSpan(text: text.substring(start, m.start), style: baseStyle));
+        spans.add(TextSpan(text: trv(text.substring(start, m.start)), style: baseStyle));
       }
       final url = m.group(0)!;
       spans.add(
         TextSpan(
-          text: url,
+          text: trv(url),
           style: linkStyle,
           recognizer: TapGestureRecognizer()
             ..onTap = () async {
@@ -331,10 +332,10 @@ class _SelectableLinkBody extends StatelessWidget {
       start = m.end;
     }
     if (start < text.length) {
-      spans.add(TextSpan(text: text.substring(start), style: baseStyle));
+      spans.add(TextSpan(text: trv(text.substring(start)), style: baseStyle));
     }
     if (spans.isEmpty) {
-      return SelectableText(text, style: baseStyle);
+      return SelectableText(trv(text), style: baseStyle);
     }
     return SelectableText.rich(
       TextSpan(children: spans),

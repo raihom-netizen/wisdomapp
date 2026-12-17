@@ -147,9 +147,9 @@ class NewVersionDialog extends StatelessWidget {
                 if (!kIsWeb) ...[
                   const SizedBox(height: 12),
                   Text(
-                    isIos
+                    trv(isIos
                         ? tr('Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão.')
-                        : tr('Toque em "Atualizar agora" para abrir a Play Store e baixar a nova versão.'),
+                        : tr('Toque em "Atualizar agora" para abrir a Play Store e baixar a nova versão.')),
                     style: TextStyle(
                       fontSize: 13,
                       color: context.appTextSecondary.withValues(alpha: 0.9),
@@ -188,7 +188,7 @@ class NewVersionDialog extends StatelessWidget {
                         onPressed: () => _openUpdate(context),
                         icon: const Icon(Icons.refresh_rounded, size: 20),
                         label: Text(
-                            kIsWeb ? tr('Recarregar agora') : tr('Atualizar agora')),
+                            trv(kIsWeb ? tr('Recarregar agora') : tr('Atualizar agora'))),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,

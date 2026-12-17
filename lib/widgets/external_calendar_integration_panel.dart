@@ -184,7 +184,7 @@ class _ExternalCalendarIntegrationPanelState
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         backgroundColor: cor,
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: retry != null ? 6 : 3),
@@ -372,9 +372,9 @@ class _ExternalCalendarIntegrationPanelState
       builder: (ctx) => AlertDialog(
         title: Text(tr('Trocar conta Google?')),
         content: Text(
-          email != null && email.isNotEmpty
+          trv(email != null && email.isNotEmpty
               ? tr('A conta {0} será desvinculada. Ao conectar de novo, escolha outro Gmail.', [email])
-              : tr('Ao conectar, escolha qual Gmail usar.'),
+              : tr('Ao conectar, escolha qual Gmail usar.')),
         ),
         actions: [
           TextButton(
@@ -570,7 +570,7 @@ class _ExternalCalendarIntegrationPanelState
               )
             : Icon(icone, size: 22),
         label: Text(
-          rotulo,
+          trv(rotulo),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
@@ -593,7 +593,7 @@ class _ExternalCalendarIntegrationPanelState
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              texto,
+              trv(texto),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -644,7 +644,7 @@ class _ExternalCalendarIntegrationPanelState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  indisponivel,
+                  trv(indisponivel),
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
@@ -676,7 +676,7 @@ class _ExternalCalendarIntegrationPanelState
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  etapa ?? 'Aguarde…',
+                  trv(etapa ?? 'Aguarde…'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -700,7 +700,7 @@ class _ExternalCalendarIntegrationPanelState
       ] else
         _botaoGrande(
           icone: Icons.link_rounded,
-          rotulo: rotuloConectar,
+          rotulo: trv(rotuloConectar),
           fundo: tipo == _Calendario.google ? _kGoogleAzul : _kAppleCor,
           onTap: onConectar,
         ),
@@ -738,7 +738,7 @@ class _ExternalCalendarIntegrationPanelState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titulo,
+                      trv(titulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -749,7 +749,7 @@ class _ExternalCalendarIntegrationPanelState
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      descricao,
+                      trv(descricao),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -780,7 +780,7 @@ class _ExternalCalendarIntegrationPanelState
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      erro,
+                      trv(erro),
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.35,
@@ -830,9 +830,9 @@ class _ExternalCalendarIntegrationPanelState
         _cartao(
           tipo: _Calendario.google,
           titulo: tr('Google Agenda'),
-          descricao: _googleEnabled
+          descricao: trv(_googleEnabled
               ? 'Seus compromissos vão e voltam entre o app e o Google.'
-              : 'Gmail / Google — funciona na web, no Android e no iPhone.',
+              : 'Gmail / Google — funciona na web, no Android e no iPhone.'),
           conectado: _googleEnabled,
           busy: _googleBusy,
           etapa: _googleStage,
@@ -858,9 +858,9 @@ class _ExternalCalendarIntegrationPanelState
         _cartao(
           tipo: _Calendario.apple,
           titulo: tr('Apple Calendário'),
-          descricao: appleSuportado
+          descricao: trv(appleSuportado
               ? 'Calendário do iPhone/iPad (iCloud) — lê e grava no app Calendário.'
-              : 'Calendário do iPhone/iPad (iCloud).',
+              : 'Calendário do iPhone/iPad (iCloud).'),
           conectado: appleSuportado && _appleEnabled,
           busy: _appleBusy,
           etapa: _appleStage,
@@ -878,7 +878,7 @@ class _ExternalCalendarIntegrationPanelState
             padding: EdgeInsets.only(bottom: widget.compact ? 4 : 8),
             child: _botaoGrande(
               icone: Icons.sync_rounded,
-              rotulo: _syncBusy ? tr('Sincronizando…') : tr('Sincronizar agora'),
+              rotulo: trv(_syncBusy ? tr('Sincronizando…') : tr('Sincronizar agora')),
               fundo: _kSyncA,
               carregando: _syncBusy,
               onTap: _syncBusy || _googleBusy || _appleBusy
@@ -997,7 +997,7 @@ class _TopoTelaCheia extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            titulo,
+                            trv(titulo),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1008,7 +1008,7 @@ class _TopoTelaCheia extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            subtitulo,
+                            trv(subtitulo),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1040,7 +1040,7 @@ Widget _itemExplicacao(BuildContext context, IconData i, String t, Color c) {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            t,
+            trv(t),
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
@@ -1068,10 +1068,10 @@ class _ConectarCalendarioPage extends StatelessWidget {
       body: Column(
         children: [
           _TopoTelaCheia(
-            titulo: google ? tr('Conectar Google Agenda') : tr('Conectar Apple Calendário'),
-            subtitulo: google
+            titulo: trv(google ? tr('Conectar Google Agenda') : tr('Conectar Apple Calendário')),
+            subtitulo: trv(google
                 ? tr('Use a sua conta Gmail / Google')
-                : tr('Calendário deste iPhone/iPad (iCloud)'),
+                : tr('Calendário deste iPhone/iPad (iCloud)')),
             cor: cor,
             tipo: tipo,
           ),
@@ -1131,9 +1131,9 @@ class _ConectarCalendarioPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(true),
                     icon: const Icon(Icons.link_rounded),
                     label: Text(
-                      google
+                      trv(google
                           ? tr('Conectar ao Google Agenda')
-                          : tr('Conectar ao Apple Calendário'),
+                          : tr('Conectar ao Apple Calendário')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1224,7 +1224,7 @@ class _DesconectarCalendarioPageState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          titulo,
+                          trv(titulo),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
@@ -1233,7 +1233,7 @@ class _DesconectarCalendarioPageState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          sub,
+                          trv(sub),
                           style: TextStyle(
                             fontSize: 12.5,
                             height: 1.35,
@@ -1256,12 +1256,12 @@ class _DesconectarCalendarioPageState
       body: Column(
         children: [
           _TopoTelaCheia(
-            titulo: google
+            titulo: trv(google
                 ? tr('Desconectar Google Agenda')
-                : tr('Desconectar Apple Calendário'),
-            subtitulo: google
+                : tr('Desconectar Apple Calendário')),
+            subtitulo: trv(google
                 ? (conta.isNotEmpty ? conta : 'Conta Google')
-                : 'Calendário deste iPhone/iPad',
+                : 'Calendário deste iPhone/iPad'),
             cor: _kVermelho,
             tipo: widget.tipo,
           ),
@@ -1446,9 +1446,9 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      statusLabel == null
+                      trv(statusLabel == null
                           ? tr('Toque para conectar Google · Apple')
-                          : tr('Toque para sincronizar ou desconectar'),
+                          : tr('Toque para sincronizar ou desconectar')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1471,7 +1471,7 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
                     border: Border.all(color: _accent.withValues(alpha: 0.45)),
                   ),
                   child: Text(
-                    statusLabel,
+                    trv(statusLabel),
                     style: const TextStyle(
                       color: _accent,
                       fontSize: 9.5,

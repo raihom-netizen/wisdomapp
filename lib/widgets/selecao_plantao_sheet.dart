@@ -169,7 +169,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        label,
+                        trv(label),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -187,7 +187,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                       if (subtitle != null) ...[
                         const SizedBox(height: 2),
                         Text(
-                          subtitle,
+                          trv(subtitle),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.85),
                             fontWeight: FontWeight.w600,
@@ -538,11 +538,11 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
 
   String _labelBotaoDatas() {
     final ds = _daysSorted;
-    if (ds.isEmpty) return DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(widget.day);
+    if (ds.isEmpty) return dataNoIdioma('EEEE, d \'de\' MMMM').format(widget.day);
     if (widget.trocar || ds.length == 1) {
-      return DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(ds.first);
+      return dataNoIdioma('EEEE, d \'de\' MMMM').format(ds.first);
     }
-    final mes = DateFormat('MMMM yyyy', 'pt_BR').format(ds.first);
+    final mes = dataNoIdioma('MMMM yyyy').format(ds.first);
     final nums = ds.map((d) => '${d.day}').join(', ');
     return '${ds.length} dias em $mes ($nums)';
   }
@@ -768,14 +768,14 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
           msg = '$n itens adicionados em ${DateFormat('dd/MM').format(dias.first)}';
         } else {
           msg =
-              '$totalInclusoes lançamentos ($n tipo(s) × $dCount dia(s) em ${DateFormat('MMMM yyyy', 'pt_BR').format(dias.first)}).';
+              '$totalInclusoes lançamentos ($n tipo(s) × $dCount dia(s) em ${dataNoIdioma('MMMM yyyy').format(dias.first)}).';
         }
         final offline =
             isConnectivityOffline(await Connectivity().checkConnectivity());
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(offline
+            content: Text(trv(offline
                 ? '$msg Guardado no aparelho; sincroniza quando houver internet.'
-                : msg)));
+                : msg))));
         widget.onSalvar();
       }
     } catch (e) {
@@ -846,7 +846,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
           ),
         ),
         title: Text(
-          widget.trocar ? tr('Trocar plantão') : tr('Escalas'),
+          trv(widget.trocar ? tr('Trocar plantão') : tr('Escalas')),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         centerTitle: true,
@@ -1111,9 +1111,9 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                                 ),
                               )
                             : const Icon(Icons.task_alt_rounded),
-                        label: Text(_loading
+                        label: Text(trv(_loading
                             ? 'Salvando…'
-                            : (widget.trocar ? 'TROCAR PLANTÃO' : 'INSERIR')),
+                            : (widget.trocar ? 'TROCAR PLANTÃO' : 'INSERIR'))),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1228,13 +1228,13 @@ class _LocationTile extends StatelessWidget {
                   )
                 : badge,
             title: Text(
-              location.name,
+              trv(location.name),
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: narrow ? 14 : 15),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '${location.startTime} – ${location.endTime}${location.financialEnabled ? '' : ' · compromisso'}',
+              trv('${location.startTime} – ${location.endTime}${location.financialEnabled ? '' : ' · compromisso'}'),
               style: TextStyle(
                 fontSize: narrow ? 11 : 12,
                 color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600,
@@ -1251,7 +1251,7 @@ class _LocationTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          valorLinha!,
+                          trv(valorLinha!),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: narrow ? 11.5 : 13,

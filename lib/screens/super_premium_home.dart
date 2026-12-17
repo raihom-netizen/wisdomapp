@@ -85,7 +85,7 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+        Text(trv(label), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         FastTextField(
           controller: ctrl,

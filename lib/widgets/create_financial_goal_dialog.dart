@@ -175,7 +175,7 @@ Future<void> showFinancialGoalFormPage(
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      text,
+                      trv(text),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 14,
@@ -252,9 +252,9 @@ Future<void> showFinancialGoalFormPage(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isEdit
+                            trv(isEdit
                                 ? tr('Editar objetivo financeiro')
-                                : tr('Novo objetivo financeiro'),
+                                : tr('Novo objetivo financeiro')),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -266,9 +266,9 @@ Future<void> showFinancialGoalFormPage(
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            target > 0
+                            trv(target > 0
                                 ? tr('Meta de {0}', [CurrencyFormats.formatBRL(target)])
-                                : tr('Defina a meta e onde o dinheiro será guardado.'),
+                                : tr('Defina a meta e onde o dinheiro será guardado.')),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -303,7 +303,7 @@ Future<void> showFinancialGoalFormPage(
                       ctx,
                       icon: at.$1,
                       color: at.$2,
-                      label: at.$3,
+                      label: trv(at.$3),
                       selected: atalhoSel == at.$3,
                       onTap: () {
                         titleCtrl.text = at.$3;
@@ -397,7 +397,7 @@ Future<void> showFinancialGoalFormPage(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      label,
+                      trv(label),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -502,9 +502,9 @@ Future<void> showFinancialGoalFormPage(
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            target > 0
+                            trv(target > 0
                                 ? tr('Total programado: {0} em 52 semanas', [CurrencyFormats.formatBRL(target)])
-                                : tr('Informe o valor alvo para ver a prévia semanal.'),
+                                : tr('Informe o valor alvo para ver a prévia semanal.')),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -554,7 +554,7 @@ Future<void> showFinancialGoalFormPage(
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Sugestão: guarde ${CurrencyFormats.formatBRL(double.tryParse(suggestedMonthly) ?? 0)}/mês para atingir no prazo${hasInterest && rate > 0 ? " (com juros)" : ""}.',
+                        trv('Sugestão: guarde ${CurrencyFormats.formatBRL(double.tryParse(suggestedMonthly) ?? 0)}/mês para atingir no prazo${hasInterest && rate > 0 ? " (com juros)" : ""}.'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -603,9 +603,9 @@ Future<void> showFinancialGoalFormPage(
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        dueDate == null
+                        trv(dueDate == null
                             ? 'Sem prazo'
-                            : 'Prazo: ${DateFormat('dd/MM/yyyy').format(dueDate!)}',
+                            : 'Prazo: ${DateFormat('dd/MM/yyyy').format(dueDate!)}'),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -627,7 +627,7 @@ Future<void> showFinancialGoalFormPage(
                         if (picked != null) setState(() => dueDate = picked);
                       },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                      label: Text(dueDate == null ? tr('Definir prazo') : tr('Alterar')),
+                      label: Text(trv(dueDate == null ? tr('Definir prazo') : tr('Alterar'))),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.accent.withValues(alpha: 0.16),
                         foregroundColor: AppColors.accent,
@@ -659,7 +659,7 @@ Future<void> showFinancialGoalFormPage(
                       final sel = priority == p;
                       return _priorityChip(
                         ctx,
-                        label: p.label,
+                        label: trv(p.label),
                         selected: sel,
                         onTap: () => setState(() => priority = p),
                         active: _priorityColor(p),
@@ -830,9 +830,9 @@ Future<void> showFinancialGoalFormPage(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            use52WeeksPlan
+            trv(use52WeeksPlan
                 ? tr('Objetivo "{0}" criado com Projeto 52 semanas!', [title])
-                : tr('Objetivo "{0}" criado! Acompanhe o progresso abaixo.', [title]),
+                : tr('Objetivo "{0}" criado! Acompanhe o progresso abaixo.', [title])),
           ),
         ),
       );
@@ -842,7 +842,7 @@ Future<void> showFinancialGoalFormPage(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                '${isEdit ? 'Erro ao atualizar' : 'Erro ao criar meta'}: ${e.toString().split('\n').first}')),
+                trv('${isEdit ? 'Erro ao atualizar' : 'Erro ao criar meta'}: ${e.toString().split('\n').first}'))),
       );
     }
   } finally {
@@ -877,7 +877,7 @@ InputDecoration _inputDecoration(
 }) {
   final r = BorderRadius.circular(14);
   return InputDecoration(
-    labelText: labelText,
+    labelText: trv(labelText),
     hintText: hintText,
     prefixIcon: prefixIcon,
     prefixText: prefixText,
@@ -968,7 +968,7 @@ Widget _goalTypeTile(
             ),
             const SizedBox(height: 6),
             Text(
-              label,
+              trv(label),
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -1025,7 +1025,7 @@ Widget _priorityChip(
           ),
         ),
         child: Text(
-          label,
+          trv(label),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 13,

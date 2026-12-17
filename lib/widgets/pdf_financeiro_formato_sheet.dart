@@ -73,11 +73,11 @@ class _FormatoSheetState extends State<_FormatoSheet> {
                   color: ativo ? Colors.white : cores.first.withValues(alpha: 0.6), size: 20),
             ]),
             const SizedBox(height: 10),
-            Text(titulo,
+            Text(trv(titulo),
                 style: TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w900, color: ativo ? Colors.white : context.appTextPrimary)),
             const SizedBox(height: 4),
-            Text(texto,
+            Text(trv(texto),
                 style: TextStyle(
                     fontSize: 12, height: 1.3, color: ativo ? Colors.white70 : context.appTextSecondary)),
           ]),
@@ -159,7 +159,7 @@ class _FormatoSheetState extends State<_FormatoSheet> {
           onPressed: () => Navigator.pop(context, (modo: _modo, soTipo: _soTipo)),
           icon: const Icon(Icons.picture_as_pdf_rounded),
           label: Text(
-            'Gerar PDF ${_modo == 'sintetico' ? 'sintético' : 'analítico'}',
+            trv('Gerar PDF ${_modo == 'sintetico' ? 'sintético' : 'analítico'}'),
             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           ),
         ),

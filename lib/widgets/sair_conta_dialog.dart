@@ -16,8 +16,8 @@ Future<bool> mostrarDialogoSairConta(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => SairContaDialog(
-      titulo: titulo,
-      mensagem: mensagem,
+      titulo: trv(titulo),
+      mensagem: trv(mensagem),
       confirmar: confirmar,
     ),
   );
@@ -74,7 +74,7 @@ class SairContaDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                titulo,
+                trv(titulo),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 19,
@@ -84,7 +84,7 @@ class SairContaDialog extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                mensagem,
+                trv(mensagem),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13.5,
@@ -112,7 +112,7 @@ class SairContaDialog extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.logout_rounded, size: 20),
                     label: Text(
-                      confirmar,
+                      trv(confirmar),
                       style: const TextStyle(
                           fontWeight: FontWeight.w900, fontSize: 15),
                     ),

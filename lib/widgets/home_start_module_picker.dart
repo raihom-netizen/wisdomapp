@@ -231,7 +231,7 @@ Future<void> showHomeStartModulePickerSheet(
                   for (final entry in _kPickerEntries) ...[
                     _HomeStartModuleTile(
                       entry: entry,
-                      title: kHomeDefaultStartModuleLabels[entry.index]!,
+                      title: trv(kHomeDefaultStartModuleLabels[entry.index]!),
                       selected: current == entry.index,
                       onTap: () => setModalState(() => current = entry.index),
                     ),
@@ -393,7 +393,7 @@ class _HomeStartModuleTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -407,7 +407,7 @@ class _HomeStartModuleTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        entry.subtitle,
+                        trv(entry.subtitle),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,

@@ -238,10 +238,10 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(icone, size: 18, color: sel ? Colors.white : _grad.first),
               const SizedBox(height: 6),
-              Text('$n',
+              Text(trv('$n'),
                   style: TextStyle(
                       fontSize: 24, fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextPrimary)),
-              Text(rotulo,
+              Text(trv(rotulo),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -275,7 +275,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
-            child: Text(t,
+            child: Text(trv(t),
                 style: TextStyle(
                     fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextSecondary)),
           ),
@@ -297,7 +297,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
       Row(children: [
         IconButton(onPressed: () => _mover(-1), icon: const Icon(Icons.chevron_left_rounded)),
         Expanded(
-          child: Text(_tituloPeriodo,
+          child: Text(trv(_tituloPeriodo),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
         ),
@@ -358,8 +358,8 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
             const SizedBox(width: 6),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(v, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: context.appTextPrimary)),
-                Text(t, style: TextStyle(fontSize: 11, color: context.appTextSecondary, fontWeight: FontWeight.w600)),
+                Text(trv(v), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: context.appTextPrimary)),
+                Text(trv(t), style: TextStyle(fontSize: 11, color: context.appTextSecondary, fontWeight: FontWeight.w600)),
               ]),
             ),
           ]),
@@ -374,11 +374,11 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('${lista.length}',
+          Text(trv('${lista.length}'),
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: _grad.first)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(lista.length == 1 ? tr('chamada bloqueada') : tr('chamadas bloqueadas'),
+            child: Text(trv(lista.length == 1 ? tr('chamada bloqueada') : tr('chamadas bloqueadas')),
                 style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextSecondary)),
           ),
         ]),
@@ -430,7 +430,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
                     getTitlesWidget: (v, _) {
                       final i = v.toInt();
                       if (i < 0 || i >= n || valores[i] == 0) return const SizedBox.shrink();
-                      return Text('${valores[i]}',
+                      return Text(trv('${valores[i]}'),
                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: context.appTextPrimary));
                     },
                   ),
@@ -444,7 +444,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
                       if (i < 0 || i >= n) return const SizedBox.shrink();
                       return Padding(
                         padding: const EdgeInsets.only(top: 5),
-                        child: Text(rotulo(i),
+                        child: Text(trv(rotulo(i)),
                             style: TextStyle(
                                 fontSize: 10, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
                       );
@@ -500,7 +500,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
                   color: i == 0 ? null : _grad.first.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Text('${i + 1}',
+                child: Text(trv('${i + 1}'),
                     style: TextStyle(
                         fontWeight: FontWeight.w900, fontSize: 12, color: i == 0 ? Colors.white : _grad.first)),
               ),
@@ -509,10 +509,10 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(
-                      child: Text(callBlockFormatarNumero(e.key),
+                      child: Text(trv(callBlockFormatarNumero(e.key)),
                           style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                     ),
-                    Text('${e.value.length}×',
+                    Text(trv('${e.value.length}×'),
                         style: TextStyle(fontWeight: FontWeight.w900, color: _grad.first)),
                   ]),
                   const SizedBox(height: 4),
@@ -544,7 +544,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
         diaAtual = dia;
         itens.add(Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 6),
-          child: Text(dia,
+          child: Text(trv(dia),
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: context.appTextSecondary)),
         ));
       }
@@ -564,7 +564,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
             backgroundColor: _grad.first.withValues(alpha: 0.14),
             child: Icon(oculto ? Icons.visibility_off_rounded : Icons.call_end_rounded, size: 17, color: _grad.first),
           ),
-          title: Text(callBlockFormatarNumero(r.numero),
+          title: Text(trv(callBlockFormatarNumero(r.numero)),
               style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
           subtitle: Text(tr('Recusada às {0}:{1}', [_two(d.hour), _two(d.minute)]),
               style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
@@ -621,7 +621,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
           icon: Icon(i, size: 17),
           label: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(t, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),
+            child: Text(trv(t), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),
           ),
         ),
       );
@@ -657,7 +657,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
           Row(children: [
             Icon(icone, size: 18, color: _grad.first),
             const SizedBox(width: 8),
-            Text(titulo, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+            Text(trv(titulo), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
           ]),
           const SizedBox(height: 10),
           filho,
@@ -705,10 +705,10 @@ Future<bool> confirmarLimparRegistrosBloqueio(BuildContext context, int total) a
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
           const SizedBox(height: 6),
           Text(
-            total == 0
+            trv(total == 0
                 ? 'O contador de chamadas bloqueadas volta a zero.'
                 : 'Apaga ${total == 1 ? 'o registro' : 'os $total registros'} de chamadas bloqueadas e zera o contador. '
-                    'O bloqueio continua funcionando.',
+                    'O bloqueio continua funcionando.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: ctx.appTextSecondary, height: 1.35),
           ),

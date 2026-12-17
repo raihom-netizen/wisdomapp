@@ -216,7 +216,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
     final cab = widget.cabecalhoCompartilhar ?? '📋 *${widget.titulo}*';
     unawaited(CompartilharItem.abrirPrevia(
       context,
-      titulo: widget.titulo,
+      titulo: trv(widget.titulo),
       texto: CompartilharItem.deVarios(cab, textos),
       cor: widget.cor,
       icone: widget.icone,
@@ -255,7 +255,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
           padding: EdgeInsets.zero,
           children: [
             PreviaCabecalho(
-              titulo: widget.titulo,
+              titulo: trv(widget.titulo),
               subtitulo: widget.subtitulo,
               icone: widget.icone,
               cor: widget.cor,
@@ -310,7 +310,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                           child: LinearProgressIndicator(minHeight: 3),
                         ),
                       Text(
-                        '${itens.length} ${itens.length == 1 ? 'item' : 'itens'}',
+                        trv('${itens.length} ${itens.length == 1 ? 'item' : 'itens'}'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -372,7 +372,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text('$f · ${_contar(f)}',
+                label: Text(trv('$f · ${_contar(f)}'),
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: _filtro == f ? Colors.white : null)),
@@ -426,7 +426,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                 size: 40, color: widget.cor.withValues(alpha: 0.6)),
             const SizedBox(height: 8),
             Text(
-              _busca.isEmpty ? widget.vazio : 'Nada encontrado para «$_busca».',
+              trv(_busca.isEmpty ? widget.vazio : 'Nada encontrado para «$_busca».'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -485,7 +485,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: e.emoji != null
-                          ? Text(e.emoji!, style: const TextStyle(fontSize: 19))
+                          ? Text(trv(e.emoji!), style: const TextStyle(fontSize: 19))
                           : Icon(e.icone, color: Colors.white, size: 20),
                     ),
                     const SizedBox(width: 10),
@@ -494,7 +494,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            e.titulo,
+                            trv(e.titulo),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -504,7 +504,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                           ),
                           if (e.subtitulo.isNotEmpty)
                             Text(
-                              e.subtitulo,
+                              trv(e.subtitulo),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -516,7 +516,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                             Padding(
                               padding: const EdgeInsets.only(top: 3),
                               child: Text(
-                                e.detalhe,
+                                trv(e.detalhe),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -537,7 +537,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
                           child: Text(
-                            e.valor,
+                            trv(e.valor),
                             maxLines: 1,
                             style: TextStyle(
                                 fontWeight: FontWeight.w900,
@@ -583,8 +583,8 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                             kCompartilharVerde, () {
                           unawaited(CompartilharItem.abrirPrevia(
                             context,
-                            titulo: e.titulo,
-                            texto: e.textoCompartilhar,
+                            titulo: trv(e.titulo),
+                            texto: trv(e.textoCompartilhar),
                             cor: e.cor,
                             icone: e.icone,
                           ));
@@ -619,7 +619,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      rotulo,
+                      trv(rotulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

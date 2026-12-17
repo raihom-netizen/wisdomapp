@@ -256,7 +256,7 @@ class _SecaoTitulo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                titulo,
+                trv(titulo),
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w900,
@@ -265,7 +265,7 @@ class _SecaoTitulo extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                subtitulo,
+                trv(subtitulo),
                 style: TextStyle(
                   color: context.appTextSecondary,
                   fontWeight: FontWeight.w600,
@@ -300,9 +300,9 @@ class _SecaoDica extends StatelessWidget {
       children: [
         _SecaoTitulo(
           titulo: tr('Dica financeira do dia'),
-          subtitulo: syncing
+          subtitulo: trv(syncing
               ? tr('A sincronizar com a nuvem…')
-              : tr('Sabedoria bíblica para suas finanças · {0}', [preview.dayLabel]),
+              : tr('Sabedoria bíblica para suas finanças · {0}', [preview.dayLabel])),
           icone: Icons.menu_book_rounded,
           cores: [AppColors.primary, AppColors.accent.withValues(alpha: 0.85)],
         ),
@@ -411,7 +411,7 @@ class _Cabecalho extends StatelessWidget {
                               ],
                             ).createShader(bounds),
                             child: Text(
-                              AppBrand.displayName,
+                              trv(AppBrand.displayName),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 2.4,
@@ -449,7 +449,7 @@ class _Cabecalho extends StatelessWidget {
                               size: 14, color: Color(0xFF5EEAD4)),
                           const SizedBox(width: 5),
                           Text(
-                            '${agora.day.toString().padLeft(2, '0')}/${agora.month.toString().padLeft(2, '0')}',
+                            trv('${agora.day.toString().padLeft(2, '0')}/${agora.month.toString().padLeft(2, '0')}'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -463,7 +463,7 @@ class _Cabecalho extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${saudacaoPorHora(agora)}, $name',
+                  trv('${saudacaoPorHora(agora)}, $name'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -472,7 +472,7 @@ class _Cabecalho extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  data[0].toUpperCase() + data.substring(1),
+                  trv(data[0].toUpperCase() + data.substring(1)),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.82),
                     fontWeight: FontWeight.w700,

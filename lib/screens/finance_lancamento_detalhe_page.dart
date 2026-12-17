@@ -219,7 +219,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
             Icon(_receita ? Icons.south_west_rounded : Icons.north_east_rounded,
                 color: Colors.white, size: 18),
             const SizedBox(width: 8),
-            Text(_pagamentoFatura ? 'Pagamento da fatura' : (_receita ? 'Receita' : 'Despesa'),
+            Text(trv(_pagamentoFatura ? 'Pagamento da fatura' : (_receita ? 'Receita' : 'Despesa')),
                 style: const TextStyle(
                     color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 13)),
             const Spacer(),
@@ -229,7 +229,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                 color: Colors.white.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Text(_pago ? (_receita ? 'RECEBIDO' : 'PAGO') : 'PENDENTE',
+              child: Text(trv(_pago ? (_receita ? 'RECEBIDO' : 'PAGO') : 'PENDENTE'),
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10.5)),
             ),
@@ -239,9 +239,9 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              _pagamentoFatura
+              trv(_pagamentoFatura
                   ? CurrencyFormats.formatBRL(_valor)
-                  : '${_receita ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor)}',
+                  : '${_receita ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor)}'),
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.w900, fontSize: 30, height: 1.1),
             ),
@@ -291,11 +291,11 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
               Icon(l.i, size: 16, color: context.appTextMuted),
               const SizedBox(width: 9),
               Expanded(
-                child: Text(l.r,
+                child: Text(trv(l.r),
                     style: TextStyle(fontSize: 13, color: context.appTextSecondary)),
               ),
               Flexible(
-                child: Text(l.v,
+                child: Text(trv(l.v),
                     textAlign: TextAlign.right,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -398,7 +398,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                 children: [
                   Row(children: [
                     Expanded(
-                      child: Text(h.titulo,
+                      child: Text(trv(h.titulo),
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 13.5,
@@ -409,7 +409,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                           style: TextStyle(fontSize: 11, color: context.appTextMuted)),
                   ]),
                   const SizedBox(height: 2),
-                  Text(h.detalhe,
+                  Text(trv(h.detalhe),
                       style: TextStyle(
                           fontSize: 12.5, height: 1.35, color: context.appTextSecondary)),
                 ],
@@ -439,7 +439,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
           Row(children: [
             Icon(icone, size: 18, color: context.appTextSecondary),
             const SizedBox(width: 8),
-            Text(titulo,
+            Text(trv(titulo),
                 style: TextStyle(
                     fontWeight: FontWeight.w900, fontSize: 14, color: context.appTextPrimary)),
           ]),

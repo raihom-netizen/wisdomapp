@@ -178,7 +178,7 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(
-                          r ? tr('Suas receitas fixas por mês') : tr('Suas despesas fixas por mês'),
+                          trv(r ? tr('Suas receitas fixas por mês') : tr('Suas despesas fixas por mês')),
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
                         ),
@@ -243,7 +243,7 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
                       onPressed: () => _abrir(FixasPeriodo.anual),
                       icon: const Icon(Icons.bar_chart_rounded, size: 20),
                       label: Text(
-                        r ? tr('Ver receitas fixas mês a mês') : tr('Ver despesas fixas mês a mês'),
+                        trv(r ? tr('Ver receitas fixas mês a mês') : tr('Ver despesas fixas mês a mês')),
                         style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
@@ -265,7 +265,7 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
           border: Border.all(color: Colors.white.withValues(alpha: 0.26)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(rotulo.toUpperCase(),
+          Text(trv(rotulo.toUpperCase()),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -367,7 +367,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
-          r ? tr('Receitas fixas mês a mês') : tr('Despesas fixas mês a mês'),
+          trv(r ? tr('Receitas fixas mês a mês') : tr('Despesas fixas mês a mês')),
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 0.2),
         ),
         flexibleSpace: Container(
@@ -432,7 +432,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: ChoiceChip(
-          label: Text(rotulo),
+          label: Text(trv(rotulo)),
           selected: sel,
           onSelected: (_) => _mudar(p),
           labelStyle: TextStyle(
@@ -471,7 +471,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(texto,
+          child: Text(trv(texto),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
         ),
       ]);
@@ -497,9 +497,9 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-            umMes
+            trv(umMes
                 ? '${r ? 'Receitas fixas' : 'Despesas fixas'} de ${_mesesLongos[meses.first.inicio.month - 1].toLowerCase()}/${meses.first.inicio.year}'
-                : '${r ? 'Receitas fixas' : 'Despesas fixas'} · ${_dataCurta(de)} a ${_dataCurta(ate)}',
+                : '${r ? 'Receitas fixas' : 'Despesas fixas'} · ${_dataCurta(de)} a ${_dataCurta(ate)}'),
             style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.88), fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
@@ -559,14 +559,14 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
           border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(rotulo.toUpperCase(),
+          Text(trv(rotulo.toUpperCase()),
               style: TextStyle(
                   fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white.withValues(alpha: 0.8), letterSpacing: 0.4)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(valor, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Colors.white)),
+            child: Text(trv(valor), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Colors.white)),
           ),
         ]),
       );
@@ -579,7 +579,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
             Icon(icone, size: 14, color: _cor),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(rotulo,
+              child: Text(trv(rotulo),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: ctx.appTextSecondary)),
@@ -589,9 +589,9 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(valor, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
+            child: Text(trv(valor), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
           ),
-          Text(sub ?? ' ', style: TextStyle(fontSize: 10.5, color: ctx.appTextSecondary)),
+          Text(trv(sub ?? ' '), style: TextStyle(fontSize: 10.5, color: ctx.appTextSecondary)),
         ]),
       );
 
@@ -600,7 +600,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
     Widget legenda(Color c, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
           const SizedBox(width: 4),
-          Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ctx.appTextSecondary)),
+          Text(trv(t), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ctx.appTextSecondary)),
         ]);
     return Container(
       padding: const EdgeInsets.all(3),
@@ -698,7 +698,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
                 if (i < 0 || i >= meses.length) return const SizedBox.shrink();
                 return FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(valorCompactoBarra(meses[i].total),
+                  child: Text(trv(valorCompactoBarra(meses[i].total)),
                       style: TextStyle(fontSize: meses.length > 8 ? 8.5 : 10, fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),
                 );
               },
@@ -715,7 +715,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
                 final atual = m.year == agora.year && m.month == agora.month;
                 return Padding(
                   padding: const EdgeInsets.only(top: 5),
-                  child: Text(_mesesCurtos[m.month - 1],
+                  child: Text(trv(_mesesCurtos[m.month - 1]),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: atual ? FontWeight.w900 : FontWeight.w700,
@@ -765,7 +765,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(sobe ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 12, color: c),
           const SizedBox(width: 2),
-          Text('${variacao.abs().toStringAsFixed(variacao.abs() >= 10 ? 0 : 1).replaceAll('.', ',')}%',
+          Text(trv('${variacao.abs().toStringAsFixed(variacao.abs() >= 10 ? 0 : 1).replaceAll('.', ',')}%'),
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: c)),
         ]),
       );
@@ -789,7 +789,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Text('${_mesesLongos[m.inicio.month - 1]} ${m.inicio.year}',
+                Text(trv('${_mesesLongos[m.inicio.month - 1]} ${m.inicio.year}'),
                     style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
                 if (atual) ...[
                   const SizedBox(width: 6),
@@ -816,10 +816,10 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
               ),
               const SizedBox(height: 5),
               Text(
-                m.total <= 0
+                trv(m.total <= 0
                     ? 'Nenhum lançamento de fixa'
                     : '${r ? 'Recebido' : 'Pago'} ${CurrencyFormats.formatBRL(m.pago)} · '
-                        'em aberto ${CurrencyFormats.formatBRL(m.aVencer)}',
+                        'em aberto ${CurrencyFormats.formatBRL(m.aVencer)}'),
                 style: TextStyle(fontSize: 11.5, color: ctx.appTextSecondary),
               ),
             ]),
@@ -832,7 +832,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
   Widget _etiqueta(String t, Color c) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(8)),
-        child: Text(t, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: c)),
+        child: Text(trv(t), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: c)),
       );
 
   void _abrirMes(FixaMes m, List<FixaLinha> linhas) {
@@ -860,12 +860,12 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
               ),
             ),
             const SizedBox(height: 12),
-            Text('${r ? 'Receitas fixas' : 'Despesas fixas'} · ${_mesesLongos[m.inicio.month - 1]} ${m.inicio.year}',
+            Text(trv('${r ? 'Receitas fixas' : 'Despesas fixas'} · ${_mesesLongos[m.inicio.month - 1]} ${m.inicio.year}'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
             const SizedBox(height: 2),
             Text(
-              'Total ${CurrencyFormats.formatBRL(m.total)} · ${r ? 'recebido' : 'pago'} '
-              '${CurrencyFormats.formatBRL(m.pago)} · em aberto ${CurrencyFormats.formatBRL(m.aVencer)}',
+              trv('Total ${CurrencyFormats.formatBRL(m.total)} · ${r ? 'recebido' : 'pago'} '
+              '${CurrencyFormats.formatBRL(m.pago)} · em aberto ${CurrencyFormats.formatBRL(m.aVencer)}'),
               style: TextStyle(fontSize: 12, color: ctx.appTextSecondary),
             ),
             const SizedBox(height: 12),
@@ -878,7 +878,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
 
   Widget _aviso(BuildContext ctx, String texto) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: Text(texto, style: TextStyle(fontSize: 13, color: ctx.appTextSecondary))),
+        child: Center(child: Text(trv(texto), style: TextStyle(fontSize: 13, color: ctx.appTextSecondary))),
       );
 }
 
@@ -924,7 +924,7 @@ class _FixasLancamentosListaState extends State<FixasLancamentosLista> {
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: ChoiceChip(
-          label: Text('$rotulo ($qtd)'),
+          label: Text(trv('$rotulo ($qtd)')),
           selected: sel,
           onSelected: (_) => setState(() => _filtro = f),
           labelStyle: TextStyle(
@@ -992,12 +992,12 @@ class _FixasLancamentosListaState extends State<FixasLancamentosLista> {
           visualDensity: VisualDensity.compact,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           leading: financeCategoryLeadingTile(l.categoria, isIncome: r, size: 42),
-          title: Text(titulo,
+          title: Text(trv(titulo),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary, fontSize: 14)),
           subtitle: Text(
-            l.descricao.isNotEmpty ? '${_dataCurta(l.data)} · ${l.categoria}' : _dataCurta(l.data),
+            trv(l.descricao.isNotEmpty ? '${_dataCurta(l.data)} · ${l.categoria}' : _dataCurta(l.data)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: ctx.appTextSecondary),
@@ -1015,7 +1015,7 @@ class _FixasLancamentosListaState extends State<FixasLancamentosLista> {
                   color: status.c.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text(status.t, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: status.c)),
+                child: Text(trv(status.t), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: status.c)),
               ),
             ],
           ),

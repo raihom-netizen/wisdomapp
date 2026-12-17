@@ -82,7 +82,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
                     border: OutlineInputBorder(),
                   ),
                   items: ['Minutos', 'Horas', 'Dias'].map((String value) {
-                    return DropdownMenuItem<String>(value: value, child: Text(value));
+                    return DropdownMenuItem<String>(value: value, child: Text(trv(value)));
                   }).toList(),
                   onChanged: (val) => setDialogState(() => unidade = val ?? 'Minutos'),
                 ),
@@ -148,7 +148,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
                   _notifyChanged();
                 });
               },
-              label: Text(label, style: const TextStyle(fontSize: 12)),
+              label: Text(trv(label), style: const TextStyle(fontSize: 12)),
             );
           }).toList(),
         ),

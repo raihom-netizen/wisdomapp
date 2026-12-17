@@ -395,7 +395,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
         isDense: true,
-        labelText: label,
+        labelText: trv(label),
         hintText: tr('dd/mm/aaaa'),
         contentPadding: const EdgeInsets.fromLTRB(10, 12, 0, 12),
         suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -481,9 +481,9 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _isAbertosMode && _statusFilter == 'pending'
+                        trv(_isAbertosMode && _statusFilter == 'pending'
                             ? tr('Período (pagos e gráficos) · abertos = todos no cartão')
-                            : tr('Período selecionado'),
+                            : tr('Período selecionado')),
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
                       ),
                     ),
@@ -552,7 +552,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(label, style: const TextStyle(fontSize: 12)),
+                  label: Text(trv(label), style: const TextStyle(fontSize: 12)),
                   selected: _periodMode == label,
                   onSelected: (_) => _applyPeriodMode(label),
                   selectedColor: accent.withValues(alpha: 0.18),
@@ -696,7 +696,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,
@@ -775,7 +775,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              e.category,
+                              trv(e.category),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
@@ -925,7 +925,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   for (final c in categories)
                     DropdownMenuItem<String?>(
                       value: c,
-                      child: Text(c, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: Text(trv(c), maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() {
@@ -1064,7 +1064,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(
-              '$count',
+              trv('$count'),
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 12,
@@ -1109,7 +1109,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    label,
+                    trv(label),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -1351,7 +1351,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   _selectionMode ? Icons.close_rounded : Icons.checklist_rounded,
                   size: 20,
                 ),
-                label: Text(_selectionMode ? tr('Fechar') : tr('Selecionar')),
+                label: Text(trv(_selectionMode ? tr('Fechar') : tr('Selecionar'))),
               ),
             ],
           ),
@@ -1437,7 +1437,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          _statusFilter == 'paid' ? 'Pagos em $_periodRangeLabel' : _periodRangeLabel,
+          trv(_statusFilter == 'paid' ? 'Pagos em $_periodRangeLabel' : _periodRangeLabel),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -1560,7 +1560,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _selectionMode ? tr('Total selecionado') : tr('Total em aberto'),
+                      trv(_selectionMode ? tr('Total selecionado') : tr('Total em aberto')),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1611,9 +1611,9 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   )
                 : const Icon(Icons.payments_rounded),
             label: Text(
-              _selectionMode
+              trv(_selectionMode
                   ? tr('Fechamento ({0})', [_selectedIds.length])
-                  : tr('Gerar fechamento / Pagar fatura'),
+                  : tr('Gerar fechamento / Pagar fatura')),
             ),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.deepBlue,
@@ -1892,7 +1892,7 @@ class _FaturaHeroCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      account.displayName,
+                      trv(account.displayName),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
@@ -1920,7 +1920,7 @@ class _FaturaHeroCard extends StatelessWidget {
               const SizedBox(height: 18),
               if (periodLabel != null) ...[
                 Text(
-                  periodLabel!,
+                  trv(periodLabel!),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 11,
@@ -2050,9 +2050,9 @@ class _DadosCompletosDoCartao extends StatelessWidget {
             Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(item.icone, size: 14, color: Colors.white.withValues(alpha: 0.85)),
               const SizedBox(width: 4),
-              Text('${item.rotulo}: ',
+              Text(trv('${item.rotulo}: '),
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5, fontWeight: FontWeight.w600)),
-              Text(item.valor,
+              Text(trv(item.valor),
                   style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
             ]),
         ]),
@@ -2069,9 +2069,9 @@ class _DadosCompletosDoCartao extends StatelessWidget {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-              automatico
+              trv(automatico
                   ? 'Detectado automaticamente pelo banco'
-                  : (account.isOpenFinanceLinked ? 'Sincronizado com o banco · datas digitadas' : 'Cadastro manual'),
+                  : (account.isOpenFinanceLinked ? 'Sincronizado com o banco · datas digitadas' : 'Cadastro manual')),
               style: TextStyle(
                   color: automatico ? const Color(0xFF86EFAC) : Colors.white,
                   fontSize: 10.5,
@@ -2121,7 +2121,7 @@ class _StatusKpiCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  label,
+                  trv(label),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: color),
                 ),
               ),

@@ -158,9 +158,9 @@ Future<void> showProdutividadeEmAbertoSheet(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          filter == ProdutividadeAbertoFilter.emAberto
+                          trv(filter == ProdutividadeAbertoFilter.emAberto
                               ? tr('Ocorrências em aberto')
-                              : tr('Folgas tiradas'),
+                              : tr('Folgas tiradas')),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -171,7 +171,7 @@ Future<void> showProdutividadeEmAbertoSheet(
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          periodLabel,
+                          trv(periodLabel),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -266,9 +266,9 @@ Future<void> showProdutividadeEmAbertoSheet(
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              filter == ProdutividadeAbertoFilter.emAberto
+                              trv(filter == ProdutividadeAbertoFilter.emAberto
                                   ? tr('Nenhuma ocorrência em aberto neste período.')
-                                  : tr('Nenhuma folga tirada neste período.'),
+                                  : tr('Nenhuma folga tirada neste período.')),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,

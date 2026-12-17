@@ -27,6 +27,7 @@
 //   lib/l10n/seletor_idioma_page.dart
 
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import 'idioma_service.dart';
 import 'traducoes_en_gerado.dart';
@@ -40,12 +41,40 @@ String tr(String pt, [Object? vars]) =>
 
 /// Mesma coisa, num idioma escolhido ('pt' | 'en' | 'es').
 String traduzirPara(String codigo, String pt, [Object? vars]) {
+  if (codigo != 'en' && codigo != 'es') {
+    return vars == null ? pt : _trocarVars(pt, vars);
+  }
   var s = switch (codigo) {
         'en' => _en[pt] ?? kTraducoesEnGeradas[pt],
         'es' => _es[pt] ?? kTraducoesEsGeradas[pt],
         _ => null,
       } ??
+      (vars == null ? _porModelo(codigo, pt) : null) ??
       pt;
+  return vars == null ? s : _trocarVars(s, vars);
+}
+
+/// Traduz um texto que JÁ VEM PRONTO (variável, condição, lista fixa, dado
+/// do modelo): `Text(trv(rotulo))`. Sem tradução, devolve o próprio texto —
+/// nome de cliente, valor e dado do usuário passam intactos.
+String trv(String texto) => tr(texto);
+
+/// Data por extenso (mês/dia da semana) no idioma do app: troca o
+/// `DateFormat('d \'de\' MMMM', 'pt_BR')` das telas. Em inglês some o «de».
+DateFormat dataNoIdioma(String padrao) {
+  final cod = IdiomaService.instance.codigo;
+  final p = cod == 'en' ? padrao.replaceAll(" 'de' ", ' ') : padrao;
+  return DateFormat(p, IdiomaService.instance.intlLocale);
+}
+
+/// Idioma da voz (flutter_tts) conforme o idioma do app.
+String vozDoIdioma() => switch (IdiomaService.instance.codigo) {
+      'en' => 'en-US',
+      'es' => 'es-ES',
+      _ => 'pt-BR',
+    };
+
+String _trocarVars(String s, Object vars) {
   if (vars is List) {
     for (var i = 0; i < vars.length; i++) {
       s = s.replaceAll('{$i}', '${vars[i] ?? ''}');
@@ -54,6 +83,78 @@ String traduzirPara(String codigo, String pt, [Object? vars]) {
     vars.forEach((k, v) => s = s.replaceAll('{$k}', '${v ?? ''}'));
   }
   return s;
+}
+
+
+// ── Textos montados («Faltam 5 dias»): casa com a chave «Faltam {0} dias». ──
+final Map<String, Map<String, List<_Modelo>>> _modelos = {};
+final Map<String, Map<String, String?>> _cacheModelo = {'en': {}, 'es': {}};
+
+class _Modelo {
+  _Modelo(this.chave, this.re, this.ordem);
+  final String chave;
+  final RegExp re;
+  final List<int> ordem;
+}
+
+Map<String, List<_Modelo>> _indiceModelos(String codigo) {
+  return _modelos.putIfAbsent(codigo, () {
+    final idx = <String, List<_Modelo>>{};
+    final fontes = codigo == 'en'
+        ? [_en.keys, kTraducoesEnGeradas.keys]
+        : [_es.keys, kTraducoesEsGeradas.keys];
+    final ph = RegExp(r'\{(\d+)\}');
+    for (final ks in fontes) {
+      for (final k in ks) {
+        final ms = ph.allMatches(k).toList();
+        if (ms.isEmpty || ms.first.start < 3) continue;
+        final buf = StringBuffer('^');
+        final ordem = <int>[];
+        var pos = 0;
+        for (final m in ms) {
+          buf.write(RegExp.escape(k.substring(pos, m.start)));
+          buf.write('(.+?)');
+          ordem.add(int.parse(m.group(1)!));
+          pos = m.end;
+        }
+        buf.write(RegExp.escape(k.substring(pos)));
+        buf.write(r'$');
+        idx
+            .putIfAbsent(k.substring(0, 3), () => [])
+            .add(_Modelo(k, RegExp(buf.toString(), dotAll: true), ordem));
+      }
+    }
+    return idx;
+  });
+}
+
+String? _porModelo(String codigo, String pt) {
+  if (pt.length < 4) return null;
+  final cache = _cacheModelo[codigo]!;
+  if (cache.containsKey(pt)) return cache[pt];
+  String? achou;
+  final lista = _indiceModelos(codigo)[pt.substring(0, 3)];
+  if (lista != null) {
+    for (final m in lista) {
+      final r = m.re.firstMatch(pt);
+      if (r == null) continue;
+      final destino = codigo == 'en'
+          ? (_en[m.chave] ?? kTraducoesEnGeradas[m.chave])
+          : (_es[m.chave] ?? kTraducoesEsGeradas[m.chave]);
+      if (destino == null) continue;
+      var out = destino;
+      for (var g = 0; g < m.ordem.length; g++) {
+        final valor = r.group(g + 1) ?? '';
+        // valor que também é texto do app (ex.: nome do mês) é traduzido.
+        out = out.replaceAll('{${m.ordem[g]}}', traduzirPara(codigo, valor));
+      }
+      achou = out;
+      break;
+    }
+  }
+  if (cache.length > 4000) cache.clear();
+  cache[pt] = achou;
+  return achou;
 }
 
 /// Há tradução de [pt] em todos os idiomas? (usado nos testes)

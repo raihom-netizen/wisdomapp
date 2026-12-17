@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../models/landing_public_content.dart';
 import '../utils/url_launcher_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botões Instagram, YouTube e WhatsApp — barra superior (estilo Johnathan Tarley).
 /// URLs e rótulos vêm de `landing_content/main` (Admin / Gestor → Landing).
@@ -58,8 +59,8 @@ class OfficialSocialTopButtons extends StatelessWidget {
       if (_valid(instagramUrl))
         _SocialChip(
           icon: FontAwesomeIcons.instagram,
-          label: instagramLabel,
-          tooltip: instagramLabel,
+          label: trv(instagramLabel),
+          tooltip: trv(instagramLabel),
           url: instagramUrl,
           colors: const [Color(0xFFE1306C), Color(0xFF833AB4), Color(0xFF405DE6)],
           goldAccent: goldAccent,
@@ -68,8 +69,8 @@ class OfficialSocialTopButtons extends StatelessWidget {
       if (_valid(youtubeUrl))
         _SocialChip(
           icon: FontAwesomeIcons.youtube,
-          label: youtubeLabel,
-          tooltip: youtubeLabel,
+          label: trv(youtubeLabel),
+          tooltip: trv(youtubeLabel),
           url: youtubeUrl,
           colors: const [Color(0xFFFF0000), Color(0xFFCC0000)],
           goldAccent: goldAccent,
@@ -78,8 +79,8 @@ class OfficialSocialTopButtons extends StatelessWidget {
       if (_valid(whatsappUrl))
         _SocialChip(
           icon: FontAwesomeIcons.whatsapp,
-          label: whatsappLabel,
-          tooltip: whatsappLabel,
+          label: trv(whatsappLabel),
+          tooltip: trv(whatsappLabel),
           url: whatsappUrl,
           colors: const [Color(0xFF25D366), Color(0xFF128C7E)],
           goldAccent: goldAccent,
@@ -128,7 +129,7 @@ class _SocialChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
+      message: trv(tooltip),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -168,7 +169,7 @@ class _SocialChip extends StatelessWidget {
                       _iconBadge(),
                       const SizedBox(width: 8),
                       Text(
-                        label,
+                        trv(label),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.94),
                           fontWeight: FontWeight.w800,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/currency_formats.dart';
 import 'native_android_numeric_keypad.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Campo de valor BRL: por defeito usa o teclado numérico do sistema + [CurrencyFormats.brlInputFormatters].
 ///
@@ -84,7 +85,7 @@ class _BrlAmountTextFieldState extends State<BrlAmountTextField> {
 
   InputDecoration get _decoration =>
       widget.decoration ??
-      InputDecoration(labelText: widget.labelText, isDense: true);
+      InputDecoration(labelText: trv(widget.labelText), isDense: true);
 
   bool get _useNativePad =>
       widget.useNativeAndroidKeypad &&

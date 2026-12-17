@@ -63,7 +63,7 @@ class FinanceLoadErrorBox extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  compact ? '$msg Mostrando os dados já carregados.' : msg,
+                  trv(compact ? '$msg Mostrando os dados já carregados.' : msg),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,

@@ -45,7 +45,7 @@ class ReportFinanceStatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            trv(title),
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -225,7 +225,7 @@ ReportFinanceEvolucao computeReportFinanceEvolucao({
   if (monthly) {
     for (var i = 0; i < n; i++) {
       final d = DateTime(inicioD.year, inicioD.month + i);
-      labels.add(DateFormat('MMM/yy', 'pt_BR').format(d));
+      labels.add(dataNoIdioma('MMM/yy').format(d));
     }
   } else {
     for (var i = 0; i < n; i++) {
@@ -361,7 +361,7 @@ class ReportFinanceEvolucaoLineChart extends StatelessWidget {
                               return Padding(
                                 padding: const EdgeInsets.only(top: 4),
                                 child: Text(
-                                  data.labels[i],
+                                  trv(data.labels[i]),
                                   style: TextStyle(fontSize: labelFs, color: scheme.onSurfaceVariant),
                                 ),
                               );
@@ -466,7 +466,7 @@ class _LegendDot extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          label,
+          trv(label),
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: o),
         ),
       ],
@@ -567,7 +567,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 220),
                                 child: Text(
-                                  (m['nome'] ?? '').toString(),
+                                  trv((m['nome'] ?? '').toString()),
                                   style: const TextStyle(fontWeight: FontWeight.w600),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -622,7 +622,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            (m['nome'] ?? '').toString(),
+            trv((m['nome'] ?? '').toString()),
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: s.onSurface),
           ),
           const SizedBox(height: 10),
@@ -680,7 +680,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label,
+            trv(label),
             style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: c, letterSpacing: 0.2),
           ),
           const SizedBox(height: 2),
@@ -688,7 +688,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              value,
+              trv(value),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: c),
               maxLines: 1,
             ),

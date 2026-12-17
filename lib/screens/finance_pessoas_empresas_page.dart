@@ -151,12 +151,12 @@ class RankingParceirosBarras extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(t.nome,
+              child: Text(trv(t.nome),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: context.appTextPrimary)),
             ),
-            Text('${pct.toStringAsFixed(0)}%  ',
+            Text(trv('${pct.toStringAsFixed(0)}%  '),
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
             Text(CurrencyFormats.formatBRL(t.total),
                 style: TextStyle(
@@ -255,7 +255,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
 
   @override
   Widget build(BuildContext context) {
-    final rotuloMes = toBeginningOfSentenceCase(DateFormat("MMMM 'de' y", 'pt_BR').format(_mes));
+    final rotuloMes = toBeginningOfSentenceCase(dataNoIdioma("MMMM 'de' y").format(_mes));
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('Pessoas e empresas'), style: TextStyle(fontWeight: FontWeight.w900)),
@@ -294,7 +294,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                       icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
                     ),
                     Expanded(
-                      child: Text(rotuloMes,
+                      child: Text(trv(rotuloMes),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
                     ),
@@ -303,7 +303,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                       icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
                     ),
                   ]),
-                  Text(_receita ? tr('Recebido de pessoas e empresas') : tr('Pago a pessoas e empresas'),
+                  Text(trv(_receita ? tr('Recebido de pessoas e empresas') : tr('Pago a pessoas e empresas')),
                       style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   FittedBox(
@@ -385,7 +385,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                   const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 20),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(texto,
+                    child: Text(trv(texto),
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
                   ),
@@ -470,12 +470,12 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
       });
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
       builder: (ctx) => Scaffold(
-        appBar: AppBar(title: Text(t.nome, style: const TextStyle(fontWeight: FontWeight.w900))),
+        appBar: AppBar(title: Text(trv(t.nome), style: const TextStyle(fontWeight: FontWeight.w900))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             Text(
-              '${docs.length} ${docs.length == 1 ? 'lançamento' : 'lançamentos'} · ${CurrencyFormats.formatBRL(t.total)}',
+              trv('${docs.length} ${docs.length == 1 ? 'lançamento' : 'lançamentos'} · ${CurrencyFormats.formatBRL(t.total)}'),
               style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextSecondary),
             ),
             const SizedBox(height: 10),
@@ -493,9 +493,9 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                     leading: Icon(receita ? Icons.south_west_rounded : Icons.north_east_rounded,
                         color: receita ? const Color(0xFF16A34A) : const Color(0xFFDC2626)),
                     title: Text(
-                      (m['description'] ?? '').toString().trim().isNotEmpty
+                      trv((m['description'] ?? '').toString().trim().isNotEmpty
                           ? m['description'].toString()
-                          : (m['category'] ?? '—').toString(),
+                          : (m['category'] ?? '—').toString()),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     subtitle: Text([
@@ -573,9 +573,9 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                           backgroundColor: corParceiro(p.tipo),
                           child: Icon(iconeParceiro(p.tipo), color: Colors.white, size: 20),
                         ),
-                        title: Text(p.nome, style: const TextStyle(fontWeight: FontWeight.w800)),
-                        subtitle: Text([p.empresa ? 'Empresa' : 'Pessoa', if (p.documento.isNotEmpty) p.documento]
-                            .join(' · ')),
+                        title: Text(trv(p.nome), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(trv([p.empresa ? 'Empresa' : 'Pessoa', if (p.documento.isNotEmpty) p.documento]
+                            .join(' · '))),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                           IconButton(
                             tooltip: tr('Editar'),

@@ -10,6 +10,7 @@ import '../constants/currency_formats.dart';
 import '../screens/report_preview_screen.dart';
 import '../services/relatorio_service.dart';
 import '../utils/fifty_two_weeks_plan.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// PDF moderno: Projeto 52 semanas (padrão extrato financeiro WISDOMAPP).
 class Goal52WeeksPdfService {
@@ -57,7 +58,7 @@ class Goal52WeeksPdfService {
             ),
             pw.SizedBox(height: 2),
             pw.Text(
-              'Emitido em $emitido  |  Pag. ${ctx.pageNumber} de ${ctx.pagesCount}',
+              trv('Emitido em $emitido  |  Pag. ${ctx.pageNumber} de ${ctx.pagesCount}'),
               style: pw.TextStyle(fontSize: 8, color: muted),
             ),
           ],
@@ -101,7 +102,7 @@ class Goal52WeeksPdfService {
                   ),
                   pw.SizedBox(height: 2),
                   pw.Text(
-                    goalTitle,
+                    trv(goalTitle),
                     style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: onPrimary),
                   ),
                 ],
@@ -115,7 +116,7 @@ class Goal52WeeksPdfService {
                 borderRadius: pw.BorderRadius.circular(10),
               ),
               child: pw.Text(
-                'Início: ${DateFormat('dd/MM/yyyy').format(planStart)}',
+                trv('Início: ${DateFormat('dd/MM/yyyy').format(planStart)}'),
                 textAlign: pw.TextAlign.right,
                 style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: onPrimary),
               ),
@@ -186,11 +187,11 @@ class Goal52WeeksPdfService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        date != null ? DateFormat('dd/MM/yyyy').format(date) : '—',
+                        trv(date != null ? DateFormat('dd/MM/yyyy').format(date) : '—'),
                         style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: primary),
                       ),
                       pw.SizedBox(height: 3),
-                      pw.Text(weeksLabel, style: pw.TextStyle(fontSize: 9, color: muted)),
+                      pw.Text(trv(weeksLabel), style: pw.TextStyle(fontSize: 9, color: muted)),
                     ],
                   ),
                 ),
@@ -230,7 +231,7 @@ class Goal52WeeksPdfService {
                   borderRadius: pw.BorderRadius.circular(8),
                 ),
                 child: pw.Text(
-                  'S${e.week}',
+                  trv('S${e.week}'),
                   style: pw.TextStyle(
                     fontSize: 10,
                     fontWeight: pw.FontWeight.bold,
@@ -261,7 +262,7 @@ class Goal52WeeksPdfService {
                   borderRadius: pw.BorderRadius.circular(8),
                 ),
                 child: pw.Text(
-                  isPaid ? 'Guardada' : 'Pendente',
+                  trv(isPaid ? 'Guardada' : 'Pendente'),
                   style: pw.TextStyle(
                     fontSize: 8.5,
                     fontWeight: pw.FontWeight.bold,
@@ -323,12 +324,12 @@ class Goal52WeeksPdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            label.toUpperCase(),
+            trv(label.toUpperCase()),
             style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.grey700),
           ),
           pw.SizedBox(height: 5),
           pw.Text(
-            value,
+            trv(value),
             style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: color),
           ),
         ],

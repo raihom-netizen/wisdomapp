@@ -449,19 +449,19 @@ class RaioAcoesService {
     );
     final res = await CompromissoReminderService.create(userDocId: uid, result: r);
     final linhas = <RaioCardLinha>[
-      RaioCardLinha(emoji: '📌', texto: r.title),
+      RaioCardLinha(emoji: '📌', texto: trv(r.title)),
       RaioCardLinha(
         emoji: '📅',
-        texto: datas.length > 1 ? '${res.created} datas' : raioRotuloDia(datas.first),
-        detalhe: datas.length > 1 ? '${raioDataCurta(datas.first)} até ${raioDataCurta(datas.last)}' : '',
+        texto: trv(datas.length > 1 ? '${res.created} datas' : raioRotuloDia(datas.first)),
+        detalhe: trv(datas.length > 1 ? '${raioDataCurta(datas.first)} até ${raioDataCurta(datas.last)}' : ''),
       ),
-      RaioCardLinha(emoji: '⏰', texto: '${raioHora(hora)} às ${raioHora(fim)}'),
+      RaioCardLinha(emoji: '⏰', texto: trv('${raioHora(hora)} às ${raioHora(fim)}')),
       if (i.anual) const RaioCardLinha(emoji: '🔁', texto: 'Repete todo ano'),
-      RaioCardLinha(emoji: '🎨', texto: 'Cor ${i.corNome.isEmpty ? 'do compromisso' : i.corNome}', valor: i.corHex ?? ''),
+      RaioCardLinha(emoji: '🎨', texto: trv('Cor ${i.corNome.isEmpty ? 'do compromisso' : i.corNome}'), valor: i.corHex ?? ''),
     ];
     return RaioCard(
       tipo: 'feito',
-      titulo: datas.length > 1 ? tr('{0} compromissos gravados na Agenda', [res.created]) : tr('Compromisso gravado na Agenda'),
+      titulo: trv(datas.length > 1 ? tr('{0} compromissos gravados na Agenda', [res.created]) : tr('Compromisso gravado na Agenda')),
       emoji: '✅',
       cor: _azul,
       linhas: linhas,
@@ -496,9 +496,9 @@ class RaioAcoesService {
       emoji: '📄',
       cor: _azul,
       linhas: [
-        RaioCardLinha(emoji: '📌', texto: r.title),
-        RaioCardLinha(emoji: '📅', texto: raioRotuloDia(destino), detalhe: 'cópia de ${raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? destino)}'),
-        RaioCardLinha(emoji: '⏰', texto: '${raioHora(hora)} às ${raioHora(fim)}'),
+        RaioCardLinha(emoji: '📌', texto: trv(r.title)),
+        RaioCardLinha(emoji: '📅', texto: trv(raioRotuloDia(destino)), detalhe: trv('cópia de ${raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? destino)}')),
+        RaioCardLinha(emoji: '⏰', texto: trv('${raioHora(hora)} às ${raioHora(fim)}')),
       ],
       acaoRotulo: 'Abrir Agenda',
       acaoModulo: 'agenda',
@@ -523,13 +523,13 @@ class RaioAcoesService {
     final x = i.alvo!.data();
     return RaioCard(
       tipo: 'feito',
-      titulo: n > 1 ? tr('Cor trocada em {0} compromissos', [n]) : tr('Cor do compromisso trocada'),
+      titulo: trv(n > 1 ? tr('Cor trocada em {0} compromissos', [n]) : tr('Cor do compromisso trocada')),
       emoji: '🎨',
       cor: raioCorHex(cor, _roxo),
       linhas: [
-        RaioCardLinha(emoji: '📌', texto: '${x['title'] ?? ''}'),
-        RaioCardLinha(emoji: '🎨', texto: i.corNome.isEmpty ? 'Nova cor' : i.corNome, valor: cor),
-        if (n == 1) RaioCardLinha(emoji: '📅', texto: raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? DateTime.now())),
+        RaioCardLinha(emoji: '📌', texto: trv('${x['title'] ?? ''}')),
+        RaioCardLinha(emoji: '🎨', texto: trv(i.corNome.isEmpty ? 'Nova cor' : i.corNome), valor: cor),
+        if (n == 1) RaioCardLinha(emoji: '📅', texto: trv(raioRotuloDia(CompromissoReminderService.dateFromDoc(x) ?? DateTime.now()))),
       ],
       acaoRotulo: 'Abrir Agenda',
       acaoModulo: 'agenda',
@@ -549,12 +549,12 @@ class RaioAcoesService {
     );
     return RaioCard(
       tipo: 'feito',
-      titulo: n == 1 ? tr('Compromisso enviado para a Lixeira') : tr('{0} compromissos enviados para a Lixeira', [n]),
+      titulo: trv(n == 1 ? tr('Compromisso enviado para a Lixeira') : tr('{0} compromissos enviados para a Lixeira', [n])),
       emoji: '🗑️',
       cor: _vermelho,
       linhas: [
-        for (final t in titulos) RaioCardLinha(emoji: '❌', texto: t),
-        if (docs.length > titulos.length) RaioCardLinha(emoji: '…', texto: 'e mais ${docs.length - titulos.length}'),
+        for (final t in titulos) RaioCardLinha(emoji: '❌', texto: trv(t)),
+        if (docs.length > titulos.length) RaioCardLinha(emoji: '…', texto: trv('e mais ${docs.length - titulos.length}')),
       ],
       dicas: const ['♻️ Ficam 30 dias na Lixeira da agenda — dá para restaurar em Agenda › Lixeira.'],
       acaoRotulo: 'Abrir Agenda',
@@ -596,17 +596,17 @@ class RaioAcoesService {
       FinanceTransactionsHub.notifyMutated(uid: uid);
       return RaioCard(
         tipo: 'feito',
-        titulo: i.receita ? tr('Receita fixa cadastrada') : tr('Despesa fixa cadastrada'),
+        titulo: trv(i.receita ? tr('Receita fixa cadastrada') : tr('Despesa fixa cadastrada')),
         emoji: '🔁',
         cor: cor,
         topoGrande: raioBrl(valor),
         topoEmoji: i.receita ? '💵' : '🧾',
         topoTexto: 'todo mês, dia $dia',
         linhas: [
-          RaioCardLinha(emoji: '📝', texto: desc),
-          RaioCardLinha(emoji: '🏷️', texto: cat),
-          if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: nomeConta(i, i.contaId)),
-          if (criados > 0) RaioCardLinha(emoji: '📆', texto: '$criados lançamento(s) pendente(s) já criados no Financeiro'),
+          RaioCardLinha(emoji: '📝', texto: trv(desc)),
+          RaioCardLinha(emoji: '🏷️', texto: trv(cat)),
+          if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: trv(nomeConta(i, i.contaId))),
+          if (criados > 0) RaioCardLinha(emoji: '📆', texto: trv('$criados lançamento(s) pendente(s) já criados no Financeiro')),
         ],
         acaoRotulo: 'Abrir Financeiro',
         acaoModulo: 'financeiro',
@@ -643,7 +643,7 @@ class RaioAcoesService {
     final status = i.pendente ? (i.receita ? 'A receber' : 'A pagar') : (i.receita ? 'Recebido' : 'Pago');
     return RaioCard(
       tipo: 'feito',
-      titulo: i.receita ? tr('Receita lançada') : tr('Despesa lançada'),
+      titulo: trv(i.receita ? tr('Receita lançada') : tr('Despesa lançada')),
       emoji: i.receita ? '💵' : '💸',
       cor: cor,
       topoGrande: raioBrl(valor),
@@ -651,10 +651,10 @@ class RaioAcoesService {
       topoTexto: status,
       topoDetalhe: raioRotuloDia(data),
       linhas: [
-        RaioCardLinha(emoji: '📝', texto: desc),
-        RaioCardLinha(emoji: '🏷️', texto: cat),
-        if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: nomeConta(i, i.contaId)),
-        if (anos > 1) RaioCardLinha(emoji: '🔁', texto: 'Todo ano: $anos lançamentos (${data.year}–${data.year + anos - 1})'),
+        RaioCardLinha(emoji: '📝', texto: trv(desc)),
+        RaioCardLinha(emoji: '🏷️', texto: trv(cat)),
+        if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: trv(nomeConta(i, i.contaId))),
+        if (anos > 1) RaioCardLinha(emoji: '🔁', texto: trv('Todo ano: $anos lançamentos (${data.year}–${data.year + anos - 1})')),
       ],
       dicas: [if (i.pendente) '🧾 Está em Pendentes — dê baixa quando ${i.receita ? 'receber' : 'pagar'}.'],
       acaoRotulo: 'Abrir Financeiro',
@@ -691,9 +691,9 @@ class RaioAcoesService {
       topoTexto: i.pendente ? 'Pendente' : (i.receita ? 'Recebido' : 'Pago'),
       topoDetalhe: raioRotuloDia(data),
       linhas: [
-        RaioCardLinha(emoji: '📝', texto: i.titulo),
-        RaioCardLinha(emoji: '🏷️', texto: i.categoria ?? ''),
-        if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: nomeConta(i, i.contaId)),
+        RaioCardLinha(emoji: '📝', texto: trv(i.titulo)),
+        RaioCardLinha(emoji: '🏷️', texto: trv(i.categoria ?? '')),
+        if (conta.isNotEmpty) RaioCardLinha(emoji: '🏦', texto: trv(nomeConta(i, i.contaId))),
       ],
       acaoRotulo: 'Abrir Financeiro',
       acaoModulo: 'financeiro',
@@ -713,8 +713,8 @@ class RaioAcoesService {
       cor: _vermelho,
       topoGrande: raioBrl(((x['amount'] as num?) ?? 0).toDouble().abs()),
       linhas: [
-        RaioCardLinha(emoji: '📝', texto: '${x['description'] ?? ''}'),
-        RaioCardLinha(emoji: '🏷️', texto: '${x['category'] ?? ''}'),
+        RaioCardLinha(emoji: '📝', texto: trv('${x['description'] ?? ''}')),
+        RaioCardLinha(emoji: '🏷️', texto: trv('${x['category'] ?? ''}')),
       ],
       dicas: const ['⚠️ O Financeiro não tem lixeira: para voltar, lance de novo.'],
       acaoRotulo: 'Abrir Financeiro',
@@ -746,8 +746,8 @@ class RaioAcoesService {
       topoEmoji: '🎯',
       topoTexto: titulo,
       linhas: [
-        if (i.semanas.isNotEmpty) RaioCardLinha(emoji: '🗓️', texto: 'Semana(s) ${i.semanas.join(', ')} do Projeto 52 semanas'),
-        if ((conta ?? '').isNotEmpty) RaioCardLinha(emoji: '🏦', texto: 'Saiu de ${nomeConta(i, i.contaId)}'),
+        if (i.semanas.isNotEmpty) RaioCardLinha(emoji: '🗓️', texto: trv('Semana(s) ${i.semanas.join(', ')} do Projeto 52 semanas')),
+        if ((conta ?? '').isNotEmpty) RaioCardLinha(emoji: '🏦', texto: trv('Saiu de ${nomeConta(i, i.contaId)}')),
       ],
       dicas: const ['🙏 «O sábio guarda» (Pv 21:20) — continue assim!'],
       acaoRotulo: 'Abrir Objetivos',
@@ -790,8 +790,8 @@ class RaioAcoesService {
         final fatura = c.faturaAtualBanco ?? c.cardBillBalance;
         linhas.add(RaioCardLinha(
           emoji: '💳',
-          texto: c.displayName,
-          detalhe: 'Cartão${fatura == null ? '' : ' · fatura do banco'}',
+          texto: trv(c.displayName),
+          detalhe: trv('Cartão${fatura == null ? '' : ' · fatura do banco'}'),
           valor: fatura == null ? '' : raioBrl(fatura.abs()),
           secao: 'Cartões',
         ));
@@ -809,8 +809,8 @@ class RaioAcoesService {
       total += saldo;
       linhas.add(RaioCardLinha(
         emoji: c.isVaultProduct ? '💵' : '🏦',
-        texto: c.displayName,
-        detalhe: c.bankBalance != null ? '${c.productTypeLabel} · saldo do banco' : c.productTypeLabel,
+        texto: trv(c.displayName),
+        detalhe: trv(c.bankBalance != null ? '${c.productTypeLabel} · saldo do banco' : c.productTypeLabel),
         valor: raioBrl(saldo),
         destaque: saldo < 0,
         secao: 'Contas',
@@ -837,14 +837,14 @@ class RaioAcoesService {
     final dia = CompromissoReminderService.dateFromDoc(x) ?? DateTime.now();
     return RaioCard(
       tipo: 'compromisso',
-      titulo: titulo,
+      titulo: trv(titulo),
       emoji: '📅',
       cor: raioCorHex('${x['colorHex'] ?? ''}', _azul),
       linhas: [
-        RaioCardLinha(emoji: '📌', texto: '${x['title'] ?? ''}'),
-        RaioCardLinha(emoji: '📅', texto: raioRotuloDia(dia)),
-        RaioCardLinha(emoji: '⏰', texto: '${x['time'] ?? ''}${'${x['endTime'] ?? ''}'.isEmpty ? '' : ' às ${x['endTime']}'}'),
-        if ('${x['notes'] ?? ''}'.trim().isNotEmpty) RaioCardLinha(emoji: '🗒️', texto: '${x['notes']}'),
+        RaioCardLinha(emoji: '📌', texto: trv('${x['title'] ?? ''}')),
+        RaioCardLinha(emoji: '📅', texto: trv(raioRotuloDia(dia))),
+        RaioCardLinha(emoji: '⏰', texto: trv('${x['time'] ?? ''}${'${x['endTime'] ?? ''}'.isEmpty ? '' : ' às ${x['endTime']}'}')),
+        if ('${x['notes'] ?? ''}'.trim().isNotEmpty) RaioCardLinha(emoji: '🗒️', texto: trv('${x['notes']}')),
       ],
       acaoRotulo: 'Abrir Agenda',
       acaoModulo: 'agenda',
@@ -872,9 +872,9 @@ class RaioAcoesService {
       emoji: '✏️',
       cor: raioCorHex(r.colorHex, _azul),
       linhas: [
-        RaioCardLinha(emoji: '📌', texto: r.title),
-        RaioCardLinha(emoji: '📅', texto: raioRotuloDia(r.date)),
-        RaioCardLinha(emoji: '⏰', texto: '${raioHora(r.time)} às ${raioHora(r.endTime)}'),
+        RaioCardLinha(emoji: '📌', texto: trv(r.title)),
+        RaioCardLinha(emoji: '📅', texto: trv(raioRotuloDia(r.date))),
+        RaioCardLinha(emoji: '⏰', texto: trv('${raioHora(r.time)} às ${raioHora(r.endTime)}')),
       ],
       dicas: [res.message],
       acaoRotulo: 'Abrir Agenda',
@@ -937,8 +937,8 @@ class RaioAcoesService {
         titulo: tr('⚠️ Divisão do Mercado Pago PAUSADA'),
         emoji: '⚠️',
         cor: const Color(0xFFDC2626),
-        mensagem: 'A conta do Tarley não está conectada${'${d['disconnectReason'] ?? ''}'.isEmpty ? '' : ' (${d['disconnectReason']})'}. '
-            'As próximas vendas caem inteiras na sua conta até ele reconectar (Financeiro › conta Mercado Pago).',
+        mensagem: trv('A conta do Tarley não está conectada${'${d['disconnectReason'] ?? ''}'.isEmpty ? '' : ' (${d['disconnectReason']})'}. '
+            'As próximas vendas caem inteiras na sua conta até ele reconectar (Financeiro › conta Mercado Pago).'),
         botoes: botoes,
       );
     }
@@ -948,7 +948,7 @@ class RaioAcoesService {
         titulo: tr('⚠️ {0} venda(s) sem divisão', [qtd]),
         emoji: '⚠️',
         cor: const Color(0xFFD97706),
-        mensagem: 'Caíram inteiras na sua conta. Parte do Tarley a acertar à mão: ${raioBrl(socio)} (estimado).',
+        mensagem: trv('Caíram inteiras na sua conta. Parte do Tarley a acertar à mão: ${raioBrl(socio)} (estimado).'),
         botoes: botoes,
       );
     }
@@ -956,12 +956,12 @@ class RaioAcoesService {
     final em = _msData(d['connectedAtMs']);
     return RaioCard(
       tipo: 'divisao_mp_destaque',
-      titulo: ligada ? tr('🤝 Tarley conectou o Mercado Pago') : tr('🤝 Tarley conectou — falta ligar a divisão'),
+      titulo: trv(ligada ? tr('🤝 Tarley conectou o Mercado Pago') : tr('🤝 Tarley conectou — falta ligar a divisão')),
       emoji: '🤝',
       cor: ligada ? const Color(0xFF16A34A) : const Color(0xFFD97706),
-      mensagem: ligada
+      mensagem: trv(ligada
           ? 'Divisão automática ativa, tudo pronto para vender. Cada venda cai metade líquida para cada um.'
-          : 'A conta dele está conectada, mas a divisão automática está DESLIGADA (você desligou à mão). Ligue em Admin › Mercado Pago.',
+          : 'A conta dele está conectada, mas a divisão automática está DESLIGADA (você desligou à mão). Ligue em Admin › Mercado Pago.'),
       rodape: em == null ? '' : 'Conectado em ${raioDataCurta(em)} às ${raioHora(TimeOfDay.fromDateTime(em))}',
       botoes: botoes,
     );
@@ -996,19 +996,19 @@ class RaioAcoesService {
     final linhas = <RaioCardLinha>[
       RaioCardLinha(
         emoji: conectada ? '✅' : '❌',
-        texto: socio ? 'Sua conta Mercado Pago' : 'Conta do Tarley',
+        texto: trv(socio ? 'Sua conta Mercado Pago' : 'Conta do Tarley'),
         valor: conectada ? 'Conectada' : (d['disconnected'] == true ? 'Desconectada' : 'Não conectada'),
         destaque: !conectada,
         secao: 'Conexão',
       ),
       if (conectada && (nome.isNotEmpty || email.isNotEmpty))
-        RaioCardLinha(emoji: '👤', texto: nome.isEmpty ? email : nome, detalhe: nome.isEmpty ? '' : email, secao: 'Conexão'),
+        RaioCardLinha(emoji: '👤', texto: trv(nome.isEmpty ? email : nome), detalhe: trv(nome.isEmpty ? '' : email), secao: 'Conexão'),
       if (em != null) RaioCardLinha(emoji: '📅', texto: 'Conectada desde', valor: raioDataCurta(em), secao: 'Conexão'),
       if (ate != null)
         RaioCardLinha(
           emoji: (dias ?? 99) <= 20 ? '⚠️' : '⏳',
           texto: 'Autorização válida até',
-          detalhe: dias == null ? '' : 'faltam $dias dia(s) — renova sozinha',
+          detalhe: trv(dias == null ? '' : 'faltam $dias dia(s) — renova sozinha'),
           valor: raioDataCurta(ate),
           destaque: (dias ?? 99) <= 20,
           secao: 'Conexão',
@@ -1029,12 +1029,12 @@ class RaioAcoesService {
       else ...[
         RaioCardLinha(
           emoji: '🛒',
-          texto: 'Venda ${n(venda['gross']) == null ? '' : raioBrl(n(venda['gross'])!)}',
-          detalhe: [
+          texto: trv('Venda ${n(venda['gross']) == null ? '' : raioBrl(n(venda['gross'])!)}'),
+          detalhe: trv([
             if (_msData(venda['atMs']) != null) raioDataCurta(_msData(venda['atMs'])!),
             if ('${venda['method'] ?? ''}'.isNotEmpty) '${venda['method']}',
             venda['real'] == true ? 'valores reais' : 'estimado',
-          ].join(' · '),
+          ].join(' · ')),
           secao: 'Última venda dividida',
         ),
         if (n(venda['ownerNet']) != null)
@@ -1048,7 +1048,7 @@ class RaioAcoesService {
     if (!socio && qtdPend > 0) {
       linhas.add(RaioCardLinha(
         emoji: '⚠️',
-        texto: '$qtdPend venda(s) sem divisão',
+        texto: trv('$qtdPend venda(s) sem divisão'),
         detalhe: 'caíram inteiras na conta do dono · parte do sócio (acerto manual)',
         valor: n(pend['partnerShare']) == null ? '' : raioBrl(n(pend['partnerShare'])!),
         destaque: true,
@@ -1060,8 +1060,8 @@ class RaioAcoesService {
       final quando = _msData(e['atMs']);
       linhas.add(RaioCardLinha(
         emoji: '${e['emoji'] ?? '•'}',
-        texto: '${e['texto'] ?? ''}',
-        detalhe: quando == null ? '' : '${raioDataCurta(quando)} ${raioHora(TimeOfDay.fromDateTime(quando))}',
+        texto: trv('${e['texto'] ?? ''}'),
+        detalhe: trv(quando == null ? '' : '${raioDataCurta(quando)} ${raioHora(TimeOfDay.fromDateTime(quando))}'),
         secao: 'Histórico recente',
       ));
     }

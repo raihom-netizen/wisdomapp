@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
                 } catch (e) {
                   if (!ctx.mounted) return;
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
+                    SnackBar(content: Text(trv('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
                   );
                 }
               },
@@ -132,7 +132,7 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     // Cabeçalho de Boas-vindas
                     Text(
-                      "Bem-vindo ao\nWISDOMAPP",
+                      trv("Bem-vindo ao\nWISDOMAPP"),
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
@@ -141,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      "Faça login para gerenciar seus dados com segurança.",
+                      trv("Faça login para gerenciar seus dados com segurança."),
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
@@ -150,9 +150,9 @@ class _LoginPageState extends State<LoginPage> {
 
                     // Campo de Login (Padronizado CPF/E-mail)
                     PremiumTextField(
-                      label: "CPF ou E-mail",
+                      label: trv("CPF ou E-mail"),
                       controller: _loginController,
-                      hintText: "digite seu cpf ou e-mail",
+                      hintText: trv("digite seu cpf ou e-mail"),
                       prefixIcon: Icons.person_outline,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
@@ -161,9 +161,9 @@ class _LoginPageState extends State<LoginPage> {
 
                     // Campo de Senha
                     PremiumTextField(
-                      label: "Senha",
+                      label: trv("Senha"),
                       controller: _passwordController,
-                      hintText: "••••••••",
+                      hintText: trv("••••••••"),
                       prefixIcon: Icons.lock_outline,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
@@ -184,7 +184,7 @@ class _LoginPageState extends State<LoginPage> {
 
                     // Botão Principal (Componente do seu Core)
                     PremiumPrimaryButton(
-                      label: "ACESSAR SISTEMA",
+                      label: trv("ACESSAR SISTEMA"),
                       onPressed: () {
                         if (_formKey.currentState!.validate()) {
                           // Lógica de Autenticação

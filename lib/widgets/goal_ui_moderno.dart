@@ -57,7 +57,7 @@ class GoalTelaCheia extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PreviaCabecalho(
-            titulo: titulo,
+            titulo: trv(titulo),
             subtitulo: subtitulo,
             icone: icone,
             cor: cor,
@@ -212,7 +212,7 @@ class GoalBotaoDegrade extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        rotulo,
+                        trv(rotulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -278,7 +278,7 @@ class GoalAcaoBotao extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                rotulo,
+                trv(rotulo),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -352,7 +352,7 @@ Future<bool> confirmarExclusaoGoal(
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          titulo,
+                          trv(titulo),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -372,7 +372,7 @@ Future<bool> confirmarExclusaoGoal(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          mensagem,
+                          trv(mensagem),
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.4,

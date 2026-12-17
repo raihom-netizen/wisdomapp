@@ -321,7 +321,7 @@ class _FinanceFaturaCardPickerTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              account.displayName,
+                              trv(account.displayName),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -339,7 +339,7 @@ class _FinanceFaturaCardPickerTile extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                vis.badgeLabel,
+                                trv(vis.badgeLabel),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -349,9 +349,9 @@ class _FinanceFaturaCardPickerTile extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              hasFatura
+                              trv(hasFatura
                                   ? tr('Fatura em aberto · toque para pagar')
-                                  : tr('Sem lançamentos na fatura'),
+                                  : tr('Sem lançamentos na fatura')),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,

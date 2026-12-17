@@ -113,14 +113,14 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(t, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: context.appTextPrimary)),
+            child: Text(trv(t), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: context.appTextPrimary)),
           ),
         ]),
       );
 
   Widget _chip(String rotulo, bool marcado, Color cor, VoidCallback onTap, {Key? key}) => ChoiceChip(
         key: key,
-        label: Text(rotulo),
+        label: Text(trv(rotulo)),
         selected: marcado,
         showCheckmark: false,
         selectedColor: cor,
@@ -185,7 +185,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
             if (d != null) _mudar(c.copyWith(primeira: DateTime(d.year, d.month, d.day, c.primeira.hour, c.primeira.minute)));
           },
           icon: const Icon(Icons.event_rounded),
-          label: Text('${c.dataEntrada == null && c.entrada > 0 ? 'Entrada em' : '1º vencimento'}: ${_data(c.primeira)}',
+          label: Text(trv('${c.dataEntrada == null && c.entrada > 0 ? 'Entrada em' : '1º vencimento'}: ${_data(c.primeira)}'),
               style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
         if (n > 1) ...[
@@ -232,7 +232,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: c.entradaPct ? tr('Entrada (%)') : tr('Entrada (R\$)'),
+                labelText: trv(c.entradaPct ? tr('Entrada (%)') : tr('Entrada (R\$)')),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               onChanged: (v) => _mudar(c.copyWith(entrada: _num(v))),
@@ -266,7 +266,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             isDense: true,
-            labelText: c.acrescimoModo.emPct ? tr('Acréscimo (%)') : tr('Acréscimo (R\$)'),
+            labelText: trv(c.acrescimoModo.emPct ? tr('Acréscimo (%)') : tr('Acréscimo (R\$)')),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
           onChanged: (v) => _mudar(c.copyWith(acrescimo: _num(v))),
@@ -279,13 +279,13 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
         ]),
         const SizedBox(height: 4),
         Text(
-          switch (c.acrescimoModo) {
+          trv(switch (c.acrescimoModo) {
             VendasAcrescimoModo.pctMes =>
               'Juros simples: total = valor parcelado × (1 + taxa × nº de parcelas). Ex.: 2% ao mês em 3× = +6%.',
             VendasAcrescimoModo.pctTotal => 'Uma vez só sobre o valor parcelado, dividido entre as parcelas.',
             VendasAcrescimoModo.rsTotal => 'Valor fixo somado ao total e dividido entre as parcelas.',
             VendasAcrescimoModo.rsMes => 'Valor somado em CADA parcela.',
-          },
+          }),
           style: TextStyle(fontSize: 12, color: context.appTextSecondary),
         ),
       ],
@@ -301,7 +301,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               isDense: true,
-              labelText: c.descontoPct ? tr('Desconto (%)') : tr('Desconto (R\$)'),
+              labelText: trv(c.descontoPct ? tr('Desconto (%)') : tr('Desconto (R\$)')),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onChanged: (v) => _mudar(c.copyWith(desconto: _num(v))),
@@ -320,7 +320,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
       if (!r.ok)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(r.erro,
+          child: Text(trv(r.erro),
               key: const ValueKey('parcelas.erro'),
               style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w800)),
         ),
@@ -328,8 +328,8 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            ('💳 No Financeiro o cartão entra À VISTA (como hoje): a maquininha repassa. '
-            'As parcelas abaixo são as do cliente na fatura e saem no recibo.'),
+            trv(('💳 No Financeiro o cartão entra À VISTA (como hoje): a maquininha repassa. '
+            'As parcelas abaixo são as do cliente na fatura e saem no recibo.')),
             style: TextStyle(fontSize: 12.5, height: 1.3, color: context.appTextSecondary, fontWeight: FontWeight.w600),
           ),
         ),
@@ -361,8 +361,8 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
     Widget linha(String a, String b, {bool forte = false, Color? cor}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(children: [
-            Expanded(child: Text(a, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700))),
-            Text(b,
+            Expanded(child: Text(trv(a), style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700))),
+            Text(trv(b),
                 style: TextStyle(
                     color: cor ?? Colors.white, fontWeight: forte ? FontWeight.w900 : FontWeight.w800, fontSize: forte ? 20 : 14)),
           ]),
@@ -422,20 +422,20 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
                 decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(12)),
                 child: p.rotulo == 'Sinal'
                     ? const Icon(Icons.savings_rounded, color: Colors.white, size: 20)
-                    : Text('${p.rotulo == 'Sinal' ? '' : (r.plano.first.rotulo == 'Sinal' ? p.numero - 1 : p.numero)}',
+                    : Text(trv('${p.rotulo == 'Sinal' ? '' : (r.plano.first.rotulo == 'Sinal' ? p.numero - 1 : p.numero)}'),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.rotulo == 'Sinal' ? 'Entrada' : p.rotulo,
+                  Text(trv(p.rotulo == 'Sinal' ? 'Entrada' : p.rotulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                   Text(
-                    p.rotulo == 'Sinal'
+                    trv(p.rotulo == 'Sinal'
                         ? 'Paga agora · ${_data(p.data)}'
-                        : (widget.cartao ? 'Fatura de ${_data(p.data)}' : 'Vence ${_data(p.data)}'),
+                        : (widget.cartao ? 'Fatura de ${_data(p.data)}' : 'Vence ${_data(p.data)}')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12.5, color: context.appTextSecondary, fontWeight: FontWeight.w600),
@@ -447,7 +447,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(_brl(p.valor), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appTextPrimary)),
                 if (p.juros > 0)
-                  Text('+ ${_brl(p.juros)}', style: const TextStyle(fontSize: 11.5, color: Color(0xFFEA580C), fontWeight: FontWeight.w700)),
+                  Text(trv('+ ${_brl(p.juros)}'), style: const TextStyle(fontSize: 11.5, color: Color(0xFFEA580C), fontWeight: FontWeight.w700)),
               ]),
               if (podeEditar) ...[
                 const SizedBox(width: 4),

@@ -182,8 +182,8 @@ class _ReceiptItem extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.receipt_long),
-        title: Text(name),
-        subtitle: Text(date == null ? '' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'),
+        title: Text(trv(name)),
+        subtitle: Text(trv(date == null ? '' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}')),
         trailing: hasView
             ? IconButton(
                 icon: const Icon(Icons.visibility_rounded),

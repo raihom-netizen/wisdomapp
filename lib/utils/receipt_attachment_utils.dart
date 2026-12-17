@@ -115,7 +115,7 @@ class ReceiptAttachmentUtils {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Erro ao selecionar arquivo: ${e.toString().split('\n').first}',
+              trv('Erro ao selecionar arquivo: ${e.toString().split('\n').first}'),
             ),
           ),
         );

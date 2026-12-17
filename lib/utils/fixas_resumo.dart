@@ -7,6 +7,7 @@
 /// foi como «pago/recebido». Sem Firestore aqui: recebe mapas e devolve
 /// números, para o teste não precisar de banco.
 library;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Janela escolhida no topo da tela.
 ///
@@ -116,7 +117,7 @@ List<FixaLinha> fixasDosDocs(
           ? 'Outros'
           : (d['category'] as String).trim(),
       fixaId: id,
-      descricao: (d['description'] ?? '').toString().trim(),
+      descricao: trv((d['description'] ?? '').toString().trim()),
       controle: d['baixaSemSaldo'] == true,
       conferidoNoBanco: (d['bancoTransacaoId'] ?? '').toString().isNotEmpty ||
           d['source'] == 'open_finance' ||

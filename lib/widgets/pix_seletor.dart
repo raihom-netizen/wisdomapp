@@ -43,7 +43,7 @@ class PixEscolhidoFaixa extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: ctx.appTextPrimary)),
-            Text('${opcao.tipo} · ${opcao.chave}',
+            Text(trv('${opcao.tipo} · ${opcao.chave}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: ctx.appTextSecondary)),
@@ -56,7 +56,7 @@ class PixEscolhidoFaixa extends StatelessWidget {
           ),
           onPressed: onTrocar,
           icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-          label: Text(total > 1 ? tr('Trocar') : tr('Ver')),
+          label: Text(trv(total > 1 ? tr('Trocar') : tr('Ver'))),
         ),
       ]),
     );
@@ -181,7 +181,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
               child: Row(children: [
                 _Marca(opcao: entry.value.first, tamanho: 30),
                 const SizedBox(width: 8),
-                Text(entry.value.first.conta.displayName,
+                Text(trv(entry.value.first.conta.displayName),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: ctx.appTextPrimary)),
               ]),
             ),
@@ -271,14 +271,14 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
                   color: _verdePix.withValues(alpha: sel ? 1 : 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(o.tipo,
+                child: Text(trv(o.tipo),
                     style: TextStyle(
                         fontSize: 11, fontWeight: FontWeight.w900, color: sel ? Colors.white : _verdePix)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o.chave,
+                  Text(trv(o.chave),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),

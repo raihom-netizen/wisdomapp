@@ -17,6 +17,7 @@ import '../constants/date_time_formats.dart';
 import '../utils/agenda_finance_pending_utils.dart';
 import '../utils/produtividade_ocorrencias_pdf_partition.dart';
 import 'pdf_launcher.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Argumentos só com dados serializáveis para [Isolate.run] (PDF financeiro mensal).
 class RelatorioMensalIsolateArgs {
@@ -482,7 +483,7 @@ class RelatorioService {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          titulo,
+          trv(titulo),
           style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: _pdfPrimary),
         ),
         pw.SizedBox(height: 8),
@@ -506,7 +507,7 @@ class RelatorioService {
       child: pw.Align(
         alignment: alignRight ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
         child: pw.Text(
-          t,
+          trv(t),
           style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: _pdfGrey700),
         ),
       ),
@@ -525,7 +526,7 @@ class RelatorioService {
       child: pw.Align(
         alignment: alignRight ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
         child: pw.Text(
-          t,
+          trv(t),
           maxLines: maxLines,
           overflow: pw.TextOverflow.clip,
           softWrap: true,
@@ -546,7 +547,7 @@ class RelatorioService {
         alignment: pw.Alignment.centerRight,
         padding: const pw.EdgeInsets.only(top: 8),
         child: pw.Text(
-          'Pag. ${ctx.pageNumber} de ${ctx.pagesCount}  |  Emitido em $dataGeracao  |  WISDOMAPP',
+          trv('Pag. ${ctx.pageNumber} de ${ctx.pagesCount}  |  Emitido em $dataGeracao  |  WISDOMAPP'),
           style: pw.TextStyle(fontSize: 8.5, color: _pdfGrey700),
         ),
       );
@@ -639,7 +640,7 @@ class RelatorioService {
                         ),
                         pw.SizedBox(height: 4),
                         pw.Text(
-                          pdfTableOnlyLayout ? 'Relatório (balanceta compacta)' : 'Despesas e Receitas',
+                          trv(pdfTableOnlyLayout ? 'Relatório (balanceta compacta)' : 'Despesas e Receitas'),
                           style: pw.TextStyle(
                             fontSize: 11,
                             color: const PdfColor(1, 1, 1, 0.7),
@@ -656,7 +657,7 @@ class RelatorioService {
                       borderRadius: pw.BorderRadius.circular(8),
                     ),
                     child: pw.Text(
-                      'Período: ${pdfClampUiLine(mes, 85)}',
+                      trv('Período: ${pdfClampUiLine(mes, 85)}'),
                       maxLines: 4,
                       textAlign: pw.TextAlign.right,
                       style: pw.TextStyle(
@@ -895,12 +896,12 @@ class RelatorioService {
         children: [
           pw.Padding(
             padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: pw.Text(row.data, style: pw.TextStyle(fontSize: 9, color: _pdfGrey700)),
+            child: pw.Text(trv(row.data), style: pw.TextStyle(fontSize: 9, color: _pdfGrey700)),
           ),
           pw.Padding(
             padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             child: pw.Text(
-              row.conta,
+              trv(row.conta),
               style: pw.TextStyle(fontSize: 8, color: _pdfGrey700),
               maxLines: 2,
               overflow: pw.TextOverflow.clip,
@@ -910,7 +911,7 @@ class RelatorioService {
           pw.Padding(
             padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             child: pw.Text(
-              row.descricao,
+              trv(row.descricao),
               style: pw.TextStyle(fontSize: 9, color: PdfColors.black),
               maxLines: 4,
               overflow: pw.TextOverflow.clip,
@@ -922,7 +923,7 @@ class RelatorioService {
             child: pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                row.isReceita ? '+ ${CurrencyFormats.formatBRL(row.valor)}' : '',
+                trv(row.isReceita ? '+ ${CurrencyFormats.formatBRL(row.valor)}' : ''),
                 style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _pdfVerdeEscuro),
               ),
             ),
@@ -932,7 +933,7 @@ class RelatorioService {
             child: pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                row.isReceita ? '' : CurrencyFormats.formatBRL(-row.valor),
+                trv(row.isReceita ? '' : CurrencyFormats.formatBRL(-row.valor)),
                 style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColors.red800),
               ),
             ),
@@ -960,7 +961,7 @@ class RelatorioService {
           child: pw.Align(
             alignment: pw.Alignment.centerRight,
             child: pw.Text(
-              '+ ${CurrencyFormats.formatBRL(totalReceitas)}',
+              trv('+ ${CurrencyFormats.formatBRL(totalReceitas)}'),
                   style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: _pdfVerdeEscuro),
             ),
           ),
@@ -1046,7 +1047,7 @@ class RelatorioService {
         mainAxisSize: pw.MainAxisSize.min,
         children: [
           pw.Text(
-            label.toUpperCase(),
+            trv(label.toUpperCase()),
             style: pw.TextStyle(
               fontSize: 8,
               fontWeight: pw.FontWeight.bold,
@@ -1058,7 +1059,7 @@ class RelatorioService {
           ),
           pw.SizedBox(height: 6),
           pw.Text(
-            value,
+            trv(value),
             style: pw.TextStyle(
               fontSize: 11,
               fontWeight: pw.FontWeight.bold,
@@ -1089,7 +1090,7 @@ class RelatorioService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            titulo,
+            trv(titulo),
             style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _pdfPrimary),
           ),
           pw.SizedBox(height: 6),
@@ -1105,7 +1106,7 @@ class RelatorioService {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          titulo,
+          trv(titulo),
           style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _pdfPrimary),
         ),
         pw.SizedBox(height: 6),
@@ -1171,12 +1172,12 @@ class RelatorioService {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                rotulo,
+                trv(rotulo),
                 style: pw.TextStyle(fontSize: 7.8, fontWeight: pw.FontWeight.bold, color: _pdfGrey700),
               ),
               pw.SizedBox(height: 4),
               pw.Text(
-                valor,
+                trv(valor),
                 style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: cor),
               ),
             ],
@@ -1387,7 +1388,7 @@ class RelatorioService {
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 5),
           child: pw.Text(
-            t,
+            trv(t),
             textAlign: align,
             style: pw.TextStyle(
               fontSize: fs,
@@ -1404,7 +1405,7 @@ class RelatorioService {
           color: PdfColors.blue900,
           padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 5),
           child: pw.Text(
-            t,
+            trv(t),
             textAlign: align,
             style: pw.TextStyle(
               fontSize: 7,
@@ -1510,7 +1511,7 @@ class RelatorioService {
             pw.Padding(
               padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: pw.Text(
-                k,
+                trv(k),
                 style: pw.TextStyle(
                   fontSize: bold ? 10 : 9,
                   fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -1521,7 +1522,7 @@ class RelatorioService {
             pw.Padding(
               padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: pw.Text(
-                v,
+                trv(v),
                 textAlign: pw.TextAlign.right,
                 style: pw.TextStyle(
                   fontSize: bold ? 11 : 9,
@@ -1760,7 +1761,7 @@ class RelatorioService {
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
             pw.Text(
-              'Lote $idx/$totalChunks',
+              trv('Lote $idx/$totalChunks'),
               style: pw.TextStyle(fontSize: 8.5, color: PdfColors.grey700),
             ),
             pw.SizedBox(height: 5),
@@ -1811,7 +1812,7 @@ class RelatorioService {
           child: pw.Align(
             alignment: pw.Alignment.centerRight,
             child: pw.Text(
-              'Gerado em: $dataGeracao - WISDOMAPP  |  Pág. ${ctx.pageNumber} de ${ctx.pagesCount}',
+              trv('Gerado em: $dataGeracao - WISDOMAPP  |  Pág. ${ctx.pageNumber} de ${ctx.pagesCount}'),
               style: pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
             ),
           ),
@@ -1834,7 +1835,7 @@ class RelatorioService {
                     ),
                     pw.SizedBox(height: 4),
                     pw.Text(
-                      reportTitle ?? 'Relatório de Escalas e Produtividade',
+                      trv(reportTitle ?? 'Relatório de Escalas e Produtividade'),
                       style: pw.TextStyle(
                         fontSize: 12,
                         color: PdfColors.grey700,
@@ -1843,7 +1844,7 @@ class RelatorioService {
                   ],
                 ),
                 pw.Text(
-                  'Período: $periodo',
+                  trv('Período: $periodo'),
                   style: pw.TextStyle(
                     fontSize: 14,
                     fontWeight: pw.FontWeight.bold,
@@ -1892,7 +1893,7 @@ class RelatorioService {
                     ),
                     pw.Expanded(
                       child: pw.Text(
-                        sanitizeForReport(notaProximoMes),
+                        trv(sanitizeForReport(notaProximoMes)),
                         style: pw.TextStyle(fontSize: 10, color: PdfColors.amber900),
                       ),
                     ),
@@ -2037,7 +2038,7 @@ class RelatorioService {
       child: pw.Align(
         alignment: alignment,
         child: pw.Text(
-          text,
+          trv(text),
           style: pw.TextStyle(
             fontSize: fontSize,
             fontWeight: fontWeight,
@@ -2271,7 +2272,7 @@ class RelatorioService {
                   pw.SizedBox(
                     width: 70,
                     child: pw.Text(
-                      '${mesesNome[mesOrdem[k]!.month - 1].substring(0, 3)}/${mesOrdem[k]!.year}',
+                      trv('${mesesNome[mesOrdem[k]!.month - 1].substring(0, 3)}/${mesOrdem[k]!.year}'),
                       style: pw.TextStyle(fontSize: 8.5, color: _pdfGrey700),
                     ),
                   ),
@@ -2292,7 +2293,7 @@ class RelatorioService {
                   pw.SizedBox(width: 6),
                   pw.SizedBox(
                     width: 24,
-                    child: pw.Text('${porMes[k]!.length}',
+                    child: pw.Text(trv('${porMes[k]!.length}'),
                         textAlign: pw.TextAlign.right,
                         style: pw.TextStyle(
                             fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: _pdfPrimary)),
@@ -2317,13 +2318,13 @@ class RelatorioService {
           child: pw.Row(children: [
             pw.Expanded(
               child: pw.Text(
-                '${mesesNome[mesOrdem[k]!.month - 1]} de ${mesOrdem[k]!.year}',
+                trv('${mesesNome[mesOrdem[k]!.month - 1]} de ${mesOrdem[k]!.year}'),
                 style: pw.TextStyle(
                     fontSize: 11, fontWeight: pw.FontWeight.bold, color: _pdfPrimary),
               ),
             ),
             pw.Text(
-              '${porMes[k]!.length} ${porMes[k]!.length == 1 ? 'item' : 'itens'}',
+              trv('${porMes[k]!.length} ${porMes[k]!.length == 1 ? 'item' : 'itens'}'),
               style: pw.TextStyle(fontSize: 9, color: _pdfGrey700),
             ),
           ]),
@@ -2377,7 +2378,7 @@ class RelatorioService {
                           ),
                         ),
                         pw.Text(
-                          filterLabel,
+                          trv(filterLabel),
                           style: pw.TextStyle(
                             fontSize: 9,
                             color: PdfColor(0.75, 0.82, 0.92),
@@ -2390,7 +2391,7 @@ class RelatorioService {
                     crossAxisAlignment: pw.CrossAxisAlignment.end,
                     children: [
                       pw.Text(
-                        periodo,
+                        trv(periodo),
                         style: pw.TextStyle(
                           fontSize: 13,
                           fontWeight: pw.FontWeight.bold,
@@ -2399,7 +2400,7 @@ class RelatorioService {
                       ),
                       pw.SizedBox(height: 4),
                       pw.Text(
-                        'Emitido em $dataGeracao',
+                        trv('Emitido em $dataGeracao'),
                         style: pw.TextStyle(
                           fontSize: 8.5,
                           color: PdfColor(0.75, 0.82, 0.92),
@@ -2460,7 +2461,7 @@ class RelatorioService {
                 ),
                 pw.SizedBox(width: 8),
                 pw.Text(
-                  'Itens do período (${merged.length})',
+                  trv('Itens do período (${merged.length})'),
                   style: pw.TextStyle(
                     fontSize: 12,
                     fontWeight: pw.FontWeight.bold,
@@ -2487,9 +2488,9 @@ class RelatorioService {
                     border: pw.Border.all(color: _pdfGrey300),
                   ),
                   child: pw.Text(
-                    sanitizeForReport(
+                    trv(sanitizeForReport(
                       'Nenhum compromisso ou lançamento financeiro pendente no período.',
-                    ),
+                    )),
                     style: pw.TextStyle(
                       fontSize: 10,
                       color: _pdfGrey700,
@@ -2624,7 +2625,7 @@ class RelatorioService {
                       borderRadius: pw.BorderRadius.circular(8),
                     ),
                     child: pw.Text(
-                      periodo,
+                      trv(periodo),
                       style: pw.TextStyle(
                         fontSize: 12,
                         fontWeight: pw.FontWeight.bold,
@@ -2674,7 +2675,7 @@ class RelatorioService {
               parts.add(pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 8),
                 child: pw.Text(
-                  'Folga: $folgaDate${diaSemana.isNotEmpty ? ' ($diaSemana)' : ''}',
+                  trv('Folga: $folgaDate${diaSemana.isNotEmpty ? ' ($diaSemana)' : ''}'),
                   style: pw.TextStyle(
                     fontSize: 12,
                     fontWeight: pw.FontWeight.bold,
@@ -2695,9 +2696,9 @@ class RelatorioService {
               pw.Padding(
                 padding: const pw.EdgeInsets.symmetric(vertical: 28, horizontal: 4),
                 child: pw.Text(
-                  sanitizeForReport(
+                  trv(sanitizeForReport(
                     'Nenhuma ocorrência neste relatório para o período e filtro escolhidos.',
-                  ),
+                  )),
                   style: pw.TextStyle(fontSize: 11, color: _pdfGrey700, height: 1.35),
                 ),
               ),
@@ -2710,7 +2711,7 @@ class RelatorioService {
             pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                'Gerado em $dataGeracao - WISDOMAPP',
+                trv('Gerado em $dataGeracao - WISDOMAPP'),
                 style: pw.TextStyle(fontSize: 9, color: _pdfGrey700),
               ),
             ),
@@ -2889,7 +2890,7 @@ class RelatorioService {
                         ),
                       ),
                       pw.Text(
-                        '$dataFolgaSafe ($diaSemanaSafe)',
+                        trv('$dataFolgaSafe ($diaSemanaSafe)'),
                         style: pw.TextStyle(
                           fontSize: 12,
                           fontWeight: pw.FontWeight.bold,
@@ -2900,7 +2901,7 @@ class RelatorioService {
                   ),
                   pw.SizedBox(height: 8),
                   pw.Text(
-                    'Total de pontos das ocorrências relacionadas: $totalPontos',
+                    trv('Total de pontos das ocorrências relacionadas: $totalPontos'),
                     style: pw.TextStyle(
                       fontSize: 12,
                       fontWeight: pw.FontWeight.bold,
@@ -2927,7 +2928,7 @@ class RelatorioService {
             pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                'Gerado em $dataGeracao - WISDOMAPP',
+                trv('Gerado em $dataGeracao - WISDOMAPP'),
                 style: pw.TextStyle(fontSize: 9, color: _pdfGrey700),
               ),
             ),

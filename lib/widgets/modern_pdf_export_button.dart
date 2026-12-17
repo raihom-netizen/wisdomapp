@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Ícone e gradiente padrão WISDOMAPP para exportação PDF.
 abstract final class ModernPdfUi {
@@ -138,7 +139,7 @@ class ModernPdfExportButton extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            label,
+                            trv(label),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -149,7 +150,7 @@ class ModernPdfExportButton extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            subtitle!,
+                            trv(subtitle!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -168,7 +169,7 @@ class ModernPdfExportButton extends StatelessWidget {
                   else
                     Flexible(
                       child: Text(
-                        label,
+                        trv(label),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: expand ? TextAlign.center : TextAlign.start,

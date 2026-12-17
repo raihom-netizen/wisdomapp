@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../constants/field_text_limits.dart';
 import '../models/scale_entry.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 export '../constants/field_text_limits.dart'
     show
@@ -160,10 +161,10 @@ Widget scaleEntryResumoTitleText(
       ),
       children: [
         TextSpan(
-          text: first,
+          text: trv(first),
           style: TextStyle(fontSize: fontSize * 1.28, fontWeight: FontWeight.w900),
         ),
-        TextSpan(text: rest),
+        TextSpan(text: trv(rest)),
       ],
     ),
   );
@@ -185,7 +186,7 @@ TextStyle scaleEntryResumoMetaTextStyle({
 
 /// Dia da semana · data · horário (resumo Escalas).
 String scaleEntryDiaSemanaDataHorario(ScaleEntry e) {
-  final raw = DateFormat('EEEE', 'pt_BR').format(e.date);
+  final raw = dataNoIdioma('EEEE').format(e.date);
   final diaSemana =
       raw.isEmpty ? raw : '${raw[0].toUpperCase()}${raw.substring(1)}';
   final data = DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date);

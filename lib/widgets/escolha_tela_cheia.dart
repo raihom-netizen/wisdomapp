@@ -68,16 +68,16 @@ Future<bool> confirmarTelaCheia(
 }) async {
   final r = await mostrarEscolhaTelaCheia<bool>(
     context,
-    titulo: titulo,
-    mensagem: mensagem,
+    titulo: trv(titulo),
+    mensagem: trv(mensagem),
     rodape: rodape,
     icone: icone,
     cor: cor,
     opcoes: [
       EscolhaOpcao(
         valor: true,
-        titulo: rotuloConfirmar,
-        subtitulo: subConfirmar,
+        titulo: trv(rotuloConfirmar),
+        subtitulo: trv(subConfirmar),
         icone: iconeConfirmar,
         cor: cor,
         destaque: true,
@@ -128,7 +128,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
           padding: EdgeInsets.zero,
           children: [
             PreviaCabecalho(
-              titulo: titulo,
+              titulo: trv(titulo),
               subtitulo: subtitulo,
               icone: icone,
               cor: cor,
@@ -158,7 +158,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
                             ],
                           ),
                           child: Text(
-                            mensagem!,
+                            trv(mensagem!),
                             style: TextStyle(
                                 fontSize: 14.5,
                                 height: 1.45,
@@ -182,7 +182,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  rodape!,
+                                  trv(rodape!),
                                   style: TextStyle(
                                       fontSize: 12,
                                       height: 1.35,
@@ -249,7 +249,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      o.titulo,
+                      trv(o.titulo),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -259,7 +259,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
                     ),
                     if (o.subtitulo.isNotEmpty)
                       Text(
-                        o.subtitulo,
+                        trv(o.subtitulo),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

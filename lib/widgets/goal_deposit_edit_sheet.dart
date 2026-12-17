@@ -111,7 +111,7 @@ Future<bool> showGoalDepositEditSheet({
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Erro: ${e.toString().split('\n').first}',
+                      trv('Erro: ${e.toString().split('\n').first}'),
                     ),
                   ),
                 );
@@ -150,9 +150,9 @@ Future<bool> showGoalDepositEditSheet({
                   border: Border.all(color: GoalDepositUi.green.withValues(alpha: 0.22)),
                 ),
                 child: Text(
-                  previewWeeks.length == 1
+                  trv(previewWeeks.length == 1
                       ? 'Semana ${previewWeeks.first} será marcada automaticamente'
-                      : 'Semanas ${previewWeeks.join(', ')} serão marcadas automaticamente',
+                      : 'Semanas ${previewWeeks.join(', ')} serão marcadas automaticamente'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

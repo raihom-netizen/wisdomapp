@@ -183,14 +183,14 @@ class BackupTopo extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(titulo,
+                    Text(trv(titulo),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 21,
                             fontWeight: FontWeight.w900,
                             height: 1.15)),
                     const SizedBox(height: 4),
-                    Text(subtitulo,
+                    Text(trv(subtitulo),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontSize: 13,
@@ -267,13 +267,13 @@ class BackupOpcaoCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(titulo,
+                          Text(trv(titulo),
                               style: const TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w900,
                                   height: 1.2)),
                           const SizedBox(height: 3),
-                          Text(subtitulo,
+                          Text(trv(subtitulo),
                               style: TextStyle(
                                   fontSize: 12.5,
                                   height: 1.35,
@@ -357,7 +357,7 @@ class BackupBotao extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(rotulo,
+                      child: Text(trv(rotulo),
                           maxLines: 1,
                           style: const TextStyle(
                               color: Colors.white,
@@ -397,7 +397,7 @@ class BackupBotaoContorno extends StatelessWidget {
         icon: Icon(icone, size: 20),
         label: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(rotulo,
+          child: Text(trv(rotulo),
               maxLines: 1,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
         ),
@@ -419,7 +419,7 @@ class BackupSecao extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
-      child: Text(texto.toUpperCase(),
+      child: Text(trv(texto.toUpperCase()),
           style: TextStyle(
               fontSize: 12,
               letterSpacing: 0.8,
@@ -457,7 +457,7 @@ class BackupAviso extends StatelessWidget {
           Icon(icone, color: cor, size: 22),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(texto,
+            child: Text(trv(texto),
                 style: TextStyle(
                     fontSize: 13, height: 1.45, color: context.appTextSecondary)),
           ),
@@ -508,7 +508,7 @@ class BackupProgressoPainel extends StatelessWidget {
                     backgroundColor: gradiente.first.withValues(alpha: 0.15),
                   ),
                 ),
-                Text(p == null ? '…' : '${(p.fracao * 100).round()}%',
+                Text(trv(p == null ? '…' : '${(p.fracao * 100).round()}%'),
                     style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -518,12 +518,12 @@ class BackupProgressoPainel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text(titulo,
+        Text(trv(titulo),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         Text(
-          p == null ? tr('Preparando…') : tr('{0} · {1} de {2}', [p.rotulo, p.etapa, p.total]),
+          trv(p == null ? tr('Preparando…') : tr('{0} · {1} de {2}', [p.rotulo, p.etapa, p.total])),
           key: const ValueKey('backup_progresso_texto'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: context.appTextSecondary),
@@ -540,7 +540,7 @@ class BackupProgressoPainel extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          p == null ? '' : '${p.itens} itens $verboItens até agora',
+          trv(p == null ? '' : '${p.itens} itens $verboItens até agora'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, color: context.appTextMuted),
         ),
@@ -589,18 +589,18 @@ class BackupLinhaColecao extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(rotuloColecao(chave),
+                Text(trv(rotuloColecao(chave)),
                     style: const TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w700)),
                 if (detalhe != null)
-                  Text(detalhe!,
+                  Text(trv(detalhe!),
                       style: TextStyle(
                           fontSize: 12, color: context.appTextMuted)),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text('$quantidade',
+          Text(trv('$quantidade'),
               style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,

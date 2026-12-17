@@ -208,7 +208,7 @@ class _FinanceCategoriesFullscreenPageState
               ),
             ),
             Text(
-              periodLabel,
+              trv(periodLabel),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -500,7 +500,7 @@ class _FinanceCategoriesFullscreenPageState
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    e.key,
+                                                    trv(e.key),
                                                     maxLines: 2,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -540,8 +540,8 @@ class _FinanceCategoriesFullscreenPageState
                                                   CrossAxisAlignment.end,
                                               children: [
                                                 Text(
-                                                  CurrencyFormats
-                                                      .formatBRLTight(e.value),
+                                                  trv(CurrencyFormats
+                                                      .formatBRLTight(e.value)),
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.w900,
                                                     fontSize: 15,
@@ -550,8 +550,8 @@ class _FinanceCategoriesFullscreenPageState
                                                   ),
                                                 ),
                                                 Text(
-                                                  CurrencyFormats
-                                                      .formatPercentBr(pct),
+                                                  trv(CurrencyFormats
+                                                      .formatPercentBr(pct)),
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.w700,
                                                     fontSize: 12,

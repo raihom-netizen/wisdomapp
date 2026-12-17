@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Campo de busca/filtro **otimizado para o IME do Android**.
 ///

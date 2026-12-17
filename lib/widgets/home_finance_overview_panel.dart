@@ -649,7 +649,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                                 final accSaldo = byAcc[a.id] ??
                                     (openingByAccount[a.id] ?? 0);
                                 return _accountCard(
-                                  title: a.displayName,
+                                  title: trv(a.displayName),
                                   value: accSaldo,
                                   gradient: vis.gradient,
                                   icon: vis.icon,
@@ -758,7 +758,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           ),
         ),
         IconButton(
-          tooltip: _hideBalances ? tr('Mostrar valores') : tr('Ocultar valores'),
+          tooltip: trv(_hideBalances ? tr('Mostrar valores') : tr('Ocultar valores')),
           onPressed: () async {
             final v = !_hideBalances;
             await SensitiveBalancePreferences.set(v);
@@ -797,7 +797,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
             if (picked != null && mounted) aoEscolher(picked);
           },
           icon: Icon(icone, size: 16),
-          label: Text(rotulo,
+          label: Text(trv(rotulo),
               style:
                   const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
           style: FilledButton.styleFrom(
@@ -900,7 +900,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                 : null,
           ),
           child: Text(
-            period,
+            trv(period),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
@@ -929,7 +929,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            titulo,
+            trv(titulo),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -941,7 +941,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         ),
         if (dica != null)
           Text(
-            dica,
+            trv(dica),
             style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -1026,7 +1026,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  periodLabel,
+                  trv(periodLabel),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.92),
                     fontWeight: FontWeight.w800,
@@ -1088,11 +1088,11 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           ),
           const SizedBox(height: 6),
           Text(
-            _hideBalances
+            trv(_hideBalances
                 ? 'Resultado do período oculto'
                 : saldoPeriodo >= 0
                     ? tr('Sobrou {0} no período', [CurrencyFormats.formatBRL(saldoPeriodo)])
-                    : tr('Faltou {0} no período', [CurrencyFormats.formatBRL(saldoPeriodo.abs())]),
+                    : tr('Faltou {0} no período', [CurrencyFormats.formatBRL(saldoPeriodo.abs())])),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontWeight: FontWeight.w700,
@@ -1167,7 +1167,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
               ],
               Expanded(
                 child: Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -1180,7 +1180,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           if (hint != null && onTap != null) ...[
             const SizedBox(height: 2),
             Text(
-              hint,
+              trv(hint),
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w700,
@@ -1193,10 +1193,10 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              carregando
+              trv(carregando
                   ? '…'
                   : SensitiveBalancePreferences.formatBrl(value,
-                      hidden: _hideBalances),
+                      hidden: _hideBalances)),
               style: TextStyle(
                 fontSize: grande ? 22 : 16,
                 fontWeight: FontWeight.w900,
@@ -1273,7 +1273,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                 ),
                 const Spacer(),
                 Text(
-                  title,
+                  trv(title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1359,7 +1359,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                titulo,
+                trv(titulo),
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w900,
@@ -1388,9 +1388,9 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         height: 180,
         child: Center(
           child: Text(
-            carregando
+            trv(carregando
                 ? tr('Carregando…')
-                : tr('Ainda não há dias suficientes no período.'),
+                : tr('Ainda não há dias suficientes no período.')),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: context.appTextSecondary),
           ),
@@ -1443,7 +1443,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                     return Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        '${d.day}/${d.month}',
+                        trv('${d.day}/${d.month}'),
                         style: TextStyle(
                             fontSize: 10, color: context.appTextSecondary),
                       ),

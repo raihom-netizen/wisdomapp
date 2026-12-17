@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abas coloridas — Goiás / CLT / Personalizar (seletor visível da aba ativa).
 class HorasExtrasSourceTabBar extends StatelessWidget {
@@ -106,7 +107,7 @@ class HorasExtrasSourceTabBar extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          t.label,
+                          trv(t.label),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -152,7 +152,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(i, size: 14, color: Colors.white),
             const SizedBox(width: 5),
-            Text(t, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text(trv(t), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
           ]),
         );
 
@@ -210,7 +210,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
                 const Icon(Icons.info_outline_rounded, size: 15, color: Colors.white),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(t,
+                  child: Text(trv(t),
                       style: TextStyle(
                           fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.95))),
                 ),
@@ -303,7 +303,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(sel?.nome ?? 'Total',
+                Text(trv(sel?.nome ?? 'Total'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
@@ -345,7 +345,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(fatias[i].nome,
+                  Text(trv(fatias[i].nome),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: context.appTextPrimary)),
@@ -365,7 +365,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(CurrencyFormats.formatBRL(fatias[i].valor),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: context.appTextPrimary)),
-                Text('${_pct(fatias[i].valor, total)} · ${fatias[i].qtd}',
+                Text(trv('${_pct(fatias[i].valor, total)} · ${fatias[i].qtd}'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
               ]),
             ]),

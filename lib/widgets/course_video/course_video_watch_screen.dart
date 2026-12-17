@@ -269,7 +269,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
               },
             ),
             title: Text(
-              _title,
+              trv(_title),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -348,7 +348,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                 children: [
                   // Title
                   Text(
-                    _title,
+                    trv(_title),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 17,
@@ -360,7 +360,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                       widget.mp4Label!.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      widget.mp4Label!,
+                      trv(widget.mp4Label!),
                       style: TextStyle(
                         color: CourseYt.textSecondary(context),
                         fontWeight: FontWeight.w600,
@@ -393,7 +393,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _typeLabel,
+                              trv(_typeLabel),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
@@ -401,9 +401,9 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                               ),
                             ),
                             Text(
-                              _youtubeId != null
+                              trv(_youtubeId != null
                                   ? tr('YouTube · até 4K')
-                                  : tr('HD · MP4'),
+                                  : tr('HD · MP4')),
                               style: TextStyle(
                                 color: CourseYt.textMuted(context),
                                 fontSize: 11,
@@ -481,7 +481,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _descExpanded ? tr('Mostrar menos') : tr('Mostrar mais'),
+                              trv(_descExpanded ? tr('Mostrar menos') : tr('Mostrar mais')),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -595,7 +595,7 @@ class _RelatedVideoTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -607,7 +607,7 @@ class _RelatedVideoTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos'),
+                      trv(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
                       style: TextStyle(
                         color: CourseYt.textMuted(context),
                         fontSize: 11,
@@ -827,7 +827,7 @@ class _VideoPickerSheet extends StatelessWidget {
                       color: Color(0xFFFF0000)),
                 ),
                 title: Text(
-                  videos[i].label ?? 'Vídeo ${i + 1}',
+                  trv(videos[i].label ?? 'Vídeo ${i + 1}'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CourseYt.text(context),

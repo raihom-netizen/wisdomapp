@@ -108,7 +108,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => _ModernInputDialog(
-        title: isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa'),
+        title: trv(isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa')),
         hint: 'Ex.: Investimentos, Alimentação',
         controller: ctrl,
         actionLabel: 'Criar',
@@ -181,10 +181,10 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => _ModernConfirmDialog(
-        title: def ? tr('Ocultar categoria') : tr('Excluir categoria'),
-        message: def
+        title: trv(def ? tr('Ocultar categoria') : tr('Excluir categoria')),
+        message: trv(def
             ? tr('«{0}» deixa de aparecer nas listas. Os lançamentos antigos mantêm a categoria. Pode repor mais abaixo.', [name])
-            : tr('A categoria personalizada «{0}» será removida. O histórico de lançamentos antigos mantém a designação.', [name]),
+            : tr('A categoria personalizada «{0}» será removida. O histórico de lançamentos antigos mantém a designação.', [name])),
         confirmLabel: def ? 'Ocultar' : 'Excluir',
         destructive: !def,
         icon: def ? Icons.visibility_off_outlined : Icons.delete_outline_rounded,
@@ -199,7 +199,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(def ? tr('Categoria padrão oculta') : tr('Categoria excluída')),
+          content: Text(trv(def ? tr('Categoria padrão oculta') : tr('Categoria excluída'))),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -438,7 +438,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                   const Icon(Icons.add_rounded, size: 22, color: Colors.white),
                   const SizedBox(width: 8),
                   Text(
-                    _tabController.index == 0 ? tr('Nova receita') : tr('Nova despesa'),
+                    trv(_tabController.index == 0 ? tr('Nova receita') : tr('Nova despesa')),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.25,
@@ -512,9 +512,9 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    list.isEmpty
+                    trv(list.isEmpty
                         ? 'Nenhuma categoria listada ainda'
-                        : '${list.length} ${list.length == 1 ? 'categoria' : 'categorias'}',
+                        : '${list.length} ${list.length == 1 ? 'categoria' : 'categorias'}'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
@@ -579,7 +579,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            name,
+                            trv(name),
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
@@ -667,7 +667,7 @@ class _CategoryTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          name,
+          trv(name),
           style: TextStyle(
             color: context.appTextPrimary,
             fontWeight: FontWeight.w900,
@@ -694,7 +694,7 @@ class _CategoryTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                isDefault ? tr('Padrão') : tr('Personalizada'),
+                trv(isDefault ? tr('Padrão') : tr('Personalizada')),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -844,7 +844,7 @@ class _RoundIcon extends StatelessWidget {
       ),
     );
     if (tooltip != null && tooltip!.isNotEmpty) {
-      return Tooltip(message: tooltip!, child: btn);
+      return Tooltip(message: trv(tooltip!), child: btn);
     }
     return btn;
   }
@@ -883,7 +883,7 @@ class _ModernInputDialog extends StatelessWidget {
             child: Icon(icon, color: accent, size: 24),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(trv(title), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
         ],
       ),
       content: FastTextField(
@@ -891,7 +891,7 @@ class _ModernInputDialog extends StatelessWidget {
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: trv(hint),
           filled: true,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -910,7 +910,7 @@ class _ModernInputDialog extends StatelessWidget {
             if (t.isNotEmpty) Navigator.pop(context, t);
           },
           style: FilledButton.styleFrom(backgroundColor: accent),
-          child: Text(actionLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
+          child: Text(trv(actionLabel), style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
       ],
     );
@@ -949,11 +949,11 @@ class _ModernConfirmDialog extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            child: Text(trv(title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
-      content: Text(message, style: const TextStyle(height: 1.4, fontWeight: FontWeight.w500, fontSize: 14.5)),
+      content: Text(trv(message), style: const TextStyle(height: 1.4, fontWeight: FontWeight.w500, fontSize: 14.5)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -962,7 +962,7 @@ class _ModernConfirmDialog extends StatelessWidget {
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
           style: FilledButton.styleFrom(backgroundColor: c),
-          child: Text(confirmLabel, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+          child: Text(trv(confirmLabel), style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
         ),
       ],
     );

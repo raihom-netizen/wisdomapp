@@ -56,7 +56,7 @@ class _AgendaNotificationsQueueScreenState
                 : 'Fila já estava atualizada no servidor. Push/e-mail conforme Configurações.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg),
+            content: Text(trv(msg)),
             backgroundColor: r.ok ? null : AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -523,7 +523,7 @@ class _DaySectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '$count aviso${count == 1 ? '' : 's'}',
+              trv('$count aviso${count == 1 ? '' : 's'}'),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -657,7 +657,7 @@ class _ChannelChip extends StatelessWidget {
               Icon(icon, size: 18, color: isOn ? Colors.white : color),
               const SizedBox(height: 4),
               Text(
-                label,
+                trv(label),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -761,7 +761,7 @@ class _InfoBanner extends StatelessWidget {
                   )
                 : const Icon(Icons.sync_rounded, size: 18),
             label: Text(
-              syncing ? tr('Reorganizando…') : tr('Reorganizar fila (opcional)'),
+              trv(syncing ? tr('Reorganizando…') : tr('Reorganizar fila (opcional)')),
             ),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 44),
@@ -855,7 +855,7 @@ class _AlertGridCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.title,
+                        trv(item.title),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
@@ -902,7 +902,7 @@ class _AlertGridCard extends StatelessWidget {
             const SizedBox(height: 8),
             Expanded(
               child: Text(
-                item.body,
+                trv(item.body),
                 style: TextStyle(
                   fontSize: 11,
                   color: context.appTextSecondary,
@@ -963,7 +963,7 @@ class _AlertGridCard extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: Text(
-            text,
+            trv(text),
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -988,7 +988,7 @@ class _AlertGridCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        text,
+        trv(text),
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w700,

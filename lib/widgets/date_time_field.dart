@@ -88,7 +88,7 @@ class _DateFieldWithCalendarOrManualState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.label != null) ...[
-          Text(widget.label!,
+          Text(trv(widget.label!),
               style:
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: 8),
@@ -239,7 +239,7 @@ class _TimeFieldWithClockOrManualState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.label != null) ...[
-          Text(widget.label!,
+          Text(trv(widget.label!),
               style:
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: 8),

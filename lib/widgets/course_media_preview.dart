@@ -84,7 +84,7 @@ class CourseImagePreview extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                subtitle!,
+                trv(subtitle!),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -321,7 +321,7 @@ class _CoursePhotoGalleryState extends State<CoursePhotoGallery>
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '${_index + 1}/${_urls.length}',
+                      trv('${_index + 1}/${_urls.length}'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -431,7 +431,7 @@ class CourseVideoFilePreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  fileName,
+                  trv(fileName),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -443,9 +443,9 @@ class CourseVideoFilePreview extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  sizeBytes > 0
+                  trv(sizeBytes > 0
                       ? tr('{0} MB · MP4', [mb.toStringAsFixed(mb >= 10 ? 0 : 1)])
-                      : tr('MP4 anexado'),
+                      : tr('MP4 anexado')),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.72),
                     fontSize: 12,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Opção de filtro — sem o custo de [DropdownMenuItem] / [FormField].
 class LightFilterOption<T> {
@@ -62,7 +63,7 @@ class LightFilterPicker<T> extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                 child: Text(
-                  sheetTitle ?? label,
+                  trv(sheetTitle ?? label),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -75,7 +76,7 @@ class LightFilterPicker<T> extends StatelessWidget {
                   enabled: o.enabled,
                   selected: selected,
                   title: Text(
-                    o.label,
+                    trv(o.label),
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: selected
@@ -108,7 +109,7 @@ class LightFilterPicker<T> extends StatelessWidget {
           isEmpty: false,
           decoration: (decoration ??
                   InputDecoration(
-                    labelText: label,
+                    labelText: trv(label),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -123,7 +124,7 @@ class LightFilterPicker<T> extends StatelessWidget {
             prefixIcon: icon != null ? Icon(icon, size: 20) : null,
           ),
           child: Text(
-            display,
+            trv(display),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

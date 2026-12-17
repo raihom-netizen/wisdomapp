@@ -191,7 +191,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
       final texto = faltando.length == 1
           ? 'Não foi possível salvar. Preencha: ${faltando.single} (obrigatório).'
           : 'Não foi possível salvar. Campos obrigatórios: ${faltando.join(' e ')}.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(texto))));
       return;
     }
     setState(() => _saving = true);
@@ -250,7 +250,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
     String? prefixText,
   }) {
     return InputDecoration(
-      labelText: labelText,
+      labelText: trv(labelText),
       hintText: hintText,
       counterText: counterText,
       suffixIcon: suffixIcon,
@@ -299,7 +299,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           ),
         ),
         title: Text(
-          widget.location != null ? tr('Editar Local') : tr('Novo Local'),
+          trv(widget.location != null ? tr('Editar Local') : tr('Novo Local')),
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
@@ -398,7 +398,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                           suffixIcon: const Icon(Icons.schedule_rounded, color: AppColors.primary),
                         ),
                         child: Text(
-                          _startCtrl.text.isEmpty ? '08:00' : _startCtrl.text,
+                          trv(_startCtrl.text.isEmpty ? '08:00' : _startCtrl.text),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.appTextPrimary),
                         ),
                       ),
@@ -416,7 +416,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                           suffixIcon: const Icon(Icons.schedule_rounded, color: AppColors.primary),
                         ),
                         child: Text(
-                          _endCtrl.text.isEmpty ? '18:00' : _endCtrl.text,
+                          trv(_endCtrl.text.isEmpty ? '18:00' : _endCtrl.text),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.appTextPrimary),
                         ),
                       ),
@@ -731,7 +731,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        title,
+                        trv(title),
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w900,
@@ -745,7 +745,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    subtitle,
+                    trv(subtitle),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,

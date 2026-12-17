@@ -376,9 +376,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                kIsWeb
+                trv(kIsWeb
                     ? tr('Removido trecho em formato PDF bruto. Copie só o texto dos lançamentos ou importe .csv / .txt.')
-                    : tr('Removido trecho em formato PDF bruto. Copie o texto dos lançamentos ou importe .csv / .txt.'),
+                    : tr('Removido trecho em formato PDF bruto. Copie o texto dos lançamentos ou importe .csv / .txt.')),
               ),
             ),
           );
@@ -631,9 +631,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                kIsWeb
+                trv(kIsWeb
                     ? tr('A área de transferência continha só dados PDF bruto. Copie o texto dos lançamentos para o campo.')
-                    : tr('A área de transferência continha só dados PDF bruto. Importe .txt ou .csv com o texto.'),
+                    : tr('A área de transferência continha só dados PDF bruto. Importe .txt ou .csv com o texto.')),
               ),
             ),
           );
@@ -649,9 +649,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              kIsWeb
+              trv(kIsWeb
                   ? tr('PDF bruto na colagem foi ignorado. Cole só o texto dos lançamentos.')
-                  : tr('PDF bruto na colagem foi ignorado. Use ficheiro .txt ou .csv.'),
+                  : tr('PDF bruto na colagem foi ignorado. Use ficheiro .txt ou .csv.')),
             ),
           ),
         );
@@ -663,9 +663,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            kIsWeb
+            trv(kIsWeb
                 ? tr('Sem texto na área de transferência (ou o navegador bloqueou o acesso). Use Ctrl+V no campo ou copie de novo.')
-                : tr('Área de transferência sem texto. Copie o SMS ou o extrato e toque em «Colar» de novo.'),
+                : tr('Área de transferência sem texto. Copie o SMS ou o extrato e toque em «Colar» de novo.')),
           ),
         ),
       );
@@ -859,7 +859,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                fileName,
+                trv(fileName),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -944,9 +944,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(10),
                   child: Text(
-                    headerPreview.length > 280
+                    trv(headerPreview.length > 280
                         ? '${headerPreview.substring(0, 277)}…'
-                        : headerPreview,
+                        : headerPreview),
                     style: const TextStyle(
                         fontSize: 11.5,
                         height: 1.35,
@@ -1675,7 +1675,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                             if (multiSummary != null) ...[
                                               const SizedBox(height: 4),
                                               Text(
-                                                multiSummary,
+                                                trv(multiSummary),
                                                 style: TextStyle(
                                                     fontSize: 12,
                                                     height: 1.3,
@@ -1713,9 +1713,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      _importBusy
+                                      trv(_importBusy
                                           ? tr('A importar ficheiro…')
-                                          : tr('A analisar o texto…'),
+                                          : tr('A analisar o texto…')),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -1945,7 +1945,7 @@ class _AppBarGradientChip extends StatelessWidget {
                 Icon(icon, size: 18, color: AppColors.deepBlueDark),
                 const SizedBox(width: 6),
                 Text(
-                  label,
+                  trv(label),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 12.5,
@@ -2108,13 +2108,13 @@ class _SmartInputExamplesPanel extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(e.$1,
+                                Text(trv(e.$1),
                                     style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 11.5)),
                                 const SizedBox(height: 4),
                                 Text(
-                                  e.$2,
+                                  trv(e.$2),
                                   style: TextStyle(
                                       fontSize: 12.5,
                                       height: 1.35,
@@ -2198,12 +2198,12 @@ class _CsvPreviewStat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
+              Text(trv(label),
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant)),
-              Text(value,
+              Text(trv(value),
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
@@ -2365,7 +2365,7 @@ class _PremiumGuideCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              text,
+              trv(text),
               style: TextStyle(
                 fontSize: 13.2,
                 height: 1.38,
@@ -2441,7 +2441,7 @@ class _ModernActionButton extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: onPressed,
           icon: Icon(icon, size: 18, color: fg),
-          label: Text(label,
+          label: Text(trv(label),
               style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
@@ -2493,7 +2493,7 @@ class _PremiumGhostCtaButton extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
@@ -2763,7 +2763,7 @@ class _ConfirmCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      displayDesc,
+                      trv(displayDesc),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -2795,7 +2795,7 @@ class _ConfirmCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          multiLancSummary!,
+                          trv(multiLancSummary!),
                           style: TextStyle(
                               fontSize: 12,
                               height: 1.35,
@@ -2863,7 +2863,7 @@ class _ConfirmCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        safeCat,
+                        trv(safeCat),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -2905,9 +2905,9 @@ class _ConfirmCard extends StatelessWidget {
                           isDense: true,
                           value: safeCat,
                           hint: Text(
-                            sortedCats.isEmpty
+                            trv(sortedCats.isEmpty
                                 ? tr('Crie a primeira categoria (+)')
-                                : tr('Categoria'),
+                                : tr('Categoria')),
                             style: const TextStyle(fontSize: 13),
                           ),
                           selectedItemBuilder: (ctx) => [
@@ -2989,7 +2989,7 @@ class _ConfirmCard extends StatelessWidget {
                           isExpanded: true,
                           isDense: true,
                           value: dropdownValue,
-                          hint: Text(isIncome ? tr('Sem conta') : tr('Conta'),
+                          hint: Text(trv(isIncome ? tr('Sem conta') : tr('Conta')),
                               style: const TextStyle(fontSize: 13)),
                           items: [
                             if (isIncome)
@@ -3007,7 +3007,7 @@ class _ConfirmCard extends StatelessWidget {
                                         preset: a.preset, size: 20),
                                     const SizedBox(width: 6),
                                     Expanded(
-                                        child: Text(a.displayName,
+                                        child: Text(trv(a.displayName),
                                             style:
                                                 const TextStyle(fontSize: 13),
                                             overflow: TextOverflow.ellipsis)),
@@ -3052,7 +3052,7 @@ class _ConfirmCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${paymentDate.day.toString().padLeft(2, '0')}/${paymentDate.month.toString().padLeft(2, '0')}/${paymentDate.year}',
+                                trv('${paymentDate.day.toString().padLeft(2, '0')}/${paymentDate.month.toString().padLeft(2, '0')}/${paymentDate.year}'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800, fontSize: 13),
                               ),
@@ -3195,8 +3195,8 @@ class _SettlementPills extends StatelessWidget {
       children: [
         Expanded(
           child: _Pill(
-            label: isIncome ? tr('Já cai') : tr('Débito no saldo'),
-            subtitle: isIncome ? tr('Saldo hoje') : tr('Efetivo'),
+            label: trv(isIncome ? tr('Já cai') : tr('Débito no saldo')),
+            subtitle: trv(isIncome ? tr('Saldo hoje') : tr('Efetivo')),
             active: !isPending,
             primaryColor: isIncome ? AppColors.success : AppColors.deepBlue,
             secondaryColor:
@@ -3208,7 +3208,7 @@ class _SettlementPills extends StatelessWidget {
         SizedBox(width: dense ? 8 : 10),
         Expanded(
           child: _Pill(
-            label: isIncome ? tr('A receber') : tr('Crédito (pend.)'),
+            label: trv(isIncome ? tr('A receber') : tr('Crédito (pend.)')),
             subtitle: tr('Pendente'),
             active: isPending,
             primaryColor: AppColors.financePendente,
@@ -3286,7 +3286,7 @@ class _Pill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                label,
+                trv(label),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -3299,7 +3299,7 @@ class _Pill extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                subtitle,
+                trv(subtitle),
                 style: TextStyle(
                   fontSize: dense ? 9.5 : 10,
                   fontWeight: FontWeight.w600,

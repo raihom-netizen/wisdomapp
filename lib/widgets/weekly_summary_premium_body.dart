@@ -51,7 +51,7 @@ class WeeklySummaryPremiumBody extends StatelessWidget {
 
   Widget _sectionTitle(BuildContext context, String t) {
     return Text(
-      t.toUpperCase(),
+      trv(t.toUpperCase()),
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w900,
@@ -104,7 +104,7 @@ class WeeklySummaryPremiumBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title.toUpperCase(),
+            trv(title.toUpperCase()),
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -114,7 +114,7 @@ class WeeklySummaryPremiumBody extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            value,
+            trv(value),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w900,

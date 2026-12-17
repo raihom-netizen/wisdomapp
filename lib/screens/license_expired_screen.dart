@@ -110,9 +110,9 @@ class LicenseExpiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 22),
                       Text(
-                        isDelegateSession
+                        trv(isDelegateSession
                             ? tr('Licença do titular bloqueada')
-                            : tr('Sistema Bloqueado'),
+                            : tr('Sistema Bloqueado')),
                         style: TextStyle(
                           fontSize: isVeryNarrow ? 22 : (isNarrow ? 24 : 28),
                           fontWeight: FontWeight.w900,
@@ -122,13 +122,13 @@ class LicenseExpiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        isDelegateSession
+                        trv(isDelegateSession
                             ? 'A licença de ${(principalEmail ?? email).isNotEmpty ? (principalEmail ?? email) : 'quem autorizou seu acesso'} está vencida ou sem pagamento. '
                                 'O acesso fica bloqueado até o titular renovar — igual ao usuário principal. '
                                 'Quando a licença for renovada, você entra automaticamente.'
                             : email.isNotEmpty
                                 ? 'Renove sua licença ($email). Após o vencimento você teve ${UserProfile.licenseGracePeriodDays} dias de carência; agora o sistema está bloqueado até a renovação.'
-                                : 'Renove sua licença. Você teve ${UserProfile.licenseGracePeriodDays} dias após o vencimento para pagar; agora só esta tela de renovação está disponível.',
+                                : 'Renove sua licença. Você teve ${UserProfile.licenseGracePeriodDays} dias após o vencimento para pagar; agora só esta tela de renovação está disponível.'),
                         style: TextStyle(fontSize: isVeryNarrow ? 14 : 15, color: _slate400, height: 1.5),
                         textAlign: TextAlign.center,
                       ),
@@ -251,7 +251,7 @@ class LicenseExpiredScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                p.licenseExpiredParagraph,
+                trv(p.licenseExpiredParagraph),
                 style: TextStyle(fontSize: fontSize, color: Colors.white.withValues(alpha: 0.9), height: 1.4),
               ),
               const SizedBox(height: 20),
@@ -309,7 +309,7 @@ class LicenseExpiredScreen extends StatelessWidget {
           shadowColor: Colors.black.withValues(alpha: 0.2),
         ),
         child: Text(
-          label,
+          trv(label),
           style: TextStyle(fontSize: isVeryNarrow ? 11 : (isNarrow ? 12 : 13), fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,

@@ -299,8 +299,8 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
             padding: const EdgeInsets.all(28),
             child: Center(
                 child: Text(
-                    widget.textoVazio ??
-                        'Nenhuma ${widget.titulo.toLowerCase() == 'receitas' ? 'receita' : 'despesa'} no período.',
+                    trv(widget.textoVazio ??
+                        'Nenhuma ${widget.titulo.toLowerCase() == 'receitas' ? 'receita' : 'despesa'} no período.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.w600, color: context.appTextMuted))),
           );
@@ -315,7 +315,7 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
           if (widget.cabecalho != null) ...[widget.cabecalho!, const SizedBox(height: 10)],
           Row(children: [
             Expanded(
-              child: Text('${widget.titulo} · ${CurrencyFormats.formatBRL(total)}',
+              child: Text(trv('${widget.titulo} · ${CurrencyFormats.formatBRL(total)}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
@@ -353,8 +353,8 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '${CurrencyFormats.formatBRL(semCatValor)} em $semCatQtd lançamento${semCatQtd == 1 ? '' : 's'} sem categoria '
-                      '(o banco não informa: Pix, boleto, saque). Toque num item cinza para categorizar.',
+                      trv('${CurrencyFormats.formatBRL(semCatValor)} em $semCatQtd lançamento${semCatQtd == 1 ? '' : 's'} sem categoria '
+                      '(o banco não informa: Pix, boleto, saque). Toque num item cinza para categorizar.'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.appTextPrimary, height: 1.3),
                     ),
                   ),
@@ -477,7 +477,7 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(sel == null ? widget.titulo : sel.nome,
+                Text(trv(sel == null ? widget.titulo : sel.nome),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
@@ -615,7 +615,7 @@ class _Abas extends StatelessWidget {
                               Icon(icone, size: 16, color: sel ? Colors.white : g.first),
                               const SizedBox(width: 4),
                               Flexible(
-                                child: Text(rotulo,
+                                child: Text(trv(rotulo),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -689,7 +689,7 @@ class _TileIcone extends StatelessWidget {
                 child: Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 24, color: Colors.white),
               ),
               const SizedBox(height: 6),
-              Text(fatia.nome,
+              Text(trv(fatia.nome),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -698,7 +698,7 @@ class _TileIcone extends StatelessWidget {
                 child: Text(CurrencyFormats.formatBRL(fatia.valor),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
               ),
-              Text(pct, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: _escurecer(cor, 0.1))),
+              Text(trv(pct), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: _escurecer(cor, 0.1))),
             ]),
           ),
         ),
@@ -732,8 +732,8 @@ class _ChipCategoria extends StatelessWidget {
           Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 18, color: cor),
           const SizedBox(width: 6),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(fatia.nome, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
-            Text('${CurrencyFormats.formatBRL(fatia.valor)} · $pct',
+            Text(trv(fatia.nome), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
+            Text(trv('${CurrencyFormats.formatBRL(fatia.valor)} · $pct'),
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
           ]),
         ]),
@@ -779,7 +779,7 @@ class LinhaBarra3d extends StatelessWidget {
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 Icon(fatia.icone ?? iconeDaCategoria(fatia.nome), size: 16, color: cor),
                 const SizedBox(width: 5),
-                Flexible(child: Text(fatia.nome,
+                Flexible(child: Text(trv(fatia.nome),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
@@ -805,7 +805,7 @@ class LinhaBarra3d extends StatelessWidget {
             SizedBox(
               width: valorW,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(pct, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+                Text(trv(pct), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,

@@ -894,9 +894,13 @@ const wisdomAssessorIa = functions
     ]
       .filter(Boolean)
       .join(' ');
+    // 🌐 Idioma do app (pt | en | es): a IA responde no idioma da pessoa.
+    const idiomaBot = require('./idioma_bot');
+    const idioma = await idiomaBot.idiomaDe(db(), logado ? context.auth.uid : null, d.idioma);
     const sistema = [
       SISTEMA,
       '',
+      idiomaBot.instrucaoIdioma(idioma),
       quem,
       agoraBrasilia().texto,
       modulo ? `Módulo aberto no momento: ${modulo}.` : '',

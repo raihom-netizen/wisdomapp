@@ -136,9 +136,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(itens.length == 1
+        content: Text(trv(itens.length == 1
             ? tr('1 aviso marcado como lido.')
-            : tr('{0} avisos marcados como lidos.', [itens.length])),
+            : tr('{0} avisos marcados como lidos.', [itens.length]))),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -148,7 +148,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         backgroundColor: erro ? AppColors.error : null,
         behavior: SnackBarBehavior.floating,
       ),
@@ -247,7 +247,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      e.title,
+                      trv(e.title),
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
@@ -263,7 +263,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
-                    e.body,
+                    trv(e.body),
                     style: TextStyle(
                       fontSize: 14.5,
                       height: 1.4,
@@ -323,7 +323,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     if (d == hoje.subtract(const Duration(days: 1))) {
       return 'Ontem$hora$relativo';
     }
-    final semana = DateFormat('EEE, dd/MM', 'pt_BR').format(ref);
+    final semana = dataNoIdioma('EEE, dd/MM').format(ref);
     return '${semana[0].toUpperCase()}${semana.substring(1)}$hora';
   }
 
@@ -507,7 +507,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                             : g.first)),
                 const SizedBox(height: 6),
                 Text(
-                  '$n',
+                  trv('$n'),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
@@ -515,7 +515,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   ),
                 ),
                 Text(
-                  rotulo,
+                  trv(rotulo),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -557,7 +557,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           Icon(_iconesGrupo[g], size: 18, color: cor),
           const SizedBox(width: 6),
           Text(
-            _titulosGrupo[g],
+            trv(_titulosGrupo[g]),
             style: TextStyle(
                 fontSize: 14.5, fontWeight: FontWeight.w900, color: cor),
           ),
@@ -568,7 +568,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
               color: cor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('$n',
+            child: Text(trv('$n'),
                 style: TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w900, color: cor)),
           ),
@@ -683,7 +683,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        e.title,
+                                        trv(e.title),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -703,7 +703,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                                 ? const Color(0xFFDC2626)
                                                 : v.cor,
                                           ),
-                                          _Pill(texto: v.rotulo, cor: v.cor2),
+                                          _Pill(texto: trv(v.rotulo), cor: v.cor2),
                                         ],
                                       ),
                                       if ((!fin || emLinhas) &&
@@ -713,7 +713,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                           padding:
                                               const EdgeInsets.only(top: 6),
                                           child: Text(
-                                            corpo,
+                                            trv(corpo),
                                             maxLines: emLinhas ? 6 : 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -730,7 +730,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8),
                                     child: Text(
-                                      corpo,
+                                      trv(corpo),
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w900,
@@ -762,9 +762,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                       icone: e.financeType == 'income'
                                           ? Icons.call_received_rounded
                                           : Icons.payments_rounded,
-                                      rotulo: e.financeType == 'income'
+                                      rotulo: trv(e.financeType == 'income'
                                           ? tr('Receber')
-                                          : tr('Pagar'),
+                                          : tr('Pagar')),
                                       cor: v.cor,
                                       destaque: true,
                                       onTap: () => _pagarOuReceber(e),
@@ -827,7 +827,7 @@ class _Bolha extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
       ),
       child: emoji != null
-          ? Text(emoji, style: TextStyle(fontSize: size * 0.5, height: 1))
+          ? Text(trv(emoji), style: TextStyle(fontSize: size * 0.5, height: 1))
           // Aviso que veio por push: logo do WisdomApp (o mesmo do push).
           : entry.source == NotificationCenterSource.pushInbox
               ? Padding(
@@ -863,7 +863,7 @@ class _Pill extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        texto,
+        trv(texto),
         style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w800,
@@ -902,7 +902,7 @@ class _Acao extends StatelessWidget {
             const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
       ),
       icon: Icon(icone, size: 16),
-      label: Text(rotulo),
+      label: Text(trv(rotulo)),
     );
   }
 }

@@ -113,7 +113,7 @@ class _OnboardingTourState extends State<OnboardingTour> {
                             ),
                             const SizedBox(height: 20),
                             Text(
-                              _steps[_step].$2,
+                              trv(_steps[_step].$2),
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
@@ -123,7 +123,7 @@ class _OnboardingTourState extends State<OnboardingTour> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              _steps[_step].$3,
+                              trv(_steps[_step].$3),
                               style: TextStyle(
                                 fontSize: 15,
                                 color: context.isDarkMode

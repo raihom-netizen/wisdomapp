@@ -74,6 +74,44 @@ python scripts/l10n_envolver_textos.py extrair lib/screens/minha_tela.dart   # t
 ```
 (`extrair` lista os `Text('…')`/`label:`/`title:`… com literal em português que ainda não passam por `tr()`.)
 
+## Fase 2 — idioma TOTAL (dono, 17/12/2026: «ao trocar o idioma, o app inteiro muda»)
+
+Modelo do Controle Total (trv nos pontos de exibição + dicionário de todos os literais + casamento por modelo +
+tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_total_premium`):
+
+- **`trv(texto)`** (`lib/l10n/traducoes.dart`): traduz o texto que chega PRONTO à tela (variável, condição,
+  lista const, `pw.Text` de PDF). Sem tradução devolve o próprio texto — nome, valor e dado do usuário passam
+  intactos. **Casamento por modelo** (`_porModelo`): «Faltam 5 dias» casa com a chave «Faltam {0} dias».
+- **`scripts/l10n_trv_pontos.py`**: `envolver lib` pôs **~2.640 `trv(...)`** em 289 arquivos (Text, pw.Text,
+  label/title/subtitle/hint… de widgets de tela); `reverter` tirou 61 que davam erro de tipo/const. Pula
+  `l10n`, admin, `services/`, `models/`, `data/` (gravam no Firestore/banco/agenda externa), Open Finance e
+  parser de banco — só os PDFs listados em `INCLUIR` entram.
+- **Dicionário**: todos os literais em português de `lib/` (fora admin/l10n/palavras-chave de busca/regex de
+  intenção/padrões de banco) que faltavam: **4.496 textos novos** traduzidos (`scripts/l10n/{en,es}/wis_lote_10..17.json`;
+  o 15 = textos longos escritos em pedaços `'a ' 'b'`, que viram UMA chave; o 17 = frases com «;» que o filtro
+  tinha descartado), placeholders conferidos (0 divergências). Mapas gerados: **9.394 textos en e 9.394 es**
+  (antes 5.260). O `gerar` agora aceita também os textos em pedaços (`'a' 'b'` e `'a' + 'b'`).
+- Scripts de medida (copiados do CT): `scripts/l10n_medir_faltantes.py <saida>`,
+  `l10n_filtrar_faltantes.py <entrada> <saida>`, `l10n_textos_juntos.py <saida>`. O que sobra fora do dicionário
+  são palavras-chave de busca de emoji (`commitment_symbols.dart`), regex de intenção do Raio e padrões de banco.
+- **PDFs** (relatório, super extrato, certificado de curso, 52 semanas, acessos aos cursos) agora saem no
+  idioma do app (os `pw.Text` passam por `trv`).
+- **Datas por extenso**: `dataNoIdioma('d \'de\' MMMM')` no lugar de `DateFormat(…, 'pt_BR')` com mês/dia da
+  semana (68 trocas em 25 arquivos de tela/PDF; em inglês some o «de»). Datas numéricas e moeda R$ continuam.
+- **Idioma no perfil**: `lib/l10n/idioma_perfil_sync.dart` (chamado no `main.dart` junto do `carregar()`) grava
+  `users/{uid}.idioma` = `pt|en|es`. As regras do Firestore já deixam o dono gravar (não é campo protegido).
+- **Raio ⚡ no servidor** (`functions/idioma_bot.js`): o app manda `idioma` nas callables; `wisdomAssessorIa`
+  responde no idioma (linha no sistema da IA); `wisdomAssessorDados` passa a frase en/es para português antes de
+  detectar a ação e devolve o cartão traduzido (título, linhas, seções, dicas, botões) com a IA gratuita do
+  rodízio + cache. Falhou a IA → vai em português. O WisdomApp **não tem bot do Telegram**.
+- **Voz**: o app não tem fala sintetizada (sem `flutter_tts`); o **ditado** (`ctSpeechToTextForSmartInput`)
+  passa a reconhecer em `en-US`/`es-ES` conforme o idioma (`vozDoIdioma()`).
+- **Site** (`web/termos.html`, `privacidade.html`, `suporte.html`): `web/assets/idioma_paginas.js` escolhe o idioma
+  por `?lang=`, pela escolha feita no app (localStorage `flutter.app_idioma`) ou pelo navegador e troca os textos.
+  A landing de divulgação é Flutter (`landing_defaults.dart`) e entra pelo `trv`.
+- Testes: `test/idioma_tela_en_test.dart` (Termos e Privacidade em en/es sem português visível + `trv`/voz) e
+  `test/flutter_test_config.dart` (fixa pt-BR nos testes — o ambiente de teste é en_US).
+
 ## Cobertura (medida em 17/12/2026)
 
 - **~7.000 pontos de texto envolvidos com `tr()`; 4.927 textos distintos — 100% traduzidos para en e es**
@@ -93,14 +131,13 @@ python scripts/l10n_envolver_textos.py extrair lib/screens/minha_tela.dart   # t
    como já feito no menu/rodapé/título/sugestões do Raio.
 3. **Categorias padrão** (`default_categories.dart`): o nome é GRAVADO no Firestore e usado em filtros/
    relatórios — não traduzir o valor; se quiser, traduzir só na exibição.
-4. **Conteúdo do Raio ⚡** (`lib/assessor/*` — 14%): respostas locais (`RaioCard.texto('…')` posicional),
-   cartões, dicas e textos do servidor (functions) continuam em pt. O entendimento das frases (intenções) é
-   em português — mandar o idioma para a function e aceitar frases en/es é trabalho à parte.
+4. **Raio ⚡**: cartões do app e do servidor traduzidos (fase 2). O entendimento LOCAL das frases
+   (`raio_intencao.dart`) é por palavras em português: frase em inglês/espanhol que ele não reconhece vai para
+   a IA (que responde no idioma) ou para `wisdomAssessorDados` (que traduz a frase antes de detectar).
 5. **Dicas financeiras, cursos e versículos vindos do Firestore/constantes**: conteúdo continua em pt.
-6. **PDFs** (9 arquivos com `package:pdf`): ficam em português por decisão.
+6. **PDFs**: FEITO na fase 2 (passam por `trv`); textos montados com `+` ou dados do Firestore seguem em pt.
 7. **Mensagens de WhatsApp/compartilhar**: ficam em pt.
-8. **Datas por extenso**: `DateFormat(..., 'pt_BR')` explícito em ~45 arquivos. Usar
-   `IdiomaService.instance.intlLocale` nas telas (não nos PDFs).
+8. **Datas por extenso**: FEITO (fase 2, `dataNoIdioma`). `static final` com data por extenso só muda ao reabrir o app.
 9. **Textos em aspas duplas, `r'…'`, concatenação com `+`** e literais com `{`/`}`: o script pula.
 10. **Comparação por texto** — risco a vigiar em en/es: código que compara rótulo exibido com literal. Em
     português nada muda (o `tr` devolve o mesmo texto).
@@ -110,3 +147,6 @@ python scripts/l10n_envolver_textos.py extrair lib/screens/minha_tela.dart   # t
 13. **Conferir no aparelho** em en/es as telas principais a 360 px (Início, Financeiro, Objetivos, Agenda,
     Raio) — precisam de Firebase e não têm teste de widget; e o tamanho do bundle web (+~0,7 MB de mapas).
 14. Textos com dado real vindos do código (telefone de suporte, e-mail, nome) ficaram iguais nas traduções.
+15. **Conteúdo vindo do Firestore** (dicas, cursos, versículos, avisos de manutenção, textos da landing editados
+    no admin): só traduz se o texto for igual ao padrão do código; o que o admin escreveu continua em pt.
+16. **Falta conferir no aparelho** em en/es e publicar (functions + regras + web + app) — sem deploy por ordem do dono.

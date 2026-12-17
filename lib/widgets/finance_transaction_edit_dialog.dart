@@ -264,7 +264,7 @@ Future<bool> showFinanceTransactionEditDialog({
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(caption,
+                          Text(trv(caption),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -274,7 +274,7 @@ Future<bool> showFinanceTransactionEditDialog({
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(value,
+                            child: Text(trv(value),
                                 style: TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w900,
@@ -323,7 +323,7 @@ Future<bool> showFinanceTransactionEditDialog({
                         color: sel ? Colors.white : colors.first),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(label,
+                      child: Text(trv(label),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -397,9 +397,9 @@ Future<bool> showFinanceTransactionEditDialog({
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            type == 'income'
+                            trv(type == 'income'
                                 ? tr('Editar Receita')
-                                : tr('Editar Despesa'),
+                                : tr('Editar Despesa')),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -570,11 +570,11 @@ Future<bool> showFinanceTransactionEditDialog({
                                       SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
-                                          selectedCategory == '__outra__'
+                                          trv(selectedCategory == '__outra__'
                                               ? (catCtrl.text.trim().isEmpty
                                                   ? 'Outra — toque para lista ou digite abaixo'
                                                   : catCtrl.text.trim())
-                                              : selectedCategory,
+                                              : selectedCategory),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -635,9 +635,9 @@ Future<bool> showFinanceTransactionEditDialog({
                               )),
                           SizedBox(height: 10),
                           Text(
-                            fromOpenFinance
+                            trv(fromOpenFinance
                                 ? tr('Data e horário (Open Finance)')
-                                : tr('Data e horário do lançamento'),
+                                : tr('Data e horário do lançamento')),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -926,7 +926,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                             preset: a.preset, size: 22),
                                         const SizedBox(width: 8),
                                         Flexible(
-                                          child: Text(a.displayName,
+                                          child: Text(trv(a.displayName),
                                               overflow: TextOverflow.ellipsis),
                                         ),
                                       ],
@@ -1059,9 +1059,9 @@ Future<bool> showFinanceTransactionEditDialog({
                                 size: 18,
                               ),
                               label: Text(
-                                hasExistingReceipt || hasNewReceipt
+                                trv(hasExistingReceipt || hasNewReceipt
                                     ? tr('Trocar comprovante')
-                                    : tr('Anexar comprovante'),
+                                    : tr('Anexar comprovante')),
                               ),
                               onPressed: () async {
                                 final picked = await ReceiptAttachmentUtils
@@ -1427,7 +1427,7 @@ Future<bool> showFinanceTransactionEditDialog({
   } catch (err) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Erro ao atualizar: ${err.toString().split('\n').first}'),
+        content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
         backgroundColor: AppColors.error,
       ));
     }

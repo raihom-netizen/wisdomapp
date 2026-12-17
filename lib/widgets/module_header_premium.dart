@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cabeçalho padrão de módulo (Clean Premium): gradiente azul→teal, nome do módulo e ícone.
 /// Use em todos os módulos para manter o mesmo padrão visual do "Financeiro Premium".
@@ -83,7 +84,7 @@ class ModuleHeaderPremium extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  title,
+                  trv(title),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -97,7 +98,7 @@ class ModuleHeaderPremium extends StatelessWidget {
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
                   SizedBox(height: dense ? 4 : 6),
                   Text(
-                    subtitle!,
+                    trv(subtitle!),
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: subtitleFontSize ?? (dense ? 12.0 : 13.0),

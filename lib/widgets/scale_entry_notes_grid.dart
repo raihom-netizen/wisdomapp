@@ -85,7 +85,7 @@ class _ScaleEntryNotesGridBlockState extends State<ScaleEntryNotesGridBlock> {
             children: [
               Expanded(
                 child: Text(
-                  '$prefix$_displayText',
+                  trv('$prefix$_displayText'),
                   style: TextStyle(
                     fontSize: widget.fontSize,
                     fontWeight: FontWeight.w500,
@@ -127,9 +127,9 @@ class _ScaleEntryNotesGridBlockState extends State<ScaleEntryNotesGridBlock> {
                   size: 18,
                 ),
                 label: Text(
-                  _expanded
+                  trv(_expanded
                       ? tr('Ver menos')
-                      : tr('Veja mais ({0} iniciais)', [kScaleNotesGridExpandChars]),
+                      : tr('Veja mais ({0} iniciais)', [kScaleNotesGridExpandChars])),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -275,9 +275,9 @@ class _ScaleNotesPreviewPageState extends State<_ScaleNotesPreviewPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.entryTitle.isEmpty
+                            trv(widget.entryTitle.isEmpty
                                 ? 'Plantão'
-                                : widget.entryTitle,
+                                : widget.entryTitle),
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14,

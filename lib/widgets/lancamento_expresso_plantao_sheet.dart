@@ -74,7 +74,7 @@ Future<void> showLancamentoExpressoPlantaoSheet({
             ),
           ),
           title: Text(
-            // Padronização (rules: "Compromisso particular" no app inteiro).
+            trv(// Padronização (rules: "Compromisso particular" no app inteiro).
             // Plantão usa "Lançamento expresso"; compromisso vira
             // "Compromisso particular" — mesmo nome do dashboard, do menu do
             // dia, da geração automática e do switch de edição rápida.
@@ -84,7 +84,7 @@ Future<void> showLancamentoExpressoPlantaoSheet({
                     : 'Lançamento expresso')
                 : (isEditing
                     ? 'Editar compromisso particular'
-                    : 'Compromisso particular'),
+                    : 'Compromisso particular')),
             style: const TextStyle(
                 fontWeight: FontWeight.w900, letterSpacing: 0.2),
           ),
@@ -401,7 +401,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
 
   InputDecoration _fieldDeco({required String labelText, String? hintText}) {
     return InputDecoration(
-      labelText: labelText,
+      labelText: trv(labelText),
       hintText: hintText,
       isDense: true,
       filled: true,
@@ -469,7 +469,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
     final titulo = nomeBase.isNotEmpty ? nomeBase.toUpperCase() : tipoLabel;
     final dia = _day;
     final dataLong =
-        DateFormat("EEEE, d 'de' MMMM 'de' y", 'pt_BR').format(dia);
+        dataNoIdioma("EEEE, d 'de' MMMM 'de' y").format(dia);
     final dataLongCap =
         dataLong.isNotEmpty ? dataLong[0].toUpperCase() + dataLong.substring(1) : dataLong;
     final start =
@@ -545,7 +545,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
       Navigator.of(context).maybePop();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
-            'Duplicado para ${DateFormat("EEEE, d/MM", 'pt_BR').format(novaData)}.'),
+            trv('Duplicado para ${dataNoIdioma("EEEE, d/MM").format(novaData)}.')),
         duration: const Duration(seconds: 4),
       ));
     } catch (e) {
@@ -626,7 +626,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  label,
+                  trv(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -701,7 +701,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 13.5,
@@ -714,7 +714,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            subtitle,
+                            trv(subtitle),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: context.appTextSecondary,
@@ -868,12 +868,12 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
   String _labelBotaoDatasExpresso() {
     final ds = _daysSorted;
     if (ds.isEmpty) {
-      return DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(widget.day);
+      return dataNoIdioma('EEEE, d \'de\' MMMM').format(widget.day);
     }
     if (widget.lockDate || ds.length == 1) {
-      return DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(ds.first);
+      return dataNoIdioma('EEEE, d \'de\' MMMM').format(ds.first);
     }
-    final mes = DateFormat('MMMM yyyy', 'pt_BR').format(ds.first);
+    final mes = dataNoIdioma('MMMM yyyy').format(ds.first);
     final nums = ds.map((d) => '${d.day}').join(', ');
     return '${ds.length} dias em $mes ($nums)';
   }
@@ -988,7 +988,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
           ? 'Não foi possível gravar. Preencha: ${faltando.single} (obrigatório).'
           : 'Não foi possível gravar. Campos obrigatórios: ${faltando.join(' e ')}.';
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(texto)));
+          .showSnackBar(SnackBar(content: Text(trv(texto))));
       return;
     }
 
@@ -999,9 +999,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              _privateOverrideFixed
+              trv(_privateOverrideFixed
                   ? tr('Particular: informe o valor fixo (diária) em reais.')
-                  : tr('Particular: informe o valor da hora em reais.'),
+                  : tr('Particular: informe o valor da hora em reais.')),
             ),
           ),
         );
@@ -1133,7 +1133,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     ? '$baseName gravado — aparece no painel, Agenda e Escalas.'
                     : '$gravados compromissos gravados — painel, Agenda e Escalas.'));
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg)),
+          SnackBar(content: Text(trv(msg))),
         );
         widget.onSalvar();
         return;
@@ -1246,13 +1246,13 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               ? '$labelComHorario gravado na escala.'
               : '$gravados lançamentos de "$baseName" gravados na escala.');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg)),
+        SnackBar(content: Text(trv(msg))),
       );
       widget.onSalvar();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
         );
       }
     } finally {
@@ -1298,9 +1298,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                 _expressoCard(
                   icon: Icons.flash_on_rounded,
                   title: tr('Lançamento expresso'),
-                  subtitle: _isEditing
+                  subtitle: trv(_isEditing
                       ? tr('Edite aqui o item criado pelo lançamento expresso.')
-                      : tr('Plantão com financeiro ou compromisso sem valor — mesmo fluxo visual do pré-cadastro.'),
+                      : tr('Plantão com financeiro ou compromisso sem valor — mesmo fluxo visual do pré-cadastro.')),
                   children: [
                     Text(
                       tr('Avulso e seguro: fica só no calendário e nos relatórios (coleção da escala). Não é gravado no pré-cadastro de Plantões. Para reutilizar um nome, cadastre depois em Configurações → Plantões.'),
@@ -1320,7 +1320,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               // visíveis. Mantém UX premium e visual.
               _expressoCard(
                 icon: Icons.event_available_rounded,
-                title: _isCompromissoMode ? tr('Quando') : tr('Data e horário'),
+                title: trv(_isCompromissoMode ? tr('Quando') : tr('Data e horário')),
                 children: [
                   if (_isEditing)
                     FilledButton.tonalIcon(
@@ -1341,7 +1341,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                             },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
                       label: Text(
-                        DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(_day),
+                        dataNoIdioma('EEEE, d \'de\' MMMM').format(_day),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       style: FilledButton.styleFrom(
@@ -1373,7 +1373,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                           const SizedBox(width: 9),
                           Expanded(
                             child: Text(
-                              DateFormat('EEEE, d \'de\' MMMM', 'pt_BR')
+                              dataNoIdioma('EEEE, d \'de\' MMMM')
                                   .format(_day),
                               style: TextStyle(
                                   fontWeight: FontWeight.w800,
@@ -1435,7 +1435,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                                   horizontal: 12, vertical: 10),
                             ),
                             child: Text(
-                              _startCtrl.text.isEmpty ? '08:00' : _startCtrl.text,
+                              trv(_startCtrl.text.isEmpty ? '08:00' : _startCtrl.text),
                               style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w800,
@@ -1457,7 +1457,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                                   horizontal: 12, vertical: 10),
                             ),
                             child: Text(
-                              _endCtrl.text.isEmpty ? '18:00' : _endCtrl.text,
+                              trv(_endCtrl.text.isEmpty ? '18:00' : _endCtrl.text),
                               style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w800,
@@ -1700,9 +1700,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               _expressoCard(
                 icon: Icons.palette_rounded,
                 title: tr('Cor no calendário'),
-                subtitle: _isCompromissoMode
+                subtitle: trv(_isCompromissoMode
                     ? tr('Como o compromisso aparece no calendário.')
-                    : tr('Mesmas 72 cores do pré-cadastro (Configurações → Plantões).'),
+                    : tr('Mesmas 72 cores do pré-cadastro (Configurações → Plantões).')),
                 children: [
                   Material(
                     color: pickedFill,
@@ -1768,7 +1768,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Text(
-                          'Valor estimado para o 1º dia (${DateFormat('dd/MM').format(_daysSorted.first)}); nos demais dias o total segue o dia da semana.',
+                          trv('Valor estimado para o 1º dia (${DateFormat('dd/MM').format(_daysSorted.first)}); nos demais dias o total segue o dia da semana.'),
                           style: TextStyle(
                               fontSize: 11.5,
                               color: context.appTextMuted,
@@ -1784,7 +1784,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600)),
                         Text(
-                            '${(_valorCalculado!['hoursDay'] ?? 0).toStringAsFixed(1)} h',
+                            trv('${(_valorCalculado!['hoursDay'] ?? 0).toStringAsFixed(1)} h'),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                       ],
@@ -1798,7 +1798,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600)),
                         Text(
-                            '${(_valorCalculado!['hoursNight'] ?? 0).toStringAsFixed(1)} h',
+                            trv('${(_valorCalculado!['hoursNight'] ?? 0).toStringAsFixed(1)} h'),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                       ],

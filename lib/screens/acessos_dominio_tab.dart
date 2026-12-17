@@ -89,7 +89,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          snap.error.toString(),
+                          trv(snap.error.toString()),
                           style: TextStyle(color: Colors.red.shade700, fontSize: 14),
                         ),
                       ),
@@ -124,7 +124,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
               children: _periodLabels.entries.map((e) {
                 final sel = _period == e.key;
                 return ChoiceChip(
-                  label: Text(e.value),
+                  label: Text(trv(e.value)),
                   selected: sel,
                   onSelected: (v) {
                     setState(() {
@@ -159,8 +159,8 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: _borderC)),
       child: ListTile(
         leading: Icon(Icons.calendar_month_rounded, color: AppColors.primary),
-        title: Text(label, style: TextStyle(fontSize: 12, color: _mutedC)),
-        subtitle: Text(display, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        title: Text(trv(label), style: TextStyle(fontSize: 12, color: _mutedC)),
+        subtitle: Text(trv(display), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         trailing: IconButton(
           icon: const Icon(Icons.edit_calendar_rounded),
           onPressed: () async {
@@ -265,7 +265,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                                 if (i >= 0 && i < 24) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 8),
-                                    child: Text(labels[i], style: TextStyle(fontSize: 10, color: _mutedC)),
+                                    child: Text(trv(labels[i]), style: TextStyle(fontSize: 10, color: _mutedC)),
                                   );
                                 }
                                 return const SizedBox.shrink();
@@ -277,7 +277,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                               showTitles: true,
                               reservedSize: 32,
                               getTitlesWidget: (v, meta) => Text(
-                                v.toInt().toString(),
+                                trv(v.toInt().toString()),
                                 style: TextStyle(fontSize: 10, color: _mutedC),
                               ),
                             ),
@@ -335,7 +335,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
         if (startISO.isNotEmpty && endISO.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('$startISO a $endISO', style: TextStyle(fontSize: 12, color: _mutedC)),
+            child: Text(trv('$startISO a $endISO'), style: TextStyle(fontSize: 12, color: _mutedC)),
           ),
         const SizedBox(height: 20),
         Card(
@@ -373,7 +373,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                                   final dd = date.length >= 10 ? '${date.substring(8, 10)}/${date.substring(5, 7)}' : date;
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 8),
-                                    child: Text(dd, style: TextStyle(fontSize: 10, color: _mutedC)),
+                                    child: Text(trv(dd), style: TextStyle(fontSize: 10, color: _mutedC)),
                                   );
                                 }
                                 return const SizedBox.shrink();
@@ -385,7 +385,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                               showTitles: true,
                               reservedSize: 36,
                               getTitlesWidget: (v, meta) => Text(
-                                v.toInt().toString(),
+                                trv(v.toInt().toString()),
                                 style: TextStyle(fontSize: 10, color: _mutedC),
                               ),
                             ),
@@ -451,9 +451,9 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.9))),
+                  Text(trv(label), style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.9))),
                   const SizedBox(height: 4),
-                  Text('$total', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(trv('$total'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
                 ],
               ),
             ),

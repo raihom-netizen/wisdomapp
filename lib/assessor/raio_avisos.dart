@@ -43,7 +43,7 @@ class RaioAviso {
     final emoji = (m['emoji'] ?? '').toString().trim();
     return RaioAviso(
       id: d.id,
-      titulo: (m['titulo'] ?? '').toString().trim(),
+      titulo: trv((m['titulo'] ?? '').toString().trim()),
       corpo: [
         for (final l in (m['corpo'] is List ? m['corpo'] as List : const []))
           if ((l ?? '').toString().trim().isNotEmpty) l.toString().trim(),
@@ -100,11 +100,11 @@ class RaioAviso {
   /// Cartão colorido do Raio (padrão de todos os projetos).
   RaioCard toCard() => RaioCard(
         tipo: 'aviso',
-        titulo: titulo.isEmpty ? 'Mensagem do Raio' : titulo,
+        titulo: trv(titulo.isEmpty ? 'Mensagem do Raio' : titulo),
         emoji: emoji,
         cor: cor,
-        subtitulo: quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando]),
-        linhas: [for (final l in corpo) RaioCardLinha(texto: l)],
+        subtitulo: trv(quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando])),
+        linhas: [for (final l in corpo) RaioCardLinha(texto: trv(l))],
         acaoRotulo: acaoRotulo,
         acaoModulo: comando,
       );
@@ -316,7 +316,7 @@ class RaioSeloNaoLidas extends StatelessWidget {
         border: Border.all(color: Colors.white, width: 2),
       ),
       child: Text(
-        n > 99 ? '99+' : '$n',
+        trv(n > 99 ? '99+' : '$n'),
         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11, height: 1.1),
       ),
     );
@@ -443,7 +443,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: '⚡ Raio', style: TextStyle(color: Color(0xFFF5B301), fontWeight: FontWeight.w900)),
-                            TextSpan(text: ' — $titulo'),
+                            TextSpan(text: trv(' — $titulo')),
                           ]),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -452,7 +452,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         if (previa.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(
-                            previa,
+                            trv(previa),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12.5, height: 1.3),

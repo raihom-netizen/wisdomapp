@@ -96,7 +96,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                title,
+                                trv(title),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w900,
                                   fontSize: 16,
@@ -116,7 +116,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                isIncome ? tr('RECEITA') : tr('DESPESA'),
+                                trv(isIncome ? tr('RECEITA') : tr('DESPESA')),
                                 style: const TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
@@ -129,7 +129,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                         if (dateLine.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            dateLine,
+                            trv(dateLine),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -281,7 +281,7 @@ class AgendaFinancePendingDayBand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
+                  trv(label),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -290,7 +290,7 @@ class AgendaFinancePendingDayBand extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '$count lançamento${count == 1 ? '' : 's'} neste dia',
+                  trv('$count lançamento${count == 1 ? '' : 's'} neste dia'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,

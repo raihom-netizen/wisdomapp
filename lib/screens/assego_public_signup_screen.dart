@@ -203,9 +203,9 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                                       strokeWidth: 2, color: Colors.white),
                                 )
                               : const Icon(Icons.send_rounded),
-                          label: Text(_saving
+                          label: Text(trv(_saving
                               ? 'Enviando...'
-                              : (_sent ? 'Cadastro enviado' : 'Enviar cadastro')),
+                              : (_sent ? 'Cadastro enviado' : 'Enviar cadastro'))),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 48),
                             backgroundColor: AppColors.deepBlue,
@@ -227,7 +227,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                               ),
                             ),
                             child: Text(
-                              _resultMessage!,
+                              trv(_resultMessage!),
                               style: TextStyle(
                                 color: _sent
                                     ? Colors.green.shade900

@@ -178,7 +178,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
 
   /// Rótulo do mês do lançamento (data escolhida), ex.: MAIO/2026.
   String _transactionMonthYearLabel(DateTime d) {
-    final m = DateFormat('MMMM', 'pt_BR').format(d);
+    final m = dataNoIdioma('MMMM').format(d);
     return '${m.toUpperCase()}/${d.year}';
   }
 
@@ -477,7 +477,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     const cor = Color(0xFFF59E0B);
     final tem = _dueDate != null;
     final label = tem
-        ? DateFormat("d 'de' MMM. y", 'pt_BR').format(_dueDate!)
+        ? dataNoIdioma("d 'de' MMM. y").format(_dueDate!)
         : 'Toque para escolher';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -512,7 +512,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    label,
+                    trv(label),
                     style: TextStyle(
                       color: tem ? cor : context.appTextMuted,
                       fontSize: 16,
@@ -636,7 +636,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      ajuda,
+                      trv(ajuda),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -807,9 +807,9 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(feito.isEmpty
+        content: Text(trv(feito.isEmpty
             ? '${lido.doc.rotuloTipo} lido, mas sem dados para preencher.'
-            : '${lido.doc.rotuloTipo} lido — ${feito.join(', ')}.'),
+            : '${lido.doc.rotuloTipo} lido — ${feito.join(', ')}.')),
         duration: const Duration(seconds: 6),
       ),
     );
@@ -1147,7 +1147,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
-              Text('Erro ao atualizar: ${err.toString().split('\n').first}'),
+              Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -1212,7 +1212,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     } catch (err) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Erro ao excluir: ${err.toString().split('\n').first}'),
+          content: Text(trv('Erro ao excluir: ${err.toString().split('\n').first}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -1565,9 +1565,9 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                                       ),
                                       SizedBox(height: 10),
                                       Text(
-                                        _hasReceipt
+                                        trv(_hasReceipt
                                             ? _receiptName
-                                            : 'Clique para anexar comprovante',
+                                            : 'Clique para anexar comprovante'),
                                         style: TextStyle(
                                           color: !widget.canAttachReceipt
                                               ? Colors.grey
@@ -1661,7 +1661,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  title,
+                  trv(title),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -1722,7 +1722,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   ? context.appTextSecondary
                   : AppColors.deepBlueDark,
               size: 22),
-          labelText: label,
+          labelText: trv(label),
           hintText: hint,
           border: InputBorder.none,
           labelStyle: TextStyle(color: context.appTextSecondary),
@@ -1975,7 +1975,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        label,
+                        trv(label),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -2038,8 +2038,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
         _date.month == DateTime.now().month &&
         _date.day == DateTime.now().day;
     final dateLabel = isToday
-        ? 'Hoje, ${DateFormat('d \'de\' MMM', 'pt_BR').format(_date)}'
-        : DateFormat('d \'de\' MMM yyyy', 'pt_BR').format(_date);
+        ? 'Hoje, ${dataNoIdioma('d \'de\' MMM').format(_date)}'
+        : dataNoIdioma('d \'de\' MMM yyyy').format(_date);
     final timeLabel = DateFormat('HH:mm', 'pt_BR').format(_date);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2153,7 +2153,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      caption,
+                      trv(caption),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -2166,7 +2166,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        value,
+                        trv(value),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -2234,7 +2234,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  label,
+                  trv(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -2349,7 +2349,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         children: [
                           _statusPill(
                             value: 'paid',
-                            label: _isIncome ? tr('Recebido') : tr('Pago'),
+                            label: trv(_isIncome ? tr('Recebido') : tr('Pago')),
                             icon: Icons.check_circle_rounded,
                             colors: const [
                               Color(0xFF16A34A),
@@ -2612,7 +2612,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
             for (final q in const [2, 3, 4, 5, 6, 10, 12])
               ChoiceChip(
                 key: ValueKey('lanc.parcelas.$q'),
-                label: Text('$q×'),
+                label: Text(trv('$q×')),
                 selected: n == q,
                 showCheckmark: false,
                 selectedColor: const Color(0xFF3730A3),
@@ -2683,9 +2683,9 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              _installmentValueIsPerParcel
+              trv(_installmentValueIsPerParcel
                   ? tr('Cada lançamento usa o valor acima. Serão criados {0} lançamento(s) (parcelas {1} a {2}). A data acima é a da parcela {3}.', [geradas, start, n, start])
-                  : tr('O total acima é dividido por {0}; cada lançamento fica com a quota mensal. Serão criados {1} lançamento(s) (parcelas {2} a {3}). A data acima é a da parcela {4}.', [n, geradas, start, n, start]),
+                  : tr('O total acima é dividido por {0}; cada lançamento fica com a quota mensal. Serão criados {1} lançamento(s) (parcelas {2} a {3}). A data acima é a da parcela {4}.', [n, geradas, start, n, start])),
               style: TextStyle(
                   fontSize: 12, color: context.appTextSecondary, height: 1.35),
             ),

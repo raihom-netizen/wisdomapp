@@ -52,7 +52,7 @@ class MpSaldoRealLinha extends StatelessWidget {
     final temValor = resumo.saldoRealValor != null;
     final cor = temValor ? kMpVerde : (sobreFundoAzul ? Colors.white : context.appTextMuted);
     final texto = Text(
-      mpSaldoRealTexto(resumo),
+      trv(mpSaldoRealTexto(resumo)),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
@@ -156,7 +156,7 @@ mixin _MpConexaoAcoes<T extends StatefulWidget> on State<T> {
 
   void _snack(String t, {Color? cor}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t), backgroundColor: cor));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(t)), backgroundColor: cor));
   }
 
   Future<void> _sincronizar() async {
@@ -230,9 +230,9 @@ mixin _MpConexaoAcoes<T extends StatefulWidget> on State<T> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            ok
+            trv(ok
                 ? 'Divisão automática ativa${d.diasRestantes != null ? ' · renova em ${d.diasRestantes} dias' : ''}'
-                : 'Divisão automática pendente — autorize no Mercado Pago',
+                : 'Divisão automática pendente — autorize no Mercado Pago'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: context.appTextPrimary),
           ),
         ),
@@ -313,11 +313,11 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(widget.account.displayName,
+                Text(trv(widget.account.displayName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                Text(dados.isNotEmpty ? dados : 'Conecte a SUA conta Mercado Pago — grátis',
+                Text(trv(dados.isNotEmpty ? dados : 'Conecte a SUA conta Mercado Pago — grátis'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12, fontWeight: FontWeight.w600)),
@@ -338,7 +338,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.check_circle_rounded, size: 16, color: Colors.white),
                   const SizedBox(width: 5),
-                  Text(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)]),
+                  Text(trv(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)])),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
                 ]),
               ),
@@ -367,7 +367,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icone, size: 16, color: texto),
             const SizedBox(width: 6),
-            Text(rotulo, style: TextStyle(color: texto, fontWeight: FontWeight.w800, fontSize: 12.5)),
+            Text(trv(rotulo), style: TextStyle(color: texto, fontWeight: FontWeight.w800, fontSize: 12.5)),
           ]),
         ),
       ),
@@ -434,15 +434,15 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
       ]),
       const SizedBox(height: 8),
       Text(
-        desde == null
+        trv(desde == null
             ? 'Os seus pagamentos com o Mercado Pago entram sozinhos como despesa.'
             : 'Pagamentos feitos com o Mercado Pago desde ${DateTimeFormats.dateBR.format(desde)} entram sozinhos '
-                'como despesa (3× ao dia). Entradas de outros projetos nunca entram aqui.',
+                'como despesa (3× ao dia). Entradas de outros projetos nunca entram aqui.'),
         style: TextStyle(fontSize: 11.5, height: 1.35, color: context.appTextMuted, fontWeight: FontWeight.w600),
       ),
       if (r.erro.isNotEmpty) ...[
         const SizedBox(height: 8),
-        Text('⚠️ ${r.erro}', style: const TextStyle(fontSize: 12, color: Color(0xFFB45309), fontWeight: FontWeight.w700)),
+        Text(trv('⚠️ ${r.erro}'), style: const TextStyle(fontSize: 12, color: Color(0xFFB45309), fontWeight: FontWeight.w700)),
       ],
       if (_socio) ...[
         const SizedBox(height: 10),
@@ -468,7 +468,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         border: Border(left: BorderSide(color: cor, width: 4)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(titulo,
+        Text(trv(titulo),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: context.appTextSecondary)),
@@ -476,9 +476,9 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(valor, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: cor)),
+          child: Text(trv(valor), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: cor)),
         ),
-        Text(rodape,
+        Text(trv(rodape),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11, color: context.appTextMuted, fontWeight: FontWeight.w600)),
@@ -496,11 +496,11 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         border: Border.all(color: cor.withValues(alpha: 0.35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(titulo,
+        Text(trv(titulo),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
-        Text(valor,
+        Text(trv(valor),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
@@ -571,7 +571,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
       icon: carregando
           ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: texto))
           : Icon(icone, size: 15),
-      label: Text(rotulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+      label: Text(trv(rotulo), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
     );
   }
 
@@ -595,7 +595,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
         icon: carregando
             ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: texto))
             : Icon(icone, size: 22),
-        label: Text(rotulo,
+        label: Text(trv(rotulo),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
@@ -612,7 +612,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
         const Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
         const SizedBox(width: 8),
         Flexible(
-          child: Text(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)]),
+          child: Text(trv(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)])),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.5)),
@@ -648,11 +648,11 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  r == null
+                  trv(r == null
                       ? 'Conecte a SUA conta Mercado Pago — os pagamentos entram sozinhos no Financeiro.'
                       : r.precisaReconectar
                           ? 'O Mercado Pago pediu nova autorização.'
-                          : (r.nome.isNotEmpty ? 'Mercado Pago conectado · ${r.nome}' : 'Mercado Pago conectado'),
+                          : (r.nome.isNotEmpty ? 'Mercado Pago conectado · ${r.nome}' : 'Mercado Pago conectado')),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
@@ -708,7 +708,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
             ],
             if (r != null && r.erro.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('⚠️ ${r.erro}',
+              Text(trv('⚠️ ${r.erro}'),
                   style: const TextStyle(fontSize: 12, color: kMpAmarelo, fontWeight: FontWeight.w700)),
             ],
             if (_socio) ...[
@@ -818,7 +818,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
 
   void _snack(String t, {Color? cor}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t), backgroundColor: cor));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(t)), backgroundColor: cor));
   }
 
   Future<void> _rodar(Future<void> Function() f) async {
@@ -876,9 +876,9 @@ class _MpConectarPageState extends State<MpConectarPage> {
                   border: Border.all(color: kMpAzul.withValues(alpha: 0.5)),
                 ),
                 child: Text(
-                  '👥 Você usa o Financeiro de ${DelegateAccessService.principalName ?? DelegateAccessService.principalEmail ?? 'outro titular'}. '
+                  trv('👥 Você usa o Financeiro de ${DelegateAccessService.principalName ?? DelegateAccessService.principalEmail ?? 'outro titular'}. '
                   'A conexão do Mercado Pago é a DELE (uma só): se já estiver conectada, basta usar «Sincronizar com o Mercado Pago» na tela da conta. '
-                  'Se for conectar agora, entre na conta Mercado Pago do titular — não na sua.',
+                  'Se for conectar agora, entre na conta Mercado Pago do titular — não na sua.'),
                   style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700),
                 ),
               ),
@@ -1002,15 +1002,15 @@ class _MpConectarPageState extends State<MpConectarPage> {
             backgroundColor: feito ? kMpVerde : kMpAzul,
             child: feito
                 ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-                : Text(numero, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                : Text(trv(numero), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(titulo, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5, color: context.appDeepTitle)),
+            child: Text(trv(titulo), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5, color: context.appDeepTitle)),
           ),
         ]),
         const SizedBox(height: 8),
-        Text(texto, style: TextStyle(fontSize: 13, height: 1.4, color: context.appTextSecondary)),
+        Text(trv(texto), style: TextStyle(fontSize: 13, height: 1.4, color: context.appTextSecondary)),
         const SizedBox(height: 12),
         ...filhos,
       ]),
@@ -1051,10 +1051,10 @@ class _MpDesconectarPageState extends State<MpDesconectarPage> {
           texto += ' A divisão continua ligada (${mpMsgErro(e)}) — peça ao administrador para desligar.';
         }
       }
-      msg.showSnackBar(SnackBar(content: Text(texto)));
+      msg.showSnackBar(SnackBar(content: Text(trv(texto))));
       nav.pop();
     } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text(mpMsgErro(e)), backgroundColor: kMpVermelho));
+      msg.showSnackBar(SnackBar(content: Text(trv(mpMsgErro(e))), backgroundColor: kMpVermelho));
       if (mounted) setState(() => _ocupado = false);
     }
   }
@@ -1066,7 +1066,7 @@ class _MpDesconectarPageState extends State<MpDesconectarPage> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(i, color: c, size: 22),
             const SizedBox(width: 10),
-            Expanded(child: Text(t, style: TextStyle(fontSize: 13.5, height: 1.4, color: context.appTextPrimary))),
+            Expanded(child: Text(trv(t), style: TextStyle(fontSize: 13.5, height: 1.4, color: context.appTextPrimary))),
           ]),
         );
     return Scaffold(
@@ -1161,11 +1161,11 @@ class MpTopoTelaCheia extends StatelessWidget {
             const SizedBox(width: 4),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titulo,
+                Text(trv(titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                Text(subtitulo,
+                Text(trv(subtitulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: kMpAmarelo, fontSize: 12.5, fontWeight: FontWeight.w600)),

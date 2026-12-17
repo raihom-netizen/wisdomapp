@@ -209,20 +209,20 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
           children: [
             BackupTopo(
               chaveRetornar: const ValueKey('restaurar_retornar'),
-              titulo: switch (_passo) {
+              titulo: trv(switch (_passo) {
                 _Passo.buscar => 'Restaurar dados',
                 _Passo.previa => 'Prévia do backup',
                 _Passo.progresso => 'Restaurando…',
                 _Passo.concluido => _resumo?.cancelado == true
                     ? 'Restauração interrompida'
                     : 'Dados recuperados!',
-              },
-              subtitulo: switch (_passo) {
+              }),
+              subtitulo: trv(switch (_passo) {
                 _Passo.buscar => 'Traga de volta os dados de um arquivo de backup.',
                 _Passo.previa => 'Confira o que vai voltar antes de restaurar.',
                 _Passo.progresso => 'Gravando em lotes, sem travar o app.',
                 _Passo.concluido => 'Veja o resumo do que voltou para a sua conta.',
-              },
+              }),
               icone: concluido
                   ? Icons.celebration_rounded
                   : Icons.settings_backup_restore_rounded,
@@ -304,7 +304,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                             color: Colors.white, size: 40),
                   ),
                   const SizedBox(height: 14),
-                  Text(_lendo ? tr('Lendo o arquivo…') : tr('Buscar arquivo de backup'),
+                  Text(trv(_lendo ? tr('Lendo o arquivo…') : tr('Buscar arquivo de backup')),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           color: Colors.white,
@@ -326,7 +326,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         if (_erro != null) ...[
           const SizedBox(height: 16),
           BackupAviso(
-              texto: _erro!,
+              texto: trv(_erro!),
               icone: Icons.error_rounded,
               cor: const Color(0xFFDC2626)),
         ],
@@ -397,7 +397,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                             style: const TextStyle(
                                 fontSize: 15.5, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 2),
-                        Text(_nomeArquivo ?? '',
+                        Text(trv(_nomeArquivo ?? ''),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -409,9 +409,9 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                outraConta
+                trv(outraConta
                     ? tr('Conta: este backup veio de OUTRA conta. Os dados entram na conta que está aberta agora.')
-                    : tr('Conta: a mesma que está aberta agora.'),
+                    : tr('Conta: a mesma que está aberta agora.')),
                 style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -465,8 +465,8 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         if (fora.isNotEmpty) ...[
           const SizedBox(height: 4),
           BackupAviso(
-            texto: 'Ficam só no arquivo (não voltam): '
-                '${fora.keys.map(rotuloColecao).join(', ')}.',
+            texto: trv('Ficam só no arquivo (não voltam): '
+                '${fora.keys.map(rotuloColecao).join(', ')}.'),
             icone: Icons.lock_rounded,
             cor: const Color(0xFF64748B),
           ),
@@ -501,7 +501,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         if (_erro != null) ...[
           const SizedBox(height: 12),
           BackupAviso(
-              texto: _erro!,
+              texto: trv(_erro!),
               icone: Icons.error_rounded,
               cor: const Color(0xFFDC2626)),
         ],
@@ -554,10 +554,10 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Text('${b.contagem(chave)}',
+              Text(trv('${b.contagem(chave)}'),
                   style: TextStyle(
                       fontSize: 22, fontWeight: FontWeight.w900, color: cor)),
-              Text(rotuloColecao(chave),
+              Text(trv(rotuloColecao(chave)),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -652,13 +652,13 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                             fontWeight: FontWeight.w900)),
                     const SizedBox(height: 2),
                     Text(
-                      [
+                      trv([
                         if (r.jaExistiam > 0) '${r.jaExistiam} já estavam na conta',
                         if (r.falhas > 0) '${r.falhas} não foram aceitos',
                         if (r.cancelado) 'parado por você',
                         if (r.jaExistiam == 0 && r.falhas == 0 && !r.cancelado)
                           'tudo certo',
-                      ].join(' · '),
+                      ].join(' · ')),
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.92),
                           fontWeight: FontWeight.w600),
@@ -685,9 +685,9 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          r.perfilRestaurado
+                          trv(r.perfilRestaurado
                               ? tr('Dados do perfil restaurados')
-                              : tr('Perfil não aceito ({0})', [r.perfilErro]),
+                              : tr('Perfil não aceito ({0})', [r.perfilErro])),
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700),
                         ),

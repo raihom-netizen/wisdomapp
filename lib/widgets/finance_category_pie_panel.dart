@@ -105,7 +105,7 @@ class FinanceCategoryPiePanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 14.5,
@@ -114,7 +114,7 @@ class FinanceCategoryPiePanel extends StatelessWidget {
                     ),
                     if (subtitle != null && subtitle!.trim().isNotEmpty)
                       Text(
-                        subtitle!,
+                        trv(subtitle!),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -281,7 +281,7 @@ class FinanceCategoryPiePanel extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            entry.category,
+                            trv(entry.category),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

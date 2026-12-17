@@ -206,7 +206,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              displayTitle,
+                              trv(displayTitle),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 15.5,
@@ -220,7 +220,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                             if (dateLine.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Text(
-                                dateLine,
+                                trv(dateLine),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -255,9 +255,9 @@ class AgendaOpenItemCard extends StatelessWidget {
                                             size: 14, color: Colors.white),
                                         const SizedBox(width: 4),
                                         Text(
-                                          instanceYear != null
+                                          trv(instanceYear != null
                                               ? tr('Anual · {0}', [instanceYear])
-                                              : tr('Repete todo ano'),
+                                              : tr('Repete todo ano')),
                                           style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w800,
@@ -304,7 +304,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      notes,
+                                      trv(notes),
                                       style: TextStyle(
                                         fontSize: 12,
                                         height: 1.35,
@@ -476,7 +476,7 @@ class AgendaOpenItemCard extends StatelessWidget {
             const SizedBox(width: 4),
             Expanded(
               child: Text(
-                text,
+                trv(text),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

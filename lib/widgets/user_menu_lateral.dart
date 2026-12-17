@@ -221,9 +221,9 @@ class UserMenuLateral extends StatelessWidget {
                 ? labelFull.split('(').first.trim()
                 : labelFull;
             return Tooltip(
-              message: collapsed
+              message: trv(collapsed
                   ? tr('Tela inicial ao abrir: {0}', [labelFull])
-                  : tr('Escolher em qual módulo o app abre ao iniciar'),
+                  : tr('Escolher em qual módulo o app abre ao iniciar')),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: () => showHomeStartModulePickerSheet(

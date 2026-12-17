@@ -53,7 +53,7 @@ String _rotuloEixo(double v) {
 }
 
 String _mesCurto(DateTime d) {
-  final s = DateFormat('MMM', 'pt_BR').format(d).replaceAll('.', '');
+  final s = dataNoIdioma('MMM').format(d).replaceAll('.', '');
   return s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 }
 
@@ -105,7 +105,7 @@ class GoalChartPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title,
+                  Text(trv(title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -113,7 +113,7 @@ class GoalChartPanel extends StatelessWidget {
                           fontWeight: FontWeight.w900,
                           color: context.appTextPrimary)),
                   if (subtitle != null)
-                    Text(subtitle!,
+                    Text(trv(subtitle!),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -169,13 +169,13 @@ class GoalChartLegend extends StatelessWidget {
                 decoration:
                     BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(value == null ? label : '$label  ',
+        Text(trv(value == null ? label : '$label  '),
             style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 color: context.appTextSecondary)),
         if (value != null)
-          Text(value!,
+          Text(trv(value!),
               style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w900,
@@ -190,7 +190,7 @@ Widget _tituloEixo(BuildContext context, TitleMeta meta, String texto,
     SideTitleWidget(
       axisSide: meta.axisSide,
       space: 5,
-      child: Text(texto,
+      child: Text(trv(texto),
           maxLines: 1,
           style: TextStyle(
               fontSize: fs,
@@ -418,7 +418,7 @@ class _GoalEvolucaoChartState extends State<GoalEvolucaoChart> {
             icon: Icon(
                 ampliado ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
                 size: 16),
-            label: Text(ampliado ? tr('Ver alvo no gráfico') : tr('Ampliar depósitos'),
+            label: Text(trv(ampliado ? tr('Ver alvo no gráfico') : tr('Ampliar depósitos')),
                 style: const TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w800)),
           ),
@@ -560,7 +560,7 @@ class GoalDepositosPorMesChart extends StatelessWidget {
                   fitInsideVertically: true,
                   getTooltipItem: (g, _, __, ___) {
                     final m = meses[g.x];
-                    final nome = DateFormat('MMMM yyyy', 'pt_BR').format(m.mes);
+                    final nome = dataNoIdioma('MMMM yyyy').format(m.mes);
                     return BarTooltipItem(
                       '${nome[0].toUpperCase()}${nome.substring(1)}\n'
                       '${CurrencyFormats.formatBRL(m.total)} · '

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../services/auth_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botões padrão: Google (sempre) + Apple (somente iOS nativo).
 class OAuthLoginButtons extends StatelessWidget {
@@ -66,7 +67,7 @@ class OAuthLoginButtons extends StatelessWidget {
                       const SizedBox(width: 12),
                       Flexible(
                         child: Text(
-                          googleLabel,
+                          trv(googleLabel),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -98,7 +99,7 @@ class OAuthLoginButtons extends StatelessWidget {
                   const FaIcon(FontAwesomeIcons.apple, size: 22, color: Colors.white),
                   const SizedBox(width: 10),
                   Text(
-                    appleLabel,
+                    trv(appleLabel),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,

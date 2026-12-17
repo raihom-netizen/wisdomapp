@@ -79,7 +79,7 @@ class FinancialTipsFullscreenPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        entry.label,
+                        trv(entry.label),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,

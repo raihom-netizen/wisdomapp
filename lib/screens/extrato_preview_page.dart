@@ -109,7 +109,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                _lote.fatura ? tr('Fatura lida') : tr('Extrato lido'),
+                trv(_lote.fatura ? tr('Fatura lida') : tr('Extrato lido')),
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
@@ -124,7 +124,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
               _lote.fatura ? Icons.account_balance_rounded : Icons.credit_card_rounded,
               size: 18,
             ),
-            label: Text(_lote.fatura ? tr('É extrato') : tr('É fatura')),
+            label: Text(trv(_lote.fatura ? tr('É extrato') : tr('É fatura'))),
           ),
         ],
       ),
@@ -155,7 +155,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                     TextButton(
                       onPressed: _gravando ? null : _alternarTodos,
                       child: Text(
-                        _marcados.length == total ? tr('Desmarcar todos') : tr('Marcar todos'),
+                        trv(_marcados.length == total ? tr('Desmarcar todos') : tr('Marcar todos')),
                       ),
                     ),
                   ],
@@ -203,10 +203,10 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  [
+                  trv([
                     if (_lote.nomeArquivo.isNotEmpty) _lote.nomeArquivo,
                     if (_lote.banco.isNotEmpty) _lote.banco,
-                  ].join(' · '),
+                  ].join(' · ')),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -229,8 +229,8 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
             ),
           ),
           Text(
-            '${r.despesas} despesa(s) marcada(s)'
-            '${periodo.isEmpty ? '' : ' · $periodo'}',
+            trv('${r.despesas} despesa(s) marcada(s)'
+            '${periodo.isEmpty ? '' : ' · $periodo'}'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontSize: 12.5,
@@ -256,9 +256,9 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                widget.cartao && _lote.fatura
+                trv(widget.cartao && _lote.fatura
                     ? '💳 ${widget.contaNome} · fatura: compras pendentes até pagar'
-                    : '🏦 ${widget.contaNome}',
+                    : '🏦 ${widget.contaNome}'),
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
@@ -311,7 +311,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          g.categoria,
+                          trv(g.categoria),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -322,7 +322,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                         ),
                       ),
                       Text(
-                        '${_money(g.total)}  ',
+                        trv('${_money(g.total)}  '),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
@@ -330,7 +330,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                         ),
                       ),
                       Text(
-                        '${(pct * 100).round()}%',
+                        trv('${(pct * 100).round()}%'),
                         style: TextStyle(fontSize: 12.5, color: ctx.appTextMuted),
                       ),
                     ],
@@ -400,7 +400,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          a.$3,
+                          trv(a.$3),
                           style: TextStyle(fontSize: 12.5, color: ctx.appTextSecondary),
                         ),
                       ),
@@ -446,7 +446,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.descricao,
+                        trv(item.descricao),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -474,7 +474,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${item.credito ? '+' : '−'} ${_money(item.valor)}',
+                  trv('${item.credito ? '+' : '−'} ${_money(item.valor)}'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -511,7 +511,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
           children: [
             Flexible(
               child: Text(
-                item.categoria.isEmpty ? 'Escolher' : item.categoria,
+                trv(item.categoria.isEmpty ? 'Escolher' : item.categoria),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 11.5, color: ctx.appChipIdleLabel),
@@ -573,7 +573,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.check_rounded, size: 18),
-                label: Text(rotulo, overflow: TextOverflow.ellipsis),
+                label: Text(trv(rotulo), overflow: TextOverflow.ellipsis),
               ),
             ),
           ],
@@ -729,7 +729,7 @@ class _EscolherCategoriaSheetState extends State<_EscolherCategoriaSheet> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: widget.receita ? tr('Categoria da receita') : tr('Categoria da despesa'),
+                  hintText: trv(widget.receita ? tr('Categoria da receita') : tr('Categoria da despesa')),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -741,7 +741,7 @@ class _EscolherCategoriaSheetState extends State<_EscolherCategoriaSheet> {
                 itemBuilder: (context, i) {
                   final c = lista[i];
                   return ListTile(
-                    title: Text(c, style: TextStyle(color: ctx.appTextPrimary)),
+                    title: Text(trv(c), style: TextStyle(color: ctx.appTextPrimary)),
                     trailing: c == widget.atual
                         ? Icon(Icons.check_rounded, color: ctx.appNeon)
                         : null,
@@ -850,7 +850,7 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
                   isDense: true,
                 ),
                 child: Text(
-                  '${_data.day.toString().padLeft(2, '0')}/${_data.month.toString().padLeft(2, '0')}/${_data.year}',
+                  trv('${_data.day.toString().padLeft(2, '0')}/${_data.month.toString().padLeft(2, '0')}/${_data.year}'),
                 ),
               ),
             ),

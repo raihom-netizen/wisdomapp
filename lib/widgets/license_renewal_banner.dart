@@ -137,7 +137,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
       padding: EdgeInsets.fromLTRB(12, 10, 12, 4 + widget.bottomSpacing),
       child: Semantics(
         container: true,
-        label: '${visual.titulo}. $subtitulo',
+        label: trv('${visual.titulo}. $subtitulo'),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
@@ -180,7 +180,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              visual.titulo,
+                              trv(visual.titulo),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -192,7 +192,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              subtitulo,
+                              trv(subtitulo),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.92),
                                 fontSize: 13,

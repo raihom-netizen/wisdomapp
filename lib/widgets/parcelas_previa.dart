@@ -66,9 +66,9 @@ class ParcelasPrevia extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${exibidas.length} parcela'
+                  trv('${exibidas.length} parcela'
                   '${exibidas.length == 1 ? '' : 's'}'
-                  '${inicio > 1 ? ' (de ${plano.parcelas.length})' : ''}',
+                  '${inicio > 1 ? ' (de ${plano.parcelas.length})' : ''}'),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900, fontSize: 15, color: roxo),
                 ),
@@ -85,9 +85,9 @@ class ParcelasPrevia extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                '${CurrencyFormats.formatBRL(plano.valorBase)} '
+                trv('${CurrencyFormats.formatBRL(plano.valorBase)} '
                 '+ ${CurrencyFormats.formatBRL(plano.acrescimoTotal)} de acréscimo'
-                '${inicio > 1 ? ' no plano todo' : ''}',
+                '${inicio > 1 ? ' no plano todo' : ''}'),
                 style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -203,7 +203,7 @@ class ParcelasPrevia extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                p.rotulo,
+                trv(p.rotulo),
                 style: TextStyle(
                     fontSize: 11, fontWeight: FontWeight.w800, color: cor),
               ),

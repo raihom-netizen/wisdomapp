@@ -157,7 +157,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           mensagem = e.message ?? mensagem;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(mensagem), backgroundColor: AppColors.error),
+        SnackBar(content: Text(trv(mensagem)), backgroundColor: AppColors.error),
       );
     } catch (e) {
       if (!mounted) return;
@@ -310,7 +310,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   borderRadius: BorderRadius.circular(16)),
                             ),
                             child: Text(
-                                _loading ? tr('Criando conta...') : tr('CRIAR CONTA'),
+                                trv(_loading ? tr('Criando conta...') : tr('CRIAR CONTA')),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.8,
@@ -385,7 +385,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       onSubmitted: onFieldSubmitted,
       style: const TextStyle(color: Colors.white, fontSize: 16),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: trv(label),
         labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
         prefixIcon: Icon(icon, color: const Color(0xFF94A3B8), size: 22),
         suffixIcon: isPass

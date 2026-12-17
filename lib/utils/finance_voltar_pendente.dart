@@ -42,13 +42,13 @@ Future<DateTime?> voltarLancamentoParaPendente(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('↩️ Voltar para pendente?'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
-          Text('$nome · ${CurrencyFormats.formatBRL(valor)}',
+          Text(trv('$nome · ${CurrencyFormats.formatBRL(valor)}'),
               maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF475569))),
           const SizedBox(height: 4),
           Text(
-            receita
+            trv(receita
                 ? tr('Volta para «a receber» e sai do saldo do banco até você receber de novo.')
-                : tr('Volta para «a pagar» e sai do saldo do banco até você pagar de novo.'),
+                : tr('Volta para «a pagar» e sai do saldo do banco até você pagar de novo.')),
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 16),
@@ -88,7 +88,7 @@ Future<DateTime?> voltarLancamentoParaPendente(
     }).semEsperarServidor();
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content: Text('↩️ Voltou para ${receita ? 'a receber' : 'a pagar'} · vence ${dd(escolha)}'),
+      content: Text(trv('↩️ Voltou para ${receita ? 'a receber' : 'a pagar'} · vence ${dd(escolha)}')),
     ));
     return escolha;
   } catch (e) {

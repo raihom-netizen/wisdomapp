@@ -76,7 +76,7 @@ Future<void> showFormMissingFieldsAlert(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          headline,
+                          trv(headline),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
@@ -86,9 +86,9 @@ Future<void> showFormMissingFieldsAlert(
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          missing.length == 1
+                          trv(missing.length == 1
                               ? tr('Falta 1 campo obrigatório')
-                              : tr('Faltam {0} campos obrigatórios', [missing.length]),
+                              : tr('Faltam {0} campos obrigatórios', [missing.length])),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontWeight: FontWeight.w600,
@@ -107,7 +107,7 @@ Future<void> showFormMissingFieldsAlert(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    body ?? defaultBody,
+                    trv(body ?? defaultBody),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -140,7 +140,7 @@ Future<void> showFormMissingFieldsAlert(
                     ),
                   ),
                   child: Text(
-                    buttonLabel,
+                    trv(buttonLabel),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
@@ -188,7 +188,7 @@ class _MissingFieldTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  field.label,
+                  trv(field.label),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
@@ -199,7 +199,7 @@ class _MissingFieldTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  field.hint,
+                  trv(field.hint),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

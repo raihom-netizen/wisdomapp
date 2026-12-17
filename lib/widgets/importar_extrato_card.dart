@@ -49,8 +49,8 @@ class _ImportarExtratoCardState extends State<ImportarExtratoCard> {
   @override
   Widget build(BuildContext context) {
     return ImportarRapidoCard(
-      titulo: widget.titulo,
-      subtitulo: widget.subtitulo,
+      titulo: trv(widget.titulo),
+      subtitulo: trv(widget.subtitulo),
       rotuloArquivo: 'OFX · CSV · PDF',
       iconeArquivo: Icons.insert_drive_file_rounded,
       ocupado: _ocupado,
@@ -166,7 +166,7 @@ Future<void> importarExtratoDeArquivo({
   if (!context.mounted) return;
 
   void aviso(String msg) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
 
   if (erro != null) {
     aviso('Não consegui ler o arquivo: $erro');
@@ -281,7 +281,7 @@ Future<FinanceAccount?> _escolherConta(
                             color: ctx.appTextSecondary,
                           ),
                           title: Text(
-                            c.displayName,
+                            trv(c.displayName),
                             style: TextStyle(color: ctx.appTextPrimary),
                           ),
                           onTap: () => Navigator.pop(ctx, c),

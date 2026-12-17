@@ -343,7 +343,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
         Icon(i, color: kMpAzulEscuro, size: 20),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(t,
+          child: Text(trv(t),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appDeepTitle)),
@@ -353,7 +353,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
   Widget _vazio(BuildContext context, String t) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: context.appChipIdleBg, borderRadius: BorderRadius.circular(14)),
-        child: Text(t, style: TextStyle(color: context.appTextSecondary, fontWeight: FontWeight.w600)),
+        child: Text(trv(t), style: TextStyle(color: context.appTextSecondary, fontWeight: FontWeight.w600)),
       );
 
   Widget _resumo(BuildContext context, MpExtratoResumo? r) {
@@ -400,7 +400,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
                         Icon(x.$5, color: Colors.white, size: 18),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(x.$1,
+                          child: Text(trv(x.$1),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
@@ -410,9 +410,9 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: Text(x.$2, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
+                        child: Text(trv(x.$2), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
                       ),
-                      Text(x.$3,
+                      Text(trv(x.$3),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11)),
@@ -468,10 +468,10 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(
                   width: 150,
-                  child: Text(l.$1, style: TextStyle(color: context.appTextMuted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  child: Text(trv(l.$1), style: TextStyle(color: context.appTextMuted, fontWeight: FontWeight.w700, fontSize: 12.5)),
                 ),
                 Expanded(
-                  child: Text(l.$2, style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w800, fontSize: 13)),
+                  child: Text(trv(l.$2), style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w800, fontSize: 13)),
                 ),
               ]),
             )),
@@ -501,7 +501,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
           subtitle: Text(
-              '${CurrencyFormats.formatBRL(r.conc('entradasOutras'))} · ${r.concQtd('qtdOutras')} em 35 dias — não entram no Financeiro',
+              trv('${CurrencyFormats.formatBRL(r.conc('entradasOutras'))} · ${r.concQtd('qtdOutras')} em 35 dias — não entram no Financeiro'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.5, color: context.appTextSecondary)),
@@ -534,18 +534,18 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text((m['descricao'] ?? '').toString(),
+            Text(trv((m['descricao'] ?? '').toString()),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary, fontSize: 13)),
-            Text('${ms > 0 ? DateTimeFormats.dateBR.format(DateTime.fromMillisecondsSinceEpoch(ms)) : ''} · $rotulo',
+            Text(trv('${ms > 0 ? DateTimeFormats.dateBR.format(DateTime.fromMillisecondsSinceEpoch(ms)) : ''} · $rotulo'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: cor, fontWeight: FontWeight.w700, fontSize: 11.5)),
           ]),
         ),
         const SizedBox(width: 8),
-        Text('${entrada ? '+' : '−'} ${CurrencyFormats.formatBRL(v)}',
+        Text(trv('${entrada ? '+' : '−'} ${CurrencyFormats.formatBRL(v)}'),
             style: TextStyle(fontWeight: FontWeight.w900, color: entrada ? kMpVerde : kMpVermelho)),
       ]),
     );
@@ -553,7 +553,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
 
   Widget _barraBusca(BuildContext context) {
     Widget chip(_Filtro f, String t) => ChoiceChip(
-          label: Text(t),
+          label: Text(trv(t)),
           selected: _filtro == f,
           onSelected: (_) => setState(() => _filtro = f),
           selectedColor: kMpAzul.withValues(alpha: 0.2),
@@ -595,14 +595,14 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
           child: Icon(_ehAuto(m) ? Icons.smart_toy_rounded : (rec ? Icons.south_west_rounded : Icons.north_east_rounded),
               color: cor, size: 20),
         ),
-        title: Text((m['description'] ?? '').toString().isEmpty ? (m['category'] ?? '').toString() : '${m['description']}',
+        title: Text(trv((m['description'] ?? '').toString().isEmpty ? (m['category'] ?? '').toString() : '${m['description']}'),
             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text(
-          '${dt == null ? '' : DateTimeFormats.dateBR.format(dt)} · ${m['category'] ?? ''}${_ehAuto(m) ? ' · automático' : ''}',
+          trv('${dt == null ? '' : DateTimeFormats.dateBR.format(dt)} · ${m['category'] ?? ''}${_ehAuto(m) ? ' · automático' : ''}'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: Text('${rec ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor(m))}',
+        trailing: Text(trv('${rec ? '+' : '−'} ${CurrencyFormats.formatBRL(_valor(m))}'),
             style: TextStyle(fontWeight: FontWeight.w900, color: cor)),
       ),
     );

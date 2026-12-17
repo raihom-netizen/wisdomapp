@@ -182,10 +182,10 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
               ),
               const SizedBox(height: 12),
               Text(
-                appleLogin
+                trv(appleLogin
                     ? 'Escolha o Gmail que deseja sincronizar.'
                     : 'Se já autorizou antes, reconectamos com a credencial salva. '
-                        'Caso contrário, abra a autorização Google.',
+                        'Caso contrário, abra a autorização Google.'),
                 style: TextStyle(
                   fontSize: 13.5,
                   height: 1.4,
@@ -221,7 +221,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        _status,
+                        trv(_status),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -236,7 +236,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  _error!,
+                  trv(_error!),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontSize: 12.5,
@@ -251,7 +251,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                     ? const SizedBox.shrink()
                     : const Icon(Icons.login_rounded, size: 20),
                 label: Text(
-                  _busy ? tr('Conectando…') : tr('Autorizar Google Calendar'),
+                  trv(_busy ? tr('Conectando…') : tr('Autorizar Google Calendar')),
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),

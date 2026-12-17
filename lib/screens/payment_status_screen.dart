@@ -336,7 +336,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         icon: Icon(icone),
         label: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(texto, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          child: Text(trv(texto), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
         ),
         style: FilledButton.styleFrom(
           backgroundColor: Colors.transparent,
@@ -480,7 +480,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'WISDOMAPP Premium · ${_planCode == 'premium_annual' ? 'Anual' : 'Mensal'}',
+                              trv('WISDOMAPP Premium · ${_planCode == 'premium_annual' ? 'Anual' : 'Mensal'}'),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
@@ -488,7 +488,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           if (amtLabel != null) ...[
                             const SizedBox(width: 8),
-                            Text(amtLabel,
+                            Text(trv(amtLabel),
                                 style: const TextStyle(
                                     color: WisdomPlanoCores.goldLight, fontSize: 18, fontWeight: FontWeight.w900)),
                           ],
@@ -522,7 +522,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     border: Border.all(color: const Color(0xFF14B8A6).withValues(alpha: 0.5)),
                   ),
                   child: Text(
-                    _pixCode!,
+                    trv(_pixCode!),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: 12, fontFamily: 'monospace'),
@@ -547,7 +547,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 12),
                 _botao(
                   key: const ValueKey('checkout_pix_ja_paguei'),
-                  texto: _conferindo ? 'Conferindo…' : 'Já paguei',
+                  texto: trv(_conferindo ? 'Conferindo…' : 'Já paguei'),
                   icone: Icons.verified_rounded,
                   onPressed: _conferindo ? null : _jaPaguei,
                 ),
@@ -594,7 +594,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 _icone(cartao ? Icons.credit_card_off_rounded : Icons.error_outline_rounded,
                     const [Color(0xFFEF4444), Color(0xFFB91C1C)]),
                 const SizedBox(height: 16),
-                Text(_error!,
+                Text(trv(_error!),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35)),
                 if (cartao) ...[

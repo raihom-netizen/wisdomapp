@@ -67,7 +67,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
   /// Mesma regra do nativo (DDD + 8 finais; 9º dígito e +55 não atrapalham).
   static bool _mesmo(String a, String b) => callBlockMesmoNumero(a, b);
 
-  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(t))));
 
   void _adicionar({required bool permitido}) {
     final ctrl = permitido ? _permitidoCtrl : _bloqueadoCtrl;
@@ -158,7 +158,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                     icon: _salvando
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_rounded),
-                    label: Text(_mudou ? tr('Salvar neste aparelho') : tr('Tudo salvo'),
+                    label: Text(trv(_mudou ? tr('Salvar neste aparelho') : tr('Tudo salvo')),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
                   ),
                 ),
@@ -229,9 +229,9 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
       );
 
   Widget _titulo(String t, String s) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+        Text(trv(t), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
         const SizedBox(height: 2),
-        Text(s, style: TextStyle(fontSize: 12.5, height: 1.3, color: context.appTextSecondary, fontWeight: FontWeight.w600)),
+        Text(trv(s), style: TextStyle(fontSize: 12.5, height: 1.3, color: context.appTextSecondary, fontWeight: FontWeight.w600)),
       ]);
 
   Widget _cardInfo() => Container(
@@ -286,7 +286,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
               child: Column(children: [
                 Icon(i, color: sel ? Colors.white : grad.first),
                 const SizedBox(height: 6),
-                Text(t, style: TextStyle(fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextPrimary)),
+                Text(trv(t), style: TextStyle(fontWeight: FontWeight.w900, color: sel ? Colors.white : context.appTextPrimary)),
               ]),
             ),
           ),
@@ -364,7 +364,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: IconButton(
-                  tooltip: permitido ? tr('Adicionar aos permitidos') : tr('Adicionar aos bloqueados'),
+                  tooltip: trv(permitido ? tr('Adicionar aos permitidos') : tr('Adicionar aos bloqueados')),
                   onPressed: () => _adicionar(permitido: permitido),
                   icon: const Icon(Icons.add_rounded, color: Colors.white),
                 ),
@@ -380,7 +380,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                 for (final n in lista)
                   Chip(
                     avatar: Icon(permitido ? Icons.check_circle_rounded : Icons.block_rounded, size: 18, color: grad.first),
-                    label: Text(callBlockFormatarNumero(n), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    label: Text(trv(callBlockFormatarNumero(n)), style: const TextStyle(fontWeight: FontWeight.w800)),
                     backgroundColor: grad.first.withValues(alpha: 0.10),
                     side: BorderSide(color: grad.first.withValues(alpha: 0.35)),
                     onDeleted: () => _remover(n, permitido: permitido),

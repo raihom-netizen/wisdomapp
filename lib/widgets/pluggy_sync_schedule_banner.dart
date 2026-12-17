@@ -47,7 +47,7 @@ class PluggySyncScheduleBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        PluggySyncSchedule.shortUserMessage,
+                        trv(PluggySyncSchedule.shortUserMessage),
                         style: TextStyle(fontSize: 12, height: 1.35, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 6),

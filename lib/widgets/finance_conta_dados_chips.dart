@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/finance_account.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um dado da conta/cartão para mostrar num chip («Ag. 2289»).
 class ContaDado {
@@ -109,7 +110,7 @@ class FinanceContaDadosChips extends StatelessWidget {
 
   Widget _chip(BuildContext context, ContaDado d, Color cor, {bool solto = false}) {
     final texto = Text(
-      d.texto,
+      trv(d.texto),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cor),

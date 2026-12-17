@@ -169,8 +169,8 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
   }
 
   InputDecoration _inputDecoration(String label, String hint) => InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: trv(label),
+        hintText: trv(hint),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         filled: true,
@@ -229,7 +229,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label,
+                    Text(trv(label),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -239,7 +239,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                           letterSpacing: 0.2,
                         )),
                     const SizedBox(height: 2),
-                    Text(value,
+                    Text(trv(value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -419,7 +419,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
             ),
           ),
         ),
-        title: Text(title,
+        title: Text(trv(title),
             style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2)),
         leading: IconButton(
           tooltip: tr('Fechar'),
@@ -479,7 +479,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                       child: _compactPickerTile(
                         icon: Icons.calendar_today_rounded,
                         label: tr('DATA *'),
-                        value: DateFormat('dd/MM (EEE)', 'pt_BR').format(_date),
+                        value: dataNoIdioma('dd/MM (EEE)').format(_date),
                         onTap: _pickDate,
                       ),
                     ),
@@ -558,7 +558,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
+                  Text(trv(title),
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -656,7 +656,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
               ],
             ),
             const SizedBox(height: 8),
-            Text(_oficioLabel,
+            Text(trv(_oficioLabel),
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -676,7 +676,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.upload_file_rounded, size: 18),
-                    label: Text(hasAnexo ? tr('Trocar anexo') : tr('Anexar arquivo')),
+                    label: Text(trv(hasAnexo ? tr('Trocar anexo') : tr('Anexar arquivo'))),
                   ),
                 ),
                 if (hasAnexo) ...[

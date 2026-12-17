@@ -221,7 +221,7 @@ class _NotificationSoundSettingsScreenState
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(trv(msg)),
         backgroundColor: error ? AppColors.error : null,
         behavior: SnackBarBehavior.floating,
         shape:
@@ -357,7 +357,7 @@ class _NotificationSoundSettingsScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        cat.displayName,
+                        trv(cat.displayName),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14.5,
@@ -366,9 +366,9 @@ class _NotificationSoundSettingsScreenState
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        isAll
+                        trv(isAll
                             ? 'Aplica em todas. Pode ser sobrescrito por categoria.'
-                            : _subtitleFor(pref),
+                            : _subtitleFor(pref)),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -421,11 +421,11 @@ class _NotificationSoundSettingsScreenState
                     cat: cat,
                     pref: pref,
                     mode: NotificationSoundMode.customAudio,
-                    label: pref.isCustom &&
+                    label: trv(pref.isCustom &&
                             pref.customSource !=
                                 NotificationCustomAudioSource.bundledAsset
                         ? (pref.customLabel ?? 'Meu áudio')
-                        : 'Meu áudio (arquivo)',
+                        : 'Meu áudio (arquivo)'),
                     icon: Icons.folder_open_rounded,
                   ),
                 ],
@@ -442,9 +442,9 @@ class _NotificationSoundSettingsScreenState
                       onPressed: () => _pickAudioForCategory(cat),
                       icon: const Icon(Icons.folder_open_rounded, size: 18),
                       label: Text(
-                        pref.isCustom
+                        trv(pref.isCustom
                             ? tr('Trocar áudio')
-                            : tr('Selecionar áudio (MP3/WAV/M4A)'),
+                            : tr('Selecionar áudio (MP3/WAV/M4A)')),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -554,7 +554,7 @@ class _NotificationSoundSettingsScreenState
       avatar: Icon(icon,
           size: 16, color: selected ? Colors.white : color),
       label: Text(
-        label,
+        trv(label),
         style: TextStyle(
           fontWeight: FontWeight.w700,
           color: selected
@@ -602,7 +602,7 @@ class _NotificationSoundSettingsScreenState
       avatar: Icon(Icons.library_music_rounded,
           size: 16, color: isBundled ? Colors.white : color),
       label: Text(
-        label,
+        trv(label),
         style: TextStyle(
           fontWeight: FontWeight.w700,
           color: isBundled
@@ -749,7 +749,7 @@ class _DeliveryModeButton extends StatelessWidget {
             const SizedBox(height: 6),
             FittedBox(
               child: Text(
-                title,
+                trv(title),
                 style: TextStyle(
                   color: fg,
                   fontWeight: FontWeight.w900,
@@ -760,7 +760,7 @@ class _DeliveryModeButton extends StatelessWidget {
             const SizedBox(height: 2),
             FittedBox(
               child: Text(
-                subtitle,
+                trv(subtitle),
                 style: TextStyle(
                   color: selected
                       ? Colors.white.withValues(alpha: 0.9)
@@ -867,12 +867,12 @@ class _BundledSoundBottomSheet extends StatelessWidget {
                       ),
                     ),
                     title: Text(
-                      item.displayName,
+                      trv(item.displayName),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     subtitle: item.description != null
                         ? Text(
-                            item.description!,
+                            trv(item.description!),
                             style: const TextStyle(fontSize: 12),
                           )
                         : null,

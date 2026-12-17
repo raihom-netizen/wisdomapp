@@ -79,7 +79,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
 
   void _snack(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
   }
 
   Future<void> _send() async {
@@ -153,9 +153,9 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      snap.hasData
+                      trv(snap.hasData
                           ? tr('Comentários · {0}', [list.length])
-                          : tr('Comentários'),
+                          : tr('Comentários')),
                       style: TextStyle(
                         color: fg,
                         fontWeight: FontWeight.w900,
@@ -169,7 +169,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    widget.lessonTitle!,
+                    trv(widget.lessonTitle!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -229,9 +229,9 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                     child: TextButton(
                       style: TextButton.styleFrom(foregroundColor: CourseYt.red),
                       onPressed: () => setState(() => _showAll = !_showAll),
-                      child: Text(_showAll
+                      child: Text(trv(_showAll
                           ? tr('Mostrar menos')
-                          : tr('Ver todos os {0} comentários', [list.length])),
+                          : tr('Ver todos os {0} comentários', [list.length]))),
                     ),
                   ),
               ],
@@ -316,7 +316,7 @@ class _CommentTile extends StatelessWidget {
             radius: 15,
             backgroundColor: CourseYt.red.withValues(alpha: 0.14),
             child: Text(
-              name.characters.first.toUpperCase(),
+              trv(name.characters.first.toUpperCase()),
               style: const TextStyle(
                 color: CourseYt.red,
                 fontWeight: FontWeight.w900,
@@ -332,7 +332,7 @@ class _CommentTile extends StatelessWidget {
                 Text.rich(
                   TextSpan(children: [
                     TextSpan(
-                      text: mine ? '$name (você)' : name,
+                      text: trv(mine ? '$name (você)' : name),
                       style: TextStyle(
                         color: CourseYt.text(context),
                         fontWeight: FontWeight.w800,
@@ -340,7 +340,7 @@ class _CommentTile extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: '  ·  ${courseCommentWhen(comment.createdAt)}',
+                      text: trv('  ·  ${courseCommentWhen(comment.createdAt)}'),
                       style: TextStyle(
                         color: CourseYt.textMuted(context),
                         fontSize: 11.5,
@@ -350,7 +350,7 @@ class _CommentTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  comment.text,
+                  trv(comment.text),
                   style: TextStyle(
                     color: CourseYt.textSecondary(context),
                     fontSize: 13,

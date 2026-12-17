@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../constants/commitment_symbols.dart';
 import '../services/compartilhar_item_service.dart';
 import '../services/yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Compartilhar compromisso (WhatsApp, e-mail, etc.): título, data/hora, local
 /// e link do mapa. Usado no card do «Resumo do dia» e no detalhe (edição).
@@ -32,7 +33,7 @@ String compromissoShareText(Map<String, dynamic> data) {
       ? rawDate.toDate()
       : (rawDate is DateTime ? rawDate : null);
   if (date != null) {
-    final dia = DateFormat("EEEE, dd/MM/yyyy", 'pt_BR').format(date);
+    final dia = dataNoIdioma("EEEE, dd/MM/yyyy").format(date);
     linhas.add('📅 ${dia[0].toUpperCase()}${dia.substring(1)}');
   }
 
@@ -71,8 +72,8 @@ Future<void> shareCompromisso(
   final title = (data['title'] ?? '').toString().trim();
   await CompartilharItem.abrirPrevia(
     context,
-    titulo: title.isEmpty ? 'Compromisso' : title,
-    texto: text,
+    titulo: trv(title.isEmpty ? 'Compromisso' : title),
+    texto: trv(text),
     assunto: title.isEmpty ? 'Compromisso' : title,
     icone: Icons.event_available_rounded,
     cor: cor ?? const Color(0xFF0F766E),

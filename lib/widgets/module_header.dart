@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cabeçalho padronizado para módulos: ícone em destaque, título e subtítulo.
 /// Cada módulo pode usar [colorStart] e [colorEnd] para identidade visual.
@@ -73,7 +74,7 @@ class ModuleHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    subtitle,
+                    trv(subtitle),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12,
@@ -82,7 +83,7 @@ class ModuleHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    title,
+                    trv(title),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,

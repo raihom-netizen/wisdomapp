@@ -85,7 +85,7 @@ PreferredSizeWidget navyBackAppBar(
     title: title ??
         (titleText == null
             ? null
-            : Text(titleText, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            : Text(trv(titleText), maxLines: 1, overflow: TextOverflow.ellipsis)),
     actions: actions,
     bottom: bottom,
   );

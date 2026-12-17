@@ -133,9 +133,9 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            e is ArgumentError
+            trv(e is ArgumentError
                 ? e.message?.toString() ?? tr('Preencha nome ou sobrenome.')
-                : tr('Não foi possível salvar. Tente novamente.'),
+                : tr('Não foi possível salvar. Tente novamente.')),
           ),
         ),
       );
@@ -176,7 +176,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
     final problema = _erroSenha;
     if (problema != null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(problema)));
+          .showSnackBar(SnackBar(content: Text(trv(problema))));
       return;
     }
     final senha = _senhaCtrl.text;
@@ -226,9 +226,9 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       final msg = (e.message ?? '').trim();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(msg.isNotEmpty && e.code != 'internal'
+          content: Text(trv(msg.isNotEmpty && e.code != 'internal'
               ? msg
-              : 'Não foi possível salvar a senha. Tente novamente.'),
+              : 'Não foi possível salvar a senha. Tente novamente.')),
         ),
       );
     } catch (_) {
@@ -324,7 +324,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  _previewInitial,
+                  trv(_previewInitial),
                   style: const TextStyle(
                     color: BrandPalette.navyDeep,
                     fontWeight: FontWeight.w900,
@@ -377,7 +377,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _emailLogado,
+                      trv(_emailLogado),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -438,7 +438,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titulo,
+                      trv(titulo),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -447,7 +447,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      subtitulo,
+                      trv(subtitulo),
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.35,
@@ -525,7 +525,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       icone: Icons.lock_rounded,
       cor: const Color(0xFF16A34A),
       titulo: tr('Minha senha'),
-      subtitulo: sub,
+      subtitulo: trv(sub),
       filhos: [
         if (_ehSubLogin) ...[
           _aviso('Esta senha é do seu acesso (sub-login), não a do titular.'),
@@ -560,7 +560,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           ).copyWith(
             counterText: '',
             suffixIcon: IconButton(
-              tooltip: _mostrarSenha ? tr('Ocultar senha') : tr('Mostrar senha'),
+              tooltip: trv(_mostrarSenha ? tr('Ocultar senha') : tr('Mostrar senha')),
               icon: Icon(_mostrarSenha
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded),
@@ -589,7 +589,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
               ],
               const SizedBox(width: 10),
               Text(
-                rotulosForca[forca],
+                trv(rotulosForca[forca]),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -614,7 +614,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
             counterText: '',
             errorText: confirmaDiferente ? 'As senhas não são iguais' : null,
             suffixIcon: IconButton(
-              tooltip: _mostrarConfirma ? tr('Ocultar senha') : tr('Mostrar senha'),
+              tooltip: trv(_mostrarConfirma ? tr('Ocultar senha') : tr('Mostrar senha')),
               icon: Icon(_mostrarConfirma
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded),
@@ -628,7 +628,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           ocupado: _savingSenha,
           onPressed: (_saving || _emailLogado.isEmpty) ? null : _salvarSenha,
           icone: Icons.lock_reset_rounded,
-          texto: titulo,
+          texto: trv(titulo),
           textoOcupado: 'Salvando senha…',
           cores: const [Color(0xFF16A34A), Color(0xFF0D9488)],
         ),
@@ -651,7 +651,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              texto,
+              trv(texto),
               style: TextStyle(
                 fontSize: 12.5,
                 color: context.appTextPrimary,
@@ -670,7 +670,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
     required IconData icone,
   }) {
     return InputDecoration(
-      labelText: label,
+      labelText: trv(label),
       hintText: hint,
       prefixIcon: Icon(icone),
       filled: true,
@@ -703,7 +703,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       textCapitalization:
           capitalizar ? TextCapitalization.words : TextCapitalization.none,
       maxLength: maxLength,
-      decoration: _decoracao(label: label, hint: hint, icone: icone)
+      decoration: _decoracao(label: trv(label), hint: trv(hint), icone: icone)
           .copyWith(counterText: ''),
     );
   }
@@ -750,7 +750,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        ocupado ? textoOcupado : texto,
+                        trv(ocupado ? textoOcupado : texto),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

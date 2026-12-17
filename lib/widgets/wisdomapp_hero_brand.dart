@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_brand.dart';
 import 'wisdomapp_emblem.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Marca WISDOMAPP no hero — ícone oficial em alta resolução.
 class WisdomappHeroBrand extends StatelessWidget {
@@ -62,10 +63,10 @@ class WisdomappHeroBrand extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            ((idealizer ?? '').trim().isNotEmpty
+            trv(((idealizer ?? '').trim().isNotEmpty
                     ? idealizer!.trim()
                     : AppBrand.idealizerName)
-                .toUpperCase(),
+                .toUpperCase()),
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: compact ? 10 : 11.5,
@@ -85,9 +86,9 @@ class WisdomappHeroBrand extends StatelessWidget {
               colors: [_goldLight, _gold, _goldDeep],
             ).createShader(bounds),
             child: Text(
-              (microTagline ?? '').trim().isNotEmpty
+              trv((microTagline ?? '').trim().isNotEmpty
                   ? microTagline!.trim()
-                  : 'SABEDORIA FINANCEIRA',
+                  : 'SABEDORIA FINANCEIRA'),
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: compact ? 10 : 11,
@@ -130,7 +131,7 @@ class WisdomappHeroTitle extends StatelessWidget {
         stops: [0.0, 0.55, 1.0],
       ).createShader(bounds),
       child: Text(
-        text,
+        trv(text),
         textAlign: TextAlign.center,
         style: GoogleFonts.inter(
           fontSize: fs,

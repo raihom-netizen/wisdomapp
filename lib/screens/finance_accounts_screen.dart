@@ -549,9 +549,9 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
         sm.showSnackBar(
           SnackBar(
             content: Text(
-              movidos > 0
+              trv(movidos > 0
                   ? '${_isEdit ? 'Conta atualizada' : 'Conta salva'} · $movidos pendente(s) movido(s) para o banco novo.'
-                  : (_isEdit ? 'Conta atualizada.' : 'Conta salva.'),
+                  : (_isEdit ? 'Conta atualizada.' : 'Conta salva.')),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -734,7 +734,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 keyboardType: TextInputType.emailAddress,
                 onSubmitted: (_) => setState(() => _adicionarChavePix()),
                 decoration: InputDecoration(
-                  labelText: _chavesPix.isEmpty ? tr('Minha chave PIX (para receber)') : tr('Adicionar outra chave'),
+                  labelText: trv(_chavesPix.isEmpty ? tr('Minha chave PIX (para receber)') : tr('Adicionar outra chave')),
                   hintText: tr('CPF, CNPJ, celular, e-mail ou aleatória'),
                   errorText: _erroPix,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -766,9 +766,9 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 onChanged: (v) => setState(() => _pixPadraoApp = v),
                 title: Text(tr('Pix padrão do app'), style: TextStyle(fontWeight: FontWeight.w900)),
                 subtitle: Text(
-                  _pixPadraoApp
+                  trv(_pixPadraoApp
                       ? tr('Sai sozinho nas cobranças: {0} {1}', [FinancePixService.tipoDaChave(_chavePadraoConta), _chavePadraoConta])
-                      : tr('Ligue para este banco e a chave com ★ saírem sozinhas nas cobranças do Financeiro.'),
+                      : tr('Ligue para este banco e a chave com ★ saírem sozinhas nas cobranças do Financeiro.')),
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -819,7 +819,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(k,
+            Text(trv(k),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),
@@ -828,7 +828,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           ]),
         ),
         IconButton(
-          tooltip: padrao ? tr('Chave padrão deste banco') : tr('Tornar padrão deste banco'),
+          tooltip: trv(padrao ? tr('Chave padrão deste banco') : tr('Tornar padrão deste banco')),
           icon: Icon(padrao ? Icons.star_rounded : Icons.star_border_rounded,
               color: padrao ? const Color(0xFFF59E0B) : ctx.appTextMuted),
           onPressed: () => setState(() => _chavePadraoConta = k),
@@ -884,7 +884,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
               decoration: InputDecoration(
                 labelText: tr('Dia'),
-                hintText: sugestao?.toString() ?? '1–31',
+                hintText: trv(sugestao?.toString() ?? '1–31'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 filled: true,
                 fillColor: ctx.appInputFill,
@@ -980,7 +980,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
             ),
             child: Text(
-              texto,
+              trv(texto),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -1045,7 +1045,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   ),
                   icon: Icon(_isEdit ? Icons.save_rounded : Icons.add_rounded),
                   label: Text(
-                    _isEdit ? tr('Gravar alterações') : tr('Gravar'),
+                    trv(_isEdit ? tr('Gravar alterações') : tr('Gravar')),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                 ),
@@ -1060,10 +1060,10 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           // Cabeçalho em degradê azul-marinho/dourado com «Retornar» no topo
           // (padrão das prévias em tela cheia).
           PreviaCabecalho(
-            titulo: _isEdit ? tr('Editar conta') : tr('Cadastrar banco'),
-            subtitulo: _isEdit
+            titulo: trv(_isEdit ? tr('Editar conta') : tr('Cadastrar banco')),
+            subtitulo: trv(_isEdit
                 ? tr('Atualize os dados, o Pix e a cor do card.')
-                : tr('Banco ou cartão com logo, Pix e dados da conta.'),
+                : tr('Banco ou cartão com logo, Pix e dados da conta.')),
             icone: Icons.account_balance_rounded,
             cor: AppColors.deepBlue,
             topo: MediaQuery.paddingOf(ctx).top,
@@ -1184,7 +1184,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
 
   Widget _sectionTitle(String text) {
     return Text(
-      text,
+      trv(text),
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w900,
@@ -1261,7 +1261,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              vis.badgeLabel,
+                              trv(vis.badgeLabel),
                               style: TextStyle(
                                 fontSize: 8,
                                 fontWeight: FontWeight.w800,
@@ -1273,7 +1273,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     const Spacer(),
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1285,7 +1285,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      draft.productTypeLabel,
+                      trv(draft.productTypeLabel),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.82),
                         fontSize: 10,
@@ -1406,7 +1406,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                           ),
                           const Spacer(),
                           Text(
-                            c.label,
+                            trv(c.label),
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -1503,7 +1503,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      hasSelection ? p.name : 'Selecionar instituição',
+                      trv(hasSelection ? p.name : 'Selecionar instituição'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
@@ -1516,7 +1516,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      hasSelection ? tr('Toque para trocar de banco') : tr('Toque para escolher o banco'),
+                      trv(hasSelection ? tr('Toque para trocar de banco') : tr('Toque para escolher o banco')),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1726,7 +1726,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  '$day',
+                                  trv('$day'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: 13,
@@ -1767,7 +1767,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                                   ),
                                   SizedBox(height: 2),
                                   Text(
-                                    dateFmt.format(nextClose),
+                                    trv(dateFmt.format(nextClose)),
                                     style: TextStyle(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w900,
@@ -1832,7 +1832,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1845,7 +1845,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     SizedBox(height: 1),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -2005,7 +2005,7 @@ class _AccountTile extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    account.displayName,
+                                    trv(account.displayName),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -2033,7 +2033,7 @@ class _AccountTile extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${account.productTypeLabel} • ${p?.name ?? account.presetId}',
+                              trv('${account.productTypeLabel} • ${p?.name ?? account.presetId}'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -2117,7 +2117,7 @@ Future<bool> excluirContaFinanceiraComConfirmacao(BuildContext context,
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(removed > 0 ? tr('Banco excluído e {0} lançamento(s) removido(s).', [removed]) : tr('Banco excluído.')),
+          content: Text(trv(removed > 0 ? tr('Banco excluído e {0} lançamento(s) removido(s).', [removed]) : tr('Banco excluído.'))),
         ),
       );
     }
@@ -2235,7 +2235,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
-                      child: Text(previa.initials,
+                      child: Text(trv(previa.initials),
                           style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -2243,7 +2243,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(previa.name,
+                      child: Text(trv(previa.name),
                           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                     ),
                   ]),
@@ -2326,7 +2326,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icone, size: 16, color: ativo ? Colors.white : context.appTextSecondary),
               const SizedBox(width: 6),
-              Text(rotulo,
+              Text(trv(rotulo),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12.5,
@@ -2453,9 +2453,9 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  filtered.isEmpty
+                  trv(filtered.isEmpty
                       ? 'Nenhum banco encontrado'
-                      : '${filtered.length} ${filtered.length == 1 ? 'instituição' : 'instituições'}',
+                      : '${filtered.length} ${filtered.length == 1 ? 'instituição' : 'instituições'}'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -2531,7 +2531,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          p.name,
+                                          trv(p.name),
                                           style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 16,
@@ -2544,7 +2544,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                                         ),
                                         SizedBox(height: 2),
                                         Text(
-                                          p.initials,
+                                          trv(p.initials),
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,

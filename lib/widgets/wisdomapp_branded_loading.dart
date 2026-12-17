@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'wisdomapp_hero_brand.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Splash de carregamento WISDOMAPP — Android, iOS e web (AuthWrapper).
 class WisdomappBrandedLoading extends StatelessWidget {
@@ -60,7 +61,7 @@ class WisdomappBrandedLoading extends StatelessWidget {
                   if (message != null && message!.isNotEmpty) ...[
                     const SizedBox(height: 18),
                     Text(
-                      message!,
+                      trv(message!),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
@@ -73,7 +74,7 @@ class WisdomappBrandedLoading extends StatelessWidget {
                   if (submessage != null && submessage!.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
-                      submessage!,
+                      trv(submessage!),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.78),

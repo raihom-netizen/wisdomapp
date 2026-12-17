@@ -452,7 +452,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        rotulo,
+                        trv(rotulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -578,7 +578,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  cfg.heroTitle,
+                  trv(cfg.heroTitle),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -592,7 +592,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            cfg.heroMessage,
+            trv(cfg.heroMessage),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
               height: 1.35,
@@ -626,7 +626,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
         ),
         const SizedBox(width: 8),
         Text(
-          title,
+          trv(title),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -698,7 +698,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
 
   Widget _viewToggle() {
     return Tooltip(
-      message: _feedMode ? tr('Ver vitrine de cursos') : tr('Ver como feed (player na lista)'),
+      message: trv(_feedMode ? tr('Ver vitrine de cursos') : tr('Ver como feed (player na lista)')),
       child: IconButton(
         onPressed: () => setState(() => _feedMode = !_feedMode),
         icon: Icon(
@@ -1131,7 +1131,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            syncing ? 'A carregar conteúdo…' : (emptyHint ?? cfg.emptyMessage),
+            trv(syncing ? 'A carregar conteúdo…' : (emptyHint ?? cfg.emptyMessage)),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: CourseYt.textSecondary(context),
@@ -1182,7 +1182,7 @@ class _FilterPill extends StatelessWidget {
                       : CourseYt.textSecondary(context)),
               const SizedBox(width: 5),
               Text(
-                count > 0 ? '$label · $count' : label,
+                trv(count > 0 ? '$label · $count' : label),
                 style: TextStyle(
                   color: selected ? Colors.white : CourseYt.text(context),
                   fontWeight: FontWeight.w800,
@@ -1300,7 +1300,7 @@ class _YTPill extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                label,
+                trv(label),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -1319,7 +1319,7 @@ class _YTPill extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '$count',
+                    trv('$count'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -1400,7 +1400,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          badge,
+                          trv(badge),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1421,7 +1421,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          videoId != null ? tr('YouTube') : tr('MP4'),
+                          trv(videoId != null ? tr('YouTube') : tr('MP4')),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1439,7 +1439,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1452,7 +1452,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                     if (preview.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        preview,
+                        trv(preview),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1608,7 +1608,7 @@ class _ModernVideoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1621,7 +1621,7 @@ class _ModernVideoCard extends StatelessWidget {
                       if (preview.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          preview,
+                          trv(preview),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1634,7 +1634,7 @@ class _ModernVideoCard extends StatelessWidget {
                       ],
                       const SizedBox(height: 4),
                       Text(
-                        type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos'),
+                        trv(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
                         style: TextStyle(
                           color: CourseYt.textMuted(context),
                           fontSize: 11,
@@ -1755,7 +1755,7 @@ class _DicaGridCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: Text(
-                          sourceLabel,
+                          trv(sourceLabel),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 9,
@@ -1774,7 +1774,7 @@ class _DicaGridCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        trv(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1788,7 +1788,7 @@ class _DicaGridCard extends StatelessWidget {
                         const SizedBox(height: 3),
                         Expanded(
                           child: Text(
-                            body,
+                            trv(body),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Estado vazio amigável: ícone, mensagem e botão de ação opcional.
 /// Deixa os módulos mais atrativos quando não há dados.
@@ -40,7 +41,7 @@ class ModuleEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              message,
+              trv(message),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
@@ -53,7 +54,7 @@ class ModuleEmptyState extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onAction,
                 icon: const Icon(Icons.add_rounded, size: 20),
-                label: Text(actionLabel!),
+                label: Text(trv(actionLabel!)),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),

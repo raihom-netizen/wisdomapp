@@ -94,7 +94,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Parou em $n: ${e.toString().split('\n').first}')));
+          .showSnackBar(SnackBar(content: Text(trv('Parou em $n: ${e.toString().split('\n').first}'))));
     }
   }
 
@@ -137,7 +137,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
             if (_erro != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text(_erro!, style: TextStyle(color: Colors.orange.shade800)),
+                child: Text(trv(_erro!), style: TextStyle(color: Colors.orange.shade800)),
               ),
             if (_itens.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -161,17 +161,17 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
                       value: _marcados.contains(k),
                       onChanged: (v) => setState(() => v == true ? _marcados.add(k) : _marcados.remove(k)),
                       secondary: Icon(iconeDoTipo(_itens[k].tipo), color: kCorPorTipo[_itens[k].tipo]),
-                      title: Text('${infoTipo(_itens[k].tipo).rotulo} · ${brl(_itens[k].valor)}',
+                      title: Text(trv('${infoTipo(_itens[k].tipo).rotulo} · ${brl(_itens[k].valor)}'),
                           style: const TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: Text(
-                        [
+                        trv([
                           if (_itens[k].taxa != null)
                             rotuloTaxa(
                                 Investimento(indexadorGravado: _itens[k].taxa!.indexador, taxa: _itens[k].taxa!.taxa)),
                           if (_itens[k].banco.isNotEmpty) _itens[k].banco,
                           if (_itens[k].vencimento.isNotEmpty) 'vence ${dataBr(_itens[k].vencimento)}',
                           _itens[k].descricao,
-                        ].join(' · '),
+                        ].join(' · ')),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: context.appTextSecondary),

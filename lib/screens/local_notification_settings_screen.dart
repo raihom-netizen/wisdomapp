@@ -247,7 +247,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          v ? tr('Notificações por e-mail ativadas.') : tr('Notificações por e-mail desativadas.'),
+          trv(v ? tr('Notificações por e-mail ativadas.') : tr('Notificações por e-mail desativadas.')),
         ),
       ),
     );
@@ -293,9 +293,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              v
+              trv(v
                   ? tr('Resumo diário (20h) ativado — e-mail com a agenda de amanhã.')
-                  : tr('Resumo diário desativado.'),
+                  : tr('Resumo diário desativado.')),
             ),
           ),
         );
@@ -377,7 +377,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     if (!mounted) return;
     setState(() => apply(mode));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label: ${_deliveryModeLabel(mode)}')),
+      SnackBar(content: Text(trv('$label: ${_deliveryModeLabel(mode)}'))),
     );
     unawaited(() async {
       try {
@@ -429,11 +429,11 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      trv(title),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
                     ),
                   ],
@@ -454,8 +454,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
               }) {
                 return _AgendaDeliveryChannelChip(
                   icon: icon,
-                  title: title,
-                  subtitle: subtitle,
+                  title: trv(title),
+                  subtitle: trv(subtitle),
                   selected: value == mode,
                   color: color,
                   enabled: enabled,
@@ -650,8 +650,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
   }) {
     return SwitchListTile(
       secondary: Icon(icon, color: color, size: 26),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600)),
+      title: Text(trv(title), style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(trv(subtitle), style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600)),
       value: value,
       onChanged: onChanged,
       activeThumbColor: AppColors.primary,
@@ -964,7 +964,7 @@ class _AgendaDeliveryChannelChip extends StatelessWidget {
                     Icon(icon, color: fg, size: 22),
                     const SizedBox(height: 5),
                     Text(
-                      title,
+                      trv(title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -977,7 +977,7 @@ class _AgendaDeliveryChannelChip extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      trv(subtitle),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

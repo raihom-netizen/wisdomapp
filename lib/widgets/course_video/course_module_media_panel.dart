@@ -272,7 +272,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _ModernHeader(
-                  title: _title,
+                  title: trv(_title),
                   badge: widget.badge,
                   accent: widget.accent,
                   accent2: widget.accent2,
@@ -437,7 +437,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
                     child: _DescriptionCard(
-                      text: _description,
+                      text: trv(_description),
                       expanded: _descExpanded,
                       accent: widget.accent,
                       onToggle: () =>
@@ -500,7 +500,7 @@ class _ModernHeader extends StatelessWidget {
                   border: Border.all(color: Colors.white38),
                 ),
                 child: Text(
-                  badge,
+                  trv(badge),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,
@@ -519,7 +519,7 @@ class _ModernHeader extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            title,
+            trv(title),
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
@@ -594,7 +594,7 @@ class _DescriptionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              expanded ? tr('Ver menos') : tr('Ver mais'),
+              trv(expanded ? tr('Ver menos') : tr('Ver mais')),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
@@ -677,7 +677,7 @@ class _RelatedStrip extends StatelessWidget {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6),
                               child: Text(
-                                title,
+                                trv(title),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

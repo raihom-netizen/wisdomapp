@@ -178,7 +178,7 @@ class _RegistrarDepositoDialogContentState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao registrar depósito: ${e.toString().split('\n').first}',
+            trv('Erro ao registrar depósito: ${e.toString().split('\n').first}'),
           ),
         ),
       );
@@ -219,9 +219,9 @@ class _RegistrarDepositoDialogContentState
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    semanas.length == 1
+                    trv(semanas.length == 1
                         ? 'Semana ${semanas.first}'
-                        : '${semanas.length} semanas: ${semanas.join(', ')}',
+                        : '${semanas.length} semanas: ${semanas.join(', ')}'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -323,7 +323,7 @@ class _RegistrarDepositoDialogContentState
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Data do depósito: ${DateFormat('dd/MM/yyyy').format(_date)}',
+                  trv('Data do depósito: ${DateFormat('dd/MM/yyyy').format(_date)}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

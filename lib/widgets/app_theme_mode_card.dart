@@ -46,9 +46,9 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          dark
+          trv(dark
               ? tr('Modo escuro ativado em todo o app.')
-              : tr('Modo claro ativado em todo o app.'),
+              : tr('Modo claro ativado em todo o app.')),
         ),
       ),
     );
@@ -110,7 +110,7 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  label,
+                  trv(label),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,

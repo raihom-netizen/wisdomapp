@@ -10,6 +10,7 @@ import 'package:printing/printing.dart';
 
 import '../screens/report_preview_screen.dart';
 import 'relatorio_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Nome do aluno para certificado/comentários: perfil do app → conta → e-mail.
 class CourseStudentName {
@@ -178,7 +179,7 @@ class CourseCertificateService {
                 ),
                 pw.SizedBox(height: 10),
                 pw.Text(
-                  studentName,
+                  trv(studentName),
                   textAlign: pw.TextAlign.center,
                   style: pw.TextStyle(
                     fontSize: 30,
@@ -193,7 +194,7 @@ class CourseCertificateService {
                 ),
                 pw.SizedBox(height: 8),
                 pw.Text(
-                  courseTitle,
+                  trv(courseTitle),
                   textAlign: pw.TextAlign.center,
                   maxLines: 3,
                   style: pw.TextStyle(
@@ -204,7 +205,7 @@ class CourseCertificateService {
                 ),
                 pw.SizedBox(height: 10),
                 pw.Text(
-                  details,
+                  trv(details),
                   style: pw.TextStyle(fontSize: 13, color: muted),
                 ),
                 pw.Spacer(),
@@ -216,12 +217,12 @@ class CourseCertificateService {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text(
-                            'Emitido em ${_date(issuedAt)}',
+                            trv('Emitido em ${_date(issuedAt)}'),
                             style: pw.TextStyle(fontSize: 11, color: muted),
                           ),
                           pw.SizedBox(height: 2),
                           pw.Text(
-                            'Código: $code',
+                            trv('Código: $code'),
                             style: pw.TextStyle(fontSize: 10, color: muted),
                           ),
                         ],
@@ -295,7 +296,7 @@ class CourseCertificateService {
       );
     } catch (e) {
       messenger?.showSnackBar(SnackBar(
-        content: Text('Não foi possível gerar o certificado: $e'),
+        content: Text(trv('Não foi possível gerar o certificado: $e')),
       ));
     }
   }

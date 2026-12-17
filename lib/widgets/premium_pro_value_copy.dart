@@ -56,7 +56,7 @@ class PremiumProDiferencialChips extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                text,
+                trv(text),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -107,7 +107,7 @@ class PremiumProDepoisChecklist extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      t,
+                      trv(t),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -158,7 +158,7 @@ class PremiumProResumoVisaoCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              PremiumProCopy.resumoFluxo,
+              trv(PremiumProCopy.resumoFluxo),
               style: TextStyle(fontSize: 13, height: 1.45, color: context.appTextSecondary),
             ),
             const SizedBox(height: 14),
@@ -172,7 +172,7 @@ class PremiumProResumoVisaoCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              PremiumProCopy.visaoProduto,
+              trv(PremiumProCopy.visaoProduto),
               style: TextStyle(
                 fontSize: 13,
                 height: 1.5,
@@ -302,7 +302,7 @@ class _ProMarketingLine extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              text,
+              trv(text),
               style: TextStyle(
                 fontSize: compact ? 11.5 : 12.5,
                 height: 1.4,

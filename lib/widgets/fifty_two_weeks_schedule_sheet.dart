@@ -36,7 +36,7 @@ Future<void> exportFiftyTwoWeeksGoalPdf({
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('PDF: ${e.toString().split('\n').first}')),
+        SnackBar(content: Text(trv('PDF: ${e.toString().split('\n').first}'))),
       );
     }
   }
@@ -199,7 +199,7 @@ Widget _cabecalho52(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titulo,
+                      trv(titulo),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -209,7 +209,7 @@ Widget _cabecalho52(
                     ),
                     if (subtitulo.isNotEmpty)
                       Text(
-                        subtitulo,
+                        trv(subtitulo),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -416,12 +416,12 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
       builder: (ctx) => AlertDialog(
         title: Text(tr('Semana {0} já está paga', [week])),
         content: Text(
-          'Ela foi paga pelo depósito de ${CurrencyFormats.formatBRL(amount)}'
+          trv('Ela foi paga pelo depósito de ${CurrencyFormats.formatBRL(amount)}'
           '${when.isEmpty ? '' : ' em $when'}'
           '${weeks.length > 1 ? ' (semanas ${weeks.join(', ')})' : ''}.\n\n'
           'Para desmarcar, edite o valor ou exclua esse depósito'
           '${linked ? ' — o lançamento ligado no Financeiro acompanha' : ''}. '
-          'As semanas são recalculadas em seguida.',
+          'As semanas são recalculadas em seguida.'),
         ),
         actions: [
           TextButton(
@@ -472,7 +472,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
         );
       }
     }
@@ -535,7 +535,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('PDF: ${e.toString().split('\n').first}')),
+          SnackBar(content: Text(trv('PDF: ${e.toString().split('\n').first}'))),
         );
       }
     } finally {
@@ -582,11 +582,11 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            weekCount == 0
+            trv(weekCount == 0
                 ? 'Depósito de ${CurrencyFormats.formatBRL(amount)} guardado — '
                     'completa a próxima semana quando somar o valor dela.'
                 : 'Depósito de ${CurrencyFormats.formatBRL(amount)} registrado '
-                    '($weekCount semana${weekCount == 1 ? '' : 's'}).',
+                    '($weekCount semana${weekCount == 1 ? '' : 's'}).'),
           ),
         ),
       );
@@ -594,7 +594,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: ${e.toString().split('\n').first}')),
+        SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -671,7 +671,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    'S${entry.week}',
+                    trv('S${entry.week}'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -698,7 +698,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        dateLabel,
+                        trv(dateLabel),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -798,9 +798,9 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        count == 0
+                        trv(count == 0
                             ? 'Nenhuma semana para depositar'
-                            : '$count semana${count == 1 ? '' : 's'} para depositar',
+                            : '$count semana${count == 1 ? '' : 's'} para depositar'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -809,9 +809,9 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        count == 0
+                        trv(count == 0
                             ? tr('Toque nas semanas da lista acima')
-                            : tr('Total para depositar'),
+                            : tr('Total para depositar')),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.88),
                           fontWeight: FontWeight.w600,
@@ -929,7 +929,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           const SizedBox(height: 18),
           GoalDepositUi.depositPrimaryButton(
             onPressed: _saving ? null : () => _registrarDepositoSelecionado(schedule, data),
-            label: _saving ? tr('Registrando...') : tr('Depositar'),
+            label: trv(_saving ? tr('Registrando...') : tr('Depositar')),
             icon: Icons.savings_rounded,
           ),
         ],
@@ -996,7 +996,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                   gradient: visual.gradient,
                   icone: Icons.savings_rounded,
                   titulo: tr('Registrar depósito'),
-                  subtitulo: title,
+                  subtitulo: trv(title),
                   onRetornar: _backToWeekSelection,
                 ),
                 Expanded(
@@ -1029,10 +1029,10 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                           context,
                           gradient: visual.gradient,
                           icone: visual.icon,
-                          titulo: widget.depositMode
+                          titulo: trv(widget.depositMode
                               ? tr('Semanas para depositar')
-                              : tr('Projeto 52 semanas'),
-                          subtitulo: title,
+                              : tr('Projeto 52 semanas')),
+                          subtitulo: trv(title),
                           onRetornar: () => Navigator.of(context).maybePop(),
                           trailing: _pdfLoading
                               ? const Padding(
@@ -1125,7 +1125,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                           children: [
                             Expanded(
                               child: Text(
-                              group.label,
+                              trv(group.label),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

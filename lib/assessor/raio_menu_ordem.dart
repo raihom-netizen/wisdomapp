@@ -103,7 +103,7 @@ class RaioRotuloLegivel extends StatelessWidget {
   // linha → 2 linhas entre palavras.
   @override
   Widget build(BuildContext context) =>
-      Text(texto, textAlign: textAlign, maxLines: 2, softWrap: true, style: style.copyWith(height: 1.15));
+      Text(trv(texto), textAlign: textAlign, maxLines: 2, softWrap: true, style: style.copyWith(height: 1.15));
 }
 
 /// Botão do menu do Raio com a SUA cor: fundo claro (cor a 12% sobre branco),
@@ -130,7 +130,7 @@ class RaioBotaoColorido extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (emoji.isNotEmpty) ...[Text(emoji, style: const TextStyle(fontSize: 20)), const SizedBox(width: 8)],
+              if (emoji.isNotEmpty) ...[Text(trv(emoji), style: const TextStyle(fontSize: 20)), const SizedBox(width: 8)],
               Flexible(
                 child: RaioRotuloLegivel(texto,
                     style: const TextStyle(color: Color(0xFF0A2540), fontWeight: FontWeight.w800, fontSize: 14)),
@@ -262,11 +262,11 @@ class _RaioOrganizarMenuPageState extends State<RaioOrganizarMenuPage> {
                     ),
                     child: Row(children: [
                       if (b.emoji.isNotEmpty) ...[
-                        Text(b.emoji, style: const TextStyle(fontSize: 24)),
+                        Text(trv(b.emoji), style: const TextStyle(fontSize: 24)),
                         const SizedBox(width: 10),
                       ],
                       Expanded(
-                        child: Text(b.texto,
+                        child: Text(trv(b.texto),
                             maxLines: 2,
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0A2540))),

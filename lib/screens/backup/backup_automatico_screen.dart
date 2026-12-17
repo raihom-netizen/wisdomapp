@@ -94,16 +94,16 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-        content: Text(_ativo
+        content: Text(trv(_ativo
             ? tr('Backup automático ligado: {0}.', [descreverFrequencia(_cfgAtual)])
-            : tr('Backup automático desligado.')),
+            : tr('Backup automático desligado.'))),
       ));
       Navigator.of(context).maybePop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-          content: Text('Erro ao salvar: ${e.toString().split('\n').first}')));
+          content: Text(trv('Erro ao salvar: ${e.toString().split('\n').first}'))));
     }
   }
 
@@ -183,20 +183,20 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ultimo == null
+                      trv(ultimo == null
                           ? tr('Nenhum backup feito ainda')
-                          : tr('Último backup: {0}', [formatarDataHoraBackup(ultimo)]),
+                          : tr('Último backup: {0}', [formatarDataHoraBackup(ultimo)])),
                       key: const ValueKey('backup_auto_ultimo'),
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w900),
                     ),
                     if (_cfg.ultimoOnde != null)
                       Text(
-                        [
+                        trv([
                           if (_cfg.ultimosItens != null)
                             '${_cfg.ultimosItens} itens',
                           _cfg.ultimoOnde!,
-                        ].join(' · '),
+                        ].join(' · ')),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -220,7 +220,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
             onChanged: (v) => setState(() => _ativo = v),
             title: Text(tr('Ativar backup automático'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
-            subtitle: Text(_ativo ? descreverFrequencia(_cfgAtual) : 'Desligado',
+            subtitle: Text(trv(_ativo ? descreverFrequencia(_cfgAtual) : 'Desligado'),
                 style: TextStyle(color: context.appTextSecondary)),
             ),
           ),
@@ -259,7 +259,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                           children: [
                             for (final e in kDiasSemanaCurto.entries)
                               FilterChip(
-                                label: Text(e.value),
+                                label: Text(trv(e.value)),
                                 selected: _dias.contains(e.key),
                                 onSelected: (_) => setState(() {
                                   if (_dias.contains(e.key)) {
@@ -293,7 +293,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                           for (var i = 0; i < 24; i++)
                             DropdownMenuItem(
                                 value: i,
-                                child: Text('${i.toString().padLeft(2, '0')}:00',
+                                child: Text(trv('${i.toString().padLeft(2, '0')}:00'),
                                     style: const TextStyle(
                                         fontWeight: FontWeight.w800))),
                         ],
@@ -314,8 +314,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   key: const ValueKey('backup_auto_destino_pasta'),
                   icone: Icons.folder_rounded,
                   gradiente: kGradBackupLaranja,
-                  titulo: kIsWeb ? tr('Downloads do computador') : tr('Pasta do aparelho'),
-                  subtitulo: _textoPasta,
+                  titulo: trv(kIsWeb ? tr('Downloads do computador') : tr('Pasta do aparelho')),
+                  subtitulo: trv(_textoPasta),
                   selecionado: _destino == DestinoBackup.pasta,
                   onTap: () => setState(() => _destino = DestinoBackup.pasta),
                   rodape: _destino == DestinoBackup.pasta &&
@@ -326,9 +326,9 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                             key: const ValueKey('backup_auto_escolher_pasta'),
                             onPressed: _escolherPasta,
                             icon: const Icon(Icons.drive_folder_upload_rounded),
-                            label: Text(_pasta == null
+                            label: Text(trv(_pasta == null
                                 ? tr('Escolher pasta')
-                                : tr('Trocar pasta')),
+                                : tr('Trocar pasta'))),
                           ),
                         )
                       : null,
@@ -358,7 +358,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
         const SizedBox(height: 20),
         BackupBotao(
           key: const ValueKey('backup_auto_salvar'),
-          rotulo: _salvando ? tr('Salvando…') : tr('Salvar'),
+          rotulo: trv(_salvando ? tr('Salvando…') : tr('Salvar')),
           icone: Icons.check_rounded,
           gradiente: const [Color(0xFF0D9488), Color(0xFF22D3EE)],
           onPressed: _salvando ? null : _salvar,

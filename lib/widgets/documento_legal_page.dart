@@ -64,7 +64,7 @@ class DocumentoLegalPage extends StatelessWidget {
         ),
         titleSpacing: 0,
         title:
-            Text(titulo, style: const TextStyle(fontWeight: FontWeight.w900)),
+            Text(trv(titulo), style: const TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: DecoratedBox(
           decoration: BoxDecoration(gradient: LinearGradient(colors: cores)),
         ),
@@ -153,7 +153,7 @@ class DocumentoLegalPage extends StatelessWidget {
                         Icon(icone, color: Colors.white, size: 20),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(titulo,
+                          child: Text(trv(titulo),
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,
@@ -169,7 +169,7 @@ class DocumentoLegalPage extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(atualizacao,
+                      child: Text(trv(atualizacao),
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11.5,
@@ -181,7 +181,7 @@ class DocumentoLegalPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(introducao,
+          Text(trv(introducao),
               style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -230,7 +230,7 @@ class DocumentoLegalPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(s.titulo,
+                  child: Text(trv(s.titulo),
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -242,7 +242,7 @@ class DocumentoLegalPage extends StatelessWidget {
             for (final p in s.paragrafos)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(p,
+                child: Text(trv(p),
                     style: TextStyle(
                         fontSize: 14,
                         height: 1.55,

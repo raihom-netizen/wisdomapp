@@ -27,7 +27,7 @@ class MonthYearResumoHeader extends StatelessWidget {
     final isCurrentMonth =
         monthStart.year == now.year && monthStart.month == now.month;
 
-    final nomeMes = DateFormat('MMMM', 'pt_BR').format(monthStart).trim();
+    final nomeMes = dataNoIdioma('MMMM').format(monthStart).trim();
     final mesCap = nomeMes.isEmpty
         ? nomeMes
         : '${nomeMes[0].toUpperCase()}${nomeMes.substring(1)}';
@@ -79,7 +79,7 @@ class MonthYearResumoHeader extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                mesCap,
+                trv(mesCap),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -93,7 +93,7 @@ class MonthYearResumoHeader extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              ano,
+              trv(ano),
               style: TextStyle(
                 fontSize: anoSize,
                 fontWeight: FontWeight.w800,

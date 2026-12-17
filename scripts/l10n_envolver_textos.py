@@ -650,9 +650,15 @@ def chaves_usadas_no_app():
     WisdomApp não usa ficam só nos JSON (não pesam no app)."""
     usadas = set(coletar_chaves_tr(['lib']))
     lit = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
+    # Texto longo escrito em pedaços ('a ' 'b') = UMA chave (trv no ponto de
+    # exibição recebe o texto já juntado).
+    corrida = re.compile(r"(?<![\w'])('(?:[^'\\\n]|\\.)*'(?:\s*\+?\s*(?://[^\n]*\n\s*)*'(?:[^'\\\n]|\\.)*')+)")
     for p in arquivos(['lib']):
-        for m in lit.finditer(ler_dart(p)):
-            r = analisar_literal(m.group(1).replace('{', '\x00').replace('}', '\x01'))
+        s = ler_dart(p)
+        corpos = [m.group(1) for m in lit.finditer(s)]
+        corpos += [''.join(lit.findall(m.group(1))) for m in corrida.finditer(s)]
+        for corpo in corpos:
+            r = analisar_literal(corpo.replace('{', '\x00').replace('}', '\x01'))
             if r:
                 usadas.add(r[0].replace('\x00', '{').replace('\x01', '}'))
     return usadas

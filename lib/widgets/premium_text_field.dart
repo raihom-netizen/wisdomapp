@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class PremiumTextField extends StatelessWidget {
   final String label;
@@ -30,7 +31,7 @@ class PremiumTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        Text(trv(label), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
         const SizedBox(height: 8),
         FastTextField(
           controller: controller,
@@ -48,7 +49,7 @@ class PremiumTextField extends StatelessWidget {
               ? null
               : (_) => FocusScope.of(context).nextFocus(),
           decoration: InputDecoration(
-            hintText: hintText,
+            hintText: trv(hintText),
             prefixIcon: Icon(prefixIcon, size: 22),
           ),
         ),

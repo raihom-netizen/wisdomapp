@@ -140,7 +140,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
                   icon: _sending
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Icon(_sent ? Icons.check_rounded : Icons.send_rounded, size: 20),
-                  label: Text(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar')),
+                  label: Text(trv(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar'))),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

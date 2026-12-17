@@ -72,7 +72,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
 
   void _snack(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
   }
 
   /// Prévia moderna (bottom sheet) antes de pedir as autorizações. É o aviso
@@ -194,12 +194,12 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
       builder: (ctx) => AlertDialog(
         title: Text(tr('Não disponível neste aparelho')),
         content: Text(
-          _st.sdkInt > 0 && _st.sdkInt < 29
+          trv(_st.sdkInt > 0 && _st.sdkInt < 29
               ? 'O bloqueio de chamadas precisa do Android 10 ou mais novo. '
                   'Este aparelho está numa versão anterior, que não permite a '
                   'outro app filtrar ligações.'
               : 'Este aparelho não oferece a opção de app de identificação de '
-                  'chamadas e spam, necessária para o bloqueio.',
+                  'chamadas e spam, necessária para o bloqueio.'),
         ),
         actions: [
           FilledButton(
@@ -231,8 +231,8 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
     final ano = conta((d) => d.year == agora.year);
     Widget kpi(String t, int n) => Expanded(
           child: Column(children: [
-            Text('$n', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _gradOn.first)),
-            Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
+            Text(trv('$n'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _gradOn.first)),
+            Text(trv(t), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
           ]),
         );
     return Padding(
@@ -477,11 +477,11 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: Text(
-                    !_st.contactsGranted
+                    trv(!_st.contactsGranted
                         ? 'Falta liberar o acesso aos contatos. Enquanto isso, '
                             'nenhuma ligação é bloqueada.'
                         : 'Falta escolher o WISDOMAPP como app de '
-                            'identificação de chamadas e spam.',
+                            'identificação de chamadas e spam.'),
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.3,
@@ -505,11 +505,11 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: Text(
-                    _st.sdkInt > 0 && _st.sdkInt < 29
+                    trv(_st.sdkInt > 0 && _st.sdkInt < 29
                         ? 'O Android deste aparelho é anterior ao 10 e não '
                             'permite que outro app filtre ligações.'
                         : 'Este aparelho não oferece a triagem de chamadas '
-                            'por outro app.',
+                            'por outro app.'),
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.3,
@@ -540,7 +540,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 5),
           Text(
-            label,
+            trv(label),
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
@@ -588,7 +588,7 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ok ? '$titulo · já autorizado' : '$n. $titulo',
+                    trv(ok ? '$titulo · já autorizado' : '$n. $titulo'),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
@@ -597,7 +597,7 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    texto,
+                    trv(texto),
                     style: TextStyle(fontSize: 12.5, height: 1.35, color: context.appTextSecondary),
                   ),
                 ],

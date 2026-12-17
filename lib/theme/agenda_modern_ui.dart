@@ -222,7 +222,7 @@ class AgendaModernUI {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  trv(title),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15,
@@ -234,7 +234,7 @@ class AgendaModernUI {
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    subtitle,
+                    trv(subtitle),
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.3,
@@ -275,7 +275,7 @@ class AgendaModernUI {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  trv(title),
                   style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15,
@@ -285,7 +285,7 @@ class AgendaModernUI {
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    subtitle,
+                    trv(subtitle),
                     style: const TextStyle(
                       fontSize: 12,
                       height: 1.3,
@@ -330,12 +330,12 @@ class AgendaUrgencyBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!compact) Text(s.emoji, style: const TextStyle(fontSize: 11)),
+          if (!compact) Text(trv(s.emoji), style: const TextStyle(fontSize: 11)),
           if (!compact) const SizedBox(width: 4),
           Icon(s.icon, size: 13, color: s.color),
           const SizedBox(width: 4),
           Text(
-            s.label,
+            trv(s.label),
             style: TextStyle(
               fontSize: compact ? 9 : 10,
               fontWeight: FontWeight.w800,
@@ -376,12 +376,12 @@ class AgendaAudienciaStatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 11)),
+          Text(trv(emoji), style: const TextStyle(fontSize: 11)),
           const SizedBox(width: 4),
           Icon(s.icon, size: 13, color: s.color),
           const SizedBox(width: 4),
           Text(
-            s.label,
+            trv(s.label),
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -494,7 +494,7 @@ class AgendaEmailTemplatePreview extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    title,
+                    trv(title),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -506,7 +506,7 @@ class AgendaEmailTemplatePreview extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              subtitle,
+              trv(subtitle),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.92),
                 fontSize: 12,
@@ -532,7 +532,7 @@ class AgendaEmailTemplatePreview extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        a,
+                        trv(a),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,

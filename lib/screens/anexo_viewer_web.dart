@@ -158,9 +158,9 @@ Widget buildAnexoWebViewer(
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Text(
-                  isImage
+                  trv(isImage
                       ? tr('Visualização do comprovante — use «Abrir em nova aba» se não carregar.')
-                      : tr('Visualização do PDF — use «Abrir em nova aba» se não carregar.'),
+                      : tr('Visualização do PDF — use «Abrir em nova aba» se não carregar.')),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
                 ),
@@ -265,7 +265,7 @@ class _WebPreviewError extends StatelessWidget {
             Icon(Icons.broken_image_outlined, size: 48, color: Colors.red.shade300),
             const SizedBox(height: 12),
             Text(
-              message,
+              trv(message),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: 14),
             ),

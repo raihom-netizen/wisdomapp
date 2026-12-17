@@ -100,7 +100,7 @@ Future<bool> confirmarRecebimentoPadrao(
     return true;
   } catch (e) {
     messenger?.showSnackBar(SnackBar(
-      content: Text('Erro ao confirmar: ${e.toString().split('\n').first}'),
+      content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
       backgroundColor: const Color(0xFFDC2626),
     ));
     return false;
@@ -117,7 +117,7 @@ Future<void> abrirMeuPix(BuildContext context, String uid) {
 
 void _toast(BuildContext context, String msg, {bool erro = false}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(msg),
+    content: Text(trv(msg)),
     behavior: SnackBarBehavior.floating,
     backgroundColor: erro ? const Color(0xFFDC2626) : null,
   ));
@@ -313,7 +313,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         backgroundColor: _kPixVerde,
-        title: Text(receber ? tr('Receber Pix') : tr('Cobrar com Pix'),
+        title: Text(trv(receber ? tr('Receber Pix') : tr('Cobrar com Pix')),
             style: const TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: const DecoratedBox(
           decoration: BoxDecoration(
@@ -337,7 +337,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
           children: [
             _Cabecalho(
               icone: receber ? Icons.call_received_rounded : Icons.qr_code_2_rounded,
-              titulo: receber ? tr('Receber esta receita por Pix') : tr('Gerar Pix'),
+              titulo: trv(receber ? tr('Receber esta receita por Pix') : tr('Gerar Pix')),
               subtitulo: tr('QR Code e copia e cola gerados no aparelho, com a sua chave'),
             ),
             const SizedBox(height: 14),
@@ -398,7 +398,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
             if (_erro.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text(_erro,
+                child: Text(trv(_erro),
                     style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600)),
               ),
             if (_semChave && !_carregando) ...[
@@ -484,7 +484,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
               TextButton.icon(
                 onPressed: _novaCobranca,
                 icon: Icon(_valorFixo ? Icons.edit_rounded : Icons.add_rounded),
-                label: Text(_valorFixo ? tr('Alterar valor ou descrição') : tr('Nova cobrança')),
+                label: Text(trv(_valorFixo ? tr('Alterar valor ou descrição') : tr('Nova cobrança'))),
               ),
             ],
           ],
@@ -518,9 +518,9 @@ class _Cabecalho extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(titulo, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(trv(titulo), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
-            Text(subtitulo,
+            Text(trv(subtitulo),
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis),
@@ -555,7 +555,7 @@ class _Secao extends StatelessWidget {
         Row(children: [
           Icon(icone, size: 18, color: _kPixVerde),
           const SizedBox(width: 6),
-          Text(titulo,
+          Text(trv(titulo),
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: _kPixVerde)),
         ]),
         const SizedBox(height: 10),
@@ -586,7 +586,7 @@ class _CartaoCobranca extends StatelessWidget {
         Text(CurrencyFormats.formatBRL(valor),
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: _kPixVerde)),
         if (info.titular.isNotEmpty)
-          Text(info.titular, style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
+          Text(trv(info.titular), style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(12),
@@ -601,7 +601,7 @@ class _CartaoCobranca extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         SelectableText(
-          codigo,
+          trv(codigo),
           maxLines: 3,
           style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: cs.onSurfaceVariant),
         ),
@@ -921,7 +921,7 @@ class _LinhaBancoPix extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icone != null) ...[Icon(icone, size: 12, color: c), const SizedBox(width: 3)],
-            Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)),
+            Text(trv(t), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)),
           ]),
         );
     return Material(
@@ -950,7 +950,7 @@ class _LinhaBancoPix extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(conta.displayName,
+                Text(trv(conta.displayName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
@@ -967,7 +967,7 @@ class _LinhaBancoPix extends StatelessWidget {
                       style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant))
                 else
                   for (final k in chaves)
-                    Text('${FinancePixService.tipoDaChave(k)}: $k${k == chaves.first ? '  ★' : ''}',
+                    Text(trv('${FinancePixService.tipoDaChave(k)}: $k${k == chaves.first ? '  ★' : ''}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),

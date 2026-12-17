@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class PremiumPrimaryButton extends StatelessWidget {
   final String label;
@@ -15,7 +16,7 @@ class PremiumPrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), // Visual Premium
         elevation: 2,
       ),
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1)),
+      child: Text(trv(label), style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1)),
     );
   }
 }

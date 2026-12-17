@@ -203,7 +203,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Erro ao reenviar: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'),
+              trv('Erro ao reenviar: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -264,7 +264,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     const SizedBox(height: 32),
                     // Título
                     Text(
-                      _verified ? tr('E-mail confirmado!') : tr('Confirme seu e-mail'),
+                      trv(_verified ? tr('E-mail confirmado!') : tr('Confirme seu e-mail')),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
@@ -276,9 +276,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     const SizedBox(height: 16),
                     // Subtítulo
                     Text(
-                      _verified
+                      trv(_verified
                           ? tr('Sua conta está ativa e pronta para uso.\nRedirecionando...')
-                          : tr('Enviamos um link de confirmação para:'),
+                          : tr('Enviamos um link de confirmação para:')),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.8),
@@ -307,7 +307,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                             const SizedBox(width: 10),
                             Flexible(
                               child: Text(
-                                _email,
+                                trv(_email),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 15,
@@ -356,7 +356,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                 )
                               : const Icon(Icons.refresh_rounded, size: 20),
                           label: Text(
-                            _resending ? tr('Reenviando...') : tr('REENVIAR E-MAIL'),
+                            trv(_resending ? tr('Reenviando...') : tr('REENVIAR E-MAIL')),
                             style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5),
@@ -508,7 +508,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            text,
+            trv(text),
             style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.85),
                 fontSize: 14,

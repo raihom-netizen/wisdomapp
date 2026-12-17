@@ -126,7 +126,7 @@ class _ChipAction extends StatelessWidget {
               Icon(icon, size: 15, color: Colors.white),
               const SizedBox(width: 4),
               Text(
-                label,
+                trv(label),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 10,

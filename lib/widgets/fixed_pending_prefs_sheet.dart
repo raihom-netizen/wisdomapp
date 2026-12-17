@@ -168,7 +168,7 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _title,
+                          trv(_title),
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 16,
@@ -177,9 +177,9 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          widget.isExpense
+                          trv(widget.isExpense
                               ? tr('Despesas fixas')
-                              : tr('Receitas fixas'),
+                              : tr('Receitas fixas')),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -209,7 +209,7 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                   activeTrackColor: _accent.withValues(alpha: 0.55),
                   activeThumbColor: Colors.white,
                   title: Text(
-                    _toggleLabel,
+                    trv(_toggleLabel),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -229,7 +229,7 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
               ),
               const SizedBox(height: 4),
               Text(
-                _monthsHint,
+                trv(_monthsHint),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -282,9 +282,9 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          _showInPending
+                          trv(_showInPending
                               ? tr('Selecionado: {0}', [_labelForMonths(_monthsAhead)])
-                              : tr('Fixas ocultas nas pendentes'),
+                              : tr('Fixas ocultas nas pendentes')),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
@@ -424,7 +424,7 @@ class _MonthChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               Text(
-                label,
+                trv(label),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13,

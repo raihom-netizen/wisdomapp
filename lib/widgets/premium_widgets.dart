@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import '../theme/top_premium_theme.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class PremiumHeader extends StatelessWidget {
   final String title;
@@ -33,14 +34,14 @@ class PremiumHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
+                Text(trv(title),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                     )),
                 const SizedBox(height: 4),
-                Text(subtitle,
+                Text(trv(subtitle),
                     style: const TextStyle(
                       color: Color(0xDDEBF2FF),
                       fontSize: 13,
@@ -77,7 +78,7 @@ class PremiumChip extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
-          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w900)),
+          Text(trv(label), style: TextStyle(color: color, fontWeight: FontWeight.w900)),
         ],
       ),
     );
@@ -113,7 +114,7 @@ class GradientButton extends StatelessWidget {
               Icon(icon, color: Colors.white, size: 18),
               const SizedBox(width: 8),
             ],
-            Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+            Text(trv(text), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
           ],
         ),
       ),

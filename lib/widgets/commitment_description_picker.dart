@@ -111,7 +111,7 @@ class _CommitmentQuickChip extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              _shortName,
+              trv(_shortName),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 12.5,
@@ -360,9 +360,9 @@ class _CommitmentDescriptionPickerScreenState
                     onPressed: () => _incluirNova(prefilled: query),
                     icon: const Icon(Icons.add_circle_rounded),
                     label: Text(
-                      showIncluirNova
+                      trv(showIncluirNova
                           ? tr('Incluir "{0}"', [query.toUpperCase()])
-                          : tr('Incluir nova descrição'),
+                          : tr('Incluir nova descrição')),
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
                     style: FilledButton.styleFrom(
@@ -402,7 +402,7 @@ class _CommitmentDescriptionPickerScreenState
                           child: Icon(it.icon, color: it.color, size: 22),
                         ),
                         title: Text(
-                          it.name,
+                          trv(it.name),
                           style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 14.5,
@@ -453,9 +453,9 @@ class _CommitmentDescriptionPickerScreenState
                 size: 56, color: context.appTextMuted.withValues(alpha: 0.6)),
             const SizedBox(height: 12),
             Text(
-              query.isEmpty
+              trv(query.isEmpty
                   ? tr('Sem descrições disponíveis.')
-                  : tr('Nenhuma descrição corresponde a "{0}".', [query]),
+                  : tr('Nenhuma descrição corresponde a "{0}".', [query])),
               textAlign: TextAlign.center,
               style: TextStyle(
                   color: context.appTextSecondary,

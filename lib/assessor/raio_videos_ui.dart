@@ -82,8 +82,8 @@ class _RaioVideosCardState extends State<RaioVideosCard> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
                     Text(
-                      '${temas.length} temas, tela por tela'
-                      '${nVideos > 0 ? ' · $nVideos com vídeo' : ' · vídeos em breve'}',
+                      trv('${temas.length} temas, tela por tela'
+                      '${nVideos > 0 ? ' · $nVideos com vídeo' : ' · vídeos em breve'}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12.5, fontWeight: FontWeight.w600),
@@ -154,12 +154,12 @@ class _ItemModulo extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 6),
-          Text(modulo.titulo,
+          Text(trv(modulo.titulo),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _kTexto)),
-          Text('$nTemas tema${nTemas == 1 ? '' : 's'}',
+          Text(trv('$nTemas tema${nTemas == 1 ? '' : 's'}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 10.5, color: _kTextoSuave, fontWeight: FontWeight.w600)),
@@ -252,12 +252,12 @@ class RaioTopoTela extends StatelessWidget {
             if (!preto) ...[const RaioAvatar(tamanho: 38), const SizedBox(width: 8)],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(titulo,
+                Text(trv(titulo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
                 if (subtitulo.isNotEmpty)
-                  Text(subtitulo,
+                  Text(trv(subtitulo),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Color(0xFFFFE08A), fontSize: 12, fontWeight: FontWeight.w600)),
@@ -328,7 +328,7 @@ class _RaioVideosListaPageState extends State<RaioVideosListaPage> {
                     TextField(
                       onChanged: (v) => setState(() => _filtro = v),
                       decoration: InputDecoration(
-                        hintText: mod == null ? tr('Procurar tema (ex.: despesa fixa, lixeira)…') : tr('Procurar em {0}…', [mod.titulo]),
+                        hintText: trv(mod == null ? tr('Procurar tema (ex.: despesa fixa, lixeira)…') : tr('Procurar em {0}…', [mod.titulo])),
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: Colors.white,
@@ -392,12 +392,12 @@ class _CartaoTema extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 gradient: LinearGradient(colors: _degradeDe(m.cor)),
               ),
-              child: Text(tema.emoji, style: const TextStyle(fontSize: 22)),
+              child: Text(trv(tema.emoji), style: const TextStyle(fontSize: 22)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tema.titulo,
+                Text(trv(tema.titulo),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _kTexto)),
@@ -425,7 +425,7 @@ Widget _selo(String texto, Color cor) => Container(
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: cor.withValues(alpha: 0.35)),
       ),
-      child: Text(texto, style: TextStyle(color: Color.lerp(cor, Colors.black, 0.25), fontSize: 11, fontWeight: FontWeight.w800)),
+      child: Text(trv(texto), style: TextStyle(color: Color.lerp(cor, Colors.black, 0.25), fontSize: 11, fontWeight: FontWeight.w800)),
     );
 
 // ═══════════════════════════════════════════════════════════════ página do tema
@@ -507,7 +507,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${_t.emoji} ${_t.titulo}',
+            Text(trv('${_t.emoji} ${_t.titulo}'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w900, color: _kTexto)),
@@ -559,7 +559,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
                 const SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(rotulo,
+                  child: Text(trv(rotulo),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: ativa ? Colors.white : cores.first)),
                 ),
               ]),
@@ -589,7 +589,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
       child: Column(children: [
         Icon(icone, size: 42, color: cores.first.withValues(alpha: 0.7)),
         const SizedBox(height: 10),
-        Text(texto,
+        Text(trv(texto),
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: _kTextoSuave)),
         const SizedBox(height: 12),
@@ -671,7 +671,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
               left: 14,
               right: 14,
               bottom: 12,
-              child: Text(titulo,
+              child: Text(trv(titulo),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -743,7 +743,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
       ],
       if (legenda.isNotEmpty) ...[
         const SizedBox(height: 10),
-        Text(legenda, textAlign: TextAlign.center, style: const TextStyle(color: _kTextoSuave, height: 1.35)),
+        Text(trv(legenda), textAlign: TextAlign.center, style: const TextStyle(color: _kTextoSuave, height: 1.35)),
       ],
     ]);
   }
@@ -784,11 +784,11 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
                   CircleAvatar(
                     radius: 12,
                     backgroundColor: _cor,
-                    child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                    child: Text(trv('${i + 1}'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(_t.passos[i], style: const TextStyle(color: Color(0xFF1E293B), fontSize: 14.5, height: 1.35)),
+                    child: Text(trv(_t.passos[i]), style: const TextStyle(color: Color(0xFF1E293B), fontSize: 14.5, height: 1.35)),
                   ),
                 ]),
               ),
@@ -801,7 +801,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: _kOuro.withValues(alpha: 0.45)),
                 ),
-                child: Text('💡 ${_t.dica}', style: const TextStyle(color: Color(0xFF5B4A0E), height: 1.35)),
+                child: Text(trv('💡 ${_t.dica}'), style: const TextStyle(color: Color(0xFF5B4A0E), height: 1.35)),
               ),
             const SizedBox(height: 12),
             RaioAcoesResposta(texto: _t.textoCompartilhar),
@@ -892,7 +892,7 @@ class _PrintsTelaCheiaState extends State<_PrintsTelaCheia> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              child: Text(legenda, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, height: 1.35)),
+              child: Text(trv(legenda), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, height: 1.35)),
             ),
           ),
       ]),
