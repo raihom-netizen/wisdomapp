@@ -8,6 +8,7 @@ import '../utils/firestore_user_doc_id.dart';
 import 'raio_cartao.dart';
 import 'raio_modelo.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// «O Raio ⚡ avisa o usuário» (02/12/2026) — mesmo pacote do Controle
 /// Total / MoovaUp / Gestão Yahweh.
@@ -43,7 +44,7 @@ class RaioAviso {
     final emoji = (m['emoji'] ?? '').toString().trim();
     return RaioAviso(
       id: d.id,
-      titulo: trv((m['titulo'] ?? '').toString().trim()),
+      titulo: trc((m['titulo'] ?? '').toString().trim()),
       corpo: [
         for (final l in (m['corpo'] is List ? m['corpo'] as List : const []))
           if ((l ?? '').toString().trim().isNotEmpty) l.toString().trim(),
@@ -100,11 +101,11 @@ class RaioAviso {
   /// Cartão colorido do Raio (padrão de todos os projetos).
   RaioCard toCard() => RaioCard(
         tipo: 'aviso',
-        titulo: trv(titulo.isEmpty ? 'Mensagem do Raio' : titulo),
+        titulo: trc(titulo.isEmpty ? 'Mensagem do Raio' : titulo),
         emoji: emoji,
         cor: cor,
-        subtitulo: trv(quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando])),
-        linhas: [for (final l in corpo) RaioCardLinha(texto: trv(l))],
+        subtitulo: trc(quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando])),
+        linhas: [for (final l in corpo) RaioCardLinha(texto: trc(l))],
         acaoRotulo: acaoRotulo,
         acaoModulo: comando,
       );
@@ -316,7 +317,7 @@ class RaioSeloNaoLidas extends StatelessWidget {
         border: Border.all(color: Colors.white, width: 2),
       ),
       child: Text(
-        trv(n > 99 ? '99+' : '$n'),
+        trc(n > 99 ? '99+' : '$n'),
         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11, height: 1.1),
       ),
     );
@@ -443,7 +444,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: '⚡ Raio', style: TextStyle(color: Color(0xFFF5B301), fontWeight: FontWeight.w900)),
-                            TextSpan(text: trv(' — $titulo')),
+                            TextSpan(text: ' — ${trc(titulo)}'),
                           ]),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -452,7 +453,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         if (previa.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(
-                            trv(previa),
+                            trc(previa),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12.5, height: 1.3),

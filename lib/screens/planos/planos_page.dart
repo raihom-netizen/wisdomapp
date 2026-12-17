@@ -15,6 +15,7 @@ import '../../widgets/plan_change_acknowledgment_card.dart';
 import '../../widgets/plan_change_contract_sheet.dart';
 import '../payment_status_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Identidade WISDOMAPP nas telas de plano/pagamento (azul-marinho + dourado).
 class WisdomPlanoCores {
@@ -55,7 +56,7 @@ PreferredSizeWidget wisdomPlanoAppBar(
     ),
     titleSpacing: 0,
     title: Text(
-      trv(titulo),
+      trc(titulo),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(fontWeight: FontWeight.w900),
@@ -371,14 +372,14 @@ class _PlanosPageState extends State<PlanosPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  trv(nome),
+                  trc(nome),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  trv(venceTxt),
+                  trc(venceTxt),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -424,7 +425,7 @@ class _PlanosPageState extends State<PlanosPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(trv(_promoError!),
+                Text(trc(_promoError!),
                     textAlign: TextAlign.center, style: TextStyle(color: Colors.red.shade900, fontSize: 13)),
                 TextButton.icon(
                   onPressed: () => _carregarPromo(_promoId!),
@@ -456,7 +457,7 @@ class _PlanosPageState extends State<PlanosPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(trv(p.titulo),
+                  Text(trc(p.titulo),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
@@ -501,7 +502,7 @@ class _PlanosPageState extends State<PlanosPage> {
         ButtonSegment(
           value: true,
           icon: const Icon(Icons.star_rounded, size: 18),
-          label: Text(trv(eco > 0 ? tr('Anual · economize {0}%', [eco]) : tr('Anual'))),
+          label: Text(trc(eco > 0 ? tr('Anual · economize {0}%', [eco]) : tr('Anual'))),
         ),
       ],
       selected: {_anual},
@@ -601,7 +602,7 @@ class _PlanosPageState extends State<PlanosPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  trv('Premium ${anual ? 'Anual' : 'Mensal'}'),
+                  trc('Premium ${anual ? 'Anual' : 'Mensal'}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
@@ -615,7 +616,7 @@ class _PlanosPageState extends State<PlanosPage> {
                     gradient: const LinearGradient(colors: WisdomPlanoCores.ouro),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(trv(selo),
+                  child: Text(trc(selo),
                       style: const TextStyle(
                           color: WisdomPlanoCores.navy, fontSize: 10, fontWeight: FontWeight.w900)),
                 ),
@@ -633,7 +634,7 @@ class _PlanosPageState extends State<PlanosPage> {
                   style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
                 ),
                 TextSpan(
-                  text: trv(periodoOverride != null ? '  $periodoOverride' : (anual ? ' /ano' : ' /mês')),
+                  text: trc(periodoOverride != null ? '  $periodoOverride' : (anual ? ' /ano' : ' /mês')),
                   style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ]),
@@ -641,7 +642,7 @@ class _PlanosPageState extends State<PlanosPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            trv(periodoOverride != null
+            trc(periodoOverride != null
                 ? 'Valor da promoção conferido pelo servidor no pagamento.'
                 : anual
                     ? tr('Equivale a {0}/mês · PIX ou cartão em até {1}x', [_brl(eq), kParcelasCartaoAnual])
@@ -660,7 +661,7 @@ class _PlanosPageState extends State<PlanosPage> {
                   const Icon(Icons.check_circle_rounded, size: 18, color: WisdomPlanoCores.goldLight),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(trv(b), style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3)),
+                    child: Text(trc(b), style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3)),
                   ),
                 ],
               ),
@@ -686,7 +687,7 @@ class _PlanosPageState extends State<PlanosPage> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    trv(periodoOverride != null ? 'Assinar com a promoção' : 'Escolher ${anual ? 'Anual' : 'Mensal'}'),
+                    trc(periodoOverride != null ? 'Assinar com a promoção' : 'Escolher ${anual ? 'Anual' : 'Mensal'}'),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                 ),
@@ -760,7 +761,7 @@ class _PlanosPageState extends State<PlanosPage> {
                 children: [
                   Expanded(
                     flex: 4,
-                    child: Text(trv(linhas[i][0]),
+                    child: Text(trc(linhas[i][0]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -768,7 +769,7 @@ class _PlanosPageState extends State<PlanosPage> {
                   ),
                   Expanded(
                     flex: 3,
-                    child: Text(trv(linhas[i][1]),
+                    child: Text(trc(linhas[i][1]),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -776,7 +777,7 @@ class _PlanosPageState extends State<PlanosPage> {
                   ),
                   Expanded(
                     flex: 3,
-                    child: Text(trv(linhas[i][2]),
+                    child: Text(trc(linhas[i][2]),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -899,7 +900,7 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
                 metodo: 'pix',
                 icone: Icons.pix_rounded,
                 cores: WisdomPlanoCores.pix,
-                titulo: trv(_anual ? 'PIX à vista' : 'PIX'),
+                titulo: trc(_anual ? 'PIX à vista' : 'PIX'),
                 texto: 'Aprovação na hora · QR code ou copia e cola aqui no app',
                 valor: _brl(_preco),
               ),
@@ -911,7 +912,7 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
                 icone: Icons.credit_card_rounded,
                 cores: WisdomPlanoCores.cartao,
                 titulo: tr('Cartão de crédito'),
-                texto: trv('Tela segura do Mercado Pago aqui mesmo · até ${parcelas}x (juros do Mercado Pago a partir de 2x)'),
+                texto: trc('Tela segura do Mercado Pago aqui mesmo · até ${parcelas}x (juros do Mercado Pago a partir de 2x)'),
                 valor: 'até ${parcelas}x',
               ),
               const SizedBox(height: 18),
@@ -967,7 +968,7 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    trv(cartao ? tr('Pagar no cartão (até {0}x)', [parcelas]) : tr('Pagar {0} com PIX', [_brl(_preco)])),
+                    trc(cartao ? tr('Pagar no cartão (até {0}x)', [parcelas]) : tr('Pagar {0} com PIX', [_brl(_preco)])),
                     maxLines: 1,
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
                   ),
@@ -1018,7 +1019,7 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  trv(promo != null ? promo.titulo : 'WISDOMAPP Premium · ${_anual ? 'Anual' : 'Mensal'}'),
+                  trc(promo != null ? promo.titulo : 'WISDOMAPP Premium · ${_anual ? 'Anual' : 'Mensal'}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
@@ -1031,12 +1032,12 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              trv('${_brl(_preco)}${promo != null ? '' : (_anual ? '/ano' : '/mês')}'),
+              trc('${_brl(_preco)}${promo != null ? '' : (_anual ? '/ano' : '/mês')}'),
               style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900),
             ),
           ),
           Text(
-            trv(promo != null
+            trc(promo != null
                 ? 'Licença estendida em ${promo.dias} dias após a aprovação'
                 : _anual
                     ? '12 meses de acesso · equivale a ${_brl(MpCheckoutPricingSnapshot.premiumAnnualEquivalentMonthlyFloor(widget.precos.premiumAnnual))}/mês'
@@ -1065,13 +1066,13 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
             ),
             child: Column(
               children: [
-                Text(trv(titulo),
+                Text(trc(titulo),
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                         color: sel ? Colors.white : context.appTextPrimary)),
                 const SizedBox(height: 2),
-                Text(trv(apoio),
+                Text(trc(apoio),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1142,12 +1143,12 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(trv(titulo),
+                    Text(trc(titulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                     const SizedBox(height: 2),
-                    Text(trv(texto),
+                    Text(trc(texto),
                         style: TextStyle(
                             fontSize: 12.5, fontWeight: FontWeight.w600, color: context.appTextSecondary)),
                   ],
@@ -1155,7 +1156,7 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
               ),
               if (valor.isNotEmpty) ...[
                 const SizedBox(width: 8),
-                Text(trv(valor), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: cores.first)),
+                Text(trc(valor), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: cores.first)),
               ],
               const SizedBox(width: 8),
               Icon(

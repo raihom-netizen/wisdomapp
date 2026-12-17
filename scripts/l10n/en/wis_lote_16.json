@@ -8,5 +8,14 @@
  "TOTAL VALORES NO PERÍODO": "TOTAL AMOUNTS IN THE PERIOD",
  "RELATORIO RESUMO WISDOMAPP": "WISDOMAPP SUMMARY REPORT",
  "SÁBADO": "SATURDAY",
- "DOMINGO": "SUNDAY"
+ "DOMINGO": "SUNDAY",
+ "Toque para abrir": "Tap to open",
+ "Sem compromissos hoje": "No appointments today",
+ "Versão {version}": "Version {version}",
+ "{days} dias grátis — tudo liberado": "{days} free days — everything unlocked",
+ "Começar {dias} dias grátis": "Start {dias} free days",
+ "Teste grátis por {dias} dias – acesso livre total pelo celular, computador ou notebook. Use no app ou no navegador em ": "Free trial for {dias} days – full access on your phone, computer or laptop. Use it in the app or in the browser at ",
+ "Plano mensal: {premium_mensal} por mês. Plano anual: {premium_anual}/ano — frisando: comprando anual, sai {premium_anual_mes} por mês; é um ótimo negócio. Recomendamos comprar anual para máxima economia.": "Monthly plan: {premium_mensal} per month. Annual plan: {premium_anual}/year — note: buying annual comes to {premium_anual_mes} per month; it is a great deal. We recommend the annual plan for maximum savings.",
+ "Mensal ou anual — no anual: {premium_anual_mes}/mês, ótimo negócio; recomendamos comprar anual": "Monthly or annual — annual: {premium_anual_mes}/month, a great deal; we recommend the annual plan",
+ "{preco} · +{dias_licenca} dias de licença após pagamento aprovado": "{preco} · +{dias_licenca} days of license after payment is approved"
 }

@@ -4,6 +4,7 @@ import '../services/in_app_floating_message_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/url_launcher_helper.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Cartão flutuante “premium” com OK (e link opcional) — usado pelo [FloatingShellBanners].
 class InAppFloatingBannerCard extends StatelessWidget {
@@ -53,7 +54,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        trv(payload.title),
+                        trc(payload.title),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
@@ -65,7 +66,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        trv(payload.body),
+                        trc(payload.body),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.92),
                           fontSize: 11,
@@ -92,7 +93,7 @@ class InAppFloatingBannerCard extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        trv(payload.bannerActionLabel),
+                        trc(payload.bannerActionLabel),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
                       ),
                     ),

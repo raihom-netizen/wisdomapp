@@ -11,4 +11,17 @@
     <!-- Widget médio 4×2 -->
     <string name="widget_calendar_medium_label">WISDOMAPP — Semana</string>
     <string name="widget_calendar_medium_description">Hoje em destaque e próximos dias com compromissos e financeiro. Toque para abrir.</string>
+    <!-- 🌐 Textos fixos dos widgets (pt-BR · English · Español) -->
+    <string name="widget_amanha">AMANHÃ</string>
+    <string name="widget_audiencia">Audiência</string>
+    <string name="widget_compromisso">Compromisso</string>
+    <string name="widget_conta_pagar_hoje">Conta a pagar hoje</string>
+    <string name="widget_despesas">DESPESAS</string>
+    <string name="widget_escalas">Escalas</string>
+    <string name="widget_fin_pendente">FINANCEIRO PENDENTE</string>
+    <string name="widget_plantao">Plantão</string>
+    <string name="widget_receitas">RECEITAS</string>
+    <string name="widget_sem_comp_hoje">Sem compromissos hoje</string>
+    <string name="widget_sem_comp_para_hoje">Sem compromissos para hoje</string>
+    <string name="widget_toque_abrir">Toque para abrir</string>
 </resources>

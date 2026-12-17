@@ -10,7 +10,7 @@
         android:id="@+id/widget_scales_month"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Escalas"
+        android:text="@string/widget_escalas"
         android:textColor="#1A237E"
         android:textSize="13sp"
         android:textStyle="bold"

@@ -112,6 +112,29 @@ tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_to
 - Testes: `test/idioma_tela_en_test.dart` (Termos e Privacidade em en/es sem português visível + `trv`/voz) e
   `test/flutter_test_config.dart` (fixa pt-BR nos testes — o ambiente de teste é en_US).
 
+## Fase 3 — o que faltava (dono, 17/12/2026: «faça agora» + «push em inglês, espanhol e também o widget»)
+
+- **Raio entende frases em inglês/espanhol:** antes do entendimento local (`raio_intencao.dart`, por palavras em
+  pt), o app passa a frase para português pela function (`wisdomAssessorDados` com `acao: 'traduzir'`, IA gratuita
+  + cache). A IA continua recebendo a frase original e responde no idioma escolhido.
+- **Conteúdo do admin/Firestore** (dicas, cursos, avisos/novidades, página de divulgação, planos, canais, avisos do
+  Raio): `trc(texto)` (`lib/l10n/traducao_conteudo.dart`) = dicionário do app → cache do aparelho → function
+  `wisdomTraduzirConteudo` (`functions/traduzir_conteudo.js`, IA gratuita + cache permanente em
+  `traducoes_conteudo/` — sem regra, só o servidor lê/grava); a tela repinta quando chega. ~270 pontos trocados de
+  `trv` para `trc` + textos da divulgação que estavam sem tradução. **Nunca usar `trc` em dado do usuário.**
+  Corrigidos os casos que não casavam (texto em MAIÚSCULAS antes de traduzir, descrição dividida em pedaços,
+  título com «—» na frente).
+- **Datas fixas**: a única `static final` com data por extenso virou getter (muda na hora).
+- **Push no idioma** (`functions/push_idioma.js`): lembretes da agenda/financeiro, resumo diário, notificações do
+  usuário (`users/{uid}/notifications`) — troca só os PEDAÇOS FIXOS dos modelos pelo idioma de `users/{uid}.idioma`
+  (dado do usuário intacto, nada vai para IA). Aviso do admin para todos e push de dica financeira: texto traduzido
+  uma vez por idioma (IA + cache) e enviado em lotes por idioma.
+- **Widget da tela inicial**: o Flutter monta os textos (dias, meses, «Sem compromissos…», «Toque para abrir…») no
+  idioma e manda `lang`/`txt` no payload; a virada do dia no nativo (Android `WidgetPayloadRollover.kt`, iOS
+  `WisdomappWidget.swift`) usa esses textos. Rótulos fixos dos layouts Android em `strings.xml` com `values-en` e
+  `values-es` (seguem o idioma do aparelho). **Kotlin e Swift não foram compilados aqui** — conferir no build do AAB/iOS.
+- **Painel admin**: continua em português (decisão do dono).
+
 ## Cobertura (medida em 17/12/2026)
 
 - **~7.000 pontos de texto envolvidos com `tr()`; 4.927 textos distintos — 100% traduzidos para en e es**
@@ -147,6 +170,6 @@ tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_to
 13. **Conferir no aparelho** em en/es as telas principais a 360 px (Início, Financeiro, Objetivos, Agenda,
     Raio) — precisam de Firebase e não têm teste de widget; e o tamanho do bundle web (+~0,7 MB de mapas).
 14. Textos com dado real vindos do código (telefone de suporte, e-mail, nome) ficaram iguais nas traduções.
-15. **Conteúdo vindo do Firestore** (dicas, cursos, versículos, avisos de manutenção, textos da landing editados
-    no admin): só traduz se o texto for igual ao padrão do código; o que o admin escreveu continua em pt.
+15. **Conteúdo vindo do Firestore**: FEITO na fase 3 (`trc`). Na 1.ª abertura em en/es aparece em pt por um
+    instante até a tradução chegar (depois fica no cache do aparelho e do servidor).
 16. **Falta conferir no aparelho** em en/es e publicar (functions + regras + web + app) — sem deploy por ordem do dono.

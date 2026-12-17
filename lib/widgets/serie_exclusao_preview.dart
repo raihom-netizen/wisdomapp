@@ -135,7 +135,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
 
   static final _ddmm = DateFormat('dd/MM', 'pt_BR');
   static final _ddmmaa = DateFormat('dd/MM/yyyy', 'pt_BR');
-  static final _diaSemana = dataNoIdioma('EEE');
+  static DateFormat get _diaSemana => dataNoIdioma('EEE');
 
   @override
   void initState() {

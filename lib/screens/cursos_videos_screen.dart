@@ -24,6 +24,7 @@ import '../widgets/course/cursos_acessos_painel.dart';
 import '../widgets/course/cursos_gerenciamento_aba.dart';
 import 'course_detail_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Filtros da vitrine de cursos.
 enum _CourseFilter { todos, andamento, concluidos, novos, curtidos }
@@ -452,7 +453,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        trv(rotulo),
+                        trc(rotulo),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -578,7 +579,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  trv(cfg.heroTitle),
+                  trc(cfg.heroTitle),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -592,7 +593,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            trv(cfg.heroMessage),
+            trc(cfg.heroMessage),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
               height: 1.35,
@@ -626,7 +627,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
         ),
         const SizedBox(width: 8),
         Text(
-          trv(title),
+          trc(title),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -698,7 +699,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
 
   Widget _viewToggle() {
     return Tooltip(
-      message: trv(_feedMode ? tr('Ver vitrine de cursos') : tr('Ver como feed (player na lista)')),
+      message: trc(_feedMode ? tr('Ver vitrine de cursos') : tr('Ver como feed (player na lista)')),
       child: IconButton(
         onPressed: () => setState(() => _feedMode = !_feedMode),
         icon: Icon(
@@ -1131,7 +1132,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            trv(syncing ? 'A carregar conteúdo…' : (emptyHint ?? cfg.emptyMessage)),
+            trc(syncing ? 'A carregar conteúdo…' : (emptyHint ?? cfg.emptyMessage)),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: CourseYt.textSecondary(context),
@@ -1182,7 +1183,7 @@ class _FilterPill extends StatelessWidget {
                       : CourseYt.textSecondary(context)),
               const SizedBox(width: 5),
               Text(
-                trv(count > 0 ? '$label · $count' : label),
+                trc(count > 0 ? '$label · $count' : label),
                 style: TextStyle(
                   color: selected ? Colors.white : CourseYt.text(context),
                   fontWeight: FontWeight.w800,
@@ -1300,7 +1301,7 @@ class _YTPill extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                trv(label),
+                trc(label),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -1319,7 +1320,7 @@ class _YTPill extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    trv('$count'),
+                    trc('$count'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -1400,7 +1401,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          trv(badge),
+                          trc(badge),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1421,7 +1422,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          trv(videoId != null ? tr('YouTube') : tr('MP4')),
+                          trc(videoId != null ? tr('YouTube') : tr('MP4')),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1439,7 +1440,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      trv(title),
+                      trc(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1452,7 +1453,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                     if (preview.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        trv(preview),
+                        trc(preview),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1608,7 +1609,7 @@ class _ModernVideoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        trv(title),
+                        trc(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1621,7 +1622,7 @@ class _ModernVideoCard extends StatelessWidget {
                       if (preview.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          trv(preview),
+                          trc(preview),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1634,7 +1635,7 @@ class _ModernVideoCard extends StatelessWidget {
                       ],
                       const SizedBox(height: 4),
                       Text(
-                        trv(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
+                        trc(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
                         style: TextStyle(
                           color: CourseYt.textMuted(context),
                           fontSize: 11,
@@ -1755,7 +1756,7 @@ class _DicaGridCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: Text(
-                          trv(sourceLabel),
+                          trc(sourceLabel),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 9,
@@ -1774,7 +1775,7 @@ class _DicaGridCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        trv(title),
+                        trc(title),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1788,7 +1789,7 @@ class _DicaGridCard extends StatelessWidget {
                         const SizedBox(height: 3),
                         Expanded(
                           child: Text(
-                            trv(body),
+                            trc(body),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

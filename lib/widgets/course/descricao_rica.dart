@@ -242,7 +242,7 @@ class _DescricaoRicaTextoState extends State<DescricaoRicaTexto> {
     for (final m in _reItalico.allMatches(s)) {
       if (m.start > pos) out.add(TextSpan(text: trv(s.substring(pos, m.start)), style: base));
       out.add(TextSpan(
-          text: m.group(1), style: base.copyWith(fontStyle: FontStyle.italic)));
+          text: trv(m.group(1) ?? ''), style: base.copyWith(fontStyle: FontStyle.italic)));
       pos = m.end;
     }
     if (pos < s.length) out.add(TextSpan(text: trv(s.substring(pos)), style: base));

@@ -15,6 +15,7 @@ import 'premium_center_message_dialog.dart';
 import 'weekly_summary_premium_body.dart';
 import 'keyed_stream_builder.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Preferências: último aviso manutenção/promo dispensado pelo diálogo central (alinha com banner do Início).
 const String kMaintenanceDismissedFingerprintPrefsKey =
@@ -277,7 +278,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
               }
             },
             icon: const Icon(Icons.android_rounded, size: 22),
-            label: Text(trv(showIos ? 'Android — ${p.promoButtonLabel}' : p.promoButtonLabel)),
+            label: Text(trc(showIos ? 'Android — ${p.promoButtonLabel}' : p.promoButtonLabel)),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.success,
               foregroundColor: Colors.white,
@@ -303,7 +304,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
             }
           },
           icon: const Icon(Icons.apple_rounded, size: 22),
-          label: Text(trv(showAndroid ? 'iPhone — ${p.promoButtonLabel}' : p.promoButtonLabel)),
+          label: Text(trc(showAndroid ? 'iPhone — ${p.promoButtonLabel}' : p.promoButtonLabel)),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white,
@@ -319,9 +320,9 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       headerIcon: Icons.workspace_premium_rounded,
       logosAppRaio: true,
       tipoAviso: isAppUpdate ? TipoAviso.melhorias : TipoAviso.manutencao,
-      title: trv(isAppUpdate ? tr('Novidades e melhorias') : tr('Aviso da Equipe WisdomApp')),
-      subtitle: trv(subtitle),
-      bodyText: p.body,
+      title: trc(isAppUpdate ? tr('Novidades e melhorias') : tr('Aviso da Equipe WisdomApp')),
+      subtitle: trc(subtitle),
+      bodyText: trc(p.body),
       extraActions: extras,
       primaryButton: null,
       laterLabel: 'OK',
@@ -348,8 +349,8 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       await showPremiumCenterMessageDialog<void>(
         context: ctx,
         headerIcon: isWeekly ? Icons.summarize_rounded : Icons.notifications_active_rounded,
-        title: trv(payload.title),
-        subtitle: trv(isWeekly ? tr('Super premium · WISDOMAPP') : tr('Mensagem para você')),
+        title: trc(payload.title),
+        subtitle: trc(isWeekly ? tr('Super premium · WISDOMAPP') : tr('Mensagem para você')),
         bodyText: hasStruct ? '' : payload.body,
         customBody: hasStruct ? WeeklySummaryPremiumBody(data: payload.weeklyStructured!) : null,
         signature: '',

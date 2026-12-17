@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/services/widget_native_payload_builder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:controle_total_premium/screens/privacidade_screen.dart';
 import 'package:controle_total_premium/screens/termos_screen.dart';
 
@@ -60,6 +63,42 @@ Future<void> _rolarTudo(WidgetTester t, Set<String> vistos) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('trc: conteúdo do admin pede tradução uma vez e usa o cache', () async {
+    final pedidos = <String>[];
+    TraducaoConteudo.instance.limparParaTeste();
+    TraducaoConteudo.instance.chamarParaTeste = (idioma, textos) async {
+      pedidos.addAll(textos);
+      return [for (final t in textos) '[$idioma] $t'];
+    };
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.en);
+    const dica = 'Guarde 10% de tudo o que ganhar antes de gastar.';
+    expect(trc(dica), dica); // 1.ª vez: português enquanto busca
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(trc(dica), '[en] $dica');
+    expect(trc('Configurações'), 'Settings'); // dicionário vem antes da IA
+    expect(pedidos, [dica]);
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
+    expect(trc(dica), dica);
+    TraducaoConteudo.instance.chamarParaTeste = null;
+  });
+
+  test('widget da tela inicial: textos no idioma do app', () {
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.en);
+    var t = widgetTextosNoIdioma();
+    expect((t['wd'] as List)[1], 'MONDAY');
+    expect(t['semHoje'], isNot(contains('COMPROMISSOS')));
+    expect(t['de'], '');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.es);
+    t = widgetTextosNoIdioma();
+    expect((t['mo'] as List)[0], 'ENE');
+    expect(t['toqueCurto'], 'TOCA PARA ABRIR');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
+    t = widgetTextosNoIdioma();
+    expect((t['wd'] as List)[1], 'SEGUNDA-FEIRA');
+  });
+
   test('trv: texto montado casa com o modelo {0}; dado do usuário passa intacto', () {
     IdiomaService.instance.definirParaTeste(IdiomaPreferencia.en);
     expect(trv('Maria Fulano de Tal'), 'Maria Fulano de Tal');

@@ -12,6 +12,7 @@ import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_video_player_shell.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Conteúdo de curso/dica **dentro do módulo** — vídeo inline, fotos, detalhes modernos.
 class CourseModuleMediaPanel extends StatefulWidget {
@@ -272,7 +273,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _ModernHeader(
-                  title: trv(_title),
+                  title: trc(_title),
                   badge: widget.badge,
                   accent: widget.accent,
                   accent2: widget.accent2,
@@ -437,7 +438,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
                     child: _DescriptionCard(
-                      text: trv(_description),
+                      text: trc(_description),
                       expanded: _descExpanded,
                       accent: widget.accent,
                       onToggle: () =>
@@ -500,7 +501,7 @@ class _ModernHeader extends StatelessWidget {
                   border: Border.all(color: Colors.white38),
                 ),
                 child: Text(
-                  trv(badge),
+                  trc(badge),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,
@@ -519,7 +520,7 @@ class _ModernHeader extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            trv(title),
+            trc(title),
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
@@ -594,7 +595,7 @@ class _DescriptionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              trv(expanded ? tr('Ver menos') : tr('Ver mais')),
+              trc(expanded ? tr('Ver menos') : tr('Ver mais')),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
@@ -677,7 +678,7 @@ class _RelatedStrip extends StatelessWidget {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6),
                               child: Text(
-                                trv(title),
+                                trc(title),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

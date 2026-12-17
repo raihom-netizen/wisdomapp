@@ -30,7 +30,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="2"
-        android:text="FINANCEIRO PENDENTE"
+        android:text="@string/widget_fin_pendente"
         android:textAllCaps="true"
         android:textColor="#FFFFCCBC"
         android:textSize="10sp"

@@ -31,6 +31,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../assessor/raio_cartao.dart' show RaioAvatar, RaioFaixa;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Página de divulgação do WISDOMAPP (hero, módulos, planos e rodapé).
 class LandingScreen extends StatefulWidget {
@@ -301,7 +302,7 @@ class _LandingScreenState extends State<LandingScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            _landing.t('siteExpressTitle'),
+                            trc(_landing.t('siteExpressTitle')),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -310,7 +311,7 @@ class _LandingScreenState extends State<LandingScreen>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _landing.t('siteExpressSubtitle'),
+                            trc(_landing.t('siteExpressSubtitle')),
                             style: const TextStyle(
                               color: _lpGoldLight,
                               fontSize: 11,
@@ -324,7 +325,7 @@ class _LandingScreenState extends State<LandingScreen>
                     FilledButton.tonalIcon(
                       onPressed: _openExpressLoginFromFaixa,
                       icon: const Icon(Icons.login_rounded, size: 18),
-                      label: Text(_landing.t('siteExpressBtn')),
+                      label: Text(trc(_landing.t('siteExpressBtn'))),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(48, 40),
                         tapTargetSize: MaterialTapTargetSize.padded,
@@ -645,7 +646,7 @@ class _LandingScreenState extends State<LandingScreen>
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   SnackBar(
                       content: Text(
-                          trv('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
+                          trc('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
                 );
               }
             },
@@ -810,7 +811,7 @@ class _LandingScreenState extends State<LandingScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _landing.t('homeIosSafariHint'),
+                  trc(_landing.t('homeIosSafariHint')),
                   style: TextStyle(
                       fontSize: 13,
                       color: context.isDarkMode
@@ -865,7 +866,7 @@ class _LandingScreenState extends State<LandingScreen>
           child: Column(
             children: [
               Text(
-                _landing.t('homeDownloadTitle'),
+                trc(_landing.t('homeDownloadTitle')),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
@@ -877,9 +878,8 @@ class _LandingScreenState extends State<LandingScreen>
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    trv(_landing
-                        .t('homeDownloadVersion')
-                        .replaceAll('{version}', version)),
+                    trc(_landing.t('homeDownloadVersion'))
+                        .replaceAll('{version}', version),
                     style: TextStyle(
                         fontSize: 11,
                         color: Colors.white.withValues(alpha: 0.5)),
@@ -902,7 +902,7 @@ class _LandingScreenState extends State<LandingScreen>
                           size: 16,
                           color: Colors.white.withValues(alpha: 0.85)),
                       label: Text(
-                        trv(playLabel),
+                        trc(playLabel),
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -943,7 +943,7 @@ class _LandingScreenState extends State<LandingScreen>
                             color: Colors.white.withValues(alpha: 0.85),
                           ),
                           label: Text(
-                            trv(_showApkDownloadOnLanding
+                            trc(_showApkDownloadOnLanding
                                 ? _landing.t('homeIosTestFlightBtn')
                                 : _landing.t('homeIosBaixarBtn')),
                             style: TextStyle(
@@ -970,7 +970,7 @@ class _LandingScreenState extends State<LandingScreen>
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              _landing.t('homeIosTestFlightHintWeb'),
+                              trc(_landing.t('homeIosTestFlightHintWeb')),
                               style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.white.withValues(alpha: 0.55)),
@@ -981,7 +981,7 @@ class _LandingScreenState extends State<LandingScreen>
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              _landing.t('homeIosTestFlightHintIos'),
+                              trc(_landing.t('homeIosTestFlightHintIos')),
                               style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.white.withValues(alpha: 0.55)),
@@ -1101,7 +1101,7 @@ class _LandingScreenState extends State<LandingScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            trv(_landing.heroSubtitle),
+            trc(_landing.heroSubtitle),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 18,
@@ -1112,7 +1112,7 @@ class _LandingScreenState extends State<LandingScreen>
           ),
           const SizedBox(height: 12),
           Text(
-            trv(_landing.heroTealLine),
+            trc(_landing.heroTealLine),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 14,
@@ -1121,7 +1121,7 @@ class _LandingScreenState extends State<LandingScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            trv(_landing.heroSlateLine),
+            trc(_landing.heroSlateLine),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 14,
@@ -1143,7 +1143,7 @@ class _LandingScreenState extends State<LandingScreen>
             icon: Icon(Icons.rocket_launch_rounded,
                 color: _lpGoldLight.withValues(alpha: 0.95), size: 18),
             label: Text(
-              _landing.t('homeHeroCtaTrial'),
+              trc(_landing.t('homeHeroCtaTrial')),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.94),
                 fontSize: 14,
@@ -1163,7 +1163,7 @@ class _LandingScreenState extends State<LandingScreen>
           if (_landing.tOptional('heroNote').isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              _landing.tOptional('heroNote'),
+              trc(_landing.tOptional('heroNote')),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 13,
@@ -1216,7 +1216,7 @@ class _LandingScreenState extends State<LandingScreen>
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              _landing.t('homePwaInstalledNote'),
+                              trc(_landing.t('homePwaInstalledNote')),
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1239,7 +1239,7 @@ class _LandingScreenState extends State<LandingScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          trv(_webFromIosAppLicense
+                          trc(_webFromIosAppLicense
                               ? _landing.t('homeLicenseTitleIos')
                               : _landing.t('homeLicenseTitle')),
                           style: TextStyle(
@@ -1255,7 +1255,7 @@ class _LandingScreenState extends State<LandingScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    trv(_webFromIosAppLicense
+                    trc(_webFromIosAppLicense
                         ? _landing.t('homeLicenseBodyIos')
                         : _landing.t('homeLicenseBody')),
                     textAlign: TextAlign.center,
@@ -1290,7 +1290,7 @@ class _LandingScreenState extends State<LandingScreen>
                         color: _lpGold,
                       ),
                       label: Text(
-                        trv(_showEmailLogin
+                        trc(_showEmailLogin
                             ? _landing.t('homeEmailToggleClose')
                             : _landing.t('homeEmailToggle')),
                         style: const TextStyle(
@@ -1316,7 +1316,7 @@ class _LandingScreenState extends State<LandingScreen>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            _landing.t('homeEmailTeamTitle'),
+                            trc(_landing.t('homeEmailTeamTitle')),
                             style: TextStyle(
                               color: _lpGoldLight,
                               fontWeight: FontWeight.w800,
@@ -1326,7 +1326,7 @@ class _LandingScreenState extends State<LandingScreen>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _landing.t('homeEmailTeamSubtitle'),
+                            trc(_landing.t('homeEmailTeamSubtitle')),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.6),
                               fontSize: 12,
@@ -1429,7 +1429,7 @@ class _LandingScreenState extends State<LandingScreen>
                                   foregroundColor: _lpGoldLight,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 4, vertical: 2)),
-                              child: Text(_landing.t('homeForgotPassword'),
+                              child: Text(trc(_landing.t('homeForgotPassword')),
                                   style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600)),
@@ -1466,7 +1466,7 @@ class _LandingScreenState extends State<LandingScreen>
                                       height: 22,
                                       child: CircularProgressIndicator(
                                           strokeWidth: 2, color: _lpNavyDark))
-                                  : Text(_landing.t('homeEmailEnterBtn'),
+                                  : Text(trc(_landing.t('homeEmailEnterBtn')),
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w900,
                                           letterSpacing: 0.8,
@@ -1479,7 +1479,7 @@ class _LandingScreenState extends State<LandingScreen>
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                _landing.t('homeNoAccount'),
+                                trc(_landing.t('homeNoAccount')),
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.6),
                                   fontSize: 13,
@@ -1496,7 +1496,7 @@ class _LandingScreenState extends State<LandingScreen>
                                       horizontal: 6, vertical: 2),
                                 ),
                                 child: Text(
-                                  _landing.t('homeSignupBtn'),
+                                  trc(_landing.t('homeSignupBtn')),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
@@ -1529,10 +1529,10 @@ class _LandingScreenState extends State<LandingScreen>
                     height: 1.4),
                 children: [
                   TextSpan(
-                    text: _landing.t('homeTrialLine'),
+                    text: trc(_landing.t('homeTrialLine')),
                   ),
                   TextSpan(
-                    text: _landing.t('homeTrialLinkText'),
+                    text: trc(_landing.t('homeTrialLinkText')),
                     style: TextStyle(
                       color: _lpGold,
                       fontWeight: FontWeight.w700,
@@ -1575,7 +1575,7 @@ class _LandingScreenState extends State<LandingScreen>
         child: Column(
           children: [
             Text(
-              _landing.t('homeQuoteText'),
+              trc(_landing.t('homeQuoteText')),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
@@ -1589,7 +1589,7 @@ class _LandingScreenState extends State<LandingScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              _landing.t('homeQuoteAuthor'),
+              trc(_landing.t('homeQuoteAuthor')),
               style: TextStyle(
                   fontSize: 13, fontWeight: FontWeight.w800, color: _lpGold),
             ),
@@ -1628,7 +1628,7 @@ class _LandingScreenState extends State<LandingScreen>
       child: Column(
         children: [
           Text(
-            _landing.t('homeModulesTitle'),
+            trc(_landing.t('homeModulesTitle')),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 26,
@@ -1647,7 +1647,7 @@ class _LandingScreenState extends State<LandingScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            _landing.t('homeModulesSubtitle'),
+            trc(_landing.t('homeModulesSubtitle')),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 15,
@@ -1736,13 +1736,13 @@ class _LandingScreenState extends State<LandingScreen>
             child: Icon(icon, size: 36, color: accent),
           ),
           const SizedBox(height: 16),
-          Text(trv(title),
+          Text(trc(title),
               style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 17,
                   color: context.isDarkMode ? context.appTextPrimary : _lpDeep)),
           const SizedBox(height: 10),
-          Text(trv(desc),
+          Text(trc(desc),
               textAlign: TextAlign.center,
               style: TextStyle(
                   color: context.isDarkMode
@@ -1774,7 +1774,7 @@ class _LandingScreenState extends State<LandingScreen>
       child: Column(
         children: [
           Text(
-            trv(_landing.plansTitle),
+            trc(_landing.plansTitle),
             style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
@@ -1783,7 +1783,7 @@ class _LandingScreenState extends State<LandingScreen>
           ),
           const SizedBox(height: 10),
           Text(
-            trv(_landing.homePremiumCombinedPriceLine),
+            trc(_landing.homePremiumCombinedPriceLine),
             style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -1794,7 +1794,7 @@ class _LandingScreenState extends State<LandingScreen>
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
-              trv(_landing.landingPremiumDetail),
+              trc(_landing.landingPremiumDetail),
               style: TextStyle(
                   fontSize: 15,
                   height: 1.45,
@@ -1813,7 +1813,7 @@ class _LandingScreenState extends State<LandingScreen>
                 Flexible(
                   child: _priceCard(
                     context,
-                    title: trv(_landing.divPremiumTitulo),
+                    title: trc(_landing.divPremiumTitulo),
                     price: _landing.homePremiumCombinedPriceLine,
                     period: _landing.landingPremiumCardPeriod,
                     features: _landing.landingPremiumFeaturesList,
@@ -1829,7 +1829,7 @@ class _LandingScreenState extends State<LandingScreen>
             Center(
               child: _priceCard(
                 context,
-                title: trv(_landing.divPremiumTitulo),
+                title: trc(_landing.divPremiumTitulo),
                 price: _landing.homePremiumCombinedPriceLine,
                 period: _landing.landingPremiumCardPeriod,
                 features: _landing.landingPremiumFeaturesList,
@@ -1905,7 +1905,7 @@ class _LandingScreenState extends State<LandingScreen>
                     const SizedBox(width: 10),
                     Flexible(
                       child: Text(
-                        trv(title),
+                        trc(title),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             fontSize: 24,
@@ -1918,7 +1918,7 @@ class _LandingScreenState extends State<LandingScreen>
                 ),
               )
             else ...[
-              Text(trv(title),
+              Text(trc(title),
                   style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -1929,7 +1929,7 @@ class _LandingScreenState extends State<LandingScreen>
             ],
             if (isPremium) const SizedBox(height: 12),
             Text(
-              trv(price),
+              trc(price),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 26,
@@ -1938,7 +1938,7 @@ class _LandingScreenState extends State<LandingScreen>
                   height: 1.2),
             ),
             const SizedBox(height: 6),
-            Text(trv(period),
+            Text(trc(period),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: isPremium
@@ -1964,7 +1964,7 @@ class _LandingScreenState extends State<LandingScreen>
                           color: isPremium ? _lpGold : Colors.green.shade600),
                       const SizedBox(width: 10),
                       Expanded(
-                          child: Text(trv(f),
+                          child: Text(trc(f),
                               style: TextStyle(
                                   color: isPremium
                                       ? Colors.white.withValues(alpha: 0.92)
@@ -2004,7 +2004,7 @@ class _LandingScreenState extends State<LandingScreen>
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
                         child: Text(
-                          trv(ctaLabel),
+                          trc(ctaLabel),
                           style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
@@ -2047,7 +2047,7 @@ class _LandingScreenState extends State<LandingScreen>
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icone, size: 16, color: _lpGold),
               const SizedBox(width: 6),
-              Text(trv(rotulo),
+              Text(trc(rotulo),
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -2097,7 +2097,7 @@ class _LandingScreenState extends State<LandingScreen>
             ),
             const SizedBox(height: 8),
             Text(
-                trv('${_landing.t('homeFooterLine1')} ${_landing.t('homeFooterLine2')}'),
+                trc('${_landing.t('homeFooterLine1')} ${_landing.t('homeFooterLine2')}'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: muted, fontSize: 12.5)),
             const SizedBox(height: 14),
@@ -2134,13 +2134,13 @@ class _LandingScreenState extends State<LandingScreen>
               const Icon(Icons.lock_rounded, size: 14, color: muted),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(trv(pagamento),
+                child: Text(trc(pagamento),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: muted, fontSize: 12.5)),
               ),
             ]),
             const SizedBox(height: 12),
-            Text(_landing.t('homeFooterVerse'),
+            Text(trc(_landing.t('homeFooterVerse')),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: Color(0xFFFFE0A3),
@@ -2151,7 +2151,7 @@ class _LandingScreenState extends State<LandingScreen>
             Container(height: 1, color: _lpGold.withValues(alpha: 0.25)),
             const SizedBox(height: 12),
             Text(
-                trv('${_landing.t('homeFooterCopyright')} · ${_landing.t('homeFooterDevBy')}'),
+                trc('${_landing.t('homeFooterCopyright')} · ${_landing.t('homeFooterDevBy')}'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: muted, fontSize: 12, fontWeight: FontWeight.w600)),
@@ -2179,7 +2179,7 @@ class _FooterLink extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Text(trv(label),
+      child: Text(trc(label),
           style: const TextStyle(
               color: Color(0xFF2962FF),
               fontSize: 13,

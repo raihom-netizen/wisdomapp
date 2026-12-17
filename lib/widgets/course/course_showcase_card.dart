@@ -6,6 +6,7 @@ import '../course_media_preview.dart';
 import 'course_yt_palette.dart';
 import 'curso_capa_automatica.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 const _kRed = CourseYt.red;
 const _kGreen = Color(0xFF22C55E);
@@ -142,12 +143,12 @@ class CourseShowcaseCard extends StatelessWidget {
                         children: [
                           _Chip(
                               icon: Icons.video_library_rounded,
-                              label: trv(info.lessonsLabel)),
+                              label: trc(info.lessonsLabel)),
                           if (info.durationLabel != null) ...[
                             const SizedBox(width: 6),
                             _Chip(
                                 icon: Icons.schedule_rounded,
-                                label: trv(info.durationLabel!)),
+                                label: trc(info.durationLabel!)),
                           ],
                           const Spacer(),
                           Container(
@@ -190,7 +191,7 @@ class CourseShowcaseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      trv(info.title),
+                      trc(info.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -202,7 +203,7 @@ class CourseShowcaseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      trv(info.completed
+                      trc(info.completed
                           ? 'Curso concluído'
                           : (info.inProgress
                               ? '${(info.fraction * 100).round()}% assistido · ${info.done}/${info.lessonKeys.length} aulas'
@@ -288,7 +289,7 @@ class CourseContinueCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        trv(info.title),
+                        trc(info.title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -342,7 +343,7 @@ class _Seal extends StatelessWidget {
           Icon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 3),
           Text(
-            trv(label),
+            trc(label),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 10,
@@ -376,7 +377,7 @@ class _Chip extends StatelessWidget {
           Icon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 3),
           Text(
-            trv(label),
+            trc(label),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 10.5,

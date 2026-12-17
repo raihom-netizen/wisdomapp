@@ -75,6 +75,18 @@ private let weekdayNames = [
 ]
 private let monthAbbr = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
+// 🌐 Textos no idioma do app (o Flutter grava em "txt"); sem eles, português.
+private func widgetTxt(_ root: [String: Any], _ chave: String, _ pt: String) -> String {
+    guard let t = root["txt"] as? [String: Any], let v = t[chave] as? String else { return pt }
+    if chave == "de" { return v }
+    return v.isEmpty ? pt : v
+}
+
+private func widgetLista(_ root: [String: Any], _ chave: String, _ pt: [String]) -> [String] {
+    guard let t = root["txt"] as? [String: Any], let v = t[chave] as? [String], v.count == pt.count else { return pt }
+    return v
+}
+
 private func widgetCaps(_ raw: String) -> String {
     raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(with: Locale(identifier: "pt_BR"))
 }
@@ -127,13 +139,17 @@ private func maybeRolloverWidgetJson(_ raw: String, now: Date = Date()) -> Strin
         let dayKey = "\(startOfDayMs(dayDate))"
         let weekdayIdx = cal.component(.weekday, from: dayDate)
         let mapped = weekdayIdx == 1 ? 7 : weekdayIdx - 1
-        let wd = (mapped >= 1 && mapped <= 7) ? weekdayNames[mapped] : ""
+        let nomes = widgetLista(root, "wd", weekdayNames)
+        let wd = (mapped >= 1 && mapped <= 7) ? nomes[mapped] : ""
         let headerWd: String
         if isToday {
             headerWd = wd
         } else {
-            let month = monthAbbr[max(0, min(11, cal.component(.month, from: dayDate) - 1))]
-            headerWd = widgetCaps("\(wd), \(cal.component(.day, from: dayDate)) DE \(month).")
+            let month = widgetLista(root, "mo", monthAbbr)[max(0, min(11, cal.component(.month, from: dayDate) - 1))]
+            let de = widgetTxt(root, "de", "DE")
+            headerWd = de.isEmpty
+                ? widgetCaps("\(wd), \(month) \(cal.component(.day, from: dayDate))")
+                : widgetCaps("\(wd), \(cal.component(.day, from: dayDate)) \(de) \(month).")
         }
 
         rows.append([
@@ -155,12 +171,12 @@ private func maybeRolloverWidgetJson(_ raw: String, now: Date = Date()) -> Strin
         if slice.isEmpty {
             rows.append([
                 "k": "x",
-                "tx": isToday ? "SEM COMPROMISSOS PARA HOJE" : "SEM COMPROMISSOS",
+                "tx": isToday ? widgetTxt(root, "semHoje", "SEM COMPROMISSOS PARA HOJE") : widgetTxt(root, "sem", "SEM COMPROMISSOS"),
             ])
         } else {
             for ev in slice {
                 hasAnyEvent = true
-                let title = (ev["title"] as? String) ?? "EVENTO"
+                let title = (ev["title"] as? String) ?? widgetTxt(root, "evento", "EVENTO")
                 let accent = (ev["accentHex"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 rows.append([
                     "k": "e",
@@ -172,7 +188,7 @@ private func maybeRolloverWidgetJson(_ raw: String, now: Date = Date()) -> Strin
                 ])
             }
             if extra > 0 {
-                rows.append(["k": "m", "tx": "+\(extra) EVENTO(S)"])
+                rows.append(["k": "m", "tx": widgetTxt(root, "mais", "+{0} EVENTO(S)").replacingOccurrences(of: "{0}", with: "\(extra)")])
             }
         }
     }
@@ -183,9 +199,9 @@ private func maybeRolloverWidgetJson(_ raw: String, now: Date = Date()) -> Strin
     let hasFinance = !financeRows.isEmpty || !financeRaw.isEmpty
     let hint: String
     if !hasAnyEvent && !hasFinance {
-        hint = "SEM COMPROMISSOS PARA HOJE — TOQUE PARA ABRIR"
+        hint = widgetTxt(root, "semHojeToque", "SEM COMPROMISSOS PARA HOJE — TOQUE PARA ABRIR")
     } else {
-        hint = "TOQUE PARA ABRIR O WISDOM APP"
+        hint = widgetTxt(root, "toque", "TOQUE PARA ABRIR O WISDOM APP")
     }
 
     let fmt = DateFormatter()

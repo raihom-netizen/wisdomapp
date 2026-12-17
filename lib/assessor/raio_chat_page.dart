@@ -274,6 +274,16 @@ class _RaioChatPageState extends State<RaioChatPage> {
     });
     _rolarParaFim();
 
+    // 🌐 Em English/Español a frase vira português para o entendimento local
+    // (intenções, valores, datas); a IA recebe a frase original.
+    final original = texto;
+    final emPt = await RaioService.instance.paraPortugues(original);
+    if (!mounted) return;
+    return _responderPara(emPt, original, historico);
+  }
+
+  Future<void> _responderPara(String texto, String original, List<RaioMensagem> historico) async {
+    final traduzida = texto != original;
     RaioCard? resposta = _local(texto) ?? _ajuda(texto);
     if (resposta == null) {
       // Conta: nome, senha (tela oficial) e compartilhamento — prévia em tela cheia.
@@ -303,10 +313,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
     }
     if (resposta == null) {
       final acao = raioDetectarAcao(texto);
-      if (acao != null) resposta = await RaioService.instance.dados(acao, texto);
+      if (acao != null) resposta = await RaioService.instance.dados(acao, texto, jaEmPt: traduzida);
     }
     if (resposta == null) {
-      final t = await RaioService.instance.perguntar(texto, historico, nome: _primeiroNome);
+      final t = await RaioService.instance.perguntar(original, historico, nome: _primeiroNome);
       resposta = t == null
           ? RaioCard.texto(
               'Não consegui falar com a inteligência agora 😕. Confira a internet e pergunte de novo em instantes.\n\n'

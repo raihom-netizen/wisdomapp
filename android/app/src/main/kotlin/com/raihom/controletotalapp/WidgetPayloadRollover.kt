@@ -34,6 +34,18 @@ object WidgetPayloadRollover {
         "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
     )
 
+    // 🌐 Textos no idioma do app (o Flutter grava em "txt"); sem eles, português.
+    private var txt: JSONObject? = null
+
+    private fun t(chave: String, pt: String): String =
+        txt?.optString(chave, "")?.takeIf { it.isNotBlank() } ?: pt
+
+    private fun lista(chave: String, pt: Array<String>): Array<String> {
+        val arr = txt?.optJSONArray(chave) ?: return pt
+        if (arr.length() != pt.size) return pt
+        return Array(arr.length()) { arr.optString(it, pt[it]) }
+    }
+
     fun maybeRollover(context: Context): Boolean {
         return try {
             val prefs = context.applicationContext.getSharedPreferences(
@@ -52,6 +64,7 @@ object WidgetPayloadRollover {
     fun maybeRolloverJson(raw: String, nowMs: Long = System.currentTimeMillis()): String? {
         return try {
             val root = JSONObject(raw)
+            txt = root.optJSONObject("txt")
             val events = root.optJSONArray("events") ?: return null
             if (events.length() == 0) return null
 
@@ -141,8 +154,8 @@ object WidgetPayloadRollover {
                         put("k", "x")
                         put(
                             "tx",
-                            if (isToday) "SEM COMPROMISSOS PARA HOJE"
-                            else "SEM COMPROMISSOS",
+                            if (isToday) t("semHoje", "SEM COMPROMISSOS PARA HOJE")
+                            else t("sem", "SEM COMPROMISSOS"),
                         )
                     },
                 )
@@ -150,7 +163,7 @@ object WidgetPayloadRollover {
                 for (ev in slice) {
                     hasAnyEvent = true
                     val type = ev.optString("type", "scale")
-                    val title = ev.optString("title", "EVENTO")
+                    val title = ev.optString("title", t("evento", "EVENTO"))
                     val accent = ev.optString("accentHex", "").trim()
                     val symbol = ev.optString("symbol", "🚔")
                     rows.put(
@@ -175,7 +188,7 @@ object WidgetPayloadRollover {
                     rows.put(
                         JSONObject().apply {
                             put("k", "m")
-                            put("tx", "+$extra EVENTO(S)")
+                            put("tx", t("mais", "+{0} EVENTO(S)").replace("{0}", "$extra"))
                         },
                     )
                 }
@@ -187,9 +200,9 @@ object WidgetPayloadRollover {
         val financeRaw = root.optString("financeRaw", "")
         val hasFinance = financeRows.isNotEmpty() || financeRaw.isNotBlank()
         val hint = if (!hasAnyEvent && !hasFinance) {
-            "SEM COMPROMISSOS PARA HOJE — TOQUE PARA ABRIR"
+            t("semHojeToque", "SEM COMPROMISSOS PARA HOJE — TOQUE PARA ABRIR")
         } else {
-            "TOQUE PARA ABRIR O WISDOMAPP"
+            t("toque", "TOQUE PARA ABRIR O WISDOMAPP")
         }
 
         return JSONObject().apply {
@@ -198,6 +211,8 @@ object WidgetPayloadRollover {
             put("horizonStartMs", todayStartMs)
             put("brand", root.optString("brand", "WISDOMAPP").uppercase(Locale.getDefault()))
             put("hint", hint)
+            root.optJSONObject("txt")?.let { put("txt", it) }
+            if (root.has("lang")) put("lang", root.optString("lang", "pt"))
             put("updated", formatUpdatedAt(nowMs))
             put("events", JSONArray().apply { events.forEach { put(it) } })
             put("rows", rows)
@@ -208,10 +223,12 @@ object WidgetPayloadRollover {
     private fun headerLabel(cal: Calendar, isToday: Boolean): String {
         val mapped = weekdayIndex(cal)
         if (mapped !in 1..7) return ""
-        val wd = WEEKDAY_NAMES[mapped]
+        val wd = lista("wd", WEEKDAY_NAMES)[mapped]
         if (isToday) return wd
-        val month = MONTH_ABBR[cal.get(Calendar.MONTH)]
-        return "$wd, ${cal.get(Calendar.DAY_OF_MONTH)} DE $month."
+        val month = lista("mo", MONTH_ABBR)[cal.get(Calendar.MONTH)]
+        val de = t("de", "DE")
+        if (txt?.optString("de", "DE") == "") return "$wd, $month ${cal.get(Calendar.DAY_OF_MONTH)}"
+        return "$wd, ${cal.get(Calendar.DAY_OF_MONTH)} $de $month."
     }
 
     private fun weekdayShort(cal: Calendar): String {

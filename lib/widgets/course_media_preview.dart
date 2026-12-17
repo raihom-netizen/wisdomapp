@@ -9,6 +9,7 @@ import 'course_video/course_photo_lightbox.dart';
 import 'course_video/course_protected_image.dart';
 import 'course_video/course_video_frame_preview.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Preview de imagem — imagem inteira visível (contain), fundo escuro, alta qualidade.
 class CourseImagePreview extends StatelessWidget {
@@ -84,7 +85,7 @@ class CourseImagePreview extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                trv(subtitle!),
+                trc(subtitle!),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -321,7 +322,7 @@ class _CoursePhotoGalleryState extends State<CoursePhotoGallery>
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      trv('${_index + 1}/${_urls.length}'),
+                      trc('${_index + 1}/${_urls.length}'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -431,7 +432,7 @@ class CourseVideoFilePreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  trv(fileName),
+                  trc(fileName),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -443,7 +444,7 @@ class CourseVideoFilePreview extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  trv(sizeBytes > 0
+                  trc(sizeBytes > 0
                       ? tr('{0} MB · MP4', [mb.toStringAsFixed(mb >= 10 ? 0 : 1)])
                       : tr('MP4 anexado')),
                   style: TextStyle(

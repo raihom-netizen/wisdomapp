@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 🌐 Widgets no idioma do aparelho (English/Español) -->
+<resources>
+    <string name="widget_despesas">GASTOS</string>
+    <string name="widget_receitas">INGRESOS</string>
+    <string name="widget_sem_comp_hoje">Sin compromisos hoy</string>
+    <string name="widget_sem_comp_para_hoje">Sin compromisos para hoy</string>
+    <string name="widget_toque_abrir">Toca para abrir</string>
+    <string name="widget_conta_pagar_hoje">Cuenta a pagar hoy</string>
+    <string name="widget_fin_pendente">FINANZAS PENDIENTES</string>
+    <string name="widget_amanha">MAÑANA</string>
+    <string name="widget_escalas">Turnos</string>
+    <string name="widget_plantao">Guardia</string>
+    <string name="widget_audiencia">Audiencia</string>
+    <string name="widget_compromisso">Compromiso</string>
+    <string name="widget_scales_label">WISDOMAPP — Agenda</string>
+    <string name="widget_scales_description">Compromisos, guardias y finanzas de hoy. Toca para abrir la app.</string>
+    <string name="widget_calendar_small_label">WISDOMAPP — Hoy</string>
+    <string name="widget_calendar_small_description">El día de hoy, compromisos y mañana. Toca para abrir.</string>
+    <string name="widget_calendar_medium_label">WISDOMAPP — Semana</string>
+    <string name="widget_calendar_medium_description">Hoy destacado y los próximos días con compromisos y finanzas. Toca para abrir.</string>
+</resources>

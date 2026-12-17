@@ -195,10 +195,24 @@ exports.financialTipsInsightPushScheduled = onSchedule(
         const first = tips[0];
         const link = `${APP_DOMAIN}/?tab=finance`;
 
+        // 🌐 Dica (conteúdo do admin) no idioma do app — IA gratuita + cache permanente.
+        let tituloPush = first.titulo;
+        let corpoPush = first.body;
+        const idioma = String(userData.idioma || "pt").slice(0, 2);
+        if (idioma === "en" || idioma === "es") {
+          try {
+            const [t2, b2] = await require("./traduzir_conteudo")._t.traduzirComCache(
+              db, require("./assessor_ia")._ia, require("./idioma_bot"),
+              [String(first.titulo || ""), String(first.body || "")], idioma);
+            tituloPush = t2 || tituloPush;
+            corpoPush = b2 || corpoPush;
+          } catch (_) {}
+        }
+
         try {
           const resp = await admin.messaging().sendEachForMulticast({
             tokens,
-            notification: { title: first.titulo, body: first.body },
+            notification: { title: tituloPush, body: corpoPush },
             data: { url: link, kind: "finance_tip", tipId: first.id },
             ...multicastWebPushApnsLink(link),
           });

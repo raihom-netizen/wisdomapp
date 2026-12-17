@@ -10,6 +10,7 @@ import '../services/version_check_service.dart';
 import '../utils/app_update_launcher.dart';
 import 'logos_app_raio.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Texto padrão (colorido, com emojis modernos) quando o Admin não edita a
 /// mensagem. O Admin pode substituir em «Nova versão» → campo «Mensagem».
@@ -171,7 +172,7 @@ class CtUpdateTela extends StatelessWidget {
                   boxShadow: [BoxShadow(color: _marinho2.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(trv(_mensagem),
+                  Text(trc(_mensagem),
                       style: emoji.copyWith(color: const Color(0xFF1E293B), fontSize: 15, height: 1.5, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 14),
                   const Divider(height: 1),
@@ -179,7 +180,7 @@ class CtUpdateTela extends StatelessWidget {
                   Text(tr('Equipe WisdomApp 💙'),
                       style: emoji.copyWith(color: _marinho2, fontWeight: FontWeight.w900, fontSize: 14.5)),
                   const SizedBox(height: 6),
-                  Text(trv('📖 ${AppVerse.full}'),
+                  Text(trc('📖 ${AppVerse.full}'),
                       key: const ValueKey('atualizacao.versiculo'),
                       style: emoji.copyWith(
                           color: const Color(0xFF475569), fontStyle: FontStyle.italic, fontSize: 12, height: 1.35)),
@@ -199,7 +200,7 @@ class CtUpdateTela extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      trv(_isApple
+                      trc(_isApple
                           ? tr('iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».')
                           : tr('Android: toque em «Atualizar na Google Play» e, na loja, em «Atualizar».')),
                       style: const TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3),
@@ -231,7 +232,7 @@ class CtUpdateTela extends StatelessWidget {
                         Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(trv(_isApple ? tr('Atualizar no iPhone') : tr('Atualizar na Google Play')),
+                            child: Text(trc(_isApple ? tr('Atualizar no iPhone') : tr('Atualizar na Google Play')),
                                 maxLines: 1,
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
                           ),

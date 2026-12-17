@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/url_launcher_helper.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Faixa premium de canais oficiais — YouTube, Instagram, WhatsApp.
 class OfficialChannelsCard extends StatelessWidget {
@@ -60,8 +61,8 @@ class OfficialChannelsCard extends StatelessWidget {
     // que já tem textos claros — o claro fica idêntico.
     if (context.isDarkMode && !forDarkBackground) {
       return OfficialChannelsCard(
-        title: trv(title),
-        subtitle: trv(subtitle),
+        title: trc(title),
+        subtitle: trc(subtitle),
         youtubeUrl: youtubeUrl,
         instagramUrl: instagramUrl,
         whatsappUrl: whatsappUrl,
@@ -166,7 +167,7 @@ class OfficialChannelsCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              trv(title.trim().isEmpty ? 'Canais oficiais' : title),
+                              trc(title.trim().isEmpty ? 'Canais oficiais' : title),
                               style: GoogleFonts.inter(
                                 fontSize: compact ? 13 : 16,
                                 fontWeight: FontWeight.w800,
@@ -179,7 +180,7 @@ class OfficialChannelsCard extends StatelessWidget {
                             if (subtitle.trim().isNotEmpty) ...[
                               const SizedBox(height: 2),
                               Text(
-                                trv(subtitle),
+                                trc(subtitle),
                                 style: GoogleFonts.inter(
                                   fontSize: compact ? 11 : 12.5,
                                   fontWeight: FontWeight.w600,
@@ -202,7 +203,7 @@ class OfficialChannelsCard extends StatelessWidget {
                         if (includeYoutubeInstagram && youtubeUrl.trim().isNotEmpty)
                           _channelTile(
                             icon: FontAwesomeIcons.youtube,
-                            label: trv(youtubeLabel),
+                            label: trc(youtubeLabel),
                             subtitle: tr('Vídeos e aulas'),
                             colors: const [Color(0xFFFF0000), Color(0xFFCC0000)],
                             onTap: () => openUrlPreferChrome(youtubeUrl),
@@ -213,7 +214,7 @@ class OfficialChannelsCard extends StatelessWidget {
                             instagramUrl.trim().isNotEmpty)
                           _channelTile(
                             icon: FontAwesomeIcons.instagram,
-                            label: trv(instagramLabel),
+                            label: trc(instagramLabel),
                             subtitle: tr('Novidades'),
                             colors: const [Color(0xFFE1306C), Color(0xFF833AB4), Color(0xFF405DE6)],
                             onTap: () => openUrlPreferChrome(instagramUrl),
@@ -223,7 +224,7 @@ class OfficialChannelsCard extends StatelessWidget {
                         if (whatsappUrl.trim().isNotEmpty)
                           _channelTile(
                             icon: FontAwesomeIcons.whatsapp,
-                            label: trv(whatsappLabel),
+                            label: trc(whatsappLabel),
                             subtitle: tr('Fale conosco'),
                             colors: const [Color(0xFF25D366), Color(0xFF128C7E)],
                             onTap: () => openUrlPreferChrome(whatsappUrl),
@@ -321,7 +322,7 @@ class OfficialChannelsCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      trv(label),
+                      trc(label),
                       style: GoogleFonts.inter(
                         fontSize: compact ? 12 : 13.5,
                         fontWeight: FontWeight.w800,
@@ -331,7 +332,7 @@ class OfficialChannelsCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      trv(subtitle),
+                      trc(subtitle),
                       style: GoogleFonts.inter(
                         fontSize: compact ? 10 : 11,
                         fontWeight: FontWeight.w600,

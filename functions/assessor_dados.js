@@ -827,7 +827,12 @@ const wisdomAssessorDados = functions
     };
     let texto = String(d.texto || '').slice(0, 300);
     let acao = String(d.acao || '').trim();
-    if (idioma !== 'pt' && texto) texto = String(await idiomaBot.entradaParaPt(ia, texto, idioma)).slice(0, 300);
+    // 🌐 Só traduzir a frase (en/es → pt) para o entendimento local do app.
+    if (acao === 'traduzir') {
+      if (!uid || idioma === 'pt' || !texto.trim()) return { ok: true, texto };
+      return { ok: true, texto: String(await idiomaBot.entradaParaPt(ia, texto, idioma)).slice(0, 300) };
+    }
+    if (idioma !== 'pt' && texto && d.textoEmPt !== true) texto = String(await idiomaBot.entradaParaPt(ia, texto, idioma)).slice(0, 300);
     if (!ACOES.has(acao)) acao = detectarAcao(texto) || '';
     if (!acao) return { ok: false, motivo: 'sem_acao', mensagem: '' };
     if (!uid && acao !== 'clima') {

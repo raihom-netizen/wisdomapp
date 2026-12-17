@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:controle_total_premium/l10n/idioma_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
+
 import 'widget_event_symbols.dart';
 
 /// Payload nativo v2 — só strings prontas para exibição (Android/iOS desenham, não pensam).
@@ -11,7 +14,8 @@ const int _maxEventsFuture = 6;
 const int _titleMaxLen = 42;
 const int _financeMaxLen = 64;
 
-const _weekdayNames = <String>[
+// 🌐 Nomes no idioma do app (pt-BR · English · Español).
+const _weekdayNamesPt = <String>[
   '',
   'SEGUNDA-FEIRA',
   'TERÇA-FEIRA',
@@ -21,8 +25,14 @@ const _weekdayNames = <String>[
   'SÁBADO',
   'DOMINGO',
 ];
+const _weekdayNamesEn = <String>[
+  '', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY',
+];
+const _weekdayNamesEs = <String>[
+  '', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO',
+];
 
-const _monthAbbr = <String>[
+const _monthAbbrPt = <String>[
   'JAN',
   'FEV',
   'MAR',
@@ -36,6 +46,40 @@ const _monthAbbr = <String>[
   'NOV',
   'DEZ',
 ];
+const _monthAbbrEn = <String>[
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+];
+const _monthAbbrEs = <String>[
+  'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+];
+
+List<String> get _weekdayNames => switch (IdiomaService.instance.codigo) {
+      'en' => _weekdayNamesEn,
+      'es' => _weekdayNamesEs,
+      _ => _weekdayNamesPt,
+    };
+
+List<String> get _monthAbbr => switch (IdiomaService.instance.codigo) {
+      'en' => _monthAbbrEn,
+      'es' => _monthAbbrEs,
+      _ => _monthAbbrPt,
+    };
+
+/// Textos que o widget nativo (Android/iOS) monta sozinho na virada do dia.
+Map<String, Object> widgetTextosNoIdioma() => {
+      'wd': _weekdayNames,
+      'mo': _monthAbbr,
+      'de': IdiomaService.instance.codigo == 'en' ? '' : 'DE',
+      'semHoje': _caps(tr('Sem compromissos para hoje')),
+      'sem': _caps(tr('Sem compromissos')),
+      'semHojeToque': _caps(tr('Sem compromissos para hoje — toque para abrir')),
+      'toque': _caps(tr('Toque para abrir o WISDOMAPP')),
+      'toqueCurto': _caps(tr('Toque para abrir')),
+      'evento': _caps(tr('Evento')),
+      'mais': _caps(tr('+{0} evento(s)')),
+      'amanha': _caps(tr('Amanhã')),
+      'semHojeCurto': _caps(tr('Sem compromissos hoje')),
+    };
 
 String _truncate(String raw, int maxLen) {
   final s = raw.trim();
@@ -54,7 +98,11 @@ String _headerLabelFromMs(int dayMs, {required bool isToday}) {
   final wd = _weekdayNames[idx];
   if (isToday) return wd;
   final month = _monthAbbr[d.month - 1];
-  return _caps('$wd, ${d.day} DE $month.');
+  return switch (IdiomaService.instance.codigo) {
+    'en' => _caps('$wd, $month ${d.day}'),
+    'es' => _caps('$wd, ${d.day} DE $month.'),
+    _ => _caps('$wd, ${d.day} DE $month.'),
+  };
 }
 
 /// Abreviatura para colunas estreitas do widget médio (5 dias).
@@ -200,8 +248,8 @@ Map<String, dynamic> buildNativeWidgetPayload(Map<String, dynamic> input) {
       rows.add(_row(
         k: 'x',
         tx: isToday
-            ? _caps('Sem compromissos para hoje')
-            : _caps('Sem compromissos'),
+            ? _caps(tr('Sem compromissos para hoje'))
+            : _caps(tr('Sem compromissos')),
       ));
     } else {
       for (final e in slice) {
@@ -231,7 +279,7 @@ Map<String, dynamic> buildNativeWidgetPayload(Map<String, dynamic> input) {
         );
       }
       if (extra > 0) {
-        rows.add(_row(k: 'm', tx: _caps('+$extra evento(s)')));
+        rows.add(_row(k: 'm', tx: _caps(tr('+{0} evento(s)', [extra]))));
       }
     }
   }
@@ -258,8 +306,8 @@ Map<String, dynamic> buildNativeWidgetPayload(Map<String, dynamic> input) {
 
   final hasFinance = hasFinanceItems || financeRaw.isNotEmpty;
   final hint = !hasAnyEvent && !hasFinance
-      ? _caps('Sem compromissos para hoje — toque para abrir')
-      : _caps('Toque para abrir o WISDOMAPP');
+      ? _caps(tr('Sem compromissos para hoje — toque para abrir'))
+      : _caps(tr('Toque para abrir o WISDOMAPP'));
 
   return {
     'v': kWidgetNativePayloadVersion,
@@ -267,6 +315,9 @@ Map<String, dynamic> buildNativeWidgetPayload(Map<String, dynamic> input) {
     'horizonStartMs': todayStartMs,
     'brand': _caps(kWidgetBrandName),
     'hint': hint,
+    // 🌐 Textos no idioma do app para o nativo (virada do dia com o app fechado).
+    'lang': IdiomaService.instance.codigo,
+    'txt': widgetTextosNoIdioma(),
     'updated': _formatUpdatedAt(nowMs),
     'events': events,
     'financeRaw': hasFinanceItems ? '' : financeRaw,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Capa AUTOMÁTICA do curso/dica (dono, 29/11/2026): quando o gestor não envia
 /// capa, monta uma moderna no padrão azul e dourado — logo do WISDOMAPP
@@ -219,7 +220,7 @@ class _CursoCapaAutomaticaState extends State<CursoCapaAutomatica>
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: w * 0.08),
                     child: Text(
-                      trv(widget.titulo.trim()),
+                      trc(widget.titulo.trim()),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

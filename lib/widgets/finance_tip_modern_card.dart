@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/finance_tip_bank_entry.dart';
 import '../services/financial_tips_catalog_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Card premium colorido para dicas financeiras (Início / Dicas).
 class FinanceTipModernCard extends StatelessWidget {
@@ -102,7 +103,7 @@ class FinanceTipModernCard extends StatelessWidget {
                           ),
                           if (isTipOfDay || ref.isNotEmpty) const SizedBox(height: 8),
                           Text(
-                            trv(tip.titulo),
+                            trc(tip.titulo),
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -126,7 +127,7 @@ class FinanceTipModernCard extends StatelessWidget {
                       border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
                     ),
                     child: Text(
-                      trv('“$verse”'),
+                      trc('“$verse”'),
                       style: TextStyle(
                         color: Colors.amber.shade50,
                         fontSize: compact ? 13 : 14,
@@ -139,7 +140,7 @@ class FinanceTipModernCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 10),
                 Text(
-                  trv(tip.descricao),
+                  trc(tip.descricao),
                   maxLines: showFullText ? null : 4,
                   overflow: showFullText ? TextOverflow.visible : TextOverflow.ellipsis,
                   style: TextStyle(
@@ -165,7 +166,7 @@ class FinanceTipModernCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        trv(label),
+        trc(label),
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10,
@@ -229,7 +230,7 @@ class FinanceTipModernCard extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          trv(tip.titulo),
+                          trc(tip.titulo),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
@@ -243,7 +244,7 @@ class FinanceTipModernCard extends StatelessWidget {
                   if (tip.referenciaBiblica.trim().isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      trv(tip.referenciaBiblica),
+                      trc(tip.referenciaBiblica),
                       style: TextStyle(
                         color: Colors.amber.shade100,
                         fontWeight: FontWeight.w800,
@@ -254,7 +255,7 @@ class FinanceTipModernCard extends StatelessWidget {
                   if (tip.textoVersiculo.trim().isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      trv('“${tip.textoVersiculo.trim()}”'),
+                      trc('“${tip.textoVersiculo.trim()}”'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 16,
@@ -266,7 +267,7 @@ class FinanceTipModernCard extends StatelessWidget {
                   ],
                   const SizedBox(height: 18),
                   Text(
-                    trv(tip.descricao),
+                    trc(tip.descricao),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.95),
                       fontSize: 16,

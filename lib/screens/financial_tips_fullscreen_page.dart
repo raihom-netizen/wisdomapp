@@ -7,6 +7,7 @@ import '../utils/navigator_safe_pop.dart';
 import '../widgets/finance_tip_modern_card.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Módulo Dicas: últimos 3 dias + botão voltar (Início ou pop).
 class FinancialTipsFullscreenPage extends StatelessWidget {
@@ -79,7 +80,7 @@ class FinancialTipsFullscreenPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        trv(entry.label),
+                        trc(entry.label),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,

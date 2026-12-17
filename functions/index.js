@@ -19,6 +19,8 @@ const financePdfSuperExtrato = require("./financePdfSuperExtrato");
 const scaleAutoConfirmScheduled = require("./scaleAutoConfirmScheduled");
 const goiasScaleRatesRecalc = require("./goiasScaleRatesRecalc");
 const agendaMsg = require("./agenda_message_templates");
+// 🌐 Push no idioma do app (users/{uid}.idioma) — ver push_idioma.js.
+const pushIdioma = require("./push_idioma");
 const notifTpl = require("./notification_templates_config");
 const agendaDigest = require("./agenda_daily_digest");
 const agendaDelivery = require("./agenda_delivery_prefs");
@@ -5255,8 +5257,10 @@ exports.verificarAgendaEDisparar = onSchedule(
 );
 
 /** Resumo diário (amanhã) — e-mail + push opcional às 20h Brasília. */
-async function sendDigestPushForUser(db, uid, userData, payload) {
+async function sendDigestPushForUser(db, uid, userData, payloadPt) {
   if (userData.pushEnabled === false) return false;
+  // 🌐 Push no idioma do app.
+  const payload = pushIdioma.pushNoIdioma(payloadPt, pushIdioma.idiomaDoPerfil(userData));
   const tokens = await getUserFcmTokens(db, uid, userData);
   if (!tokens.length) return false;
   const templates = await notifTpl.loadNotificationTemplates(db);
@@ -5627,6 +5631,8 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
   const nowDispatch = new Date();
   for (const msg of toSend) {
     const enriched = agendaMsg.enrichDispatchMessage(msg, name, nowDispatch);
+    // 🌐 Push no idioma do app (só os pedaços fixos do modelo; dado do usuário intacto).
+    const enrichedPush = pushIdioma.pushNoIdioma(enriched, pushIdioma.idiomaDoPerfil(userData));
     const channelKind = (enriched.channelKind || msg.channelKind || "").toString();
     const sourceType = msg.reminderData
       ? "reminder"
@@ -5720,7 +5726,7 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
           : {};
         const pushMessage = {
           tokens,
-          notification: { title: enriched.title, body: enriched.body },
+          notification: { title: enrichedPush.title, body: enrichedPush.body },
           data: {
             url: link,
             type: "agenda_reminder",
@@ -5729,10 +5735,10 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
             // próprio vai pelo `canalAndroid`.
             soundId: destinoSom.catalogo || (soundId === "proprio" ? "" : soundId),
             ...(destinoSom.android && !destinoSom.catalogo ? { canalAndroid: destinoSom.android } : {}),
-            title: enriched.title,
-            body: enriched.body,
+            title: enrichedPush.title,
+            body: enrichedPush.body,
             iconUrl: APP_ICON_URL,
-            ...(enriched.subtitle ? { subtitle: enriched.subtitle } : {}),
+            ...(enrichedPush.subtitle ? { subtitle: enrichedPush.subtitle } : {}),
             ...dadosSoneca,
             modoAviso,
           },
@@ -5740,9 +5746,9 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
             link,
             channelKind,
             {
-              title: enriched.title,
-              subtitle: enriched.subtitle,
-              body: enriched.body,
+              title: enrichedPush.title,
+              subtitle: enrichedPush.subtitle,
+              body: enrichedPush.body,
             },
             templates,
           ),
@@ -10102,13 +10108,15 @@ exports.pushOnNotificationCreate = onDocumentCreated("users/{uid}/notifications/
     const snap = event.data;
     const uid = event.params.uid;
     const data = snap.data() || {};
-    const title = (data.title || "WisdomApp").toString();
-    const body = (data.body || "").toString();
-
     const db = admin.firestore();
     const userSnap = await db.collection("users").doc(uid).get();
     const userData = userSnap.exists ? userSnap.data() || {} : {};
     if (userData.pushEnabled === false) return null;
+    // 🌐 Push no idioma do app (pedaços fixos dos modelos; dado do usuário intacto).
+    const { title, body } = pushIdioma.pushNoIdioma({
+      title: (data.title || "WisdomApp").toString(),
+      body: (data.body || "").toString(),
+    }, pushIdioma.idiomaDoPerfil(userData));
 
     const tokens = await getUserFcmTokens(db, uid, userData);
     if (!tokens.length) return null;
@@ -10180,11 +10188,13 @@ exports.pushBroadcastOnCreate = onDocumentCreated("notifications/{nid}", async (
     const url = (data.url || data.data?.url || "/").toString();
     const db = admin.firestore();
     const tokenToUid = new Map();
+    const idiomaDoUid = new Map();
 
     const usersSnap = await db.collection("users").get();
     for (const userDoc of usersSnap.docs) {
       const udata = userDoc.data() || {};
       if (udata.pushEnabled === false) continue;
+      idiomaDoUid.set(userDoc.id, pushIdioma.idiomaDoPerfil(udata));
       const userTokens = await getUserFcmTokens(db, userDoc.id, udata);
       for (const t of userTokens) {
         if (!tokenToUid.has(t)) tokenToUid.set(t, userDoc.id);
@@ -10194,13 +10204,33 @@ exports.pushBroadcastOnCreate = onDocumentCreated("notifications/{nid}", async (
     const uniqueTokens = [...tokenToUid.keys()];
     if (uniqueTokens.length === 0) return null;
 
+    // 🌐 Aviso do admin no idioma de cada pessoa: tokens agrupados por idioma e
+    // texto traduzido uma vez por idioma (IA gratuita + cache — traduzir_conteudo.js).
+    const porIdioma = { pt: [], en: [], es: [] };
+    for (const t of uniqueTokens) porIdioma[idiomaDoUid.get(tokenToUid.get(t)) || "pt"].push(t);
+    const textoPorIdioma = { pt: { title, body } };
+    for (const lang of ["en", "es"]) {
+      if (!porIdioma[lang].length) continue;
+      try {
+        const [t2, b2] = await require("./traduzir_conteudo")._t.traduzirComCache(
+          db, require("./assessor_ia")._ia, require("./idioma_bot"), [title, body], lang);
+        textoPorIdioma[lang] = { title: t2 || title, body: b2 || body };
+      } catch (e) {
+        textoPorIdioma[lang] = { title, body };
+      }
+    }
+
     const fullLink = url.startsWith("http") ? url : `${APP_DOMAIN}${url.startsWith("/") ? url : "/" + url}`;
     const BATCH = 500;
-    for (let i = 0; i < uniqueTokens.length; i += BATCH) {
-      const batch = uniqueTokens.slice(i, i + BATCH);
+    const lotes = [];
+    for (const lang of ["pt", "en", "es"]) {
+      for (let i = 0; i < porIdioma[lang].length; i += BATCH) lotes.push([lang, porIdioma[lang].slice(i, i + BATCH)]);
+    }
+    for (const [lang, batch] of lotes) {
+      const { title: tituloL, body: corpoL } = textoPorIdioma[lang] || { title, body };
       const resp = await admin.messaging().sendEachForMulticast({
         tokens: batch,
-        notification: { title, body },
+        notification: { title: tituloL, body: corpoL },
         data: { url: fullLink, click_action: "FLUTTER_NOTIFICATION_CLICK" },
         ...defaultPushMulticastOptions(fullLink, "escala"),
       });
@@ -11143,6 +11173,8 @@ exports.investimentosIndicesBcb = require("./investimentos_indices_bcb").investi
 // ── Raio ⚡ Assessor Digital (29/11/2026 — porte do MOOVAUP/Controle Total) ──
 exports.wisdomAssessorIa = require("./assessor_ia").wisdomAssessorIa;
 exports.wisdomAssessorDados = require("./assessor_dados").wisdomAssessorDados;
+// 🌐 Conteúdo do admin (dicas, cursos, avisos, divulgação) no idioma do app — ver traduzir_conteudo.js.
+exports.wisdomTraduzirConteudo = require("./traduzir_conteudo").wisdomTraduzirConteudo;
 
 // ── Despachante de agendamentos (redução de custos, 02/12/2026) ──────────────
 // Um único job do Cloud Scheduler (a cada 30 min, :00 e :30 em Brasília) dispara

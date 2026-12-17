@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'course_protected_image.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Galeria ampliada **dentro do módulo** — carrossel moderno + botão Voltar.
 class CoursePhotoLightbox extends StatefulWidget {
@@ -127,7 +128,7 @@ class _CoursePhotoLightboxState extends State<CoursePhotoLightbox> {
                     children: [
                       if (widget.title != null && widget.title!.isNotEmpty)
                         Text(
-                          trv(widget.title!),
+                          trc(widget.title!),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

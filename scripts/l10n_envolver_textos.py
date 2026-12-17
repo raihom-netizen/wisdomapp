@@ -675,6 +675,21 @@ def gerar():
                     tab.update(json.load(io.open(os.path.join(d, f), encoding='utf-8')))
         usadas = chaves_usadas_no_app()
         tab = {k: v for k, v in tab.items() if k in usadas}
+        # Marcador NOMEADO ({dias}, {version}…) é trocado antes de chegar à tela:
+        # a cópia com {0}, {1}… deixa o casamento por modelo achar «Começar 30 dias».
+        for k, v in list(tab.items()):
+            nomes = []
+            for n in re.findall(r'\{([A-Za-z_]\w*)\}', k):
+                if n not in nomes:
+                    nomes.append(n)
+            if not nomes or not isinstance(v, str):
+                continue
+            k2, v2 = k, v
+            for i, n in enumerate(nomes):
+                k2 = k2.replace('{%s}' % n, '{%d}' % i)
+                v2 = v2.replace('{%s}' % n, '{%d}' % i)
+            if k2 not in tab and set(re.findall(r'\{\d+\}', k2)) == set(re.findall(r'\{\d+\}', v2)):
+                tab[k2] = v2
         linhas = ['// GERADO por scripts/l10n_envolver_textos.py gerar — as traduções ficam em',
                   '// scripts/l10n/%s/*.json (editar lá e gerar de novo, ou à mão aqui).' % lang,
                   '// Chave = texto em português ({0}, {1}… = variáveis).',

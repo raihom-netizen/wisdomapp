@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 🌐 Widgets no idioma do aparelho (English/Español) -->
+<resources>
+    <string name="widget_despesas">EXPENSES</string>
+    <string name="widget_receitas">INCOME</string>
+    <string name="widget_sem_comp_hoje">No appointments today</string>
+    <string name="widget_sem_comp_para_hoje">No appointments for today</string>
+    <string name="widget_toque_abrir">Tap to open</string>
+    <string name="widget_conta_pagar_hoje">Bill due today</string>
+    <string name="widget_fin_pendente">PENDING FINANCES</string>
+    <string name="widget_amanha">TOMORROW</string>
+    <string name="widget_escalas">Schedules</string>
+    <string name="widget_plantao">Shift</string>
+    <string name="widget_audiencia">Hearing</string>
+    <string name="widget_compromisso">Appointment</string>
+    <string name="widget_scales_label">WISDOMAPP — Calendar</string>
+    <string name="widget_scales_description">Today\'s appointments, shifts and finances. Tap to open the app.</string>
+    <string name="widget_calendar_small_label">WISDOMAPP — Today</string>
+    <string name="widget_calendar_small_description">Today, appointments and tomorrow. Tap to open.</string>
+    <string name="widget_calendar_medium_label">WISDOMAPP — Week</string>
+    <string name="widget_calendar_medium_description">Today highlighted and the next days with appointments and finances. Tap to open.</string>
+</resources>

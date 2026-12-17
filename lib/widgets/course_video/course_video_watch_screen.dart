@@ -17,6 +17,7 @@ import 'course_comments_section.dart';
 import 'course_video_controller.dart';
 import 'course_video_player_shell.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Abre vídeo de curso com UI estilo YouTube (player + lista relacionada).
 Future<void> openCourseVideoFromData(
@@ -269,7 +270,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
               },
             ),
             title: Text(
-              trv(_title),
+              trc(_title),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -348,7 +349,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                 children: [
                   // Title
                   Text(
-                    trv(_title),
+                    trc(_title),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 17,
@@ -360,7 +361,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                       widget.mp4Label!.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      trv(widget.mp4Label!),
+                      trc(widget.mp4Label!),
                       style: TextStyle(
                         color: CourseYt.textSecondary(context),
                         fontWeight: FontWeight.w600,
@@ -393,7 +394,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              trv(_typeLabel),
+                              trc(_typeLabel),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
@@ -401,7 +402,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                               ),
                             ),
                             Text(
-                              trv(_youtubeId != null
+                              trc(_youtubeId != null
                                   ? tr('YouTube · até 4K')
                                   : tr('HD · MP4')),
                               style: TextStyle(
@@ -481,7 +482,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              trv(_descExpanded ? tr('Mostrar menos') : tr('Mostrar mais')),
+                              trc(_descExpanded ? tr('Mostrar menos') : tr('Mostrar mais')),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -595,7 +596,7 @@ class _RelatedVideoTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      trv(title),
+                      trc(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -607,7 +608,7 @@ class _RelatedVideoTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      trv(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
+                      trc(type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos')),
                       style: TextStyle(
                         color: CourseYt.textMuted(context),
                         fontSize: 11,
@@ -827,7 +828,7 @@ class _VideoPickerSheet extends StatelessWidget {
                       color: Color(0xFFFF0000)),
                 ),
                 title: Text(
-                  trv(videos[i].label ?? 'Vídeo ${i + 1}'),
+                  trc(videos[i].label ?? 'Vídeo ${i + 1}'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CourseYt.text(context),

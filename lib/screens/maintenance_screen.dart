@@ -10,6 +10,7 @@ import '../utils/url_launcher_helper.dart';
 import '../widgets/maintenance_app_update_buttons.dart';
 import '../widgets/keyed_stream_builder.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 bool _maintenanceFullScreenAppliesToUser(
         Map<String, dynamic>? data, String? uid) =>
@@ -133,7 +134,7 @@ class MaintenanceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      trv(subtext),
+                      trc(subtext),
                       style: TextStyle(
                           fontSize: 16,
                           color: context.isDarkMode
@@ -175,7 +176,7 @@ class MaintenanceScreen extends StatelessWidget {
                                 }
                               },
                               icon: const Icon(Icons.android_rounded, size: 20),
-                              label: Text(trv(showPromoButtonIos
+                              label: Text(trc(showPromoButtonIos
                                   ? 'Android'
                                   : promoButtonLabel)),
                               style: FilledButton.styleFrom(
@@ -203,7 +204,7 @@ class MaintenanceScreen extends StatelessWidget {
                                 }
                               },
                               icon: const Icon(Icons.apple_rounded, size: 20),
-                              label: Text(trv(showPromoButtonAndroid
+                              label: Text(trc(showPromoButtonAndroid
                                   ? 'iPhone'
                                   : promoButtonLabel)),
                               style: FilledButton.styleFrom(
@@ -303,7 +304,7 @@ class _AdminDesativarButtonState extends State<_AdminDesativarButton> {
       icon: _loading
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
           : const Icon(Icons.power_settings_new_rounded),
-      label: Text(trv(_loading ? tr('Desativando...') : tr('Desativar manutenção (Admin)'))),
+      label: Text(trc(_loading ? tr('Desativando...') : tr('Desativar manutenção (Admin)'))),
       style: FilledButton.styleFrom(
         backgroundColor: Colors.orange.shade700,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

@@ -12,6 +12,7 @@ import '../utils/pwa_install_helper.dart';
 import '../utils/url_launcher_helper.dart';
 import '../utils/finance_shared_stream.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 
 /// Promoção exibida no site (divulgação / landing): só aparece se o admin marcar
 /// [showOnDivulgacaoWeb] e a promoção estiver ativa, em vigência e com estoque.
@@ -236,7 +237,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          trv(lc.t('promoIosTitle')),
+                          trc(lc.t('promoIosTitle')),
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -245,7 +246,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          trv(lc.t('promoIosBody')),
+                          trc(lc.t('promoIosBody')),
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -255,7 +256,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          trv(lc.t('promoIosLink')),
+                          trc(lc.t('promoIosLink')),
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -305,7 +306,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          trv(lc.t('promoBadge')),
+                          trc(lc.t('promoBadge')),
                           style: GoogleFonts.inter(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -320,7 +321,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    trv(promo.title),
+                    trc(promo.title),
                     style: GoogleFonts.inter(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -331,7 +332,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    trv(lc
+                    trc(lc
                         .t('promoDurationLine')
                         .replaceAll('{preco}', promo.priceLabel)
                         .replaceAll('{dias_licenca}', '${promo.durationDays}')),
@@ -344,7 +345,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    trv(promo.urgencyLine),
+                    trc(promo.urgencyLine),
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -364,7 +365,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                         elevation: 0,
                       ),
                       child: Text(
-                        trv(FirebaseAuth.instance.currentUser != null
+                        trc(FirebaseAuth.instance.currentUser != null
                             ? lc.t('promoCtaLogged')
                             : lc.t('promoCtaGuest')),
                         style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w800),
@@ -373,7 +374,7 @@ class DivulgacaoPublicPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    trv(lc.t('promoFootnote')),
+                    trc(lc.t('promoFootnote')),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.inter(
                         fontSize: 11,
@@ -444,7 +445,7 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
             ),
             const SizedBox(height: 8),
             Text(
-              trv(promo.title),
+              trc(promo.title),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

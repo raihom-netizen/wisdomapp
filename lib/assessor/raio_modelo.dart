@@ -326,14 +326,36 @@ class RaioService {
   HttpsCallable _fn(String nome, int seg) => FirebaseFunctions.instanceFor(region: 'us-central1')
       .httpsCallable(nome, options: HttpsCallableOptions(timeout: Duration(seconds: seg)));
 
+  /// 🌐 Frase em inglês/espanhol → português, para o entendimento local do
+  /// Raio (intenções, lançamentos). Em pt (ou sem rede) devolve a própria frase.
+  Future<String> paraPortugues(String texto) async {
+    final cod = IdiomaService.instance.codigo;
+    if (cod != 'en' && cod != 'es') return texto;
+    try {
+      final res = await _fn('wisdomAssessorDados', 20).call({
+        'acao': 'traduzir',
+        'idioma': cod,
+        'texto': texto.length > 300 ? texto.substring(0, 300) : texto,
+      });
+      final raw = res.data;
+      if (raw is Map && raw['ok'] == true) {
+        final t = _txt(raw['texto']).trim();
+        if (t.isNotEmpty) return t;
+      }
+    } catch (_) {}
+    return texto;
+  }
+
   /// Card de dados. `null` = sem rede/indisponível (cai na IA).
-  Future<RaioCard?> dados(String acao, String texto) async {
+  /// [jaEmPt]: a frase já foi passada para português ([paraPortugues]).
+  Future<RaioCard?> dados(String acao, String texto, {bool jaEmPt = false}) async {
     try {
       // Na web `call<Map<String,dynamic>>` rebenta no cast: `.call()` cru.
       final res = await _fn('wisdomAssessorDados', 30).call({
         'acao': acao,
         // 🌐 O servidor devolve o cartão no idioma do app.
         'idioma': IdiomaService.instance.codigo,
+        if (jaEmPt) 'textoEmPt': true,
         'texto': texto.length > 300 ? texto.substring(0, 300) : texto,
       });
       final raw = res.data;

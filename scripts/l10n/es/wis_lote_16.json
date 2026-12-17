@@ -8,5 +8,14 @@
  "TOTAL VALORES NO PERÍODO": "TOTAL DE VALORES EN EL PERÍODO",
  "RELATORIO RESUMO WISDOMAPP": "INFORME RESUMEN WISDOMAPP",
  "SÁBADO": "SÁBADO",
- "DOMINGO": "DOMINGO"
+ "DOMINGO": "DOMINGO",
+ "Toque para abrir": "Toca para abrir",
+ "Sem compromissos hoje": "Sin compromisos hoy",
+ "Versão {version}": "Versión {version}",
+ "{days} dias grátis — tudo liberado": "{days} días gratis — todo liberado",
+ "Começar {dias} dias grátis": "Empezar {dias} días gratis",
+ "Teste grátis por {dias} dias – acesso livre total pelo celular, computador ou notebook. Use no app ou no navegador em ": "Prueba gratis por {dias} días – acceso total desde el móvil, el ordenador o el portátil. Úsalo en la app o en el navegador en ",
+ "Plano mensal: {premium_mensal} por mês. Plano anual: {premium_anual}/ano — frisando: comprando anual, sai {premium_anual_mes} por mês; é um ótimo negócio. Recomendamos comprar anual para máxima economia.": "Plan mensual: {premium_mensal} al mes. Plan anual: {premium_anual}/año — ojo: comprando el anual sale a {premium_anual_mes} al mes; es un gran negocio. Recomendamos el anual para ahorrar al máximo.",
+ "Mensal ou anual — no anual: {premium_anual_mes}/mês, ótimo negócio; recomendamos comprar anual": "Mensual o anual — en el anual: {premium_anual_mes}/mes, gran negocio; recomendamos el anual",
+ "{preco} · +{dias_licenca} dias de licença após pagamento aprovado": "{preco} · +{dias_licenca} días de licencia tras aprobarse el pago"
 }
