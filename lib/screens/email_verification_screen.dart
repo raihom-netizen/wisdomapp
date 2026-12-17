@@ -6,6 +6,7 @@ import '../services/login_preferences.dart';
 import '../services/push_notification_service.dart';
 import '../services/version_check_service.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela exibida após cadastro manual — aguarda confirmação do e-mail (igual Controle Total).
 /// Polling automático a cada 3s; ao detectar `emailVerified = true` navega para home.
@@ -92,7 +93,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'E-mail não enviado: $_initialEmailSendError\nToque em REENVIAR para tentar novamente.'),
+                tr('E-mail não enviado: {0}\nToque em REENVIAR para tentar novamente.', [_initialEmailSendError])),
             backgroundColor: const Color(0xFFE53935),
             duration: const Duration(seconds: 8),
             behavior: SnackBarBehavior.floating,
@@ -162,8 +163,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-              'E-mail de confirmação reenviado! Verifique sua caixa.'),
+          content: Text(
+              tr('E-mail de confirmação reenviado! Verifique sua caixa.')),
           backgroundColor: const Color(0xFF0D9488),
           behavior: SnackBarBehavior.floating,
           shape:
@@ -183,16 +184,16 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         await _checkVerified();
       } else if (userNotFound) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content:
-                Text('Conta não encontrada. Volte ao login e tente novamente.'),
+                Text(tr('Conta não encontrada. Volte ao login e tente novamente.')),
             backgroundColor: AppColors.error,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao reenviar: ${e.message ?? e.code}'),
+            content: Text(tr('Erro ao reenviar: {0}', [e.message ?? e.code])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -263,7 +264,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     const SizedBox(height: 32),
                     // Título
                     Text(
-                      _verified ? 'E-mail confirmado!' : 'Confirme seu e-mail',
+                      _verified ? tr('E-mail confirmado!') : tr('Confirme seu e-mail'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
@@ -276,8 +277,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     // Subtítulo
                     Text(
                       _verified
-                          ? 'Sua conta está ativa e pronta para uso.\nRedirecionando...'
-                          : 'Enviamos um link de confirmação para:',
+                          ? tr('Sua conta está ativa e pronta para uso.\nRedirecionando...')
+                          : tr('Enviamos um link de confirmação para:'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.8),
@@ -355,7 +356,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                 )
                               : const Icon(Icons.refresh_rounded, size: 20),
                           label: Text(
-                            _resending ? 'Reenviando...' : 'REENVIAR E-MAIL',
+                            _resending ? tr('Reenviando...') : tr('REENVIAR E-MAIL'),
                             style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5),
@@ -374,7 +375,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                       TextButton(
                         onPressed: _checkVerified,
                         child: Text(
-                          'Já confirmei meu e-mail',
+                          tr('Já confirmei meu e-mail'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w600,
@@ -391,7 +392,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                             size: 16,
                             color: Colors.white.withValues(alpha: 0.7)),
                         label: Text(
-                          'Voltar ao login',
+                          tr('Voltar ao login'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w600,
@@ -410,7 +411,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                             size: 16),
                         const SizedBox(width: 6),
                         Text(
-                          'Seguro · Criptografado · Equipe Wisdom APP',
+                          tr('Seguro · Criptografado · Equipe Wisdom APP'),
                           style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.4),
                               fontSize: 11),

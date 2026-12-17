@@ -38,6 +38,7 @@ import '../utils/pdf_financeiro_super_extrato.dart';
 import 'navy_back_app_bar.dart';
 import 'acoes_card.dart' show confirmarExclusaoPadrao;
 import 'pdf_financeiro_formato_sheet.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel da fatura do cartão: lançamentos, seleção parcial e pagamento pelo banco de débito.
 class FinanceCreditCardFaturaSheet extends StatefulWidget {
@@ -348,8 +349,8 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
     final parsedTo = agendaParseBrDateInput(_endDateCtrl.text);
     if (parsedFrom == null || parsedTo == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Data inválida. Use dd/mm/aaaa (ex.: 15/05/2026).'),
+        SnackBar(
+          content: Text(tr('Data inválida. Use dd/mm/aaaa (ex.: 15/05/2026).')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -395,7 +396,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       decoration: InputDecoration(
         isDense: true,
         labelText: label,
-        hintText: 'dd/mm/aaaa',
+        hintText: tr('dd/mm/aaaa'),
         contentPadding: const EdgeInsets.fromLTRB(10, 12, 0, 12),
         suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
         filled: true,
@@ -406,7 +407,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
           borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.18)),
         ),
         suffixIcon: IconButton(
-          tooltip: 'Calendário',
+          tooltip: tr('Calendário'),
           onPressed: onCalendar,
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
@@ -426,14 +427,14 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
             ? Column(
                 children: [
                   _faturaDateField(
-                    label: 'Data inicial',
+                    label: tr('Data inicial'),
                     controller: _startDateCtrl,
                     onCalendar: () => unawaited(_pickDateForRange(isStart: true)),
                     onSubmitted: _applyManualDateRange,
                   ),
                   const SizedBox(height: 8),
                   _faturaDateField(
-                    label: 'Data final',
+                    label: tr('Data final'),
                     controller: _endDateCtrl,
                     onCalendar: () => unawaited(_pickDateForRange(isStart: false)),
                     onSubmitted: _applyManualDateRange,
@@ -445,7 +446,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                 children: [
                   Expanded(
                     child: _faturaDateField(
-                      label: 'Data inicial',
+                      label: tr('Data inicial'),
                       controller: _startDateCtrl,
                       onCalendar: () => unawaited(_pickDateForRange(isStart: true)),
                       onSubmitted: _applyManualDateRange,
@@ -454,7 +455,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   const SizedBox(width: 8),
                   Expanded(
                     child: _faturaDateField(
-                      label: 'Data final',
+                      label: tr('Data final'),
                       controller: _endDateCtrl,
                       onCalendar: () => unawaited(_pickDateForRange(isStart: false)),
                       onSubmitted: _applyManualDateRange,
@@ -481,8 +482,8 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                     Expanded(
                       child: Text(
                         _isAbertosMode && _statusFilter == 'pending'
-                            ? 'Período (pagos e gráficos) · abertos = todos no cartão'
-                            : 'Período selecionado',
+                            ? tr('Período (pagos e gráficos) · abertos = todos no cartão')
+                            : tr('Período selecionado'),
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
                       ),
                     ),
@@ -496,7 +497,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   child: FilledButton.tonalIcon(
                     onPressed: _periodLoading ? null : _applyManualDateRange,
                     icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Aplicar período'),
+                    label: Text(tr('Aplicar período')),
                   ),
                 ),
               ],
@@ -702,7 +703,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                           color: context.isDarkMode ? context.appTextPrimary : const Color(0xFF0F172A)),
                     ),
                     Text(
-                      '${entries.length} categoria(s) · ${CurrencyFormats.formatBRL(totalFatura)} no total',
+                      tr('{0} categoria(s) · {1} no total', [entries.length, CurrencyFormats.formatBRL(totalFatura)]),
                       style: TextStyle(
                           fontSize: 12,
                           color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600,
@@ -716,8 +717,8 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         ),
         const SizedBox(height: 12),
         FinanceCategoryPiePanel(
-          title: 'Distribuição da fatura',
-          subtitle: '${entries.length} categoria(s) · ${CurrencyFormats.formatBRL(totalFatura)}',
+          title: tr('Distribuição da fatura'),
+          subtitle: tr('{0} categoria(s) · {1}', [entries.length, CurrencyFormats.formatBRL(totalFatura)]),
           isIncome: false,
           entries: collapseFinanceCategoryEntries(
             {for (final e in entries) e.category: e.total},
@@ -726,7 +727,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         const SizedBox(height: 12),
         if (topBar.length >= 2)
           AppBarChart(
-            title: 'Maiores categorias',
+            title: tr('Maiores categorias'),
             values: topBar.map((e) => e.total).toList(),
             labels: topBar.map((e) => _shortCategoryLabel(e.category)).toList(),
             barColor: AppColors.financeDespesa,
@@ -751,7 +752,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Detalhe por categoria',
+                tr('Detalhe por categoria'),
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -836,7 +837,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       children: [
         Expanded(
           child: _StatusKpiCard(
-            label: 'Em aberto',
+            label: tr('Em aberto'),
             total: openTotal,
             count: openCount,
             color: AppColors.financeDespesa,
@@ -846,7 +847,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         const SizedBox(width: 10),
         Expanded(
           child: _StatusKpiCard(
-            label: 'Pagos',
+            label: tr('Pagos'),
             total: paidTotal,
             count: paidCount,
             color: const Color(0xFF059669),
@@ -862,10 +863,10 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'all', label: Text('Todos'), icon: Icon(Icons.layers_rounded, size: 18)),
-          ButtonSegment(value: 'pending', label: Text('Abertos'), icon: Icon(Icons.schedule_rounded, size: 18)),
-          ButtonSegment(value: 'paid', label: Text('Pagos'), icon: Icon(Icons.check_circle_rounded, size: 18)),
+        segments: [
+          ButtonSegment(value: 'all', label: Text(tr('Todos')), icon: Icon(Icons.layers_rounded, size: 18)),
+          ButtonSegment(value: 'pending', label: Text(tr('Abertos')), icon: Icon(Icons.schedule_rounded, size: 18)),
+          ButtonSegment(value: 'paid', label: Text(tr('Pagos')), icon: Icon(Icons.check_circle_rounded, size: 18)),
         ],
         selected: {_statusFilter},
         onSelectionChanged: (s) => setState(() {
@@ -908,18 +909,18 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         children: [
           Icon(Icons.category_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
-          const Text('Categoria', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          Text(tr('Categoria'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           const SizedBox(width: 10),
           Expanded(
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String?>(
                 value: _categoryFilter,
                 isExpanded: true,
-                hint: const Text('Todas', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                hint: Text(tr('Todas'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Todas as categorias', style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: Text(tr('Todas as categorias'), style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                   for (final c in categories)
                     DropdownMenuItem<String?>(
@@ -1007,7 +1008,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         ),
       ));
     } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text('Não consegui gerar o PDF: $e')));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [e]))));
     }
   }
 
@@ -1025,12 +1026,12 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
             key: const ValueKey('fatura_pdf'),
             borderRadius: BorderRadius.circular(12),
             onTap: () => _pdfDaFaturaAqui(docs),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 18),
                 SizedBox(width: 6),
-                Text('Exportar PDF', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                Text(tr('Exportar PDF'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
               ]),
             ),
           ),
@@ -1048,7 +1049,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Lançamentos da fatura',
+              tr('Lançamentos da fatura'),
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 15,
@@ -1216,9 +1217,9 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
     if (debitBanks.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Cadastre uma conta corrente ou poupança para registrar de qual banco saiu o pagamento.',
+            tr('Cadastre uma conta corrente ou poupança para registrar de qual banco saiu o pagamento.'),
           ),
         ),
       );
@@ -1269,7 +1270,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
     // Confirmação ÚNICA (a função de exclusão em lote não pergunta de novo).
     final ok = await confirmarExclusaoPadrao(
       context,
-      titulo: 'Excluir $n lançamento(s)?',
+      titulo: tr('Excluir {0} lançamento(s)?', [n]),
       mensagem: 'Esta ação não pode ser desfeita.',
     );
     if (!ok || !mounted) return;
@@ -1336,7 +1337,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${docs.length} lançamento(s) na fatura',
+                  tr('{0} lançamento(s) na fatura', [docs.length]),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -1350,7 +1351,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   _selectionMode ? Icons.close_rounded : Icons.checklist_rounded,
                   size: 20,
                 ),
-                label: Text(_selectionMode ? 'Fechar' : 'Selecionar'),
+                label: Text(_selectionMode ? tr('Fechar') : tr('Selecionar')),
               ),
             ],
           ),
@@ -1363,12 +1364,12 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                 OutlinedButton.icon(
                   onPressed: () => _selectAll(docs),
                   icon: const Icon(Icons.select_all_rounded, size: 18),
-                  label: const Text('Todos'),
+                  label: Text(tr('Todos')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _selectedIds.isEmpty ? null : _clearSelection,
                   icon: const Icon(Icons.deselect_rounded, size: 18),
-                  label: const Text('Nenhum'),
+                  label: Text(tr('Nenhum')),
                 ),
                 if (_selectedIds.isNotEmpty)
                   OutlinedButton.icon(
@@ -1386,7 +1387,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                           )
                         : Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
                     label: Text(
-                      'Excluir (${_selectedIds.length})',
+                      tr('Excluir ({0})', [_selectedIds.length]),
                       style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -1399,7 +1400,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                             await _paySelectedPending(payableDocs);
                           },
                     icon: const Icon(Icons.payments_rounded, size: 18),
-                    label: Text('Pagar (${_selectedIds.where((id) => payableDocs.any((d) => d.id == id && _isPendingDoc(d))).length})'),
+                    label: Text(tr('Pagar ({0})', [_selectedIds.where((id) => payableDocs.any((d) => d.id == id && _isPendingDoc(d))).length])),
                   ),
               ],
             ),
@@ -1407,7 +1408,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Selecionados: ${CurrencyFormats.formatBRL(_sumDocs(docs, onlyIds: _selectedIds))}',
+                  tr('Selecionados: {0}', [CurrencyFormats.formatBRL(_sumDocs(docs, onlyIds: _selectedIds))]),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1417,7 +1418,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               ),
           ] else ...[
             Text(
-              'Toque para editar · confirme pagamento no item · use Selecionar para pagar ou excluir em lote.',
+              tr('Toque para editar · confirme pagamento no item · use Selecionar para pagar ou excluir em lote.'),
               style: TextStyle(
                   fontSize: 11.5,
                   height: 1.35,
@@ -1485,11 +1486,11 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
       ),
       const SizedBox(height: 14),
       if (openChart.isNotEmpty) ...[
-        _categoryChartsSection(openChart, openTotal, title: 'Em aberto por categoria'),
+        _categoryChartsSection(openChart, openTotal, title: tr('Em aberto por categoria')),
         const SizedBox(height: 14),
       ],
       if (paidChart.isNotEmpty) ...[
-        _categoryChartsSection(paidChart, paidTotal, title: 'Pagos por categoria'),
+        _categoryChartsSection(paidChart, paidTotal, title: tr('Pagos por categoria')),
         const SizedBox(height: 14),
       ],
       _statusFilterBar(),
@@ -1515,7 +1516,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
             border: Border.all(color: context.appChipIdleBorder),
           ),
           child: Text(
-            'Nenhum lançamento nesta aba para os filtros atuais.',
+            tr('Nenhum lançamento nesta aba para os filtros atuais.'),
             style: TextStyle(
               fontSize: 13,
               color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600,
@@ -1559,7 +1560,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _selectionMode ? 'Total selecionado' : 'Total em aberto',
+                      _selectionMode ? tr('Total selecionado') : tr('Total em aberto'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1575,7 +1576,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                       ),
                     ),
                     Text(
-                      '$selectedCount lançamento(s)',
+                      tr('{0} lançamento(s)', [selectedCount]),
                       style: TextStyle(
                           fontSize: 12,
                           color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
@@ -1587,7 +1588,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                 TextButton.icon(
                   onPressed: () => _selectAllPending(payableDocs),
                   icon: const Icon(Icons.checklist_rounded, size: 18),
-                  label: const Text('Parcial'),
+                  label: Text(tr('Parcial')),
                 ),
             ],
           ),
@@ -1611,8 +1612,8 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
                 : const Icon(Icons.payments_rounded),
             label: Text(
               _selectionMode
-                  ? 'Fechamento (${_selectedIds.length})'
-                  : 'Gerar fechamento / Pagar fatura',
+                  ? tr('Fechamento ({0})', [_selectedIds.length])
+                  : tr('Gerar fechamento / Pagar fatura'),
             ),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.deepBlue,
@@ -1621,7 +1622,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
           ),
           const SizedBox(height: 6),
           Text(
-            'Filtros só neste preview — ao voltar, a lista principal não muda.',
+            tr('Filtros só neste preview — ao voltar, a lista principal não muda.'),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 11,
@@ -1667,8 +1668,8 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: FinancePremiumSheetHeader(
-                  title: 'Fatura — ${widget.cardAccount.displayName}',
-                  subtitle: 'Preview isolado · não altera filtros do Financeiro',
+                  title: tr('Fatura — {0}', [widget.cardAccount.displayName]),
+                  subtitle: tr('Preview isolado · não altera filtros do Financeiro'),
                   icon: Icons.credit_card_rounded,
                   iconGradient: vis.gradient,
                   onBack: () => Navigator.pop(context),
@@ -1738,7 +1739,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         controller: _scrollController,
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Erro ao carregar período: $_periodError', textAlign: TextAlign.center),
+          Text(tr('Erro ao carregar período: {0}', [_periodError]), textAlign: TextAlign.center),
         ],
       );
     }
@@ -1770,7 +1771,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  'Erro ao carregar fatura: ${snap.error}',
+                  tr('Erro ao carregar fatura: {0}', [snap.error]),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -1905,8 +1906,8 @@ class _FaturaHeroCard extends StatelessWidget {
                       color: const Color(0xFFFBBF24).withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'CRÉDITO',
+                    child: Text(
+                      tr('CRÉDITO'),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
@@ -1929,7 +1930,7 @@ class _FaturaHeroCard extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
               Text(
-                'Em aberto',
+                tr('Em aberto'),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 12,
@@ -1955,7 +1956,7 @@ class _FaturaHeroCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '$openCount aberto(s) · $paidCount pago(s)',
+                      tr('{0} aberto(s) · {1} pago(s)', [openCount, paidCount]),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.88),
                         fontSize: 12,
@@ -1968,7 +1969,7 @@ class _FaturaHeroCard extends StatelessWidget {
               if (paidTotal > 0) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Pagos: ${CurrencyFormats.formatBRL(paidTotal)}',
+                  tr('Pagos: {0}', [CurrencyFormats.formatBRL(paidTotal)]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 12,
@@ -1979,7 +1980,7 @@ class _FaturaHeroCard extends StatelessWidget {
               if (itemCount > 0 && displayTotal != openTotal) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Lista filtrada: ${CurrencyFormats.formatBRL(displayTotal)} · $itemCount item(ns)',
+                  tr('Lista filtrada: {0} · {1} item(ns)', [CurrencyFormats.formatBRL(displayTotal), itemCount]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.75),
                     fontSize: 11,
@@ -1990,7 +1991,7 @@ class _FaturaHeroCard extends StatelessWidget {
               if (nextClosing != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Fecha ${df.format(nextClosing!)}',
+                  tr('Fecha {0}', [df.format(nextClosing!)]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 11,
@@ -2021,11 +2022,11 @@ class _DadosCompletosDoCartao extends StatelessWidget {
     final automatico = account.isOpenFinanceLinked && account.cicloInferidoDoBanco;
     final itens = <({IconData icone, String rotulo, String valor})>[
       if (account.statementClosingDay != null)
-        (icone: Icons.event_repeat_rounded, rotulo: 'Fechamento', valor: 'Dia ${account.statementClosingDay}'),
+        (icone: Icons.event_repeat_rounded, rotulo: tr('Fechamento'), valor: 'Dia ${account.statementClosingDay}'),
       if (account.cardDueDay != null)
-        (icone: Icons.event_available_rounded, rotulo: 'Vencimento', valor: 'Dia ${account.cardDueDay}'),
+        (icone: Icons.event_available_rounded, rotulo: tr('Vencimento'), valor: 'Dia ${account.cardDueDay}'),
       if (account.melhorDiaCompra != null)
-        (icone: Icons.shopping_bag_rounded, rotulo: 'Melhor dia de compra', valor: 'Dia ${account.melhorDiaCompra}'),
+        (icone: Icons.shopping_bag_rounded, rotulo: tr('Melhor dia de compra'), valor: 'Dia ${account.melhorDiaCompra}'),
     ];
     if (itens.isEmpty) return const SizedBox.shrink();
     return Container(
@@ -2040,7 +2041,7 @@ class _DadosCompletosDoCartao extends StatelessWidget {
         Row(children: [
           const Icon(Icons.badge_rounded, color: Colors.white, size: 15),
           const SizedBox(width: 6),
-          const Text('Dados do cartão',
+          Text(tr('Dados do cartão'),
               style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 8),
@@ -2132,7 +2133,7 @@ class _StatusKpiCard extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: color),
           ),
           Text(
-            '$count lançamento(s)',
+            tr('{0} lançamento(s)', [count]),
             style: TextStyle(
                 fontSize: 11,
                 color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600,

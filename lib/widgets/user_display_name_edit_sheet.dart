@@ -7,6 +7,7 @@ import '../theme/theme_context.dart';
 import '../models/user_profile.dart';
 import '../services/delegate_access_service.dart';
 import '../services/user_display_name_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela cheia «Como quer ser chamado?» — nome/sobrenome exibidos no painel
 /// (emoji permitido) + «Minha senha» (criar/alterar sem a senha antiga).
@@ -125,7 +126,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context, true);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Nome atualizado no painel e no menu.')),
+        SnackBar(content: Text(tr('Nome atualizado no painel e no menu.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -133,8 +134,8 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
         SnackBar(
           content: Text(
             e is ArgumentError
-                ? e.message?.toString() ?? 'Preencha nome ou sobrenome.'
-                : 'Não foi possível salvar. Tente novamente.',
+                ? e.message?.toString() ?? tr('Preencha nome ou sobrenome.')
+                : tr('Não foi possível salvar. Tente novamente.'),
           ),
         ),
       );
@@ -209,9 +210,9 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
         builder: (ctx) => AlertDialog(
           icon: const Icon(Icons.verified_rounded,
               color: Color(0xFF16A34A), size: 40),
-          title: const Text('Senha salva'),
+          title: Text(tr('Senha salva')),
           content: Text(
-              'Pronto! Agora você também entra com $email e essa senha.'),
+              tr('Pronto! Agora você também entra com {0} e essa senha.', [email])),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(ctx),
@@ -233,8 +234,8 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível salvar a senha. Tente novamente.'),
+        SnackBar(
+          content: Text(tr('Não foi possível salvar a senha. Tente novamente.')),
         ),
       );
     } finally {
@@ -250,12 +251,12 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
       backgroundColor: context.appScaffold,
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
-          'Meu perfil',
+        title: Text(
+          tr('Meu perfil'),
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         foregroundColor: Colors.white,
@@ -337,7 +338,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Prévia no painel',
+                      tr('Prévia no painel'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -346,7 +347,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Olá, $_previewName',
+                      tr('Olá, {0}', [_previewName]),
                       style: const TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
@@ -470,13 +471,13 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
     return _cartao(
       icone: Icons.badge_rounded,
       cor: _azul,
-      titulo: 'Como quer ser chamado?',
+      titulo: tr('Como quer ser chamado?'),
       subtitulo:
-          'Nome e sobrenome aparecem no painel inicial e no menu. Emoji permitido. Sincroniza em todos os aparelhos.',
+          tr('Nome e sobrenome aparecem no painel inicial e no menu. Emoji permitido. Sincroniza em todos os aparelhos.'),
       filhos: [
         _campo(
           controller: _firstCtrl,
-          label: 'Nome',
+          label: tr('Nome'),
           hint: 'Ex.: Flávio ou 🚓 Flávio',
           icone: Icons.person_rounded,
           maxLength: UserDisplayNameService.maxPartLength,
@@ -485,7 +486,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
         const SizedBox(height: 12),
         _campo(
           controller: _lastCtrl,
-          label: 'Sobrenome',
+          label: tr('Sobrenome'),
           hint: 'Ex.: Henrique',
           icone: Icons.person_outline_rounded,
           maxLength: UserDisplayNameService.maxPartLength,
@@ -523,7 +524,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
     return _cartao(
       icone: Icons.lock_rounded,
       cor: const Color(0xFF16A34A),
-      titulo: 'Minha senha',
+      titulo: tr('Minha senha'),
       subtitulo: sub,
       filhos: [
         if (_ehSubLogin) ...[
@@ -535,11 +536,11 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           readOnly: true,
           enableInteractiveSelection: true,
           decoration: _decoracao(
-            label: 'E-mail da conta',
+            label: tr('E-mail da conta'),
             icone: Icons.email_rounded,
           ).copyWith(
-            suffixIcon: const Tooltip(
-              message: 'Somente leitura',
+            suffixIcon: Tooltip(
+              message: tr('Somente leitura'),
               child: Icon(Icons.lock_outline_rounded, size: 18),
             ),
           ),
@@ -553,13 +554,13 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           maxLength: 128,
           autofillHints: const [AutofillHints.newPassword],
           decoration: _decoracao(
-            label: 'Nova senha',
+            label: tr('Nova senha'),
             hint: 'Mínimo 6 caracteres',
             icone: Icons.key_rounded,
           ).copyWith(
             counterText: '',
             suffixIcon: IconButton(
-              tooltip: _mostrarSenha ? 'Ocultar senha' : 'Mostrar senha',
+              tooltip: _mostrarSenha ? tr('Ocultar senha') : tr('Mostrar senha'),
               icon: Icon(_mostrarSenha
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded),
@@ -607,13 +608,13 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
           maxLength: 128,
           onSubmitted: (_) => _salvarSenha(),
           decoration: _decoracao(
-            label: 'Confirmar nova senha',
+            label: tr('Confirmar nova senha'),
             icone: Icons.key_rounded,
           ).copyWith(
             counterText: '',
             errorText: confirmaDiferente ? 'As senhas não são iguais' : null,
             suffixIcon: IconButton(
-              tooltip: _mostrarConfirma ? 'Ocultar senha' : 'Mostrar senha',
+              tooltip: _mostrarConfirma ? tr('Ocultar senha') : tr('Mostrar senha'),
               icon: Icon(_mostrarConfirma
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded),

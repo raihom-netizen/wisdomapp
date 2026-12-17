@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/url_launcher_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Faixa premium de canais oficiais — YouTube, Instagram, WhatsApp.
 class OfficialChannelsCard extends StatelessWidget {
@@ -202,7 +203,7 @@ class OfficialChannelsCard extends StatelessWidget {
                           _channelTile(
                             icon: FontAwesomeIcons.youtube,
                             label: youtubeLabel,
-                            subtitle: 'Vídeos e aulas',
+                            subtitle: tr('Vídeos e aulas'),
                             colors: const [Color(0xFFFF0000), Color(0xFFCC0000)],
                             onTap: () => openUrlPreferChrome(youtubeUrl),
                             compact: compact,
@@ -213,7 +214,7 @@ class OfficialChannelsCard extends StatelessWidget {
                           _channelTile(
                             icon: FontAwesomeIcons.instagram,
                             label: instagramLabel,
-                            subtitle: 'Novidades',
+                            subtitle: tr('Novidades'),
                             colors: const [Color(0xFFE1306C), Color(0xFF833AB4), Color(0xFF405DE6)],
                             onTap: () => openUrlPreferChrome(instagramUrl),
                             compact: compact,
@@ -223,7 +224,7 @@ class OfficialChannelsCard extends StatelessWidget {
                           _channelTile(
                             icon: FontAwesomeIcons.whatsapp,
                             label: whatsappLabel,
-                            subtitle: 'Fale conosco',
+                            subtitle: tr('Fale conosco'),
                             colors: const [Color(0xFF25D366), Color(0xFF128C7E)],
                             onTap: () => openUrlPreferChrome(whatsappUrl),
                             compact: compact,

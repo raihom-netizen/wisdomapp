@@ -7,6 +7,7 @@ import '../constants/team_role_config.dart';
 import '../theme/app_colors.dart';
 import '../services/logs_service.dart';
 import '../widgets/fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class CreateAdminUserScreen extends StatefulWidget {
   const CreateAdminUserScreen({
@@ -84,7 +85,7 @@ class _CreateAdminUserScreenState extends State<CreateAdminUserScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${TeamRoleConfig.label(_selectedRole)} criado com sucesso!'),
+            content: Text(tr('{0} criado com sucesso!', [TeamRoleConfig.label(_selectedRole)])),
             backgroundColor: AppColors.success,
           ),
         );
@@ -125,7 +126,7 @@ class _CreateAdminUserScreenState extends State<CreateAdminUserScreen> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Novo ${TeamRoleConfig.label(_selectedRole)}'),
+        title: Text(tr('Novo {0}', [TeamRoleConfig.label(_selectedRole)])),
         elevation: 0,
       ),
       body: SafeArea(
@@ -161,7 +162,7 @@ class _CreateAdminUserScreenState extends State<CreateAdminUserScreen> {
                 DropdownButtonFormField<TeamRole>(
                   initialValue: _selectedRole,
                   decoration: InputDecoration(
-                    labelText: 'Papel na equipe',
+                    labelText: tr('Papel na equipe'),
                     prefixIcon: Icon(TeamRoleConfig.icon(_selectedRole), color: roleColor),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                     filled: true,
@@ -200,7 +201,7 @@ class _CreateAdminUserScreenState extends State<CreateAdminUserScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : Text(
-                          'CRIAR ${TeamRoleConfig.label(_selectedRole).toUpperCase()}',
+                          tr('CRIAR {0}', [TeamRoleConfig.label(_selectedRole).toUpperCase()]),
                           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.8),
                         ),
                 ),

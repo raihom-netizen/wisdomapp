@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/user_profile.dart';
 import '../widgets/light_filter_picker.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Métrica de um convênio no resumo Admin (contagem de usuários vinculados).
 class AdminPartnershipMetric {
@@ -105,10 +106,10 @@ List<DropdownMenuItem<String>> adminUserPlanDropdownItems({
 }) {
   final p = currentPlan.trim().toLowerCase();
   final items = <DropdownMenuItem<String>>[
-    const DropdownMenuItem(value: 'free', child: Text('Free')),
-    const DropdownMenuItem(
+    DropdownMenuItem(value: 'free', child: Text(tr('Free'))),
+    DropdownMenuItem(
       value: 'premium',
-      child: Text('Premium (particular / varejo)'),
+      child: Text(tr('Premium (particular / varejo)')),
     ),
   ];
   final seen = <String>{'free', 'premium'};
@@ -131,9 +132,9 @@ List<DropdownMenuItem<String>> adminUserPlanDropdownItems({
   if (p == 'basic' || p == 'basico') {
     items.insert(
       1,
-      const DropdownMenuItem(
+      DropdownMenuItem(
         value: 'basic',
-        child: Text('Básico (legado — migrar)'),
+        child: Text(tr('Básico (legado — migrar)')),
       ),
     );
   }
@@ -142,9 +143,9 @@ List<DropdownMenuItem<String>> adminUserPlanDropdownItems({
       p == 'master_annual') {
     items.insert(
       2,
-      const DropdownMenuItem(
+      DropdownMenuItem(
         value: 'master',
-        child: Text('Master plano (legado — migrar)'),
+        child: Text(tr('Master plano (legado — migrar)')),
       ),
     );
   }
@@ -176,11 +177,11 @@ List<DropdownMenuItem<String>> adminUserFilterPlanDropdownItems(
   List<AdminPartnershipPlanOption> convenios,
 ) {
   final items = <DropdownMenuItem<String>>[
-    const DropdownMenuItem(value: 'todos', child: Text('Todos')),
-    const DropdownMenuItem(value: 'free', child: Text('Free')),
-    const DropdownMenuItem(
+    DropdownMenuItem(value: 'todos', child: Text(tr('Todos'))),
+    DropdownMenuItem(value: 'free', child: Text(tr('Free'))),
+    DropdownMenuItem(
       value: 'premium',
-      child: Text('Premium (varejo)'),
+      child: Text(tr('Premium (varejo)')),
     ),
   ];
   final seen = <String>{'todos', 'free', 'premium'};
@@ -218,9 +219,9 @@ List<LightFilterOption<String>> adminUserFilterPlanLightOptions(
   List<AdminPartnershipPlanOption> convenios,
 ) {
   final items = <LightFilterOption<String>>[
-    const LightFilterOption(value: 'todos', label: 'Todos'),
-    const LightFilterOption(value: 'free', label: 'Free'),
-    const LightFilterOption(value: 'premium', label: 'Premium (varejo)'),
+    LightFilterOption(value: 'todos', label: tr('Todos')),
+    LightFilterOption(value: 'free', label: tr('Free')),
+    LightFilterOption(value: 'premium', label: tr('Premium (varejo)')),
   ];
   final seen = <String>{'todos', 'free', 'premium'};
   for (final c in convenios) {

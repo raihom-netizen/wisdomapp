@@ -28,6 +28,7 @@ import '../course_video/course_video_player_shell.dart';
 import 'course_yt_palette.dart';
 import 'curso_capa_automatica.dart';
 import 'descricao_rica.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado devolvido ao fechar o editor (para a lista mostrar o aviso).
 class CursoEditorResultado {
@@ -184,7 +185,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
               Expanded(
                 child: _OpcaoGrande(
                   icone: Icons.video_library_rounded,
-                  rotulo: 'Galeria / arquivos',
+                  rotulo: tr('Galeria / arquivos'),
                   cor: const Color(0xFF2563EB),
                   onTap: () => Navigator.pop(ctx, 'arquivo'),
                 ),
@@ -193,7 +194,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
               Expanded(
                 child: _OpcaoGrande(
                   icone: Icons.videocam_rounded,
-                  rotulo: 'Gravar agora',
+                  rotulo: tr('Gravar agora'),
                   cor: const Color(0xFFDC2626),
                   onTap: () => Navigator.pop(ctx, 'camera'),
                 ),
@@ -685,9 +686,9 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PreviaCabecalho(
-              titulo: _editando ? 'Editar vídeo' : 'Novo vídeo',
+              titulo: _editando ? tr('Editar vídeo') : tr('Novo vídeo'),
               subtitulo:
-                  'Passo ${_passo + 1} de 4 · ${_passos[_passo].$1}',
+                  tr('Passo {0} de 4 · {1}', [_passo + 1, _passos[_passo].$1]),
               icone: _editando
                   ? Icons.edit_note_rounded
                   : Icons.video_call_rounded,
@@ -731,7 +732,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
                         onPressed:
                             _salvando ? null : () => setState(() => _passo--),
                         icon: const Icon(Icons.arrow_back_rounded),
-                        label: const Text('Voltar'),
+                        label: Text(tr('Voltar')),
                       ),
                     const Spacer(),
                     if (_passo < 3)
@@ -739,7 +740,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
                         onPressed: _avancar,
                         style: FilledButton.styleFrom(backgroundColor: cor),
                         icon: const Icon(Icons.arrow_forward_rounded),
-                        label: const Text('Continuar'),
+                        label: Text(tr('Continuar')),
                       )
                     else
                       FilledButton.icon(
@@ -801,7 +802,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           Expanded(
             child: _OpcaoGrande(
               icone: Icons.cloud_upload_rounded,
-              rotulo: 'Enviar arquivo',
+              rotulo: tr('Enviar arquivo'),
               cor: const Color(0xFF2563EB),
               selecionado: _origem == _Origem.arquivo,
               onTap: () => setState(() => _origem = _Origem.arquivo),
@@ -811,7 +812,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           Expanded(
             child: _OpcaoGrande(
               icone: Icons.smart_display_rounded,
-              rotulo: 'Link do YouTube',
+              rotulo: tr('Link do YouTube'),
               cor: const Color(0xFFDC2626),
               selecionado: _origem == _Origem.youtube,
               onTap: () => setState(() => _origem = _Origem.youtube),
@@ -852,10 +853,10 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         _CartaoChave(
           cor: const Color(0xFF7C3AED),
           icone: Icons.compress_rounded,
-          titulo: 'Compactar para 720p antes de enviar',
+          titulo: tr('Compactar para 720p antes de enviar'),
           subtitulo: _tamanho > 100 * 1024 * 1024
-              ? 'Recomendado: arquivo grande — envio bem mais rápido.'
-              : 'Deixa o arquivo menor; leva alguns instantes no aparelho.',
+              ? tr('Recomendado: arquivo grande — envio bem mais rápido.')
+              : tr('Deixa o arquivo menor; leva alguns instantes no aparelho.'),
           valor: _compactar,
           onChanged: (v) => setState(() => _compactar = v),
         ),
@@ -869,13 +870,13 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         controller: _ytCtrl,
         keyboardType: TextInputType.url,
         decoration: InputDecoration(
-          labelText: 'Link do YouTube',
+          labelText: tr('Link do YouTube'),
           hintText: 'https://youtu.be/…',
           prefixIcon: const Icon(Icons.link_rounded),
           suffixIcon: _ytCtrl.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Limpar',
+                  tooltip: tr('Limpar'),
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => _ytCtrl.clear(),
                 ),
@@ -942,21 +943,21 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         runSpacing: 8,
         children: [
           _ChipCor(
-            rotulo: 'Curso',
+            rotulo: tr('Curso'),
             icone: Icons.school_rounded,
             cor: const Color(0xFF2563EB),
             selecionado: _tipo == 'curso',
             onTap: () => setState(() => _tipo = 'curso'),
           ),
           _ChipCor(
-            rotulo: 'Dica',
+            rotulo: tr('Dica'),
             icone: Icons.lightbulb_rounded,
             cor: const Color(0xFFF59E0B),
             selecionado: _tipo == 'dica',
             onTap: () => setState(() => _tipo = 'dica'),
           ),
           _ChipCor(
-            rotulo: _publicado ? 'Publicado' : 'Oculto',
+            rotulo: _publicado ? tr('Publicado') : tr('Oculto'),
             icone: _publicado
                 ? Icons.visibility_rounded
                 : Icons.visibility_off_rounded,
@@ -972,8 +973,8 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         maxLength: 120,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          labelText: 'Título',
-          hintText: 'Ex.: Como montar sua reserva de emergência',
+          labelText: tr('Título'),
+          hintText: tr('Ex.: Como montar sua reserva de emergência'),
           prefixIcon: const Icon(Icons.title_rounded),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -1039,14 +1040,14 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
         runSpacing: 8,
         children: [
           _ChipCor(
-            rotulo: 'Automática',
+            rotulo: tr('Automática'),
             icone: Icons.auto_awesome_rounded,
             cor: const Color(0xFF0EA5E9),
             selecionado: _capa == _Capa.automatica,
             onTap: () => setState(() => _capa = _Capa.automatica),
           ),
           _ChipCor(
-            rotulo: _capaBytes == null ? 'Enviar imagem' : 'Minha imagem',
+            rotulo: _capaBytes == null ? tr('Enviar imagem') : tr('Minha imagem'),
             icone: Icons.add_photo_alternate_rounded,
             cor: const Color(0xFFF59E0B),
             selecionado: _capa == _Capa.enviar,
@@ -1056,7 +1057,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           ),
           if (_editando && _temCapaAtual)
             _ChipCor(
-              rotulo: 'Manter a atual',
+              rotulo: tr('Manter a atual'),
               icone: Icons.check_rounded,
               cor: const Color(0xFF16A34A),
               selecionado: _capa == _Capa.atual,
@@ -1076,7 +1077,7 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           child: OutlinedButton.icon(
             onPressed: _escolherCapa,
             icon: const Icon(Icons.swap_horiz_rounded),
-            label: const Text('Escolher outra imagem'),
+            label: Text(tr('Escolher outra imagem')),
           ),
         ),
       if (_capa == _Capa.automatica && _origem == _Origem.arquivo)
@@ -1177,10 +1178,10 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
       _CartaoChave(
         cor: const Color(0xFF16A34A),
         icone: Icons.visibility_rounded,
-        titulo: 'Mostrar na vitrine dos alunos',
+        titulo: tr('Mostrar na vitrine dos alunos'),
         subtitulo: _publicado
-            ? 'Aparece assim que terminar.'
-            : 'Fica oculto — só a equipe vê.',
+            ? tr('Aparece assim que terminar.')
+            : tr('Fica oculto — só a equipe vê.'),
         valor: _publicado,
         onChanged: (v) => setState(() => _publicado = v),
       ),
@@ -1349,14 +1350,14 @@ class _AreaSoltar extends StatelessWidget {
             const Icon(Icons.cloud_upload_rounded,
                 size: 52, color: Color(0xFF2563EB)),
             const SizedBox(height: 8),
-            Text('Toque para escolher o vídeo',
+            Text(tr('Toque para escolher o vídeo'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                     color: CourseYt.text(context))),
             const SizedBox(height: 4),
-            Text('MP4, MOV ou WebM · até 250 MB',
+            Text(tr('MP4, MOV ou WebM · até 250 MB'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: CourseYt.textSecondary(context))),
           ],
@@ -1466,13 +1467,13 @@ class _CartaoArquivo extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Trocar arquivo',
+                  tooltip: tr('Trocar arquivo'),
                   onPressed: onTrocar,
                   icon: const Icon(Icons.swap_horiz_rounded,
                       color: Color(0xFF2563EB)),
                 ),
                 IconButton(
-                  tooltip: 'Remover',
+                  tooltip: tr('Remover'),
                   onPressed: onRemover,
                   icon: const Icon(Icons.delete_outline_rounded,
                       color: Color(0xFFDC2626)),

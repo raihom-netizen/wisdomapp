@@ -9,6 +9,7 @@ import '../theme/agenda_modern_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Fila de notificações (servidor): audiências, compromissos e escalas — grid premium.
 class AgendaNotificationsQueueScreen extends StatefulWidget {
@@ -64,8 +65,8 @@ class _AgendaNotificationsQueueScreenState
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível sincronizar agora. Tente de novo.'),
+          SnackBar(
+            content: Text(tr('Não foi possível sincronizar agora. Tente de novo.')),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -83,8 +84,8 @@ class _AgendaNotificationsQueueScreenState
           ? context.appScaffold
           : const Color(0xFFF4F7FA),
       appBar: AppBar(
-        title: const Text(
-          'Fila de notificações',
+        title: Text(
+          tr('Fila de notificações'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
         ),
         backgroundColor: AppColors.deepBlueDark,
@@ -116,11 +117,11 @@ class _AgendaNotificationsQueueScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Arquivadas: entram aqui '
-                          '${AgendaAlertsArchivePolicy.daysUntilArchiveTab} dias '
+                          tr('Arquivadas: entram aqui '
+                          '{0} dias '
                           'após o envio e ficam até '
-                          '${AgendaAlertsArchivePolicy.visibleArchivedDays} dias. '
-                          'Depois o servidor remove — só permanecem as pendentes.',
+                          '{1} dias. '
+                          'Depois o servidor remove — só permanecem as pendentes.', [AgendaAlertsArchivePolicy.daysUntilArchiveTab, AgendaAlertsArchivePolicy.visibleArchivedDays]),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.35,
@@ -156,9 +157,9 @@ class _AgendaNotificationsQueueScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Notificados: push/e-mail já enviados — visíveis '
-                          '${AgendaAlertsArchivePolicy.daysUntilArchiveTab} dias '
-                          'para conferência. Depois vão para Arquivadas.',
+                          tr('Notificados: push/e-mail já enviados — visíveis '
+                          '{0} dias '
+                          'para conferência. Depois vão para Arquivadas.', [AgendaAlertsArchivePolicy.daysUntilArchiveTab]),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.35,
@@ -176,7 +177,7 @@ class _AgendaNotificationsQueueScreenState
             Expanded(
               child: Center(
                 child: Text(
-                  'Faça login para ver a fila.',
+                  tr('Faça login para ver a fila.'),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: context.appTextMuted,
@@ -200,8 +201,8 @@ class _AgendaNotificationsQueueScreenState
                                 size: 40, color: context.appTextMuted),
                             const SizedBox(height: 12),
                             Text(
-                              'Não foi possível carregar a fila de avisos. '
-                              'Verifique a conexão.',
+                              tr('Não foi possível carregar a fila de avisos. '
+                              'Verifique a conexão.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
@@ -213,7 +214,7 @@ class _AgendaNotificationsQueueScreenState
                               onPressed: () =>
                                   setState(() => _queueStream = null),
                               icon: const Icon(Icons.refresh_rounded),
-                              label: const Text('Tentar de novo'),
+                              label: Text(tr('Tentar de novo')),
                             ),
                           ],
                         ),
@@ -263,7 +264,7 @@ class _AgendaNotificationsQueueScreenState
                               ButtonSegment(
                                 value: AgendaQueueStatusFilter.pending,
                                 label: Text(
-                                  'Pend. (${counts.pending})',
+                                  tr('Pend. ({0})', [counts.pending]),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 icon: const Icon(Icons.schedule_rounded, size: 18),
@@ -271,7 +272,7 @@ class _AgendaNotificationsQueueScreenState
                               ButtonSegment(
                                 value: AgendaQueueStatusFilter.notifiedRecent,
                                 label: Text(
-                                  'Notif. (${counts.notifiedRecent})',
+                                  tr('Notif. ({0})', [counts.notifiedRecent]),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 icon: const Icon(
@@ -282,7 +283,7 @@ class _AgendaNotificationsQueueScreenState
                               ButtonSegment(
                                 value: AgendaQueueStatusFilter.archived,
                                 label: Text(
-                                  'Arq. (${counts.archived})',
+                                  tr('Arq. ({0})', [counts.archived]),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 icon: const Icon(
@@ -557,7 +558,7 @@ class _ChannelSelector extends StatelessWidget {
         children: [
           Expanded(
             child: _ChannelChip(
-              label: 'Compromissos',
+              label: tr('Compromissos'),
               icon: Icons.event_rounded,
               color: AppColors.accent,
               filter: AgendaQueueChannelFilter.compromisso,
@@ -573,7 +574,7 @@ class _ChannelSelector extends StatelessWidget {
           if (_kMostrarEscalasNaFila) const SizedBox(width: 6),
           if (_kMostrarEscalasNaFila) Expanded(
             child: _ChannelChip(
-              label: 'Escalas',
+              label: tr('Escalas'),
               icon: Icons.work_history_rounded,
               color: AppColors.logoOrange,
               filter: AgendaQueueChannelFilter.escala,
@@ -672,7 +673,7 @@ class _ChannelChip extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${counts.pending} pend.',
+                tr('{0} pend.', [counts.pending]),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -718,7 +719,7 @@ class _InfoBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Push e e-mail no horário agendado',
+            tr('Push e e-mail no horário agendado'),
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 14,
@@ -739,10 +740,10 @@ class _InfoBanner extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'A fila é montada no servidor — este app só exibe, para ficar rápido. '
+            tr('A fila é montada no servidor — este app só exibe, para ficar rápido. '
             'Ao criar compromisso ou plantão, o aviso entra na fila na hora. '
             'Push/e-mail saem no horário «Enviar em» (ex.: plantão 07:00 com «1 hora antes» = 06:00). '
-            'Antecedências já passadas não são reenviadas.',
+            'Antecedências já passadas não são reenviadas.'),
             style: TextStyle(
               fontSize: 12,
               height: 1.35,
@@ -760,7 +761,7 @@ class _InfoBanner extends StatelessWidget {
                   )
                 : const Icon(Icons.sync_rounded, size: 18),
             label: Text(
-              syncing ? 'Reorganizando…' : 'Reorganizar fila (opcional)',
+              syncing ? tr('Reorganizando…') : tr('Reorganizar fila (opcional)'),
             ),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 44),
@@ -886,8 +887,8 @@ class _AlertGridCard extends StatelessWidget {
                       color: AppColors.logoOrange.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'A enviar',
+                    child: Text(
+                      tr('A enviar'),
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w800,

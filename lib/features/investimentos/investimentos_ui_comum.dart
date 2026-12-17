@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import 'investimentos_calculo.dart';
 import '../../utils/date_picker_a11y.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String kAvisoEstimativa =
     'Estimativa com as taxas oficiais do Banco Central; o valor do banco pode variar alguns centavos.';
@@ -208,7 +209,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: CurrencyFormats.brlInputFormatters,
                   decoration: InputDecoration(
-                    labelText: resgate ? 'Valor que caiu na conta (líquido)' : 'Valor aplicado',
+                    labelText: resgate ? tr('Valor que caiu na conta (líquido)') : tr('Valor aplicado'),
                     prefixText: 'R\$ ',
                   ),
                   onChanged: (_) => setS(() {}),
@@ -217,13 +218,13 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: tudo,
-                  title: const Text('Resgatar tudo'),
+                  title: Text(tr('Resgatar tudo')),
                   onChanged: (v) => setS(() => tudo = v ?? false),
                 ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.event_rounded, size: 18),
-                label: Text('Data: ${dataBr(data)}'),
+                label: Text(tr('Data: {0}', [dataBr(data)])),
                 onPressed: () async {
                   final r = await escolherData(ctx, data);
                   if (r != null) setS(() => data = r);
@@ -234,10 +235,10 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                 DropdownButtonFormField<String>(
                   initialValue: semConta ? '' : conta?.id,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: resgate ? 'Entra na conta' : 'Sai da conta'),
+                  decoration: InputDecoration(labelText: resgate ? tr('Entra na conta') : tr('Sai da conta')),
                   items: [
                     for (final c in contas) DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
-                    const DropdownMenuItem(value: '', child: Text('Sem conta (só a carteira)')),
+                    DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
                   ],
                   onChanged: (v) => setS(() {
                     semConta = v == null || v.isEmpty;
@@ -252,7 +253,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                 if (sim.iof > 0.004) LinhaValor('IOF retido', brl(sim.iof)),
                 if (tudo) LinhaValor('Total líquido', brl(sim.liquido), negrito: true),
                 if (sim.excedente > 0.01)
-                  Text('O valor passou ${brl(sim.excedente)} do estimado — entra como rendimento.',
+                  Text(tr('O valor passou {0} do estimado — entra como rendimento.', [brl(sim.excedente)]),
                       style: TextStyle(fontSize: 12, color: Colors.orange.shade800)),
                 const AvisoEstimativa(),
               ],
@@ -260,7 +261,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'O dinheiro sai do saldo da conta e passa a aparecer como patrimônio investido — não conta como despesa.',
+                    tr('O dinheiro sai do saldo da conta e passa a aparecer como patrimônio investido — não conta como despesa.'),
                     style: TextStyle(fontSize: 12, color: ctx.appTextMuted),
                   ),
                 ),
@@ -268,7 +269,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: (valor > 0 || (tudo && sim != null && sim.liquido > 0))
                 ? () => Navigator.pop(
@@ -277,7 +278,7 @@ Future<MovimentoEscolhido?> dialogoMovimento(
                         semConta ? null : conta,
                         tudo: tudo))
                 : null,
-            child: const Text('Confirmar'),
+            child: Text(tr('Confirmar')),
           ),
         ],
       );

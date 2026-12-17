@@ -6,6 +6,7 @@ import '../theme/theme_context.dart';
 import '../utils/navigator_safe_pop.dart';
 import '../widgets/finance_tip_modern_card.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Módulo Dicas: últimos 3 dias + botão voltar (Início ou pop).
 class FinancialTipsFullscreenPage extends StatelessWidget {
@@ -44,8 +45,8 @@ class FinancialTipsFullscreenPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
         Text(
-          'Últimos ${FinancialTipsCatalogService.kModuleHistoryDays} dias — '
-          'cada dia traz uma dica diferente, alternando conforme a programação do app.',
+          tr('Últimos {0} dias — '
+          'cada dia traz uma dica diferente, alternando conforme a programação do app.', [FinancialTipsCatalogService.kModuleHistoryDays]),
           style: TextStyle(
             color: context.isDarkMode
                 ? context.appTextPrimary
@@ -127,8 +128,8 @@ class FinancialTipsFullscreenPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: kAppNavyBar,
         foregroundColor: Colors.white,
-        title: const Text(
-          'Dicas Financeiras',
+        title: Text(
+          tr('Dicas Financeiras'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
         ),
         leadingWidth: 118,
@@ -156,12 +157,12 @@ class _TipsModuleTopBar extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                tooltip: 'Voltar ao Início',
+                tooltip: tr('Voltar ao Início'),
                 onPressed: onReturn,
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Dicas Financeiras',
+                  tr('Dicas Financeiras'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,

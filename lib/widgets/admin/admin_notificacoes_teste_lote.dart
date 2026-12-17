@@ -6,13 +6,14 @@ import '../../utils/admin_load_guard.dart';
 import 'admin_notificacoes_diag_sheet.dart' show mensagemErroNotificacoes;
 import 'admin_page_shell.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre o teste de push em lote (SÓ master) em tela cheia.
 Future<void> abrirTesteNotificacaoEmLote(BuildContext context, {String? preSelecionado}) {
   return Navigator.of(context).push<void>(MaterialPageRoute<void>(
     builder: (_) => Scaffold(
       backgroundColor: AdminPageShell.backgroundOf(context),
-      appBar: AppBar(title: const Text('Teste de notificações')),
+      appBar: AppBar(title: Text(tr('Teste de notificações'))),
       body: AdminNotificacoesTesteLote(preSelecionado: preSelecionado),
     ),
   ));
@@ -121,7 +122,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
         _marcados.add(uid);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No máximo $_maxLote usuários por teste.')),
+          SnackBar(content: Text(tr('No máximo {0} usuários por teste.', [_maxLote]))),
         );
       }
     });
@@ -132,7 +133,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Enviar push de teste para ${_marcados.length} usuário(s)?'),
+        title: Text(tr('Enviar push de teste para {0} usuário(s)?', [_marcados.length])),
         content: Text(
           '${escolhidos.take(5).map(_nomeDe).join(', ')}'
           '${escolhidos.length > 5 ? ' e mais ${escolhidos.length - 5}' : ''}\n\n'
@@ -141,12 +142,12 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
           'O envio fica registrado no log do admin.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: AdminUi.roxo),
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Confirmar e enviar'),
+            label: Text(tr('Confirmar e enviar')),
           ),
         ],
       ),
@@ -217,7 +218,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
           const Icon(Icons.error_outline_rounded, color: AdminUi.vermelho),
           const SizedBox(width: 10),
           Expanded(
-            child: Text('Não foi possível enviar: $_falha',
+            child: Text(tr('Não foi possível enviar: {0}', [_falha]),
                 style: const TextStyle(color: AdminUi.vermelho, fontWeight: FontWeight.w700)),
           ),
           IconButton(
@@ -253,12 +254,12 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
               const Icon(Icons.fact_check_rounded, color: AdminUi.roxo, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Resultado do teste',
+                child: Text(tr('Resultado do teste'),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.appTextPrimary)),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Fechar resultado',
+                tooltip: tr('Fechar resultado'),
                 onPressed: () => setState(() => _resultado = null),
                 icon: const Icon(Icons.close_rounded, size: 18),
               ),
@@ -410,7 +411,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${_marcados.length} de no máximo $_maxLote selecionado(s)',
+                  tr('{0} de no máximo {1} selecionado(s)', [_marcados.length, _maxLote]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: context.appTextPrimary),
@@ -418,7 +419,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
               ),
               if (_marcados.isNotEmpty)
                 IconButton(
-                  tooltip: 'Limpar seleção',
+                  tooltip: tr('Limpar seleção'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setState(_marcados.clear),
                   icon: const Icon(Icons.clear_all_rounded, size: 20),
@@ -468,7 +469,7 @@ class _AdminNotificacoesTesteLoteState extends State<AdminNotificacoesTesteLote>
                             height: 17,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.send_rounded, size: 19),
-                    label: Text(_enviando ? 'Enviando…' : 'Testar push (${_marcados.length})',
+                    label: Text(_enviando ? tr('Enviando…') : tr('Testar push ({0})', [_marcados.length]),
                         style: const TextStyle(fontWeight: FontWeight.w900)),
                   ),
                 ),

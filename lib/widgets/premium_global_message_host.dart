@@ -14,6 +14,7 @@ import 'maintenance_app_update_buttons.dart';
 import 'premium_center_message_dialog.dart';
 import 'weekly_summary_premium_body.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Preferências: último aviso manutenção/promo dispensado pelo diálogo central (alinha com banner do Início).
 const String kMaintenanceDismissedFingerprintPrefsKey =
@@ -270,7 +271,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
               } catch (_) {
                 if (ctx.mounted) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Não foi possível abrir o link do Android.')),
+                    SnackBar(content: Text(tr('Não foi possível abrir o link do Android.'))),
                   );
                 }
               }
@@ -296,7 +297,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
             } catch (_) {
               if (ctx.mounted) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(content: Text('Não foi possível abrir o link do iPhone.')),
+                  SnackBar(content: Text(tr('Não foi possível abrir o link do iPhone.'))),
                 );
               }
             }
@@ -318,7 +319,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       headerIcon: Icons.workspace_premium_rounded,
       logosAppRaio: true,
       tipoAviso: isAppUpdate ? TipoAviso.melhorias : TipoAviso.manutencao,
-      title: isAppUpdate ? 'Novidades e melhorias' : 'Aviso da Equipe WisdomApp',
+      title: isAppUpdate ? tr('Novidades e melhorias') : tr('Aviso da Equipe WisdomApp'),
       subtitle: subtitle,
       bodyText: p.body,
       extraActions: extras,
@@ -348,7 +349,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
         context: ctx,
         headerIcon: isWeekly ? Icons.summarize_rounded : Icons.notifications_active_rounded,
         title: payload.title,
-        subtitle: isWeekly ? 'Super premium · WISDOMAPP' : 'Mensagem para você',
+        subtitle: isWeekly ? tr('Super premium · WISDOMAPP') : tr('Mensagem para você'),
         bodyText: hasStruct ? '' : payload.body,
         customBody: hasStruct ? WeeklySummaryPremiumBody(data: payload.weeklyStructured!) : null,
         signature: '',
@@ -362,7 +363,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
                   } catch (_) {}
                 },
                 icon: const Icon(Icons.open_in_new_rounded, color: Colors.white),
-                label: const Text('Abrir link', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                label: Text(tr('Abrir link'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: Colors.white,
@@ -379,7 +380,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
                       minimumSize: const Size(double.infinity, 52),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    child: const Text('Entendi', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                    child: Text(tr('Entendi'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                   )
                 : null,
         barrierDismissible: true,

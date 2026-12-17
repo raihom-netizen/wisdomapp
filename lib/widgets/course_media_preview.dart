@@ -8,6 +8,7 @@ import '../utils/youtube_url_helper.dart';
 import 'course_video/course_photo_lightbox.dart';
 import 'course_video/course_protected_image.dart';
 import 'course_video/course_video_frame_preview.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Preview de imagem — imagem inteira visível (contain), fundo escuro, alta qualidade.
 class CourseImagePreview extends StatelessWidget {
@@ -196,7 +197,7 @@ class _CoursePhotoGalleryState extends State<CoursePhotoGallery>
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () => _openExpanded(),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -204,7 +205,7 @@ class _CoursePhotoGalleryState extends State<CoursePhotoGallery>
                     Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 16),
                     SizedBox(width: 5),
                     Text(
-                      'Ampliar',
+                      tr('Ampliar'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -252,7 +253,7 @@ class _CoursePhotoGalleryState extends State<CoursePhotoGallery>
               TextButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Recarregar imagem'),
+                label: Text(tr('Recarregar imagem')),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white.withValues(alpha: 0.85),
                 ),
@@ -443,8 +444,8 @@ class CourseVideoFilePreview extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   sizeBytes > 0
-                      ? '${mb.toStringAsFixed(mb >= 10 ? 0 : 1)} MB · MP4'
-                      : 'MP4 anexado',
+                      ? tr('{0} MB · MP4', [mb.toStringAsFixed(mb >= 10 ? 0 : 1)])
+                      : tr('MP4 anexado'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.72),
                     fontSize: 12,
@@ -458,7 +459,7 @@ class CourseVideoFilePreview extends StatelessWidget {
             IconButton(
               onPressed: onRemove,
               icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.85)),
-              tooltip: 'Remover vídeo',
+              tooltip: tr('Remover vídeo'),
             ),
         ],
       ),

@@ -21,6 +21,7 @@ import '../widgets/goal_form_validation_alert.dart';
 import '../widgets/goal_finance_account_field.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/goal_ui_moderno.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre o formulário «Criar objetivo» (mesmo do módulo Objetivo Financeiro)
 /// em PRÉVIA TELA CHEIA com «Retornar» no topo.
@@ -47,8 +48,8 @@ Future<void> showFinancialGoalFormPage(
   if (userDocId.isEmpty) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A sincronizar sessão… tente novamente em instantes.'),
+        SnackBar(
+          content: Text(tr('A sincronizar sessão… tente novamente em instantes.')),
         ),
       );
     }
@@ -218,7 +219,7 @@ Future<void> showFinancialGoalFormPage(
                           borderRadius: BorderRadius.circular(12)),
                     ),
                     icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Retornar',
+                    label: Text(tr('Retornar'),
                         style: TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ],
@@ -252,8 +253,8 @@ Future<void> showFinancialGoalFormPage(
                         children: [
                           Text(
                             isEdit
-                                ? 'Editar objetivo financeiro'
-                                : 'Novo objetivo financeiro',
+                                ? tr('Editar objetivo financeiro')
+                                : tr('Novo objetivo financeiro'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -266,8 +267,8 @@ Future<void> showFinancialGoalFormPage(
                           const SizedBox(height: 4),
                           Text(
                             target > 0
-                                ? 'Meta de ${CurrencyFormats.formatBRL(target)}'
-                                : 'Defina a meta e onde o dinheiro será guardado.',
+                                ? tr('Meta de {0}', [CurrencyFormats.formatBRL(target)])
+                                : tr('Defina a meta e onde o dinheiro será guardado.'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -338,7 +339,7 @@ Future<void> showFinancialGoalFormPage(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'VALOR ALVO',
+                tr('VALOR ALVO'),
                 style: TextStyle(
                   fontSize: 11,
                   letterSpacing: 1.2,
@@ -455,7 +456,7 @@ Future<void> showFinancialGoalFormPage(
                       color: Colors.white, size: 20),
                 ),
                 title: Text(
-                  'Projeto 52 semanas',
+                  tr('Projeto 52 semanas'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -463,7 +464,7 @@ Future<void> showFinancialGoalFormPage(
                   ),
                 ),
                 subtitle: Text(
-                  'Programação semanal automática (incremento progressivo até a meta).',
+                  tr('Programação semanal automática (incremento progressivo até a meta).'),
                   style: TextStyle(fontSize: 12, color: ctx.appTextSecondary),
                 ),
                 activeThumbColor: c52,
@@ -502,8 +503,8 @@ Future<void> showFinancialGoalFormPage(
                           const SizedBox(height: 8),
                           Text(
                             target > 0
-                                ? 'Total programado: ${CurrencyFormats.formatBRL(target)} em 52 semanas'
-                                : 'Informe o valor alvo para ver a prévia semanal.',
+                                ? tr('Total programado: {0} em 52 semanas', [CurrencyFormats.formatBRL(target)])
+                                : tr('Informe o valor alvo para ver a prévia semanal.'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -529,8 +530,8 @@ Future<void> showFinancialGoalFormPage(
               controller: titleCtrl,
               decoration: _inputDecoration(
                 ctx,
-                labelText: 'Nome da meta',
-                hintText: 'Ex: Comprar um carro, Reserva de emergência, Viagem',
+                labelText: tr('Nome da meta'),
+                hintText: tr('Ex: Comprar um carro, Reserva de emergência, Viagem'),
                 prefixIcon: Icon(Icons.flag_rounded, color: accent, size: 20),
                 focusColor: accent,
               ),
@@ -579,7 +580,7 @@ Future<void> showFinancialGoalFormPage(
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Projeto 52 semanas — a programação semanal segue o valor alvo.',
+                        tr('Projeto 52 semanas — a programação semanal segue o valor alvo.'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -626,7 +627,7 @@ Future<void> showFinancialGoalFormPage(
                         if (picked != null) setState(() => dueDate = picked);
                       },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                      label: Text(dueDate == null ? 'Definir prazo' : 'Alterar'),
+                      label: Text(dueDate == null ? tr('Definir prazo') : tr('Alterar')),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.accent.withValues(alpha: 0.16),
                         foregroundColor: AppColors.accent,
@@ -669,8 +670,8 @@ Future<void> showFinancialGoalFormPage(
                   CheckboxListTile(
                     value: hasInterest,
                     onChanged: (v) => setState(() => hasInterest = v ?? false),
-                    title: const Text(
-                      'Meta com rendimento (juros compostos)',
+                    title: Text(
+                      tr('Meta com rendimento (juros compostos)'),
                       style: TextStyle(fontSize: 14),
                     ),
                     controlAffinity: ListTileControlAffinity.leading,
@@ -683,8 +684,8 @@ Future<void> showFinancialGoalFormPage(
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: _inputDecoration(
                         ctx,
-                        labelText: 'Taxa mensal estimada (%)',
-                        hintText: 'Ex: 0.5 (CDI)',
+                        labelText: tr('Taxa mensal estimada (%)'),
+                        hintText: tr('Ex: 0.5 (CDI)'),
                         suffixText: '%',
                         prefixIcon: const Icon(Icons.trending_up_rounded, size: 20),
                         focusColor: accent,
@@ -704,7 +705,7 @@ Future<void> showFinancialGoalFormPage(
                   CheckboxListTile(
                     value: reminderAporte,
                     onChanged: (v) => setState(() => reminderAporte = v ?? false),
-                    title: const Text('Lembrar de aportar todo mês',
+                    title: Text(tr('Lembrar de aportar todo mês'),
                         style: TextStyle(fontSize: 14)),
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
@@ -797,7 +798,7 @@ Future<void> showFinancialGoalFormPage(
       });
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Meta atualizada.')),
+          SnackBar(content: Text(tr('Meta atualizada.'))),
         );
       }
       return;
@@ -830,8 +831,8 @@ Future<void> showFinancialGoalFormPage(
         SnackBar(
           content: Text(
             use52WeeksPlan
-                ? 'Objetivo "$title" criado com Projeto 52 semanas!'
-                : 'Objetivo "$title" criado! Acompanhe o progresso abaixo.',
+                ? tr('Objetivo "{0}" criado com Projeto 52 semanas!', [title])
+                : tr('Objetivo "{0}" criado! Acompanhe o progresso abaixo.', [title]),
           ),
         ),
       );

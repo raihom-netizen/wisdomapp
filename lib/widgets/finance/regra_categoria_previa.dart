@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/smart_category_hints_service.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Lançamento que veio do banco/Mercado Pago com a categoria trocada pela
 /// pessoa: prévia em tela cheia «Aplicar aos próximos de X?» (e, se quiser,
@@ -115,12 +116,12 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
       }
       msg.showSnackBar(SnackBar(
         content: Text(n > 0
-            ? 'Regra salva: os próximos de «${widget.fragmento}» já caem em ${widget.categoria}. $n anterior(es) atualizado(s).'
-            : 'Regra salva: os próximos de «${widget.fragmento}» já caem em ${widget.categoria}.'),
+            ? tr('Regra salva: os próximos de «{0}» já caem em {1}. {2} anterior(es) atualizado(s).', [widget.fragmento, widget.categoria, n])
+            : tr('Regra salva: os próximos de «{0}» já caem em {1}.', [widget.fragmento, widget.categoria])),
       ));
       nav.pop();
     } catch (_) {
-      msg.showSnackBar(const SnackBar(content: Text('Não consegui salvar a regra agora. Tente de novo.')));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui salvar a regra agora. Tente de novo.'))));
       if (mounted) setState(() => _ocupado = false);
     }
   }
@@ -142,10 +143,10 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
                   onPressed: () => Navigator.of(context).maybePop(),
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w700)),
+                  label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
-                const Expanded(
-                  child: Text('Categoria aprendida',
+                Expanded(
+                  child: Text(tr('Categoria aprendida'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
@@ -156,7 +157,7 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
         ),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 32), children: [
-            Text('Aplicar aos próximos de «${widget.fragmento}»?',
+            Text(tr('Aplicar aos próximos de «{0}»?', [widget.fragmento]),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: context.appDeepTitle)),
             const SizedBox(height: 10),
             Container(
@@ -167,8 +168,8 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
                 border: const Border(left: BorderSide(color: cor, width: 4)),
               ),
               child: Text(
-                'Você mudou a categoria para «${widget.categoria}». Com a regra, os próximos lançamentos que '
-                'chegarem do banco/Mercado Pago com «${widget.fragmento}» já entram nessa categoria, sozinhos.',
+                tr('Você mudou a categoria para «{0}». Com a regra, os próximos lançamentos que '
+                'chegarem do banco/Mercado Pago com «{1}» já entram nessa categoria, sozinhos.', [widget.categoria, widget.fragmento]),
                 style: TextStyle(fontSize: 13.5, height: 1.4, color: context.appTextPrimary),
               ),
             ),
@@ -177,9 +178,9 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
               SwitchListTile(
                 value: _anteriores,
                 onChanged: _ocupado ? null : (v) => setState(() => _anteriores = v),
-                title: Text('Também nos ${_iguais.length} anterior(es) iguais',
+                title: Text(tr('Também nos {0} anterior(es) iguais', [_iguais.length]),
                     style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: const Text('Troca a categoria dos que já estão no Financeiro.'),
+                subtitle: Text(tr('Troca a categoria dos que já estão no Financeiro.')),
               ),
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -190,12 +191,12 @@ class _RegraCategoriaPageState extends State<_RegraCategoriaPage> {
               ),
               onPressed: _ocupado ? null : _aplicar,
               icon: const Icon(Icons.auto_fix_high_rounded),
-              label: const Text('Sim, aplicar aos próximos', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Sim, aplicar aos próximos'), style: TextStyle(fontWeight: FontWeight.w900)),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: _ocupado ? null : () => Navigator.of(context).pop(),
-              child: const Text('Só neste lançamento'),
+              child: Text(tr('Só neste lançamento')),
             ),
           ]),
         ),

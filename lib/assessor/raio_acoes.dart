@@ -29,6 +29,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../widgets/commitment_description_picker.dart';
 import 'raio_intencao.dart';
 import 'raio_modelo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resolve e GRAVA as ações do Raio ⚡ com os serviços que o app já usa —
 /// mesmo formato de dados, espelhos (`scales/agenda_*`), notificações,
@@ -369,10 +370,10 @@ class RaioAcoesService {
 
   /// Botões do cartão de um compromisso (padrão do dono, 29/11/2026).
   List<RaioBotao> botoesCompromisso(String id) => [
-        RaioBotao(rotulo: 'Editar', emoji: '✏️', comando: 'editar:$id', cor: const Color(0xFF2563EB)),
-        RaioBotao(rotulo: 'Trocar cor', emoji: '🎨', comando: 'cor:$id', cor: const Color(0xFF7C3AED)),
-        RaioBotao(rotulo: 'Duplicar', emoji: '📄', comando: 'duplicar:$id', cor: const Color(0xFF0D9488)),
-        RaioBotao(rotulo: 'Excluir', emoji: '🗑️', comando: 'excluir:$id', cor: const Color(0xFFDC2626)),
+        RaioBotao(rotulo: tr('Editar'), emoji: '✏️', comando: 'editar:$id', cor: const Color(0xFF2563EB)),
+        RaioBotao(rotulo: tr('Trocar cor'), emoji: '🎨', comando: 'cor:$id', cor: const Color(0xFF7C3AED)),
+        RaioBotao(rotulo: tr('Duplicar'), emoji: '📄', comando: 'duplicar:$id', cor: const Color(0xFF0D9488)),
+        RaioBotao(rotulo: tr('Excluir'), emoji: '🗑️', comando: 'excluir:$id', cor: const Color(0xFFDC2626)),
       ];
 
   CompromissoFormResult _resultado({
@@ -406,7 +407,7 @@ class RaioAcoesService {
   }
 
   Future<RaioCard> executar(BuildContext context, RaioIntencao i) async {
-    if (uid.isEmpty) return RaioCard.texto('Entre na sua conta para eu gravar.', titulo: 'Raio ⚡', cor: _vermelho);
+    if (uid.isEmpty) return RaioCard.texto('Entre na sua conta para eu gravar.', titulo: tr('Raio ⚡'), cor: _vermelho);
     switch (i.acao) {
       case RaioAcao.compromisso:
         return _gravarCompromisso(i);
@@ -428,7 +429,7 @@ class RaioAcoesService {
         return _depositar(i);
       case RaioAcao.editarCompromisso:
       case RaioAcao.abrir52:
-        return RaioCard.texto('Pronto.', titulo: 'Raio ⚡');
+        return RaioCard.texto('Pronto.', titulo: tr('Raio ⚡'));
     }
   }
 
@@ -460,7 +461,7 @@ class RaioAcoesService {
     ];
     return RaioCard(
       tipo: 'feito',
-      titulo: datas.length > 1 ? '${res.created} compromissos gravados na Agenda' : 'Compromisso gravado na Agenda',
+      titulo: datas.length > 1 ? tr('{0} compromissos gravados na Agenda', [res.created]) : tr('Compromisso gravado na Agenda'),
       emoji: '✅',
       cor: _azul,
       linhas: linhas,
@@ -491,7 +492,7 @@ class RaioAcoesService {
     final res = await CompromissoReminderService.create(userDocId: uid, result: r);
     return RaioCard(
       tipo: 'feito',
-      titulo: 'Compromisso duplicado',
+      titulo: tr('Compromisso duplicado'),
       emoji: '📄',
       cor: _azul,
       linhas: [
@@ -522,7 +523,7 @@ class RaioAcoesService {
     final x = i.alvo!.data();
     return RaioCard(
       tipo: 'feito',
-      titulo: n > 1 ? 'Cor trocada em $n compromissos' : 'Cor do compromisso trocada',
+      titulo: n > 1 ? tr('Cor trocada em {0} compromissos', [n]) : tr('Cor do compromisso trocada'),
       emoji: '🎨',
       cor: raioCorHex(cor, _roxo),
       linhas: [
@@ -548,7 +549,7 @@ class RaioAcoesService {
     );
     return RaioCard(
       tipo: 'feito',
-      titulo: n == 1 ? 'Compromisso enviado para a Lixeira' : '$n compromissos enviados para a Lixeira',
+      titulo: n == 1 ? tr('Compromisso enviado para a Lixeira') : tr('{0} compromissos enviados para a Lixeira', [n]),
       emoji: '🗑️',
       cor: _vermelho,
       linhas: [
@@ -595,7 +596,7 @@ class RaioAcoesService {
       FinanceTransactionsHub.notifyMutated(uid: uid);
       return RaioCard(
         tipo: 'feito',
-        titulo: i.receita ? 'Receita fixa cadastrada' : 'Despesa fixa cadastrada',
+        titulo: i.receita ? tr('Receita fixa cadastrada') : tr('Despesa fixa cadastrada'),
         emoji: '🔁',
         cor: cor,
         topoGrande: raioBrl(valor),
@@ -637,12 +638,12 @@ class RaioAcoesService {
     }
     if (ids.isEmpty) {
       return RaioCard.texto('Não consegui gravar o lançamento agora. Confira a internet e tente de novo.',
-          titulo: 'Não gravou', emoji: '⚠️', cor: _vermelho);
+          titulo: tr('Não gravou'), emoji: '⚠️', cor: _vermelho);
     }
     final status = i.pendente ? (i.receita ? 'A receber' : 'A pagar') : (i.receita ? 'Recebido' : 'Pago');
     return RaioCard(
       tipo: 'feito',
-      titulo: i.receita ? 'Receita lançada' : 'Despesa lançada',
+      titulo: i.receita ? tr('Receita lançada') : tr('Despesa lançada'),
       emoji: i.receita ? '💵' : '💸',
       cor: cor,
       topoGrande: raioBrl(valor),
@@ -679,11 +680,11 @@ class RaioAcoesService {
       showFeedback: false,
     );
     if (id == null) {
-      return RaioCard.texto('Não consegui duplicar agora. Tente de novo.', titulo: 'Não gravou', emoji: '⚠️', cor: _vermelho);
+      return RaioCard.texto('Não consegui duplicar agora. Tente de novo.', titulo: tr('Não gravou'), emoji: '⚠️', cor: _vermelho);
     }
     return RaioCard(
       tipo: 'feito',
-      titulo: 'Lançamento duplicado',
+      titulo: tr('Lançamento duplicado'),
       emoji: '📄',
       cor: i.receita ? _verde : _vermelho,
       topoGrande: raioBrl(i.valor ?? 0),
@@ -703,11 +704,11 @@ class RaioAcoesService {
     final x = i.alvo!.data();
     final ok = await FinanceService.deleteTransactionsByDocumentIds(uid: uid, context: context, documentIds: [i.alvo!.id]);
     if (!ok) {
-      return RaioCard.texto('Não consegui excluir agora. Tente de novo no Financeiro.', titulo: 'Não excluiu', emoji: '⚠️', cor: _vermelho);
+      return RaioCard.texto('Não consegui excluir agora. Tente de novo no Financeiro.', titulo: tr('Não excluiu'), emoji: '⚠️', cor: _vermelho);
     }
     return RaioCard(
       tipo: 'feito',
-      titulo: 'Lançamento excluído',
+      titulo: tr('Lançamento excluído'),
       emoji: '🗑️',
       cor: _vermelho,
       topoGrande: raioBrl(((x['amount'] as num?) ?? 0).toDouble().abs()),
@@ -738,7 +739,7 @@ class RaioAcoesService {
     FinanceTransactionsHub.notifyMutated(uid: uid);
     return RaioCard(
       tipo: 'feito',
-      titulo: 'Depósito guardado no objetivo',
+      titulo: tr('Depósito guardado no objetivo'),
       emoji: '🐷',
       cor: _verde,
       topoGrande: raioBrl(i.valor!),
@@ -752,7 +753,7 @@ class RaioAcoesService {
       acaoRotulo: 'Abrir Objetivos',
       acaoModulo: 'objetivos',
       botoes: FiftyTwoWeeksPlan.is52WeeksGoal(g.data())
-          ? [RaioBotao(rotulo: 'Ver 52 semanas', emoji: '🗓️', comando: 'semanas52:${g.id}', cor: const Color(0xFFD97706))]
+          ? [RaioBotao(rotulo: tr('Ver 52 semanas'), emoji: '🗓️', comando: 'semanas52:${g.id}', cor: const Color(0xFFD97706))]
           : const [],
     );
   }
@@ -765,9 +766,9 @@ class RaioAcoesService {
     if (uid.isEmpty) return RaioCard.texto('Entre na sua conta para eu ver seus bancos.');
     final contas = await FinanceAccountsService().listOnce(uid).timeout(const Duration(seconds: 15));
     if (contas.isEmpty) {
-      return const RaioCard(
+      return RaioCard(
         tipo: 'bancos',
-        titulo: 'Seus bancos',
+        titulo: tr('Seus bancos'),
         emoji: '🏦',
         cor: Color(0xFF0C2D6B),
         mensagem: 'Nenhum banco cadastrado. Cadastre em Financeiro › Cadastrar bancos.',
@@ -817,7 +818,7 @@ class RaioAcoesService {
     }
     return RaioCard(
       tipo: 'bancos',
-      titulo: 'Seus bancos e saldos',
+      titulo: tr('Seus bancos e saldos'),
       emoji: '🏦',
       cor: const Color(0xFF0C2D6B),
       topoGrande: raioBrl(total),
@@ -867,7 +868,7 @@ class RaioAcoesService {
     final res = await CompromissoReminderService.update(userDocId: uid, doc: doc, result: r);
     return RaioCard(
       tipo: 'feito',
-      titulo: 'Compromisso atualizado',
+      titulo: tr('Compromisso atualizado'),
       emoji: '✏️',
       cor: raioCorHex(r.colorHex, _azul),
       linhas: [
@@ -933,7 +934,7 @@ class RaioAcoesService {
     if (ligada && !conectada) {
       return RaioCard(
         tipo: 'divisao_mp_destaque',
-        titulo: '⚠️ Divisão do Mercado Pago PAUSADA',
+        titulo: tr('⚠️ Divisão do Mercado Pago PAUSADA'),
         emoji: '⚠️',
         cor: const Color(0xFFDC2626),
         mensagem: 'A conta do Tarley não está conectada${'${d['disconnectReason'] ?? ''}'.isEmpty ? '' : ' (${d['disconnectReason']})'}. '
@@ -944,7 +945,7 @@ class RaioAcoesService {
     if (qtd > 0) {
       return RaioCard(
         tipo: 'divisao_mp_destaque',
-        titulo: '⚠️ $qtd venda(s) sem divisão',
+        titulo: tr('⚠️ {0} venda(s) sem divisão', [qtd]),
         emoji: '⚠️',
         cor: const Color(0xFFD97706),
         mensagem: 'Caíram inteiras na sua conta. Parte do Tarley a acertar à mão: ${raioBrl(socio)} (estimado).',
@@ -955,7 +956,7 @@ class RaioAcoesService {
     final em = _msData(d['connectedAtMs']);
     return RaioCard(
       tipo: 'divisao_mp_destaque',
-      titulo: ligada ? '🤝 Tarley conectou o Mercado Pago' : '🤝 Tarley conectou — falta ligar a divisão',
+      titulo: ligada ? tr('🤝 Tarley conectou o Mercado Pago') : tr('🤝 Tarley conectou — falta ligar a divisão'),
       emoji: '🤝',
       cor: ligada ? const Color(0xFF16A34A) : const Color(0xFFD97706),
       mensagem: ligada
@@ -973,11 +974,11 @@ class RaioAcoesService {
       d = await statusDivisaoMp();
     } catch (_) {
       return RaioCard.texto('Não consegui consultar a divisão do Mercado Pago agora 😕. Confira a internet e pergunte de novo.',
-          titulo: 'Divisão do Mercado Pago', emoji: '💳', cor: const Color(0xFFDC2626));
+          titulo: tr('Divisão do Mercado Pago'), emoji: '💳', cor: const Color(0xFFDC2626));
     }
     if (d == null) {
       return RaioCard.texto('A divisão das vendas do Mercado Pago só aparece para o dono e para o sócio cadastrado.',
-          titulo: 'Divisão do Mercado Pago', emoji: '🔒', cor: const Color(0xFF64748B));
+          titulo: tr('Divisão do Mercado Pago'), emoji: '🔒', cor: const Color(0xFF64748B));
     }
     final socio = d['role'] == 'partner';
     final conectada = d['connected'] == true;
@@ -1078,7 +1079,7 @@ class RaioAcoesService {
     }
     return RaioCard(
       tipo: 'divisao_mp',
-      titulo: 'Divisão do Mercado Pago',
+      titulo: tr('Divisão do Mercado Pago'),
       emoji: '🤝',
       cor: pronto ? const Color(0xFF16A34A) : (conectada ? const Color(0xFFD97706) : const Color(0xFFDC2626)),
       topoGrande: pronto ? 'ATIVA ✅' : (conectada ? 'DESLIGADA' : 'NÃO CONECTADA'),
@@ -1088,8 +1089,8 @@ class RaioAcoesService {
       linhas: linhas,
       dicas: [resumo],
       botoes: [
-        if (!socio) const RaioBotao(rotulo: 'Admin › Mercado Pago', emoji: '💳', comando: 'admin:mercadopago', cor: Color(0xFF0568D4)),
-        const RaioBotao(rotulo: 'Abrir Financeiro', emoji: '💰', comando: 'financeiro', cor: Color(0xFF16A34A)),
+        if (!socio) RaioBotao(rotulo: tr('Admin › Mercado Pago'), emoji: '💳', comando: 'admin:mercadopago', cor: Color(0xFF0568D4)),
+        RaioBotao(rotulo: tr('Abrir Financeiro'), emoji: '💰', comando: 'financeiro', cor: Color(0xFF16A34A)),
       ],
     );
   }

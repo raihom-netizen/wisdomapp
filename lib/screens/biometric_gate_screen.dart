@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/biometric_auth_service.dart';
 import '../constants/app_business_rules.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela de bloqueio por biometria: exibe ao abrir o app quando biometria está ativa (mobile).
 class BiometricGateScreen extends StatefulWidget {
@@ -136,7 +137,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                 end: Alignment.bottomRight,
               ),
             ),
-            child: const SafeArea(
+            child: SafeArea(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -144,7 +145,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                     CircularProgressIndicator(color: Colors.white),
                     SizedBox(height: 20),
                     Text(
-                      'Verificando acesso...',
+                      tr('Verificando acesso...'),
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                   ],
@@ -188,7 +189,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Acesso por digital ou facial',
+                  tr('Acesso por digital ou facial'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
@@ -198,7 +199,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Toque no ícone ou use sua senha para acessar o WISDOMAPP.',
+                  tr('Toque no ícone ou use sua senha para acessar o WISDOMAPP.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       color: dark ? context.appTextSecondary : Colors.black54,
@@ -219,7 +220,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                   FilledButton.icon(
                     onPressed: _tryAuthenticate,
                     icon: const Icon(Icons.fingerprint_rounded, size: 28),
-                    label: const Text('Usar digital ou facial'),
+                    label: Text(tr('Usar digital ou facial')),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2962FF),
                       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -230,7 +231,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                 TextButton.icon(
                   onPressed: _usePassword,
                   icon: const Icon(Icons.lock_outline_rounded, size: 20),
-                  label: const Text('Entrar com senha'),
+                  label: Text(tr('Entrar com senha')),
                   style: TextButton.styleFrom(
                     foregroundColor: gateTitle,
                   ),
@@ -240,7 +241,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
                   FilledButton.tonalIcon(
                     onPressed: _disableAndContinue,
                     icon: const Icon(Icons.fingerprint_rounded, size: 20),
-                    label: const Text('Desativar digital e entrar'),
+                    label: Text(tr('Desativar digital e entrar')),
                     style: FilledButton.styleFrom(
                       backgroundColor:
                           dark ? context.appSurfaceHigh : Colors.white70,
@@ -261,13 +262,13 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Desativar digital'),
-        content: const Text(
-          'Desativar acesso por digital nas próximas aberturas? Você pode reativar em Configurações.',
+        title: Text(tr('Desativar digital')),
+        content: Text(
+          tr('Desativar acesso por digital nas próximas aberturas? Você pode reativar em Configurações.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Desativar e entrar')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(tr('Desativar e entrar'))),
         ],
       ),
     );

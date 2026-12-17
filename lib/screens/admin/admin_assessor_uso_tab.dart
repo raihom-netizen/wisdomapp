@@ -9,6 +9,7 @@ import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
 import '../admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
 import 'admin_raio_videos_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// 📊 Admin › Uso dos módulos › **Raio ⚡** (porte das estatísticas do
 /// Assessor Digital do Controle Total, 29/11/2026): quem usa o Raio, quantas
@@ -175,7 +176,7 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => const AdminRaioVideosPage())),
               icon: const Icon(Icons.video_library_rounded),
-              label: const Text('Vídeos do Raio — como usar'),
+              label: Text(tr('Vídeos do Raio — como usar')),
             ),
           ),
           const SizedBox(height: 10),
@@ -183,7 +184,7 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
           if (_erro != null)
             AdminErroCard(
               erro: _erro,
-              titulo: 'Não deu para ler o uso do Raio',
+              titulo: tr('Não deu para ler o uso do Raio'),
               onTentar: _carregar,
             ),
           if (_carregando && _dias.isEmpty && _pessoas.isEmpty)
@@ -200,17 +201,17 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
             ),
           if (_dias.isNotEmpty || _pessoas.isNotEmpty) ...[
             _kpis(dias),
-            const AdminSecao(
-                titulo: 'Interações por dia', cor: AdminUi.azul, icone: Icons.bar_chart_rounded),
+            AdminSecao(
+                titulo: tr('Interações por dia'), cor: AdminUi.azul, icone: Icons.bar_chart_rounded),
             _graficoDias(dias),
-            const AdminSecao(
-                titulo: 'Horários de uso', cor: AdminUi.roxo, icone: Icons.schedule_rounded),
+            AdminSecao(
+                titulo: tr('Horários de uso'), cor: AdminUi.roxo, icone: Icons.schedule_rounded),
             _graficoHoras(dias),
-            const AdminSecao(
-                titulo: 'O que mais pedem', cor: AdminUi.teal, icone: Icons.leaderboard_rounded),
+            AdminSecao(
+                titulo: tr('O que mais pedem'), cor: AdminUi.teal, icone: Icons.leaderboard_rounded),
             _rankings(dias),
-            const AdminSecao(
-                titulo: 'Quem usa o Raio', cor: AdminUi.ambar, icone: Icons.people_alt_rounded),
+            AdminSecao(
+                titulo: tr('Quem usa o Raio'), cor: AdminUi.ambar, icone: Icons.people_alt_rounded),
             _listaPessoas(),
           ],
         ],
@@ -241,12 +242,12 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Uso do Raio ⚡',
+            Text(tr('Uso do Raio ⚡'),
                 style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
             Text(
               _carregando
-                  ? 'Lendo…'
-                  : '${_pessoas.length} pessoa(s) já usaram · $hojeN interação(ões) hoje',
+                  ? tr('Lendo…')
+                  : tr('{0} pessoa(s) já usaram · {1} interação(ões) hoje', [_pessoas.length, hojeN]),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -257,7 +258,7 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
           ]),
         ),
         IconButton(
-          tooltip: 'Atualizar',
+          tooltip: tr('Atualizar'),
           onPressed: _carregando ? null : _carregar,
           icon: _carregando
               ? const SizedBox.square(
@@ -306,31 +307,31 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
       padding: const EdgeInsets.only(top: 12),
       child: AdminKpiGrid(children: [
         AdminKpi(
-            rotulo: 'Pessoas',
+            rotulo: tr('Pessoas'),
             valor: '${pessoas.length}',
             sub: 'usaram $rotulo · ${_pessoas.length} no total',
             icone: Icons.people_alt_rounded,
             cor: AdminUi.azul),
         AdminKpi(
-            rotulo: 'Conversas',
+            rotulo: tr('Conversas'),
             valor: '$conversas',
             sub: 'nova = 30 min sem usar ou «Nova conversa»',
             icone: Icons.forum_rounded,
             cor: AdminUi.roxo),
         AdminKpi(
-            rotulo: 'Perguntas à IA',
+            rotulo: tr('Perguntas à IA'),
             valor: '$perguntas',
             sub: anonimos > 0 ? '$anonimos de visitantes sem login' : rotulo,
             icone: Icons.psychology_rounded,
             cor: AdminUi.teal),
         AdminKpi(
-            rotulo: 'Cartões de dados',
+            rotulo: tr('Cartões de dados'),
             valor: '$cartoes',
             sub: 'resumo, contas, agenda, tempo…',
             icone: Icons.dashboard_rounded,
             cor: AdminUi.verde),
         AdminKpi(
-            rotulo: 'Sem resposta',
+            rotulo: tr('Sem resposta'),
             valor: '$falhas',
             sub: 'limite atingido ou IA fora do ar',
             icone: Icons.error_outline_rounded,
@@ -343,7 +344,7 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
     if (pontos.every((p) => p.v == 0)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 18),
-        child: Text('Sem uso no período.', style: TextStyle(color: context.appTextSecondary)),
+        child: Text(tr('Sem uso no período.'), style: TextStyle(color: context.appTextSecondary)),
       );
     }
     final maxV = pontos.fold<double>(1, (a, p) => p.v > a ? p.v : a);

@@ -6,6 +6,7 @@ import '../constants/date_time_formats.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Filtro da lista de ocorrências exibida pelo sheet do painel do módulo
 /// Produtividade.
@@ -94,7 +95,7 @@ Future<void> showProdutividadeEmAbertoSheet(
                           Icons.arrow_back_rounded,
                           color: AppColors.primary,
                           size: 22,
-                          semanticLabel: 'Voltar',
+                          semanticLabel: tr('Voltar'),
                         ),
                       ),
                     ),
@@ -108,8 +109,8 @@ Future<void> showProdutividadeEmAbertoSheet(
                           horizontal: 6, vertical: 8),
                       foregroundColor: AppColors.primary,
                     ),
-                    child: const Text(
-                      'Voltar',
+                    child: Text(
+                      tr('Voltar'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -130,7 +131,7 @@ Future<void> showProdutividadeEmAbertoSheet(
                           Icons.close_rounded,
                           size: 22,
                           color: ctx.appDeepTitle,
-                          semanticLabel: 'Fechar',
+                          semanticLabel: tr('Fechar'),
                         ),
                       ),
                     ),
@@ -158,8 +159,8 @@ Future<void> showProdutividadeEmAbertoSheet(
                       children: [
                         Text(
                           filter == ProdutividadeAbertoFilter.emAberto
-                              ? 'Ocorrências em aberto'
-                              : 'Folgas tiradas',
+                              ? tr('Ocorrências em aberto')
+                              : tr('Folgas tiradas'),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -194,8 +195,8 @@ Future<void> showProdutividadeEmAbertoSheet(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Não foi possível carregar as ocorrências. '
-                          'Verifique a conexão e abra de novo.',
+                          tr('Não foi possível carregar as ocorrências. '
+                          'Verifique a conexão e abra de novo.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
@@ -266,8 +267,8 @@ Future<void> showProdutividadeEmAbertoSheet(
                             const SizedBox(height: 12),
                             Text(
                               filter == ProdutividadeAbertoFilter.emAberto
-                                  ? 'Nenhuma ocorrência em aberto neste período.'
-                                  : 'Nenhuma folga tirada neste período.',
+                                  ? tr('Nenhuma ocorrência em aberto neste período.')
+                                  : tr('Nenhuma folga tirada neste período.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -276,7 +277,7 @@ Future<void> showProdutividadeEmAbertoSheet(
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Período: $periodLabel',
+                              tr('Período: {0}', [periodLabel]),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade500,
@@ -314,8 +315,8 @@ Future<void> showProdutividadeEmAbertoSheet(
                             borderRadius: BorderRadius.circular(14)),
                       ),
                       icon: const Icon(Icons.open_in_new_rounded, size: 20),
-                      label: const Text(
-                        'Abrir módulo completo',
+                      label: Text(
+                        tr('Abrir módulo completo'),
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                       onPressed: () {

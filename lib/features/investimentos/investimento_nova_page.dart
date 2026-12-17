@@ -18,6 +18,7 @@ import 'investimentos_rapido.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_texto.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class InvestimentoNovaPage extends StatefulWidget {
   const InvestimentoNovaPage({
@@ -126,7 +127,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
     if (p.resgate) {
       final c = _candidatas(p);
       if (c.isEmpty) {
-        messenger.showSnackBar(const SnackBar(content: Text('Não achei essa aplicação na carteira.')));
+        messenger.showSnackBar(SnackBar(content: Text(tr('Não achei essa aplicação na carteira.'))));
         return;
       }
       final alvo = c.length == 1 ? c.first : await _escolher(c);
@@ -140,7 +141,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
       final ex = _existente(p);
       if (ex != null && _somarNaExistente) {
         await repo.aplicar(widget.uidDoc, ex, valor: p.valor, data: p.data, conta: conta);
-        messenger.showSnackBar(SnackBar(content: Text('${brl(p.valor)} somados em «${ex.nomeExibicao}».')));
+        messenger.showSnackBar(SnackBar(content: Text(tr('{0} somados em «{1}».', [brl(p.valor), ex.nomeExibicao]))));
       } else {
         final r = p.rendimento;
         final tipo = p.tipoFinal;
@@ -158,7 +159,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
           valorAtualEm: manual ? hojeBrasilia() : '',
         );
         await repo.salvarCadastro(widget.uidDoc, inv, valorInicial: p.valor, dataInicial: p.data, conta: conta);
-        messenger.showSnackBar(SnackBar(content: Text('Aplicação «${inv.nomeExibicao}» registrada.')));
+        messenger.showSnackBar(SnackBar(content: Text(tr('Aplicação «{0}» registrada.', [inv.nomeExibicao]))));
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -173,9 +174,9 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
         showDragHandle: true,
         builder: (ctx) => SafeArea(
           child: ListView(shrinkWrap: true, children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('Resgatar de qual aplicação?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              child: Text(tr('Resgatar de qual aplicação?'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             ),
             for (final i in c)
               ListTile(
@@ -212,8 +213,8 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
   Widget _campoTexto() => InvPainel(
         icone: Icons.bolt_rounded,
         cor: AppColors.primary,
-        titulo: 'Lançamento rápido por texto',
-        subtitulo: 'Escreva como no Telegram — a gente entende e mostra antes de salvar.',
+        titulo: tr('Lançamento rápido por texto'),
+        subtitulo: tr('Escreva como no Telegram — a gente entende e mostra antes de salvar.'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextField(
             controller: _texto,
@@ -228,10 +229,10 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
               }
             },
             decoration: InputDecoration(
-              hintText: '5000 CDB 110% CDI Inter',
+              hintText: tr('5000 CDB 110% CDI Inter'),
               prefixIcon: const Icon(Icons.edit_note_rounded),
               suffixIcon: IconButton(
-                tooltip: 'Entender',
+                tooltip: tr('Entender'),
                 icon: const Icon(Icons.arrow_forward_rounded),
                 onPressed: _entender,
               ),
@@ -265,7 +266,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
           if (_naoEntendi)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('Não achei o valor. Ex.: «300 caixinha Nubank» ou «2 mil CDB 110% CDI».',
+              child: Text(tr('Não achei o valor. Ex.: «300 caixinha Nubank» ou «2 mil CDB 110% CDI».'),
                   style: TextStyle(color: Colors.orange.shade800, fontSize: 12.5)),
             ),
           if (_previa != null) ...[const SizedBox(height: 12), _cardPrevia(_previa!)],
@@ -291,7 +292,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
           Icon(p.resgate ? Icons.south_west_rounded : Icons.north_east_rounded, color: cor),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(p.resgate ? 'Resgate' : 'Aplicação',
+            child: Text(p.resgate ? tr('Resgate') : tr('Aplicação'),
                 style: TextStyle(fontWeight: FontWeight.w900, color: context.appDeepTitle)),
           ),
           Text(p.tudo ? 'tudo' : brl(p.valor),
@@ -303,7 +304,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
-            Expanded(child: Text('Banco', style: TextStyle(color: context.appTextSecondary, fontSize: 13.5))),
+            Expanded(child: Text(tr('Banco'), style: TextStyle(color: context.appTextSecondary, fontSize: 13.5))),
             if (preset != null) ...[
               FinanceBankBrandThumb(preset: preset, size: 18, onBrandGradient: false),
               const SizedBox(width: 6),
@@ -318,12 +319,12 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
             ChoiceChip(
               selected: _somarNaExistente,
               onSelected: (_) => setState(() => _somarNaExistente = true),
-              label: Text('Somar em «${ex.nomeExibicao}»'),
+              label: Text(tr('Somar em «{0}»', [ex.nomeExibicao])),
             ),
             ChoiceChip(
               selected: !_somarNaExistente,
               onSelected: (_) => setState(() => _somarNaExistente = false),
-              label: const Text('Criar nova'),
+              label: Text(tr('Criar nova')),
             ),
           ]),
         ],
@@ -332,11 +333,11 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
           DropdownButtonFormField<String>(
             initialValue: _contas.any((c) => c.id == _contaId) ? _contaId : '',
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Sai da conta', isDense: true),
+            decoration: InputDecoration(labelText: tr('Sai da conta'), isDense: true),
             items: [
               for (final c in _contas)
                 DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
-              const DropdownMenuItem(value: '', child: Text('Sem conta (só a carteira)')),
+              DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
             ],
             onChanged: (v) => setState(() => _contaId = v ?? ''),
           ),
@@ -348,7 +349,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
               onPressed: _salvando ? null : _ajustar,
               icon: const Icon(Icons.tune_rounded, size: 18),
-              label: const Text('Ajustar'),
+              label: Text(tr('Ajustar')),
             ),
           if (!p.resgate) const SizedBox(width: 8),
           Expanded(
@@ -360,7 +361,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.check_rounded),
-              label: Text(p.resgate ? 'Continuar' : 'Confirmar'),
+              label: Text(p.resgate ? tr('Continuar') : tr('Confirmar')),
             ),
           ),
         ]),
@@ -373,14 +374,14 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
     final modelos = InvPainel(
       icone: Icons.grid_view_rounded,
       cor: const Color(0xFF8B5CF6),
-      titulo: 'Modelos prontos',
-      subtitulo: 'Toque no modelo, digite o valor e salve.',
+      titulo: tr('Modelos prontos'),
+      subtitulo: tr('Toque no modelo, digite o valor e salve.'),
       child: GradeModelos(onEscolher: _modelo),
     );
     final outros = Wrap(spacing: 8, runSpacing: 8, children: [
       OutlinedButton.icon(
         icon: const Icon(Icons.document_scanner_rounded, size: 18),
-        label: const Text('Importar de print/PDF'),
+        label: Text(tr('Importar de print/PDF')),
         onPressed: () async {
           final ok = await Navigator.of(context).push<bool>(
               MaterialPageRoute(builder: (_) => InvestimentosImportarPage(uid: widget.uid, uidDoc: widget.uidDoc)));
@@ -389,7 +390,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
       ),
       OutlinedButton.icon(
         icon: const Icon(Icons.list_alt_rounded, size: 18),
-        label: const Text('Formulário completo'),
+        label: Text(tr('Formulário completo')),
         onPressed: () async {
           final ok = await Navigator.of(context).push<bool>(
               MaterialPageRoute(builder: (_) => InvestimentoFormPage(uid: widget.uid, uidDoc: widget.uidDoc)));
@@ -398,7 +399,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
       ),
     ]);
     return Scaffold(
-      appBar: AppBar(title: const Text('Nova aplicação')),
+      appBar: AppBar(title: Text(tr('Nova aplicação'))),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final largo = c.maxWidth >= 900;

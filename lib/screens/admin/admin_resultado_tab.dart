@@ -10,6 +10,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Receitas & Despesas» do Painel Admin (porte do Controle Total,
 /// 02/10/2026): resultado do app mês a mês e por usuário pagante.
@@ -131,7 +132,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Receitas & Despesas',
+            titulo: tr('Receitas & Despesas'),
             subtitulo: d == null
                 ? (_carregando
                     ? 'Somando os pagamentos no servidor…'
@@ -150,8 +151,8 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
               erro: _erro,
               onTentar: () => _carregar(forcar: true),
               titulo: d == null
-                  ? 'Não foi possível carregar receitas e despesas'
-                  : 'Não deu para atualizar (mostrando o último resultado)',
+                  ? tr('Não foi possível carregar receitas e despesas')
+                  : tr('Não deu para atualizar (mostrando o último resultado)'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Lendo pagamentos e custos…'),
@@ -167,7 +168,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('Período:',
+        Text(tr('Período:'),
             style: TextStyle(fontSize: 12.5, color: AdminUi.apoioOf(context))),
         for (final m in const [3, 6, 12, 24])
           ChoiceChip(
@@ -204,7 +205,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
       ),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Receita bruta',
+          rotulo: tr('Receita bruta'),
           valor: _moeda.format(_num(atual['receitaBruta'])),
           sub: '${_int(atual['pagamentos'])} pagamento(s) · '
               '${_int(atual['pagantes'])} pagante(s)',
@@ -212,7 +213,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
           cor: AdminUi.verde,
         ),
         AdminKpi(
-          rotulo: 'Despesas',
+          rotulo: tr('Despesas'),
           valor: _moeda.format(_num(atual['despesas'])),
           sub: 'Taxa MP ${_moeda.format(_num(atual['taxaMp']))} · '
               'fixos ${_moeda.format(_num(atual['custosFixos']))}',
@@ -220,14 +221,14 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
           cor: AdminUi.vermelho,
         ),
         AdminKpi(
-          rotulo: 'Estornos',
+          rotulo: tr('Estornos'),
           valor: _moeda.format(_num(atual['estornos'])),
           sub: 'Devolvidos / chargeback',
           icone: Icons.undo_rounded,
           cor: AdminUi.ambar,
         ),
         AdminKpi(
-          rotulo: resAtual >= 0 ? 'Lucro do mês' : 'Prejuízo do mês',
+          rotulo: resAtual >= 0 ? tr('Lucro do mês') : tr('Prejuízo do mês'),
           valor: _moeda.format(resAtual),
           sub: atual['margem'] == null
               ? 'Sem receita no mês'
@@ -239,20 +240,20 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
         ),
       ]),
       AdminSecao(
-        titulo: 'Últimos $_meses meses',
+        titulo: tr('Últimos {0} meses', [_meses]),
         cor: AdminUi.roxo,
         icone: Icons.stacked_bar_chart_rounded,
       ),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Receita bruta',
+          rotulo: tr('Receita bruta'),
           valor: _moeda.format(_num(total['receitaBruta'])),
           sub: 'Líquida ${_moeda.format(_num(total['receitaLiquida']))}',
           icone: Icons.savings_rounded,
           cor: AdminUi.verde,
         ),
         AdminKpi(
-          rotulo: 'Despesas',
+          rotulo: tr('Despesas'),
           valor: _moeda.format(_num(total['despesas'])),
           sub: 'Taxa MP ${_moeda.format(_num(total['taxaMp']))} · '
               'fixos ${_moeda.format(_num(total['custosFixos']))}',
@@ -260,7 +261,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
           cor: AdminUi.vermelho,
         ),
         AdminKpi(
-          rotulo: resTotal >= 0 ? 'Lucro no período' : 'Prejuízo no período',
+          rotulo: resTotal >= 0 ? tr('Lucro no período') : tr('Prejuízo no período'),
           valor: _moeda.format(resTotal),
           sub: margemTotal == null
               ? 'Sem receita'
@@ -269,7 +270,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
           cor: resTotal >= 0 ? AdminUi.teal : AdminUi.vermelho,
         ),
         AdminKpi(
-          rotulo: 'Pagantes únicos',
+          rotulo: tr('Pagantes únicos'),
           valor: '${_int(total['pagantesUnicos'])}',
           sub: 'Ticket médio ${_moeda.format(_num(total['ticketMedio']))} · '
               '${_int(d['usuariosBase'])} cadastros',
@@ -294,18 +295,18 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
       ],
       _porPlano(_map(total['porPlano'])),
       AdminSecao(
-        titulo: 'Custos fixos do app',
+        titulo: tr('Custos fixos do app'),
         cor: AdminUi.ambar,
         icone: Icons.build_circle_rounded,
         trailing: TextButton.icon(
           onPressed: () => _editarCustos(_lista(custos['itens'])),
           icon: const Icon(Icons.edit_rounded, size: 18),
-          label: const Text('Editar'),
+          label: Text(tr('Editar')),
         ),
       ),
       _cardCustos(custos),
       AdminSecao(
-        titulo: 'Por usuário (top pagantes)',
+        titulo: tr('Por usuário (top pagantes)'),
         cor: AdminUi.teal,
         icone: Icons.leaderboard_rounded,
       ),
@@ -474,13 +475,13 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
           columnSpacing: 18,
           horizontalMargin: 12,
           columns: [
-            DataColumn(label: Text('Mês', style: cab)),
-            DataColumn(label: Text('Receita', style: cab), numeric: true),
-            DataColumn(label: Text('Estornos', style: cab), numeric: true),
-            DataColumn(label: Text('Taxa MP', style: cab), numeric: true),
-            DataColumn(label: Text('Fixos', style: cab), numeric: true),
-            DataColumn(label: Text('Resultado', style: cab), numeric: true),
-            DataColumn(label: Text('Pagantes', style: cab), numeric: true),
+            DataColumn(label: Text(tr('Mês'), style: cab)),
+            DataColumn(label: Text(tr('Receita'), style: cab), numeric: true),
+            DataColumn(label: Text(tr('Estornos'), style: cab), numeric: true),
+            DataColumn(label: Text(tr('Taxa MP'), style: cab), numeric: true),
+            DataColumn(label: Text(tr('Fixos'), style: cab), numeric: true),
+            DataColumn(label: Text(tr('Resultado'), style: cab), numeric: true),
+            DataColumn(label: Text(tr('Pagantes'), style: cab), numeric: true),
           ],
           rows: [
             for (final m in meses.reversed)
@@ -519,8 +520,8 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AdminSecao(
-          titulo: 'De onde vem o dinheiro',
+        AdminSecao(
+          titulo: tr('De onde vem o dinheiro'),
           cor: AdminUi.verde,
           icone: Icons.pie_chart_rounded,
         ),
@@ -580,8 +581,8 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
         children: [
           if (itens.isEmpty)
             Text(
-              'Nenhum custo fixo lançado. Toque em «Editar» para incluir '
-              'servidor, domínio, lojas, ferramentas…',
+              tr('Nenhum custo fixo lançado. Toque em «Editar» para incluir '
+              'servidor, domínio, lojas, ferramentas…'),
               style: TextStyle(fontSize: 12.5, color: AdminUi.apoioOf(context)),
             )
           else ...[
@@ -607,7 +608,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Total por mês',
+                  child: Text(tr('Total por mês'),
                       style: TextStyle(
                           fontWeight: FontWeight.w800,
                           color: AdminUi.tintaOf(context))),
@@ -622,14 +623,14 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Valores da sua lista antiga (Resumo). Toque em «Editar» e '
-                'salve para valer para toda a equipe.',
+                tr('Valores da sua lista antiga (Resumo). Toque em «Editar» e '
+                'salve para valer para toda a equipe.'),
                 style: TextStyle(fontSize: 11.5, color: AdminUi.ambar),
               ),
             ),
           const SizedBox(height: 6),
           Text(
-            'O custo fixo de cada mês é dividido entre quem pagou naquele mês.',
+            tr('O custo fixo de cada mês é dividido entre quem pagou naquele mês.'),
             style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context)),
           ),
         ],
@@ -661,7 +662,7 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            'Mostrando os ${todos.length} que mais pagaram de $comPag.',
+            tr('Mostrando os {0} que mais pagaram de {1}.', [todos.length, comPag]),
             style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context)),
           ),
         ),
@@ -770,14 +771,14 @@ class _AdminResultadoTabState extends State<AdminResultadoTab> {
       if (!mounted) return;
       setState(() => _carregando = false);
       messenger.showSnackBar(
-          const SnackBar(content: Text('Custos fixos salvos.')));
+          SnackBar(content: Text(tr('Custos fixos salvos.'))));
       await _carregar(forcar: true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _carregando = false);
       messenger.showSnackBar(SnackBar(
           content: Text(
-              'Não salvou: ${AdminLoadGuard.mensagem(_erroAmigavel(e))}')));
+              tr('Não salvou: {0}', [AdminLoadGuard.mensagem(_erroAmigavel(e))]))));
     }
   }
 }
@@ -844,7 +845,7 @@ class _CustosDialogState extends State<_CustosDialog> {
       if (nome.isEmpty && v == null) continue;
       if (nome.isEmpty || v == null || v < 0) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Linha ${i + 1}: preencha nome e valor válido.')));
+            content: Text(tr('Linha {0}: preencha nome e valor válido.', [i + 1]))));
         return;
       }
       out.add({'nome': nome, 'valorMensal': v});
@@ -856,7 +857,7 @@ class _CustosDialogState extends State<_CustosDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AdminUi.cardOf(context),
-      title: const Text('Custos fixos mensais'),
+      title: Text(tr('Custos fixos mensais')),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -864,8 +865,8 @@ class _CustosDialogState extends State<_CustosDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Servidor, domínio, contas das lojas, ferramentas… '
-                'Valor por mês. Fica salvo no servidor para toda a equipe.',
+                tr('Servidor, domínio, contas das lojas, ferramentas… '
+                'Valor por mês. Fica salvo no servidor para toda a equipe.'),
                 style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
               ),
               const SizedBox(height: 10),
@@ -879,8 +880,8 @@ class _CustosDialogState extends State<_CustosDialog> {
                         child: TextField(
                           controller: _nomes[i],
                           maxLength: 60,
-                          decoration: const InputDecoration(
-                            labelText: 'Nome',
+                          decoration: InputDecoration(
+                            labelText: tr('Nome'),
                             isDense: true,
                             counterText: '',
                           ),
@@ -896,14 +897,14 @@ class _CustosDialogState extends State<_CustosDialog> {
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'R\$/mês',
+                          decoration: InputDecoration(
+                            labelText: tr('R\$/mês'),
                             isDense: true,
                           ),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Remover',
+                        tooltip: tr('Remover'),
                         onPressed: () => _remover(i),
                         icon: const Icon(Icons.delete_outline_rounded,
                             color: AdminUi.vermelho),
@@ -918,7 +919,7 @@ class _CustosDialogState extends State<_CustosDialog> {
                       ? null
                       : () => setState(() => _adicionar('', '')),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Adicionar custo'),
+                  label: Text(tr('Adicionar custo')),
                 ),
               ),
             ],
@@ -928,9 +929,9 @@ class _CustosDialogState extends State<_CustosDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
-        FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+        FilledButton(onPressed: _salvar, child: Text(tr('Salvar'))),
       ],
     );
   }

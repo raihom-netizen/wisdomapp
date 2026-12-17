@@ -18,6 +18,7 @@ import 'investimentos_periodos.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_retirada.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Modelo pronto: preenche tipo, indexador, taxa (e o banco, quando é dele).
 class ModeloAplicacao {
@@ -269,7 +270,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
   Future<void> _salvar() async {
     final valor = CurrencyFormats.parseBRLInput(_valor.text) ?? 0;
     if (valor <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe o valor aplicado.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Informe o valor aplicado.'))));
       return;
     }
     final m = widget.modelo;
@@ -338,7 +339,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
             inputFormatters: CurrencyFormats.brlInputFormatters,
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
             decoration: InputDecoration(
-              labelText: 'Quanto você aplicou?',
+              labelText: tr('Quanto você aplicou?'),
               prefixText: 'R\$ ',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               focusedBorder: OutlineInputBorder(
@@ -364,13 +365,13 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
                   rotulo: m.indexador == 'cdi'
                       ? '% do CDI'
                       : m.indexador == 'ipca'
-                          ? 'IPCA +'
-                          : 'Taxa a.a.',
+                          ? tr('IPCA +')
+                          : tr('Taxa a.a.'),
                 ),
               ),
           ]),
           const SizedBox(height: 14),
-          Text('Banco', style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextSecondary)),
+          Text(tr('Banco'), style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextSecondary)),
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final p in _atalhos)
@@ -392,13 +393,13 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
                 final r = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Banco / corretora'),
+                    title: Text(tr('Banco / corretora')),
                     content: TextField(
                         controller: ctrl,
                         autofocus: true,
-                        decoration: const InputDecoration(hintText: 'XP, BTG, Rico…')),
+                        decoration: InputDecoration(hintText: tr('XP, BTG, Rico…'))),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+                      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
                       FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('OK')),
                     ],
                   ),
@@ -413,14 +414,14 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
             DropdownButtonFormField<String>(
               initialValue: widget.contas.any((c) => c.id == _contaId) ? _contaId : '',
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Sai da conta',
-                helperText: 'Sai do saldo da conta — não conta como despesa.',
+              decoration: InputDecoration(
+                labelText: tr('Sai da conta'),
+                helperText: tr('Sai do saldo da conta — não conta como despesa.'),
               ),
               items: [
                 for (final c in widget.contas)
                   DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
-                const DropdownMenuItem(value: '', child: Text('Sem conta (só a carteira)')),
+                DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
               ],
               onChanged: (v) => setState(() => _contaId = v ?? ''),
             ),
@@ -429,8 +430,8 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
             contentPadding: EdgeInsets.zero,
             value: _repetir,
             onChanged: (v) => setState(() => _repetir = v),
-            title: const Text('Repetir aporte todo mês'),
-            subtitle: Text('Lembrete no dia ${(parseIso(_data)?.day ?? 1).clamp(1, 28)} — você confirma com um toque.',
+            title: Text(tr('Repetir aporte todo mês')),
+            subtitle: Text(tr('Lembrete no dia {0} — você confirma com um toque.', [(parseIso(_data)?.day ?? 1).clamp(1, 28)]),
                 style: TextStyle(fontSize: 12, color: context.appTextMuted)),
           ),
           const SizedBox(height: 6),
@@ -442,7 +443,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
                 ? const SizedBox(
                     width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.check_rounded),
-            label: const Text('Salvar aplicação'),
+            label: Text(tr('Salvar aplicação')),
           ),
         ]),
       ),
@@ -597,7 +598,7 @@ Future<void> configurarAporteMensal(BuildContext context, {required String uidDo
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => AlertDialog(
-        title: const Text('Aporte mensal'),
+        title: Text(tr('Aporte mensal')),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(inv.nomeExibicao, style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
@@ -606,29 +607,29 @@ Future<void> configurarAporteMensal(BuildContext context, {required String uidDo
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: CurrencyFormats.brlInputFormatters,
-            decoration: const InputDecoration(labelText: 'Valor todo mês', prefixText: 'R\$ '),
+            decoration: InputDecoration(labelText: tr('Valor todo mês'), prefixText: 'R\$ '),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(
             initialValue: dia,
-            decoration: const InputDecoration(labelText: 'Dia do mês'),
-            items: [for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text('Dia $d'))],
+            decoration: InputDecoration(labelText: tr('Dia do mês')),
+            items: [for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text(tr('Dia {0}', [d])))],
             onChanged: (v) => setS(() => dia = v ?? dia),
           ),
           const SizedBox(height: 8),
           Text(
-            'No dia, a carteira mostra «Aporte do mês» para você confirmar com um toque (e o aviso chega no '
-            'celular/Telegram). Nada é aplicado sem você confirmar.',
+            tr('No dia, a carteira mostra «Aporte do mês» para você confirmar com um toque (e o aviso chega no '
+            'celular/Telegram). Nada é aplicado sem você confirmar.'),
             style: TextStyle(fontSize: 12, color: ctx.appTextMuted),
           ),
         ]),
         actions: [
           if (atual != null)
-            TextButton(onPressed: () => Navigator.pop(ctx, (valor: 0.0, dia: dia)), child: const Text('Desligar')),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, (valor: 0.0, dia: dia)), child: Text(tr('Desligar'))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, (valor: CurrencyFormats.parseBRLInput(ctrl.text) ?? 0, dia: dia)),
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),

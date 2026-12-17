@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:share_plus/share_plus.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Compartilhar curso» — o app ainda não tem rota pública por curso, então
 /// manda o nome, um trecho da descrição e o convite para o WisdomApp.
@@ -46,8 +47,8 @@ class CourseShare {
       await Share.share(text, subject: 'WisdomApp · $title');
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
-      messenger?.showSnackBar(const SnackBar(
-        content: Text('Convite copiado — cole onde quiser enviar.'),
+      messenger?.showSnackBar(SnackBar(
+        content: Text(tr('Convite copiado — cole onde quiser enviar.')),
       ));
     }
   }

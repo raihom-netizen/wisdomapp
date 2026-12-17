@@ -20,6 +20,7 @@ import '../widgets/admin/admin_user_360_extras.dart';
 import '../utils/admin_load_guard.dart';
 import '../utils/admin_users_pager.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel admin WISDOMAPP: visão 360° por utilizador (uso, versão do cliente, convênio, MP, mensagem push).
 class AdminUsuariosInteligenciaTab extends StatefulWidget {
@@ -172,12 +173,12 @@ class _AdminUsuariosInteligenciaTabState
         children: [
           if (!phoneDetail) ...[
             ModuleHeaderPremium(
-              title: 'WISDOMAPP 360°',
+              title: tr('WISDOMAPP 360°'),
               icon: Icons.hub_rounded,
               dense: narrow,
               subtitleFontSize: narrow ? 11.5 : null,
               subtitle:
-                  'WISDOMAPP — uso estimado, plataforma (Web / Android / iPhone), versão, tela inicial, convênio, Mercado Pago e push individual.',
+                  tr('WISDOMAPP — uso estimado, plataforma (Web / Android / iPhone), versão, tela inicial, convênio, Mercado Pago e push individual.'),
             ),
             SizedBox(height: narrow ? 10 : 16),
             FastTextField(
@@ -196,7 +197,7 @@ class _AdminUsuariosInteligenciaTabState
               },
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
-                hintText: 'Buscar por nome, e-mail ou UID…',
+                hintText: tr('Buscar por nome, e-mail ou UID…'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 filled: true,
                 fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
@@ -297,7 +298,7 @@ class _AdminUsuariosInteligenciaTabState
               size: 48, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade400),
           const SizedBox(height: 12),
           Text(
-            'Selecione um utilizador à esquerda',
+            tr('Selecione um utilizador à esquerda'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
@@ -307,7 +308,7 @@ class _AdminUsuariosInteligenciaTabState
           ),
           const SizedBox(height: 8),
           Text(
-            'Verá gráficos de volume, último lançamento, versão do app, convênio e totais de pagamento.',
+            tr('Verá gráficos de volume, último lançamento, versão do app, convênio e totais de pagamento.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AdminUi.apoioOf(context), height: 1.35),
           ),
@@ -325,14 +326,14 @@ class _AdminUsuariosInteligenciaTabState
     if (_erroBuscaServidor != null) {
       itens.add(AdminErroCard(
         erro: _erroBuscaServidor,
-        titulo: 'A busca no servidor falhou',
+        titulo: tr('A busca no servidor falhou'),
         onTentar: () => unawaited(_buscarNoServidor()),
       ));
     }
     if (_pager.error != null && _pager.docs.isNotEmpty) {
       itens.add(AdminErroCard(
         erro: _pager.error,
-        titulo: 'Não deu para carregar mais',
+        titulo: tr('Não deu para carregar mais'),
         onTentar: () => unawaited(_pager.loadMore()),
       ));
     } else if (_pager.loading) {
@@ -351,7 +352,7 @@ class _AdminUsuariosInteligenciaTabState
       ));
     } else {
       itens.add(Center(
-        child: Text('${_pager.docs.length} usuário(s) carregado(s).',
+        child: Text(tr('{0} usuário(s) carregado(s).', [_pager.docs.length]),
             style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
       ));
     }
@@ -371,7 +372,7 @@ class _AdminUsuariosInteligenciaTabState
           const SizedBox(height: 24),
           Center(
             child: Text(
-              'Nenhum utilizador neste filtro.',
+              tr('Nenhum utilizador neste filtro.'),
               style: TextStyle(color: AdminUi.apoioOf(context)),
             ),
           ),
@@ -410,7 +411,7 @@ class _AdminUsuariosInteligenciaTabState
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Tooltip(
-                          message: 'Utilizador com convênio vinculado',
+                          message: tr('Utilizador com convênio vinculado'),
                           child: Icon(
                             Icons.handshake_rounded,
                             size: 22,
@@ -460,8 +461,8 @@ class _AdminUsuariosInteligenciaTabState
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               platformRaw == null
-                                  ? 'App: sem telemetria ainda'
-                                  : 'App: ${UserClientTelemetryService.platformDisplayPt(platformRaw)}',
+                                  ? tr('App: sem telemetria ainda')
+                                  : tr('App: {0}', [UserClientTelemetryService.platformDisplayPt(platformRaw)]),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -590,9 +591,9 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                     const Icon(Icons.notifications_active_rounded,
                         color: AppColors.primary),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Mensagem + push',
+                        tr('Mensagem + push'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -606,7 +607,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                   ],
                 ),
                 Text(
-                  'Cria um documento em notifications — a Cloud Function envia FCM se houver deviceTokens.',
+                  tr('Cria um documento em notifications — a Cloud Function envia FCM se houver deviceTokens.'),
                   style: TextStyle(fontSize: 12, height: 1.35, color: ctx.isDarkMode ? ctx.appTextSecondary : Colors.black54),
                 ),
                 const SizedBox(height: 14),
@@ -619,8 +620,8 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Título',
+                  decoration: InputDecoration(
+                    labelText: tr('Título'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -635,8 +636,8 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                   scrollPadding: EdgeInsets.only(bottom: 120 + inset),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Mensagem',
+                  decoration: InputDecoration(
+                    labelText: tr('Mensagem'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -650,8 +651,8 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                   scrollPadding: EdgeInsets.only(bottom: 120 + inset),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'URL (opcional, ex. /financeiro)',
+                  decoration: InputDecoration(
+                    labelText: tr('URL (opcional, ex. /financeiro)'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -659,7 +660,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                 FilledButton.icon(
                   onPressed: () => Navigator.pop(ctx, true),
                   icon: const Icon(Icons.send_rounded),
-                  label: const Text('Enviar'),
+                  label: Text(tr('Enviar')),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                   ),
@@ -689,7 +690,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
 
     if (title.isEmpty || body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha título e mensagem.')),
+        SnackBar(content: Text(tr('Preencha título e mensagem.'))),
       );
       return;
     }
@@ -710,8 +711,8 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
       if (mounted) {
         _refreshUsage();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Notificação criada. Push será enviado se o utilizador tiver tokens.'),
+          SnackBar(
+            content: Text(tr('Notificação criada. Push será enviado se o utilizador tiver tokens.')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -719,7 +720,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e')),
+          SnackBar(content: Text(tr('Erro: {0}', [e]))),
         );
       }
     } finally {
@@ -852,7 +853,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Lista de utilizadores'),
+                  label: Text(tr('Lista de utilizadores')),
                 ),
               ),
             ),
@@ -877,7 +878,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                   );
                 }
                 if (!userSnap.data!.exists) {
-                  return const Center(child: Text('Utilizador não encontrado.'));
+                  return Center(child: Text(tr('Utilizador não encontrado.')));
                 }
                 final u = userSnap.data!.data() ?? {};
                 final tel = u['clientTelemetry'];
@@ -976,7 +977,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Gráfico: volume de dados (proxy por contagens de documentos).',
+                              tr('Gráfico: volume de dados (proxy por contagens de documentos).'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -1004,7 +1005,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                               const SizedBox(height: 12),
                               _storageCard(usage),
                             ] else if (usageSnap.hasError)
-                              Text('Erro ao carregar métricas: ${usageSnap.error}')
+                              Text(tr('Erro ao carregar métricas: {0}', [usageSnap.error]))
                             else
                               const Padding(
                                 padding: EdgeInsets.all(24),
@@ -1071,7 +1072,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
         delegateSection,
         const SizedBox(height: 6),
         Text(
-          'UID: ${widget.uid}',
+          tr('UID: {0}', [widget.uid]),
           style: TextStyle(
             fontSize: 10,
             color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade500,
@@ -1083,7 +1084,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
       ],
     );
     final refreshBtn = IconButton(
-      tooltip: 'Atualizar métricas',
+      tooltip: tr('Atualizar métricas'),
       onPressed: _refreshUsage,
       style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
       icon: const Icon(Icons.refresh_rounded),
@@ -1101,7 +1102,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.campaign_rounded),
-      label: const Text('Mensagem + push'),
+      label: Text(tr('Mensagem + push')),
     );
     if (compact) {
       return Column(
@@ -1202,8 +1203,8 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Receita Mercado Pago (aprovados)',
+          Text(
+            tr('Receita Mercado Pago (aprovados)'),
             style: TextStyle(
               color: Colors.white70,
               fontSize: 12,
@@ -1221,14 +1222,14 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
             softWrap: true,
           ),
           Text(
-            '${b.mpApprovedCount} pagamento(s) aprovado(s) · sem saídas admin',
+            tr('{0} pagamento(s) aprovado(s) · sem saídas admin', [b.mpApprovedCount]),
             style: const TextStyle(color: Colors.white54, fontSize: 11),
           ),
           const SizedBox(height: 14),
           if (b.partnershipId.isNotEmpty) ...[
             const Divider(color: Colors.white24),
             Text(
-              'Convênio: ${b.partnershipId}',
+              tr('Convênio: {0}', [b.partnershipId]),
               style: const TextStyle(
                 color: Colors.white70,
                 fontWeight: FontWeight.w700,
@@ -1238,19 +1239,19 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
             const SizedBox(height: 6),
             Text(
               cost != null
-                  ? 'Custo ref. / usuário: ${currency.format(cost)}'
-                  : 'Custo ref. / usuário: —',
+                  ? tr('Custo ref. / usuário: {0}', [currency.format(cost)])
+                  : tr('Custo ref. / usuário: —'),
               style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
             Text(
               rev != null
-                  ? 'Receita ref. / usuário: ${currency.format(rev)}'
-                  : 'Receita ref. / usuário: —',
+                  ? tr('Receita ref. / usuário: {0}', [currency.format(rev)])
+                  : tr('Receita ref. / usuário: —'),
               style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
             if (margin != null)
               Text(
-                'Margem ref. (contrato): ${currency.format(margin)}',
+                tr('Margem ref. (contrato): {0}', [currency.format(margin)]),
                 style: const TextStyle(
                   color: Color(0xFF6EE7B7),
                   fontSize: 12,
@@ -1258,13 +1259,13 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
                 ),
               ),
             const SizedBox(height: 6),
-            const Text(
-              'Valores de convênio são referência do cadastro — não substituem o somatório MP acima.',
+            Text(
+              tr('Valores de convênio são referência do cadastro — não substituem o somatório MP acima.'),
               style: TextStyle(color: Colors.white38, fontSize: 10, height: 1.3),
             ),
           ] else
-            const Text(
-              'Sem partnershipId neste utilizador.',
+            Text(
+              tr('Sem partnershipId neste utilizador.'),
               style: TextStyle(color: Colors.white54, fontSize: 12),
             ),
         ],
@@ -1295,7 +1296,7 @@ class _Usuario360DetailState extends State<_Usuario360Detail> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Espaço estimado no banco',
+                  tr('Espaço estimado no banco'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -1645,7 +1646,7 @@ class _AdminUser360PreviewHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'WISDOMAPP · Visão 360°',
+                  tr('WISDOMAPP · Visão 360°'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 12,
@@ -1678,7 +1679,7 @@ class _AdminUser360PreviewHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Fechar',
+            tooltip: tr('Fechar'),
             onPressed: onClose,
             icon: const Icon(Icons.close_rounded, color: Colors.white),
           ),

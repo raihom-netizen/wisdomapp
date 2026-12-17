@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class EditorDivulgacaoScreen extends StatefulWidget {
   const EditorDivulgacaoScreen({super.key});
@@ -40,7 +41,7 @@ class _EditorDivulgacaoScreenState extends State<EditorDivulgacaoScreen> {
       'lastUpdate': FieldValue.serverTimestamp(),
     });
     setState(() => _isSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('✅ Site Atualizado com Sucesso!')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('✅ Site Atualizado com Sucesso!'))));
   }
 
   @override
@@ -51,9 +52,9 @@ class _EditorDivulgacaoScreenState extends State<EditorDivulgacaoScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
         ),
-        title: const Text('EDITOR DE SITE'),
+        title: Text(tr('EDITOR DE SITE')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -75,7 +76,7 @@ class _EditorDivulgacaoScreenState extends State<EditorDivulgacaoScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
-                child: _isSaving ? const CircularProgressIndicator() : const Text('PUBLICAR ALTERAÇÕES', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                child: _isSaving ? const CircularProgressIndicator() : Text(tr('PUBLICAR ALTERAÇÕES'), style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ),
           ],

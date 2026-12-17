@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/biometric_auth_service.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela exibida após o primeiro login: pergunta se o usuário deseja ativar biometria.
 class PostLoginBiometricPrompt extends StatelessWidget {
@@ -36,7 +37,7 @@ class PostLoginBiometricPrompt extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Deseja ativar acesso por digital ou facial?',
+                  tr('Deseja ativar acesso por digital ou facial?'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20,
@@ -46,7 +47,7 @@ class PostLoginBiometricPrompt extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Você escolhe: ao ativar, no próximo acesso o app abrirá com digital ou reconhecimento facial, sem precisar digitar. Se não ativar, continuará entrando com Google ou e-mail e senha.',
+                  tr('Você escolhe: ao ativar, no próximo acesso o app abrirá com digital ou reconhecimento facial, sem precisar digitar. Se não ativar, continuará entrando com Google ou e-mail e senha.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       color: context.isDarkMode
@@ -62,12 +63,12 @@ class PostLoginBiometricPrompt extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: const Text('Sim, ativar'),
+                  child: Text(tr('Sim, ativar')),
                 ),
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => _onNo(context),
-                  child: const Text('Não, obrigado'),
+                  child: Text(tr('Não, obrigado')),
                 ),
               ],
             ),

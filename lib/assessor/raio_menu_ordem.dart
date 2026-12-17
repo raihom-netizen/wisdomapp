@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// 🔠 Botões do Raio SEMPRE legíveis e menu em ordem (padrão Controle Total,
 /// dono 08/12/2026): no celular um botão por linha; rótulo nunca miúdo; menu de
@@ -200,11 +201,11 @@ class _RaioOrganizarMenuPageState extends State<RaioOrganizarMenuPage> {
         leading: TextButton.icon(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          label: const Text('Retornar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          label: Text(tr('Retornar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ),
-        title: const FittedBox(
+        title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('✋ Ordem dos botões', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+          child: Text(tr('✋ Ordem dos botões'), style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
         ),
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -223,11 +224,11 @@ class _RaioOrganizarMenuPageState extends State<RaioOrganizarMenuPage> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Segure ☰ e arraste para mudar a ordem do menu do Raio.',
+              Text(tr('Segure ☰ e arraste para mudar a ordem do menu do Raio.'),
                   style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0A2540))),
               ActionChip(
                 avatar: const Icon(Icons.sort_by_alpha_rounded, size: 18, color: Color(0xFF0A2540)),
-                label: const Text('Ordem A→Z', style: TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(tr('Ordem A→Z'), style: TextStyle(fontWeight: FontWeight.w800)),
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: Color(0xFFD4AF37)),
                 onPressed: _ordemAz,

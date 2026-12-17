@@ -9,6 +9,7 @@ import '../utils/maintenance_app_update_links.dart';
 import '../utils/url_launcher_helper.dart';
 import '../widgets/maintenance_app_update_buttons.dart';
 import '../widgets/keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 bool _maintenanceFullScreenAppliesToUser(
         Map<String, dynamic>? data, String? uid) =>
@@ -44,7 +45,7 @@ class MaintenanceScreen extends StatelessWidget {
                           size: 56, color: Colors.blue.shade700),
                       const SizedBox(height: 16),
                       Text(
-                        'Este aviso de manutenção é direcionado a outros usuários. Sua conta segue normalmente.',
+                        tr('Este aviso de manutenção é direcionado a outros usuários. Sua conta segue normalmente.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 16,
@@ -123,7 +124,7 @@ class MaintenanceScreen extends StatelessWidget {
                     Icon(Icons.construction_rounded, size: 80, color: Colors.orange.shade700),
                     const SizedBox(height: 24),
                     Text(
-                      'Sistema em Manutenção',
+                      tr('Sistema em Manutenção'),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: context.appTextPrimary,
@@ -165,9 +166,9 @@ class MaintenanceScreen extends StatelessWidget {
                                 } catch (_) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text(
-                                            'Não foi possível abrir o link do Android.'),
+                                            tr('Não foi possível abrir o link do Android.')),
                                       ),
                                     );
                                   }
@@ -193,9 +194,9 @@ class MaintenanceScreen extends StatelessWidget {
                                 } catch (_) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text(
-                                            'Não foi possível abrir o link do iPhone.'),
+                                            tr('Não foi possível abrir o link do iPhone.')),
                                       ),
                                     );
                                   }
@@ -278,13 +279,13 @@ class _AdminDesativarButtonState extends State<_AdminDesativarButton> {
       }, SetOptions(merge: true));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Manutenção desativada.'), backgroundColor: AppColors.success),
+          SnackBar(content: Text(tr('Manutenção desativada.')), backgroundColor: AppColors.success),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -302,7 +303,7 @@ class _AdminDesativarButtonState extends State<_AdminDesativarButton> {
       icon: _loading
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
           : const Icon(Icons.power_settings_new_rounded),
-      label: Text(_loading ? 'Desativando...' : 'Desativar manutenção (Admin)'),
+      label: Text(_loading ? tr('Desativando...') : tr('Desativar manutenção (Admin)')),
       style: FilledButton.styleFrom(
         backgroundColor: Colors.orange.shade700,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

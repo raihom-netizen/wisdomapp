@@ -7,6 +7,7 @@ import '../constants/currency_formats.dart';
 import '../constants/finance_category_visuals.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Entrada ordenada para gráficos por categoria.
 typedef FinanceCategoryEntry = ({String category, double value});
@@ -171,7 +172,7 @@ class FinanceCategoryPiePanel extends StatelessWidget {
           Icon(Icons.donut_large_outlined, size: 40, color: _accent.withValues(alpha: 0.45)),
           const SizedBox(height: 8),
           Text(
-            'Sem lançamentos por categoria',
+            tr('Sem lançamentos por categoria'),
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -234,7 +235,7 @@ class FinanceCategoryPiePanel extends StatelessWidget {
                 ),
               ),
               Text(
-                '${visible.length} cat.',
+                tr('{0} cat.', [visible.length]),
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -361,12 +362,12 @@ class FinanceCategoryChartsSuite extends StatelessWidget {
         builder: (context, c) {
           final sideBySide = c.maxWidth >= 720;
           final incomePanel = FinanceCategoryPiePanel(
-            title: 'Receitas por categoria',
+            title: tr('Receitas por categoria'),
             isIncome: true,
             entries: incomeEntries,
           );
           final expensePanel = FinanceCategoryPiePanel(
-            title: 'Despesas por categoria',
+            title: tr('Despesas por categoria'),
             isIncome: false,
             entries: expenseEntries,
           );
@@ -393,14 +394,14 @@ class FinanceCategoryChartsSuite extends StatelessWidget {
 
     if (showIncome) {
       return FinanceCategoryPiePanel(
-        title: 'Receitas por categoria',
+        title: tr('Receitas por categoria'),
         isIncome: true,
         entries: incomeEntries,
       );
     }
 
     return FinanceCategoryPiePanel(
-      title: 'Despesas por categoria',
+      title: tr('Despesas por categoria'),
       isIncome: false,
       entries: expenseEntries,
     );

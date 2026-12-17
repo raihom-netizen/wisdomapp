@@ -16,6 +16,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'brl_amount_text_field.dart';
 import 'finance_premium_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado da confirmação de pagamento/recebimento.
 class FinanceConfirmPaymentSheetResult {
@@ -143,8 +144,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                   FinancePremiumSheetHeader(
                     title: confirmTitle,
                     subtitle: isIncome
-                        ? 'Escolha banco/conta, data e comprovante se quiser'
-                        : 'Escolha banco/conta, data do pagamento e comprovante',
+                        ? tr('Escolha banco/conta, data e comprovante se quiser')
+                        : tr('Escolha banco/conta, data do pagamento e comprovante'),
                     icon: isIncome
                         ? Icons.arrow_downward_rounded
                         : Icons.payments_rounded,
@@ -186,7 +187,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                   ),
                   SizedBox(height: 10),
                   FinancePremiumFieldTile(
-                    label: 'Horário',
+                    label: tr('Horário'),
                     value: DateFormat('HH:mm').format(dataConfirmacao),
                     icon: Icons.schedule_rounded,
                     accent: confirmAccent,
@@ -221,7 +222,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                   ),
                   SizedBox(height: 14),
                   Text(
-                    'Banco / conta',
+                    tr('Banco / conta'),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 13,
@@ -241,8 +242,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                       ),
                       child: Text(
                         rawOrphan.isNotEmpty
-                            ? 'Conta anterior removida. Cadastre em Bancos e cartões para vincular.'
-                            : 'Cadastre ao menos uma conta em Bancos e cartões para vincular o lançamento.',
+                            ? tr('Conta anterior removida. Cadastre em Bancos e cartões para vincular.')
+                            : tr('Cadastre ao menos uma conta em Bancos e cartões para vincular o lançamento.'),
                         style: TextStyle(
                             fontSize: 12.5,
                             color: context.appTextPrimary,
@@ -256,8 +257,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                       decoration: financePremiumDropdownDecoration(
                         context,
                         label: isIncome
-                            ? 'Banco / conta de recebimento'
-                            : 'Banco / conta de pagamento',
+                            ? tr('Banco / conta de recebimento')
+                            : tr('Banco / conta de pagamento'),
                         prefixIcon: Icons.account_balance_rounded,
                         accent: confirmAccent,
                       ),
@@ -272,7 +273,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                         if (orphan && rawOrphan.isNotEmpty)
                           DropdownMenuItem<String?>(
                             value: rawOrphan,
-                            child: Text('Manter vínculo antigo'),
+                            child: Text(tr('Manter vínculo antigo')),
                           ),
                       ],
                       onChanged: (v) =>
@@ -281,7 +282,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                   if (canAttachReceipt) ...[
                     SizedBox(height: 16),
                     Text(
-                      'Comprovante',
+                      tr('Comprovante'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 13,
@@ -364,8 +365,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                                   children: [
                                     Text(
                                       receiptBytes != null
-                                          ? 'Comprovante anexado'
-                                          : 'Anexar comprovante',
+                                          ? tr('Comprovante anexado')
+                                          : tr('Anexar comprovante'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 14,
@@ -391,7 +392,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                               ),
                               if (receiptBytes != null)
                                 IconButton(
-                                  tooltip: 'Remover comprovante',
+                                  tooltip: tr('Remover comprovante'),
                                   onPressed: () => setModalState(() {
                                     receiptBytes = null;
                                     receiptName = '';
@@ -414,9 +415,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                     onConfirm: () {
                       if (financeAccounts.isEmpty) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
-                              'Cadastre ao menos uma conta em Bancos e cartões para confirmar.',
+                              tr('Cadastre ao menos uma conta em Bancos e cartões para confirmar.'),
                             ),
                           ),
                         );
@@ -428,8 +429,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentSheet({
                           SnackBar(
                             content: Text(
                               isIncome
-                                  ? 'Selecione o banco/conta do recebimento.'
-                                  : 'Selecione o banco/conta do pagamento.',
+                                  ? tr('Selecione o banco/conta do recebimento.')
+                                  : tr('Selecione o banco/conta do pagamento.'),
                             ),
                           ),
                         );
@@ -650,7 +651,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                   if (permiteValorPago) ...[
                     SizedBox(height: 16),
                     Text(
-                      'Quanto você pagou de fato?',
+                      tr('Quanto você pagou de fato?'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 13,
@@ -663,7 +664,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                         children: [
                           Expanded(
                             child: _ValorPagoQuickPick(
-                              label: 'Fatura do banco',
+                              label: tr('Fatura do banco'),
                               sublabel: 'o que fecha agora',
                               value: bankTotal,
                               icon: Icons.account_balance_rounded,
@@ -680,7 +681,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                           SizedBox(width: 8),
                           Expanded(
                             child: _ValorPagoQuickPick(
-                              label: 'Tudo em aberto',
+                              label: tr('Tudo em aberto'),
                               sublabel: 'inclui faturas futuras',
                               value: totalSelecionado,
                               icon: Icons.layers_rounded,
@@ -700,9 +701,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                     SizedBox(height: 8),
                     BrlAmountTextField(
                       controller: valorPagoCtrl,
-                      labelText: 'Valor pago',
+                      labelText: tr('Valor pago'),
                       decoration: InputDecoration(
-                        labelText: 'Valor pago',
+                        labelText: tr('Valor pago'),
                         prefixIcon: const Icon(Icons.payments_rounded),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                       ),
@@ -786,7 +787,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                   ),
                   SizedBox(height: 10),
                   FinancePremiumFieldTile(
-                    label: 'Horário',
+                    label: tr('Horário'),
                     value: DateFormat('HH:mm').format(dataConfirmacao),
                     icon: Icons.schedule_rounded,
                     accent: confirmAccent,
@@ -862,7 +863,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                                   ),
                                   SizedBox(height: 8),
                                   Text(
-                                    'Escolha como registrar o fechamento da fatura:',
+                                    tr('Escolha como registrar o fechamento da fatura:'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       height: 1.35,
@@ -874,17 +875,17 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                             ),
                             SizedBox(height: 10),
                             SegmentedButton<bool>(
-                              segments: const [
+                              segments: [
                                 ButtonSegment(
                                   value: true,
-                                  label: Text('Débito automático',
+                                  label: Text(tr('Débito automático'),
                                       style: TextStyle(fontSize: 11)),
                                   icon: Icon(Icons.schedule_send_rounded,
                                       size: 18),
                                 ),
                                 ButtonSegment(
                                   value: false,
-                                  label: Text('Confirmar no dia',
+                                  label: Text(tr('Confirmar no dia'),
                                       style: TextStyle(fontSize: 11)),
                                   icon: Icon(Icons.touch_app_rounded, size: 18),
                                 ),
@@ -919,8 +920,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                   SizedBox(height: 14),
                   Text(
                     creditCardFaturaPayment
-                        ? 'Banco que paga a fatura'
-                        : 'Banco / conta (todos)',
+                        ? tr('Banco que paga a fatura')
+                        : tr('Banco / conta (todos)'),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 13,
@@ -938,7 +939,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                         SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'Detectado automaticamente (mesmo banco do cartão) · pode trocar abaixo',
+                            tr('Detectado automaticamente (mesmo banco do cartão) · pode trocar abaixo'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -961,7 +962,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                                 AppColors.logoOrange.withValues(alpha: 0.28)),
                       ),
                       child: Text(
-                        'Cadastre ao menos uma conta em Bancos e cartões para confirmar.',
+                        tr('Cadastre ao menos uma conta em Bancos e cartões para confirmar.'),
                         style: TextStyle(
                             fontSize: 12.5,
                             color: context.appTextPrimary,
@@ -975,8 +976,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                       decoration: financePremiumDropdownDecoration(
                         ctx,
                         label: isIncome
-                            ? 'Banco / conta de recebimento (todos)'
-                            : 'Banco / conta de pagamento (todos)',
+                            ? tr('Banco / conta de recebimento (todos)')
+                            : tr('Banco / conta de pagamento (todos)'),
                         prefixIcon: Icons.account_balance_rounded,
                         accent: confirmAccent,
                       ),
@@ -994,7 +995,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                     ),
                   SizedBox(height: 10),
                   Text(
-                    'Comprovantes não estão disponíveis em lote. Confirme um a um se precisar anexar.',
+                    tr('Comprovantes não estão disponíveis em lote. Confirme um a um se precisar anexar.'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -1014,7 +1015,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                         final digitado = CurrencyFormats.parseBRLInput(valorPagoCtrl.text);
                         if (digitado == null || digitado <= 0) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Informe quanto você pagou.')),
+                            SnackBar(content: Text(tr('Informe quanto você pagou.'))),
                           );
                           return;
                         }
@@ -1022,7 +1023,7 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                           ScaffoldMessenger.of(ctx).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'O valor pago não pode passar de ${CurrencyFormats.formatBRL(totalSelecionado)} (o total selecionado).',
+                                tr('O valor pago não pode passar de {0} (o total selecionado).', [CurrencyFormats.formatBRL(totalSelecionado)]),
                               ),
                             ),
                           );
@@ -1042,9 +1043,9 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                       if (!futureManual) {
                         if (financeAccounts.isEmpty) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Cadastre ao menos uma conta em Bancos e cartões para confirmar.',
+                                tr('Cadastre ao menos uma conta em Bancos e cartões para confirmar.'),
                               ),
                             ),
                           );
@@ -1056,8 +1057,8 @@ Future<FinanceConfirmPaymentSheetResult?> showFinanceConfirmPaymentBatchSheet({
                             SnackBar(
                               content: Text(
                                 isIncome
-                                    ? 'Selecione o banco/conta para todos os recebimentos.'
-                                    : 'Selecione o banco/conta para todos os pagamentos.',
+                                    ? tr('Selecione o banco/conta para todos os recebimentos.')
+                                    : tr('Selecione o banco/conta para todos os pagamentos.'),
                               ),
                             ),
                           );
@@ -1481,7 +1482,7 @@ class _BatchConfirmCountCard extends StatelessWidget {
                   if (totalAmount != null) ...[
                     SizedBox(height: 4),
                     Text(
-                      'Total: ${CurrencyFormats.formatBRL(totalAmount!.abs())}',
+                      tr('Total: {0}', [CurrencyFormats.formatBRL(totalAmount!.abs())]),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,

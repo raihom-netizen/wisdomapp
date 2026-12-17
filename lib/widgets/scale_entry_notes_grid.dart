@@ -10,6 +10,7 @@ import '../utils/scale_entry_sei_ocorrencia.dart';
 import '../utils/uppercase_text_input_formatter.dart';
 import 'agenda_form_footer_actions.dart';
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Bloco de observação nos cards da grid Escalas: prévia, «Veja mais» (200 chars) e olho (preview editável).
 class ScaleEntryNotesGridBlock extends StatefulWidget {
@@ -127,8 +128,8 @@ class _ScaleEntryNotesGridBlockState extends State<ScaleEntryNotesGridBlock> {
                 ),
                 label: Text(
                   _expanded
-                      ? 'Ver menos'
-                      : 'Veja mais ($kScaleNotesGridExpandChars iniciais)',
+                      ? tr('Ver menos')
+                      : tr('Veja mais ({0} iniciais)', [kScaleNotesGridExpandChars]),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -241,8 +242,8 @@ class _ScaleNotesPreviewPageState extends State<_ScaleNotesPreviewPage> {
             ),
           ),
         ),
-        title: const Text(
-          'Observações',
+        title: Text(
+          tr('Observações'),
           style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
@@ -287,7 +288,7 @@ class _ScaleNotesPreviewPageState extends State<_ScaleNotesPreviewPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Até $kScaleNotesMaxLength caracteres · editável',
+                            tr('Até {0} caracteres · editável', [kScaleNotesMaxLength]),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -338,12 +339,12 @@ class _ScaleNotesPreviewPageState extends State<_ScaleNotesPreviewPage> {
                       standaloneFullPageForm: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Observações completas',
-                      hintText: 'DETALHES DO PLANTÃO',
+                      labelText: tr('Observações completas'),
+                      hintText: tr('DETALHES DO PLANTÃO'),
                       border: InputBorder.none,
                       alignLabelWithHint: true,
                       suffixIcon: IconButton(
-                        tooltip: 'Colar',
+                        tooltip: tr('Colar'),
                         onPressed: _paste,
                         icon: const Icon(Icons.content_paste_rounded, size: 20),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/currency_formats.dart';
 import '../constants/date_time_formats.dart';
 import '../utils/parcelas_calculo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Prévia das parcelas: quanto e quando, antes de gravar.
 /// ============================================================================
@@ -108,7 +109,7 @@ class ParcelasPrevia extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                '… e mais ${exibidas.length - 36} parcelas',
+                tr('… e mais {0} parcelas', [exibidas.length - 36]),
                 style: TextStyle(
                     fontSize: 11.5, color: scheme.onSurfaceVariant),
               ),
@@ -130,7 +131,7 @@ class ParcelasPrevia extends StatelessWidget {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Acréscimo',
+                  labelText: tr('Acréscimo'),
                   prefixIcon: Icon(
                       tipo == TipoAcrescimo.percentual
                           ? Icons.percent_rounded
@@ -169,11 +170,11 @@ class ParcelasPrevia extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          segments: const [
+          segments: [
             ButtonSegment(
-                value: BaseAcrescimo.total, label: Text('No total')),
+                value: BaseAcrescimo.total, label: Text(tr('No total'))),
             ButtonSegment(
-                value: BaseAcrescimo.porParcela, label: Text('Por parcela')),
+                value: BaseAcrescimo.porParcela, label: Text(tr('Por parcela'))),
           ],
           selected: {base},
           showSelectedIcon: false,

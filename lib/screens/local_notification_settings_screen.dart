@@ -12,6 +12,7 @@ import '../services/local_notification_preferences.dart';
 import '../services/scale_notifications_service.dart';
 import '../utils/agenda_delivery_channel_prefs.dart';
 import '../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela em Configurações: avisos de Financeiro e novos Cursos; antecedência dos lembretes.
 class LocalNotificationSettingsScreen extends StatefulWidget {
@@ -246,7 +247,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          v ? 'Notificações por e-mail ativadas.' : 'Notificações por e-mail desativadas.',
+          v ? tr('Notificações por e-mail ativadas.') : tr('Notificações por e-mail desativadas.'),
         ),
       ),
     );
@@ -267,7 +268,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: AppColors.error),
+            SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
           );
         }
       }
@@ -293,8 +294,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
           SnackBar(
             content: Text(
               v
-                  ? 'Resumo diário (20h) ativado — e-mail com a agenda de amanhã.'
-                  : 'Resumo diário desativado.',
+                  ? tr('Resumo diário (20h) ativado — e-mail com a agenda de amanhã.')
+                  : tr('Resumo diário desativado.'),
             ),
           ),
         );
@@ -302,7 +303,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -364,9 +365,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     if (mode == AgendaTypeDeliveryMode.emailOnly && !_receberPorEmail) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Ative «Receber por e-mail» para usar «Só e-mail» neste tipo.',
+              tr('Ative «Receber por e-mail» para usar «Só e-mail» neste tipo.'),
             ),
           ),
         );
@@ -385,7 +386,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: AppColors.error),
+            SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
           );
         }
       }
@@ -465,22 +466,22 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
               final both = chip(
                 mode: AgendaTypeDeliveryMode.both,
                 icon: Icons.devices_rounded,
-                title: 'Ambos',
-                subtitle: 'celular + e-mail',
+                title: tr('Ambos'),
+                subtitle: tr('celular + e-mail'),
                 color: accent,
               );
               final phone = chip(
                 mode: AgendaTypeDeliveryMode.pushOnly,
                 icon: Icons.notifications_active_rounded,
-                title: 'Celular',
-                subtitle: 'só push',
+                title: tr('Celular'),
+                subtitle: tr('só push'),
                 color: const Color(0xFF0284C7),
               );
               final email = chip(
                 mode: AgendaTypeDeliveryMode.emailOnly,
                 icon: Icons.email_rounded,
-                title: 'E-mail',
-                subtitle: 'só e-mail',
+                title: tr('E-mail'),
+                subtitle: tr('só e-mail'),
                 color: const Color(0xFF059669),
                 enabled: allowEmail,
               );
@@ -523,7 +524,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
       children: [
         const SizedBox(height: 20),
         Text(
-          'Como avisar (por tipo)',
+          tr('Como avisar (por tipo)'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -533,7 +534,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
         ),
         const SizedBox(height: 6),
         Text(
-          'Ex.: financeiro só no celular e cursos só por e-mail. O servidor respeita na hora do lembrete.',
+          tr('Ex.: financeiro só no celular e cursos só por e-mail. O servidor respeita na hora do lembrete.'),
           style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, height: 1.35),
         ),
         const SizedBox(height: 12),
@@ -547,28 +548,28 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
           child: Column(
             children: [
               _deliveryModeSelector(
-                title: 'Escalas',
-                subtitle: 'Plantões e escalas na agenda',
+                title: tr('Escalas'),
+                subtitle: tr('Plantões e escalas na agenda'),
                 icon: Icons.calendar_today_rounded,
                 accent: const Color(0xFFEA580C),
                 typeEnabled: _escalas,
                 value: _deliveryEscala,
                 onChanged: (m) => _setDeliveryMode(
-                  label: 'Escalas',
+                  label: tr('Escalas'),
                   apply: (v) => _deliveryEscala = v,
                   mode: m,
                 ),
               ),
               if (_escalas && _compromissos) const Divider(height: 1),
               _deliveryModeSelector(
-                title: 'Compromissos',
-                subtitle: 'Lembretes de compromisso',
+                title: tr('Compromissos'),
+                subtitle: tr('Lembretes de compromisso'),
                 icon: Icons.event_note_rounded,
                 accent: const Color(0xFF2563EB),
                 typeEnabled: _compromissos,
                 value: _deliveryCompromisso,
                 onChanged: (m) => _setDeliveryMode(
-                  label: 'Compromissos',
+                  label: tr('Compromissos'),
                   apply: (v) => _deliveryCompromisso = v,
                   mode: m,
                 ),
@@ -576,14 +577,14 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
               if (_financeiro && (_escalas || _compromissos))
                 const Divider(height: 1),
               _deliveryModeSelector(
-                title: 'Financeiro',
-                subtitle: 'Contas a pagar e a receber pendentes',
+                title: tr('Financeiro'),
+                subtitle: tr('Contas a pagar e a receber pendentes'),
                 icon: Icons.account_balance_wallet_rounded,
                 accent: const Color(0xFF0D9488),
                 typeEnabled: _financeiro,
                 value: _deliveryFinanceiro,
                 onChanged: (m) => _setDeliveryMode(
-                  label: 'Financeiro',
+                  label: tr('Financeiro'),
                   apply: (v) => _deliveryFinanceiro = v,
                   mode: m,
                 ),
@@ -694,12 +695,12 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                 child: const Text('⏰', style: TextStyle(fontSize: 24)),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Despertador e sons',
+                      tr('Despertador e sons'),
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
@@ -708,8 +709,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Repetir 3 ou 5 vezes com Adiar/Encerrar · som ou só vibrar · '
-                      'toques longos e seu MP3 — por módulo',
+                      tr('Repetir 3 ou 5 vezes com Adiar/Encerrar · som ou só vibrar · '
+                      'toques longos e seu MP3 — por módulo'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -736,9 +737,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(),
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
           ),
-          title: const Text('Notificações'),
+          title: Text(tr('Notificações')),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -746,7 +747,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notificações'),
+        title: Text(tr('Notificações')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -758,12 +759,12 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Ative ou desative cada tipo de aviso. Simples e direto.',
+              tr('Ative ou desative cada tipo de aviso. Simples e direto.'),
               style: TextStyle(fontSize: 14, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.4),
             ),
             const SizedBox(height: 20),
             Text(
-              'O que avisar',
+              tr('O que avisar'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -780,8 +781,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                   _simpleSwitch(
                     icon: Icons.account_balance_wallet_rounded,
                     color: const Color(0xFF0D9488),
-                    title: 'Financeiro',
-                    subtitle: 'Contas a pagar e a receber',
+                    title: tr('Financeiro'),
+                    subtitle: tr('Contas a pagar e a receber'),
                     value: _financeiro,
                     onChanged: _setFinanceiro,
                   ),
@@ -789,8 +790,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                   _simpleSwitch(
                     icon: Icons.ondemand_video_rounded,
                     color: const Color(0xFF6366F1),
-                    title: 'Novos cursos publicados',
-                    subtitle: 'Quando sair vídeo novo no módulo Cursos',
+                    title: tr('Novos cursos publicados'),
+                    subtitle: tr('Quando sair vídeo novo no módulo Cursos'),
                     value: _cursos,
                     onChanged: _setCursos,
                   ),
@@ -799,7 +800,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
             ),
             const SizedBox(height: 24),
             Text(
-              'Quando avisar (financeiro)',
+              tr('Quando avisar (financeiro)'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -815,8 +816,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                 children: [
                   SwitchListTile(
                     secondary: Icon(Icons.today_rounded, color: AppColors.primary, size: 26),
-                    title: const Text('1 dia antes', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Lembrete no dia anterior ao vencimento'),
+                    title: Text(tr('1 dia antes'), style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Lembrete no dia anterior ao vencimento')),
                     value: _ant1dia,
                     onChanged: (v) => _toggle1dia(v),
                     activeThumbColor: AppColors.primary,
@@ -824,8 +825,8 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
                   const Divider(height: 1),
                   SwitchListTile(
                     secondary: Icon(Icons.schedule_rounded, color: AppColors.primary, size: 26),
-                    title: const Text('1 hora antes', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Lembrete uma hora antes do vencimento'),
+                    title: Text(tr('1 hora antes'), style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Lembrete uma hora antes do vencimento')),
                     value: _ant60min,
                     onChanged: (v) => _toggle60min(v),
                     activeThumbColor: AppColors.primary,
@@ -837,7 +838,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
             _cardDespertador(),
             const SizedBox(height: 16),
             Text(
-              'Preferências salvas neste aparelho e na sua conta.',
+              tr('Preferências salvas neste aparelho e na sua conta.'),
               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
             ),
           ],
@@ -851,9 +852,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     if (list.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Mantenha pelo menos uma antecedência (1 dia ou 1 hora).',
+              tr('Mantenha pelo menos uma antecedência (1 dia ou 1 hora).'),
             ),
           ),
         );

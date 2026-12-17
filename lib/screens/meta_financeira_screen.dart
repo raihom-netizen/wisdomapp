@@ -25,6 +25,7 @@ import '../widgets/goal_ui_moderno.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/previa_lista_tela_cheia.dart';
 import '../widgets/arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Categorias de metas (estrutura base Premium).
 final List<GoalCategory> kGoalCategories = GoalCategory.values.toList();
@@ -161,7 +162,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
     final titulo = (goalDoc.data()['title'] ?? 'Meta').toString();
     final confirm = await confirmarExclusaoGoal(
       context,
-      titulo: 'Excluir meta',
+      titulo: tr('Excluir meta'),
       mensagem: 'Excluir «$titulo»? Esta ação não pode ser desfeita.',
       rotuloExcluir: 'Excluir meta',
       extras: (ctx, setDlg) => [
@@ -172,8 +173,8 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
             activeColor: AppColors.error,
             onChanged: (v) => setDlg(() => delContribs = v ?? false),
             title: Text(
-              'Excluir também os ${links.contributions} depósito(s) '
-              'registrados na meta',
+              tr('Excluir também os {0} depósito(s) '
+              'registrados na meta', [links.contributions]),
               style: const TextStyle(fontSize: 13.5),
             ),
           ),
@@ -184,19 +185,19 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
             activeColor: AppColors.error,
             onChanged: (v) => setDlg(() => delTxs = v ?? false),
             title: Text(
-              'Excluir também os ${links.transactions} lançamento(s) '
-              'do Financeiro ligados a esta meta',
+              tr('Excluir também os {0} lançamento(s) '
+              'do Financeiro ligados a esta meta', [links.transactions]),
               style: const TextStyle(fontSize: 13.5),
             ),
-            subtitle: const Text(
-              'O saldo das contas volta a ficar como se a reserva não '
-              'tivesse sido feita.',
+            subtitle: Text(
+              tr('O saldo das contas volta a ficar como se a reserva não '
+              'tivesse sido feita.'),
               style: TextStyle(fontSize: 12),
             ),
           ),
         if (links.contributions > 0 || links.transactions > 0)
           Text(
-            'Desmarcado = continua guardado como está hoje.',
+            tr('Desmarcado = continua guardado como está hoje.'),
             style: TextStyle(
               fontSize: 12,
               color: ctx.isDarkMode
@@ -217,7 +218,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
       _guardado.remove(goalDoc.id);
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Meta excluída.')));
+            .showSnackBar(SnackBar(content: Text(tr('Meta excluída.'))));
       }
     } catch (e) {
       if (context.mounted) {
@@ -289,7 +290,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
         icone: visual.icon,
         cor: visual.color,
         subtitulo:
-            '${CurrencyFormats.formatBRL(guardado)} de ${CurrencyFormats.formatBRL(alvo)} · $pct%',
+            tr('{0} de {1} · {2}%', [CurrencyFormats.formatBRL(guardado), CurrencyFormats.formatBRL(alvo), pct]),
         detalhe: [
           tipo,
           if (is52) 'Projeto 52 semanas · $pagas de 52 semanas',
@@ -327,7 +328,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
     unawaited(PreviaListaTelaCheia.abrir(
       context,
       titulo: titulo,
-      subtitulo: 'Toque em uma meta para editar · Detalhes abre os lançamentos',
+      subtitulo: tr('Toque em uma meta para editar · Detalhes abre os lançamentos'),
       icone: icone,
       cor: cor,
       itens: itens,
@@ -358,7 +359,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                 heroTag: 'metas_topo',
                 backgroundColor: kCompartilharVerde,
                 foregroundColor: Colors.white,
-                tooltip: 'Subir ao topo',
+                tooltip: tr('Subir ao topo'),
                 onPressed: () => _scroll.animateTo(0,
                     duration: const Duration(milliseconds: 320),
                     curve: Curves.easeOut),
@@ -423,7 +424,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
   Widget _buildConteudo(BuildContext context) {
     final id = _userDocId;
     if (id.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(40),
         child: Center(
           child: Column(
@@ -431,7 +432,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
             children: [
               CircularProgressIndicator(strokeWidth: 2),
               SizedBox(height: 16),
-              Text('A sincronizar sessão…', textAlign: TextAlign.center),
+              Text(tr('A sincronizar sessão…'), textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -458,7 +459,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                 Icon(Icons.error_outline_rounded,
                     size: 48, color: Colors.orange.shade700),
                 const SizedBox(height: 16),
-                Text('Erro ao carregar metas. Tente novamente.',
+                Text(tr('Erro ao carregar metas. Tente novamente.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         color: context.isDarkMode
@@ -468,7 +469,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                 FilledButton.icon(
                     onPressed: () => setState(() => _metasTentativa++),
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Tentar de novo')),
+                    label: Text(tr('Tentar de novo'))),
               ],
             ),
           );
@@ -594,7 +595,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Progresso geral · ${(progresso * 100).round()}%',
+                  tr('Progresso geral · {0}%', [(progresso * 100).round()]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -635,23 +636,23 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                     width: w,
                     child: _kpi(
                       icone: Icons.flag_rounded,
-                      rotulo: 'Metas ativas',
+                      rotulo: tr('Metas ativas'),
                       valor: '${docs.length}',
                       cor: const Color(0xFF60A5FA),
                       onTap: () => _abrirPrevia(context, docs,
-                          titulo: 'Metas ativas'),
+                          titulo: tr('Metas ativas')),
                     ),
                   ),
                   SizedBox(
                     width: w,
                     child: _kpi(
                       icone: Icons.savings_rounded,
-                      rotulo: 'Guardado',
+                      rotulo: tr('Guardado'),
                       valor: CurrencyFormats.formatBRL(guardadoTotal),
                       cor: const Color(0xFF34D399),
                       onTap: () => _abrirPrevia(context, docs,
                           filtro: _fComDeposito,
-                          titulo: 'Metas com depósito',
+                          titulo: tr('Metas com depósito'),
                           cor: const Color(0xFF059669)),
                     ),
                   ),
@@ -659,12 +660,12 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                     width: w,
                     child: _kpi(
                       icone: Icons.trending_up_rounded,
-                      rotulo: andamento == 1 ? 'Falta · 1 meta' : 'Faltam · $andamento metas',
+                      rotulo: andamento == 1 ? tr('Falta · 1 meta') : tr('Faltam · {0} metas', [andamento]),
                       valor: CurrencyFormats.formatBRL(faltam),
                       cor: const Color(0xFFFB923C),
                       onTap: () => _abrirPrevia(context, docs,
                           filtro: _fAndamento,
-                          titulo: 'Metas em andamento',
+                          titulo: tr('Metas em andamento'),
                           cor: const Color(0xFFEA580C)),
                     ),
                   ),
@@ -672,12 +673,12 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
                     width: w,
                     child: _kpi(
                       icone: Icons.emoji_events_rounded,
-                      rotulo: 'Concluídas',
+                      rotulo: tr('Concluídas'),
                       valor: '$concluidas',
                       cor: kGoalDourado,
                       onTap: () => _abrirPrevia(context, docs,
                           filtro: _fConcluidas,
-                          titulo: 'Metas concluídas',
+                          titulo: tr('Metas concluídas'),
                           cor: const Color(0xFFB7791F),
                           icone: Icons.emoji_events_rounded),
                     ),
@@ -775,7 +776,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
           children: [
             Expanded(
               flex: 3,
-              child: _buildNovaMetaButton(label: 'Novo objetivo'),
+              child: _buildNovaMetaButton(label: tr('Novo objetivo')),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -783,7 +784,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _abrirPrevia(context, docs),
                 icon: const Icon(Icons.manage_search_rounded, size: 20),
-                label: const Text('Ver lista',
+                label: Text(tr('Ver lista'),
                     maxLines: 1, overflow: TextOverflow.ellipsis),
                 style: OutlinedButton.styleFrom(
                   foregroundColor:
@@ -808,7 +809,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               Icon(Icons.sort_rounded, size: 18, color: muted),
               const SizedBox(width: 6),
               Text(
-                'Ordenar:',
+                tr('Ordenar:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -817,7 +818,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               ),
               const SizedBox(width: 8),
               _buildSortChip(
-                label: 'Prazo',
+                label: tr('Prazo'),
                 selected: _goalListSort == _GoalListSort.prazo,
                 onTap: () =>
                     setState(() => _goalListSort = _GoalListSort.prazo),
@@ -825,7 +826,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               ),
               const SizedBox(width: 8),
               _buildSortChip(
-                label: 'Título A-Z',
+                label: tr('Título A-Z'),
                 selected: _goalListSort == _GoalListSort.titulo,
                 onTap: () =>
                     setState(() => _goalListSort = _GoalListSort.titulo),
@@ -833,7 +834,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
               ),
               const SizedBox(width: 8),
               _buildSortChip(
-                label: 'Valor alvo',
+                label: tr('Valor alvo'),
                 selected: _goalListSort == _GoalListSort.valorAlvoDesc,
                 onTap: () => setState(
                     () => _goalListSort = _GoalListSort.valorAlvoDesc),
@@ -1006,15 +1007,15 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
             child: const Icon(Icons.flag_rounded, size: 46, color: kGoalDourado),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Nenhum objetivo ainda',
+          Text(
+            tr('Nenhum objetivo ainda'),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 8),
           Text(
-            'Crie um objetivo com Projeto 52 semanas - o app monta a programação semanal automaticamente.',
+            tr('Crie um objetivo com Projeto 52 semanas - o app monta a programação semanal automaticamente.'),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 14,
@@ -1024,7 +1025,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
           const SizedBox(height: 22),
           SizedBox(
             width: double.infinity,
-            child: _buildNovaMetaButton(label: 'Criar meu primeiro objetivo'),
+            child: _buildNovaMetaButton(label: tr('Criar meu primeiro objetivo')),
           ),
         ],
       ),

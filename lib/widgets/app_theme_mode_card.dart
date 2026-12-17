@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/app_theme_controller.dart';
 import '../theme/app_colors.dart';
 import 'modern_module_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card em Configurações: modo claro ou escuro manual (não segue o sistema).
 class AppThemeModeCard extends StatefulWidget {
@@ -46,8 +47,8 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
       SnackBar(
         content: Text(
           dark
-              ? 'Modo escuro ativado em todo o app.'
-              : 'Modo claro ativado em todo o app.',
+              ? tr('Modo escuro ativado em todo o app.')
+              : tr('Modo claro ativado em todo o app.'),
         ),
       ),
     );
@@ -150,7 +151,7 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Aparência do app',
+                    tr('Aparência do app'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -162,8 +163,8 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Escolha manualmente entre modo claro ou escuro. O app não muda '
-              'sozinho com o sistema — vale para todos os módulos, prévias e gráficos.',
+              tr('Escolha manualmente entre modo claro ou escuro. O app não muda '
+              'sozinho com o sistema — vale para todos os módulos, prévias e gráficos.'),
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.35,
@@ -177,7 +178,7 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
                 _modeChip(
                   selected: !_dark,
                   icon: Icons.wb_sunny_rounded,
-                  label: 'Modo claro',
+                  label: tr('Modo claro'),
                   gradient: const [Color(0xFF38BDF8), Color(0xFF2563EB)],
                   onTap: () => _pick(false),
                 ),
@@ -185,7 +186,7 @@ class _AppThemeModeCardState extends State<AppThemeModeCard> {
                 _modeChip(
                   selected: _dark,
                   icon: Icons.nights_stay_rounded,
-                  label: 'Modo escuro',
+                  label: tr('Modo escuro'),
                   gradient: const [Color(0xFF7C3AED), Color(0xFF1E293B)],
                   onTap: () => _pick(true),
                 ),

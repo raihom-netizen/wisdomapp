@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'fast_text_field.dart';
 import 'navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Decoração padrão de sheets financeiros premium (fundo suave + cantos).
 BoxDecoration financePremiumSheetDecoration({
@@ -64,7 +65,7 @@ PreferredSizeWidget financePremiumGradientAppBar({
     automaticallyImplyLeading: false,
     leading: showBack
         ? IconButton(
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
             onPressed: onBack,
             icon: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24),
             style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -458,7 +459,7 @@ class FinancePremiumTypeToggle extends StatelessWidget {
       child: Row(
         children: [
           _chip(
-            label: 'Receita',
+            label: tr('Receita'),
             selected: isIncome,
             icon: Icons.arrow_downward_rounded,
             colors: const [Color(0xFF15803D), Color(0xFF22C55E)],
@@ -466,7 +467,7 @@ class FinancePremiumTypeToggle extends StatelessWidget {
             dark: context.isDarkMode,
           ),
           _chip(
-            label: 'Despesa',
+            label: tr('Despesa'),
             selected: !isIncome,
             icon: Icons.arrow_upward_rounded,
             colors: const [Color(0xFFB91C1C), Color(0xFFEF4444)],
@@ -650,7 +651,7 @@ Future<T?> showFinancePremiumEditDialog<T>({
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: Text('Cancelar',
+                        child: Text(tr('Cancelar'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w800, color: accent)),
                       ),
@@ -743,7 +744,7 @@ class FinancePremiumFormFooterActions extends StatelessWidget {
             children: [
               Icon(Icons.close_rounded, size: 20),
               SizedBox(width: 8),
-              Text('Cancelar',
+              Text(tr('Cancelar'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
             ],
           ),
@@ -965,7 +966,7 @@ class FinanceInsightPeriodTotalizer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Resumo do período',
+            tr('Resumo do período'),
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -1272,7 +1273,7 @@ class FinanceFilterSearchField extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.85)),
           suffixIcon: showClear
               ? IconButton(
-                  tooltip: 'Limpar busca',
+                  tooltip: tr('Limpar busca'),
                   onPressed: onClear,
                   icon: Icon(Icons.close_rounded,
                       size: 20,
@@ -1314,7 +1315,7 @@ class FinanceCategoryFilterTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FinancePremiumFieldTile(
-          label: 'Filtrar por categoria',
+          label: tr('Filtrar por categoria'),
           value: loading
               ? 'A carregar categorias…'
               : (selectedCategory ?? 'Todas as categorias'),
@@ -1339,7 +1340,7 @@ class FinanceCategoryFilterTile extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onClear,
               icon: Icon(Icons.clear_rounded, size: 18),
-              label: Text('Limpar categoria'),
+              label: Text(tr('Limpar categoria')),
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 foregroundColor: context.appTextMuted,

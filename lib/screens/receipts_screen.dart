@@ -10,6 +10,7 @@ import '../utils/anexo_viewer_helper.dart';
 import '../utils/date_picker_a11y.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../utils/receipt_attachment_utils.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class ReceiptsScreen extends StatefulWidget {
   final String uid;
@@ -65,8 +66,8 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
   @override
   Widget build(BuildContext context) {
     if (!widget.profile.temAcessoPremium && !widget.profile.isAdmin) {
-      return const Scaffold(
-        body: SafeArea(child: Center(child: Text('Assine o plano para acessar os comprovantes.'))),
+      return Scaffold(
+        body: SafeArea(child: Center(child: Text(tr('Assine o plano para acessar os comprovantes.')))),
       );
     }
 
@@ -76,10 +77,10 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: 'Voltar',
+                tooltip: tr('Voltar'),
               )
             : null,
-        title: const Text('Comprovantes'),
+        title: Text(tr('Comprovantes')),
       ),
       body: SafeArea(
         top: false,
@@ -104,9 +105,9 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
               children: [
                 Image.asset('assets/images/icon.png', height: 32, width: 32, errorBuilder: (_, __, ___) => const Icon(Icons.apps_rounded, color: Colors.white, size: 32)),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Comprovantes Premium',
+                    tr('Comprovantes Premium'),
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
                   ),
                 ),
@@ -117,9 +118,9 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: OutlinedButton.icon(onPressed: _pickFrom, icon: const Icon(Icons.date_range), label: const Text('De'))),
+              Expanded(child: OutlinedButton.icon(onPressed: _pickFrom, icon: const Icon(Icons.date_range), label: Text(tr('De')))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: _pickTo, icon: const Icon(Icons.event), label: const Text('Até'))),
+              Expanded(child: OutlinedButton.icon(onPressed: _pickTo, icon: const Icon(Icons.event), label: Text(tr('Até')))),
             ],
           ),
           const SizedBox(height: 8),
@@ -135,7 +136,7 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
                 final m = d.data();
                 return m['hasReceipt'] == true || m.containsKey('receipt');
               }).toList();
-              if (docs.isEmpty) return const Center(child: Text('Nenhum comprovante no período.'));
+              if (docs.isEmpty) return Center(child: Text(tr('Nenhum comprovante no período.')));
 
               return Column(
                 children: docs.map((doc) {
@@ -145,8 +146,8 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
                             Card(
                               child: ListTile(
                                 leading: const Icon(Icons.analytics),
-                                title: Text('Total de comprovantes: ${docs.length}'),
-                                subtitle: const Text('Arquivos enviados no período selecionado.'),
+                                title: Text(tr('Total de comprovantes: {0}', [docs.length])),
+                                subtitle: Text(tr('Arquivos enviados no período selecionado.')),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -186,7 +187,7 @@ class _ReceiptItem extends StatelessWidget {
         trailing: hasView
             ? IconButton(
                 icon: const Icon(Icons.visibility_rounded),
-                tooltip: 'Ver comprovante',
+                tooltip: tr('Ver comprovante'),
                 onPressed: () => mostrarComprovanteReceipt(context, receipt),
               )
             : const Icon(Icons.link_off),

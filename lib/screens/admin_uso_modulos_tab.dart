@@ -11,6 +11,7 @@ import '../widgets/admin/admin_ui_kit.dart';
 import 'admin/admin_assessor_uso_tab.dart';
 import 'admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
 import '../widgets/arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin — **Uso dos módulos** (porte moderno do Controle Total, 29/11/2026):
 /// quantos e quais usuários usam cada parte do WISDOMAPP (Financeiro, Contas
@@ -204,16 +205,16 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
           visualDensity: VisualDensity.compact,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        segments: const [
+        segments: [
           ButtonSegment(
             value: 0,
             icon: Icon(Icons.dashboard_customize_rounded, size: 18),
-            label: Text('Módulos', maxLines: 1, overflow: TextOverflow.ellipsis),
+            label: Text(tr('Módulos'), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           ButtonSegment(
             value: 1,
             icon: Icon(Icons.bolt_rounded, size: 18),
-            label: Text('Raio ⚡', maxLines: 1, overflow: TextOverflow.ellipsis),
+            label: Text(tr('Raio ⚡'), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
         selected: {_aba},
@@ -241,7 +242,7 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Uso dos módulos',
+            titulo: tr('Uso dos módulos'),
             subtitulo: d == null
                 ? (_carregando
                     ? 'Lendo a base inteira no servidor (pode levar até 1 min)…'
@@ -258,8 +259,8 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
               erro: _erro,
               onTentar: () => _carregar(forcar: true),
               titulo: d == null
-                  ? 'Não foi possível carregar o uso dos módulos'
-                  : 'Não deu para atualizar (mostrando o último resultado)',
+                  ? tr('Não foi possível carregar o uso dos módulos')
+                  : tr('Não deu para atualizar (mostrando o último resultado)'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Contando registros por módulo…'),
@@ -278,35 +279,35 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
     String pct(int n) => total == 0 ? '0%' : '${(n * 100 / total).round()}%';
     final fin = modulos.where((m) => m.id == 'financeiro').toList();
     return [
-      const AdminSecao(
-        titulo: 'Atividade (último acesso do app)',
+      AdminSecao(
+        titulo: tr('Atividade (último acesso do app)'),
         cor: AdminUi.verde,
         icone: Icons.insights_rounded,
       ),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Ativos hoje',
+          rotulo: tr('Ativos hoje'),
           valor: '${_int(atv['hoje'])}',
           sub: '${pct(_int(atv['hoje']))} dos $total cadastros',
           icone: Icons.today_rounded,
           cor: AdminUi.verde,
         ),
         AdminKpi(
-          rotulo: 'Ativos em 7 dias',
+          rotulo: tr('Ativos em 7 dias'),
           valor: '${_int(atv['dias7'])}',
           sub: pct(_int(atv['dias7'])),
           icone: Icons.date_range_rounded,
           cor: AdminUi.teal,
         ),
         AdminKpi(
-          rotulo: 'Ativos em 30 dias',
+          rotulo: tr('Ativos em 30 dias'),
           valor: '${_int(atv['dias30'])}',
           sub: pct(_int(atv['dias30'])),
           icone: Icons.calendar_month_rounded,
           cor: AdminUi.azul,
         ),
         AdminKpi(
-          rotulo: 'Sem registro de acesso',
+          rotulo: tr('Sem registro de acesso'),
           valor: '${_int(atv['semRegistro'])}',
           sub: 'Versões antigas ou nunca abriram',
           icone: Icons.help_outline_rounded,
@@ -329,8 +330,8 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
         const SizedBox(height: 14),
         _cardFinanceiro(_map(d['financeiroTotais']), fin.first),
       ],
-      const AdminSecao(
-        titulo: 'Módulos',
+      AdminSecao(
+        titulo: tr('Módulos'),
         cor: AdminUi.teal,
         icone: Icons.apps_rounded,
       ),
@@ -427,7 +428,7 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Financeiro — receitas x despesas',
+                      tr('Financeiro — receitas x despesas'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -585,11 +586,11 @@ class _AdminUsoModulosTabState extends State<AdminUsoModulosTab> {
                           color: cor,
                           height: 1)),
                   const SizedBox(width: 6),
-                  Text(m.usuarios == 1 ? 'usuário' : 'usuários',
+                  Text(m.usuarios == 1 ? tr('usuário') : tr('usuários'),
                       style: TextStyle(fontSize: 12.5, color: context.appTextSecondary)),
                   const Spacer(),
                   Flexible(
-                    child: Text('${(fracao * 100).round()}% das contas',
+                    child: Text(tr('{0}% das contas', [(fracao * 100).round()]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11, color: context.appTextMuted)),
@@ -847,7 +848,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${linhas.length} linha(s) copiadas — cole no Excel/Planilhas.'),
+      content: Text(tr('{0} linha(s) copiadas — cole no Excel/Planilhas.', [linhas.length])),
     ));
   }
 
@@ -930,12 +931,12 @@ class _GridModuloPageState extends State<_GridModuloPage> {
       controller: _busca,
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
-        hintText: 'Buscar por nome, e-mail ou UID…',
+        hintText: tr('Buscar por nome, e-mail ou UID…'),
         prefixIcon: Icon(Icons.search_rounded, color: _cor),
         suffixIcon: _busca.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Limpar busca',
+                tooltip: tr('Limpar busca'),
                 icon: const Icon(Icons.close_rounded, size: 18),
                 onPressed: () => setState(_busca.clear),
               ),
@@ -961,7 +962,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
             campo,
             const SizedBox(height: 4),
             Row(children: [
-              Text('Ordenar:', style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
+              Text(tr('Ordenar:'), style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
               const SizedBox(width: 8),
               Expanded(child: _ordenacao()),
             ]),
@@ -1006,7 +1007,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
               TextButton.icon(
                 onPressed: () => setState(_limparFiltros),
                 icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
-                label: Text('Limpar filtros ($n)'),
+                label: Text(tr('Limpar filtros ({0})', [n])),
               ),
           ],
         ),
@@ -1159,19 +1160,19 @@ class _GridModuloPageState extends State<_GridModuloPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Retornar',
+          tooltip: tr('Retornar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('$titulo · ${linhas.length}', maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            tooltip: _mostrarFiltros ? 'Esconder filtros' : 'Mostrar filtros',
+            tooltip: _mostrarFiltros ? tr('Esconder filtros') : tr('Mostrar filtros'),
             onPressed: () => setState(() => _mostrarFiltros = !_mostrarFiltros),
             icon: Badge(isLabelVisible: n > 0, label: Text('$n'), child: const Icon(Icons.tune_rounded)),
           ),
           IconButton(
-            tooltip: 'Copiar relatório (CSV)',
+            tooltip: tr('Copiar relatório (CSV)'),
             onPressed: linhas.isEmpty ? null : () => _copiar(linhas),
             icon: const Icon(Icons.copy_all_rounded),
           ),
@@ -1179,7 +1180,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
       ),
       floatingActionButton: ArrastaEVolta(
         child: FloatingActionButton.small(
-          tooltip: 'Subir ao topo',
+          tooltip: tr('Subir ao topo'),
           backgroundColor: _verde,
           foregroundColor: Colors.white,
           onPressed: () {
@@ -1203,7 +1204,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.search_off_rounded, size: 40, color: context.appTextMuted),
                       const SizedBox(height: 8),
-                      Text(_todas.isEmpty ? 'Ninguém nesta lista.' : 'Ninguém com esses filtros.',
+                      Text(_todas.isEmpty ? tr('Ninguém nesta lista.') : tr('Ninguém com esses filtros.'),
                           style: TextStyle(color: context.appTextSecondary)),
                       if (n > 0 || _busca.text.isNotEmpty)
                         TextButton.icon(
@@ -1212,7 +1213,7 @@ class _GridModuloPageState extends State<_GridModuloPage> {
                             _busca.clear();
                           }),
                           icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
-                          label: const Text('Limpar filtros e busca'),
+                          label: Text(tr('Limpar filtros e busca')),
                         ),
                     ]),
                   ),

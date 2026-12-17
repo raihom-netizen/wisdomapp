@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'edit_location_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Pré-cadastros: `users/{uid}/locations`.
 /// Carrega com [get] (cache+servidor) e mantém [snapshots] — evita `StreamBuilder` preso
@@ -333,8 +334,8 @@ class _LocationsScreenState extends State<LocationsScreen> {
     _startListening();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Buscando do servidor…'),
+      SnackBar(
+        content: Text(tr('Buscando do servidor…')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -350,7 +351,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
       final sessionOnly = identical(_loadError, _sessionWaitSentinel);
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Plantões'),
+          title: Text(tr('Plantões')),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -366,8 +367,8 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 const SizedBox(height: 12),
                 Text(
                   sessionOnly
-                      ? 'A sessão com o servidor ainda não ficou pronta neste dispositivo.'
-                      : 'Não foi possível carregar os plantões. Os dados permanecem no servidor — verifique a rede e tente de novo.',
+                      ? tr('A sessão com o servidor ainda não ficou pronta neste dispositivo.')
+                      : tr('Não foi possível carregar os plantões. Os dados permanecem no servidor — verifique a rede e tente de novo.'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.35),
                 ),
@@ -405,8 +406,8 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       tilePadding:
                           const EdgeInsets.symmetric(horizontal: 12),
                       childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                      title: const Text(
-                        'Mostrar detalhe técnico (para o suporte)',
+                      title: Text(
+                        tr('Mostrar detalhe técnico (para o suporte)'),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       children: [
@@ -426,13 +427,13 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 FilledButton.icon(
                   onPressed: _retry,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Tentar novamente'),
+                  label: Text(tr('Tentar novamente')),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _clearCacheAndRetry,
                   icon: const Icon(Icons.cleaning_services_rounded),
-                  label: const Text('Recarregar do servidor'),
+                  label: Text(tr('Recarregar do servidor')),
                 ),
               ],
             ),
@@ -444,7 +445,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
     if (_docs == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Plantões'),
+          title: Text(tr('Plantões')),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -460,13 +461,13 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 if (!_hasSession) ...[
                   const SizedBox(height: 20),
                   Text(
-                    'A ligar à sua conta…',
+                    tr('A ligar à sua conta…'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 15, color: context.appTextMuted, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Na web, o login pode levar um instante. Se demorar, use Tentar abaixo.',
+                    tr('Na web, o login pode levar um instante. Se demorar, use Tentar abaixo.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: context.appTextMuted, height: 1.3),
                   ),
@@ -474,7 +475,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                   FilledButton.tonalIcon(
                     onPressed: _retry,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Tentar novamente'),
+                    label: Text(tr('Tentar novamente')),
                   ),
                 ],
               ],
@@ -487,7 +488,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
     final docs = _docs!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Plantões'),
+        title: Text(tr('Plantões')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -507,15 +508,15 @@ class _LocationsScreenState extends State<LocationsScreen> {
                     children: [
                       Icon(Icons.wifi_tethering_error_rounded, color: Colors.amber.shade900, size: 20),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'A lista pode estar desatualizada. Puxar para atualizar ou tente de novo em instantes.',
+                          tr('A lista pode estar desatualizada. Puxar para atualizar ou tente de novo em instantes.'),
                           style: TextStyle(fontSize: 12, height: 1.25),
                         ),
                       ),
                       TextButton(
                         onPressed: _retry,
-                        child: const Text('Reconectar'),
+                        child: Text(tr('Reconectar')),
                       ),
                     ],
                   ),
@@ -534,13 +535,13 @@ class _LocationsScreenState extends State<LocationsScreen> {
                                 size: 64, color: context.appTextMuted.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              'Nenhum tipo de plantão cadastrado',
+                              tr('Nenhum tipo de plantão cadastrado'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 16, color: context.appTextMuted),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Toque em + para criar o primeiro (ex: Ordinário, Case Diurno, Reforço)',
+                              tr('Toque em + para criar o primeiro (ex: Ordinário, Case Diurno, Reforço)'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 13, color: context.appTextMuted),
                             ),
@@ -568,28 +569,28 @@ class _LocationsScreenState extends State<LocationsScreen> {
                               margin: const EdgeInsets.only(bottom: 12),
                               child: ListTile(
                                 leading: Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800),
-                                title: const Text('Plantão com dados inválidos'),
+                                title: Text(tr('Plantão com dados inválidos')),
                                 subtitle: Text(
                                   doc.id,
                                   style: TextStyle(fontSize: 12, color: context.appTextMuted),
                                 ),
                                 trailing: IconButton(
-                                  tooltip: 'Excluir',
+                                  tooltip: tr('Excluir'),
                                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
                                   onPressed: () async {
                                     final ok = await showDialog<bool>(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        title: const Text('Remover registro'),
-                                        content: const Text(
-                                          'Este documento não pôde ser lido. Excluir mesmo assim?',
+                                        title: Text(tr('Remover registro')),
+                                        content: Text(
+                                          tr('Este documento não pôde ser lido. Excluir mesmo assim?'),
                                         ),
                                         actions: [
-                                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
                                           FilledButton(
                                             onPressed: () => Navigator.pop(ctx, true),
                                             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                                            child: const Text('Excluir'),
+                                            child: Text(tr('Excluir')),
                                           ),
                                         ],
                                       ),
@@ -615,17 +616,17 @@ class _LocationsScreenState extends State<LocationsScreen> {
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (ctx) => AlertDialog(
-                                  title: const Text('Excluir local'),
+                                  title: Text(tr('Excluir local')),
                                   content: Text(
                                     'Excluir "${loc.name.isNotEmpty ? loc.name : (loc.abbreviation.isNotEmpty ? loc.abbreviation : "este plantão")}"? '
                                     'Plantões já agendados não serão removidos.',
                                   ),
                                   actions: [
-                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(ctx, true),
                                       style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                                      child: const Text('Excluir'),
+                                      child: Text(tr('Excluir')),
                                     ),
                                   ],
                                 ),
@@ -651,7 +652,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
           );
         },
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Novo'),
+        label: Text(tr('Novo')),
         backgroundColor: AppColors.success,
       ),
     );
@@ -725,8 +726,8 @@ class _LocationCard extends StatelessWidget {
                   if (v == 'edit') onTap();
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: ListTile(title: Text('Editar'), leading: Icon(Icons.edit_rounded), contentPadding: EdgeInsets.zero)),
-                  const PopupMenuItem(value: 'delete', child: ListTile(title: Text('Excluir'), leading: Icon(Icons.delete_outline_rounded, color: Colors.red), contentPadding: EdgeInsets.zero)),
+                  PopupMenuItem(value: 'edit', child: ListTile(title: Text(tr('Editar')), leading: Icon(Icons.edit_rounded), contentPadding: EdgeInsets.zero)),
+                  PopupMenuItem(value: 'delete', child: ListTile(title: Text(tr('Excluir')), leading: Icon(Icons.delete_outline_rounded, color: Colors.red), contentPadding: EdgeInsets.zero)),
                 ],
               ),
             ],

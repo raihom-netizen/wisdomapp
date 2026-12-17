@@ -15,6 +15,7 @@ import '../widgets/open_finance_entitlement_guard.dart';
 import '../widgets/premium_pro_value_copy.dart';
 import '../utils/debounced_text_controller.dart';
 import '../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Seleção de instituição + fluxo seguro (Pluggy/Open Finance) — integração real via widget/link nas Cloud Functions.
 class BankConnectionScreen extends StatefulWidget {
@@ -105,7 +106,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       if (mounted) {
         debugPrint('Conectar banco (início do fluxo): $e $st');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Não foi possível iniciar a conexão. Tente de novo. ($e)')),
+          SnackBar(content: Text(tr('Não foi possível iniciar a conexão. Tente de novo. ({0})', [e]))),
         );
       }
       return;
@@ -123,8 +124,8 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
           SnackBar(
             content: Text(
               extra.isEmpty
-                  ? 'Conexão cancelada ou não concluída.'
-                  : 'Não concluiu. $extra',
+                  ? tr('Conexão cancelada ou não concluída.')
+                  : tr('Não concluiu. {0}', [extra]),
             ),
           ),
         );
@@ -152,7 +153,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${bank.name} — banco conectado com sucesso.'),
+          content: Text(tr('{0} — banco conectado com sucesso.', [bank.name])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -161,7 +162,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       if (mounted) {
         debugPrint('Conectar banco (Pluggy/Firestore): $e $st');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Falha ao concluir a conexão. Tente de novo. ($e)')),
+          SnackBar(content: Text(tr('Falha ao concluir a conexão. Tente de novo. ({0})', [e]))),
         );
       }
     }
@@ -188,7 +189,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       children: [
         Scaffold(
       appBar: AppBar(
-        title: const Text('Conectar banco'),
+        title: Text(tr('Conectar banco')),
       ),
       body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -208,7 +209,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Open Finance (Pluggy ou similar)',
+                              tr('Open Finance (Pluggy ou similar)'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
@@ -220,8 +221,8 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Você não informa senha do app aqui. Ao continuar, abriremos o ambiente seguro da instituição '
-                        'para você autorizar extrato, cartão, Pix e saldo — conforme o que o banco permitir na API.',
+                        tr('Você não informa senha do app aqui. Ao continuar, abriremos o ambiente seguro da instituição '
+                        'para você autorizar extrato, cartão, Pix e saldo — conforme o que o banco permitir na API.'),
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.45,
@@ -278,8 +279,8 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                 onTapOutside: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
                 decoration: InputDecoration(
-                  labelText: 'Digite o nome do seu banco',
-                  hintText: 'Ex.: Nubank, Itaú, Caixa…',
+                  labelText: tr('Digite o nome do seu banco'),
+                  hintText: tr('Ex.: Nubank, Itaú, Caixa…'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
                   fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
@@ -288,13 +289,13 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'A cobertura real depende do agregador (Pluggy, Belvo, etc.): na prática a maioria dos bancos '
-                'usados no Brasil fica disponível. Com a busca vazia, os mais populares aparecem primeiro.',
+                tr('A cobertura real depende do agregador (Pluggy, Belvo, etc.): na prática a maioria dos bancos '
+                'usados no Brasil fica disponível. Com a busca vazia, os mais populares aparecem primeiro.'),
                 style: TextStyle(fontSize: 11, color: context.appTextMuted, height: 1.35),
               ),
               const SizedBox(height: 12),
               Text(
-                'Instituições',
+                tr('Instituições'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -307,7 +308,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Nenhum banco encontrado. Tente outro nome.',
+                    tr('Nenhum banco encontrado. Tente outro nome.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.appTextSecondary),
                   ),
@@ -328,8 +329,8 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                         child: Icon(Icons.account_balance_rounded, color: AppColors.primary),
                       ),
                       title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: const Text(
-                        'Login seguro no site do banco · você autoriza o compartilhamento',
+                      subtitle: Text(
+                        tr('Login seguro no site do banco · você autoriza o compartilhamento'),
                         style: TextStyle(fontSize: 11),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
@@ -345,13 +346,13 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
             child: AbsorbPointer(
               child: ColoredBox(
                 color: (context.isDarkMode ? context.appScaffold : Colors.white).withValues(alpha: 0.6),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       CircularProgressIndicator(),
                       SizedBox(height: 12),
-                      Text('A preparar conexão…', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(tr('A preparar conexão…'), style: TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -401,12 +402,12 @@ class _PluggyConsentSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Próximo passo: abrir o fluxo oficial Pluggy Connect (Open Finance) numa janela segura. '
-                'Faça login e autorize o compartilhamento diretamente no ambiente do banco.',
+                tr('Próximo passo: abrir o fluxo oficial Pluggy Connect (Open Finance) numa janela segura. '
+                'Faça login e autorize o compartilhamento diretamente no ambiente do banco.'),
                 style: TextStyle(fontSize: 14, height: 1.45, color: context.appTextSecondary),
               ),
               const SizedBox(height: 16),
-              const Text('Dados que você pode autorizar:', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(tr('Dados que você pode autorizar:'), style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               ...['Extrato e movimentações', 'Cartão de crédito/débito', 'Pix', 'Saldo e limites']
                   .map((t) => Padding(
@@ -423,7 +424,7 @@ class _PluggyConsentSheet extends StatelessWidget {
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
                 icon: const Icon(Icons.lock_open_rounded),
-                label: const Text('Autorizar e conectar'),
+                label: Text(tr('Autorizar e conectar')),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -432,7 +433,7 @@ class _PluggyConsentSheet extends StatelessWidget {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
             ],
           ),

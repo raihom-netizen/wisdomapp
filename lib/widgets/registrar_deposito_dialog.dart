@@ -11,6 +11,7 @@ import '../utils/date_picker_a11y.dart';
 import 'goal_finance_account_field.dart';
 import 'brl_amount_text_field.dart';
 import 'goal_ui_moderno.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre o diálogo «Registrar depósito» (meta clássica ou complemento).
 Future<bool> showRegistrarDepositoDialog({
@@ -154,7 +155,7 @@ class _RegistrarDepositoDialogContentState
     if (amount <= 0) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um valor maior que zero.')),
+        SnackBar(content: Text(tr('Informe um valor maior que zero.'))),
       );
       return;
     }
@@ -193,7 +194,7 @@ class _RegistrarDepositoDialogContentState
     final dark = context.isDarkMode;
     final semanas = widget.weekNumbers;
     return GoalTelaCheia(
-      titulo: 'Registrar depósito',
+      titulo: tr('Registrar depósito'),
       subtitulo: widget.goalTitle,
       icone: Icons.savings_rounded,
       cor: verde,
@@ -253,7 +254,7 @@ class _RegistrarDepositoDialogContentState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'VALOR DO DEPÓSITO',
+                tr('VALOR DO DEPÓSITO'),
                 style: TextStyle(
                   fontSize: 11,
                   letterSpacing: 1.2,
@@ -301,7 +302,7 @@ class _RegistrarDepositoDialogContentState
         if (_accountBalance != null) ...[
           const SizedBox(height: 8),
           Text(
-            'Saldo atual da conta: ${CurrencyFormats.formatBRL(_accountBalance!)}',
+            tr('Saldo atual da conta: {0}', [CurrencyFormats.formatBRL(_accountBalance!)]),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -335,7 +336,7 @@ class _RegistrarDepositoDialogContentState
               TextButton.icon(
                 onPressed: _saving ? null : _pickDate,
                 icon: const Icon(Icons.calendar_today_rounded, size: 16),
-                label: const Text('Alterar'),
+                label: Text(tr('Alterar')),
               ),
             ],
           ),

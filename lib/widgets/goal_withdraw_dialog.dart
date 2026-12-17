@@ -10,6 +10,7 @@ import '../utils/date_picker_a11y.dart';
 import 'brl_amount_text_field.dart';
 import 'goal_finance_account_field.dart';
 import 'goal_ui_moderno.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Resgatar / Retirar da meta»: tira dinheiro guardado da meta e (por
 /// padrão) devolve para a conta escolhida no Financeiro — como entrada fora
@@ -38,7 +39,7 @@ Future<bool> showGoalWithdrawDialog({
   );
   if (ok == true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Resgate registrado.')),
+      SnackBar(content: Text(tr('Resgate registrado.'))),
     );
   }
   return ok == true;
@@ -138,7 +139,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
     final muted =
         context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700;
     return GoalTelaCheia(
-      titulo: 'Resgatar da meta',
+      titulo: tr('Resgatar da meta'),
       subtitulo: widget.goalTitle,
       icone: Icons.undo_rounded,
       cor: ambar,
@@ -160,8 +161,8 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '«${widget.goalTitle}» tem '
-                  '${CurrencyFormats.formatBRL(widget.savedAmount)} guardado.',
+                  tr('«{0}» tem '
+                  '{1} guardado.', [widget.goalTitle, CurrencyFormats.formatBRL(widget.savedAmount)]),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -179,7 +180,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _save(),
           decoration: InputDecoration(
-            labelText: 'Valor a retirar (R\$)',
+            labelText: tr('Valor a retirar (R\$)'),
             prefixText: 'R\$ ',
             prefixIcon: const Icon(Icons.payments_rounded, color: ambar),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -195,7 +196,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
             onPressed: () => _amountCtrl.text =
                 CurrencyFormats.formatBRLInput(widget.savedAmount),
             icon: const Icon(Icons.select_all_rounded, size: 18),
-            label: const Text('Retirar tudo'),
+            label: Text(tr('Retirar tudo')),
           ),
         ),
         goalSecaoCard(
@@ -209,14 +210,14 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
                 value: _backToAccount,
                 onChanged: (v) => setState(() => _backToAccount = v),
                 title: Text(
-                  'Devolver o valor para a conta',
+                  tr('Devolver o valor para a conta'),
                   style: TextStyle(
                       color: context.appTextPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
-                  'Lança uma entrada no Financeiro (não conta como receita).',
+                  tr('Lança uma entrada no Financeiro (não conta como receita).'),
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
               ),
@@ -224,9 +225,9 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                   child: Text(
-                    'Atenção: depósitos antigos desta meta entraram como receita '
+                    tr('Atenção: depósitos antigos desta meta entraram como receita '
                     'e não saíram da conta. Se o dinheiro desses depósitos ainda '
-                    'está na conta, deixe desligado para não somar duas vezes.',
+                    'está na conta, deixe desligado para não somar duas vezes.'),
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.35,
@@ -271,7 +272,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
               TextButton.icon(
                 onPressed: _saving ? null : _pickDate,
                 icon: const Icon(Icons.calendar_today_rounded, size: 16),
-                label: const Text('Alterar'),
+                label: Text(tr('Alterar')),
               ),
             ],
           ),

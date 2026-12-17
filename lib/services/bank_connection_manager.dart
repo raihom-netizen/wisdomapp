@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../constants/premium_pro_limits.dart';
 import '../screens/escolha_plano_page.dart';
 import 'pro_open_finance_config_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Regras de negócio para conexões bancárias (legado) + limite por conta.
 class BankConnectionManager {
@@ -146,9 +147,9 @@ class BankConnectionManager {
                 children: [
                   Icon(Icons.info_outline_rounded, color: Colors.orange.shade800, size: 32),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Limite de conexões',
+                      tr('Limite de conexões'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
                     ),
                   ),
@@ -175,12 +176,12 @@ class BankConnectionManager {
                     );
                   }
                 },
-                child: const Text('Ver plano Premium'),
+                child: Text(tr('Ver plano Premium')),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Fechar'),
+                child: Text(tr('Fechar')),
               ),
             ],
           ),

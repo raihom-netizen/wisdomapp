@@ -8,6 +8,7 @@ import '../models/user_profile.dart';
 import '../screens/planos/planos_page.dart';
 import '../services/delegate_access_service.dart';
 import '../services/ios_payments_gate.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card do PAINEL INICIAL avisando o vencimento do plano (porte do
 /// `LicenseRenewalBanner` do Controle Total).
@@ -204,7 +205,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Fechar por hoje',
+                      tooltip: tr('Fechar por hoje'),
                       onPressed: () => unawaited(_dismissToday(exp)),
                       icon: Icon(
                         Icons.close_rounded,
@@ -230,8 +231,8 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                     onPressed: () =>
                         unawaited(abrirPagamentoDoPlano(context, anual: anual)),
                     icon: const Icon(Icons.payments_rounded, size: 22),
-                    label: const Text(
-                      'Pagar agora — PIX ou cartão',
+                    label: Text(
+                      tr('Pagar agora — PIX ou cartão'),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -252,8 +253,8 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                     onPressed: () =>
                         unawaited(IosPaymentsGate.pushEscolhaPlano(context)),
                     icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                    label: const Text(
-                      'Ver planos',
+                    label: Text(
+                      tr('Ver planos'),
                       style:
                           TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
                     ),

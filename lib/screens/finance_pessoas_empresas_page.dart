@@ -15,6 +15,7 @@ import '../widgets/categorias_rosca_moderna.dart';
 import '../widgets/finance_parceiro_picker.dart';
 import '../widgets/pdf_financeiro_formato_sheet.dart';
 import 'report_preview_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String kSemParceiro = 'Sem pessoa/empresa';
 
@@ -82,7 +83,7 @@ class GraficoParceiros extends StatelessWidget {
     final porChave = {for (final t in itens) t.chave: t};
     return CategoriasRoscaModerna(
       fatias: fatiasDeParceiros(itens),
-      titulo: receita ? 'Receitas · quem pagou' : 'Despesas · para quem',
+      titulo: receita ? tr('Receitas · quem pagou') : tr('Despesas · para quem'),
       textoVazio: 'Nenhum lançamento com pessoa/empresa no período. Escolha '
           '«Para quem» ou «Quem pagou» ao lançar.',
       onAbrir: onAbrir == null
@@ -116,8 +117,8 @@ class RankingParceirosBarras extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(20),
         child: Text(
-          'Nenhum lançamento com pessoa/empresa no período. Escolha «Para quem» '
-          'ou «Quem pagou» ao lançar.',
+          tr('Nenhum lançamento com pessoa/empresa no período. Escolha «Para quem» '
+          'ou «Quem pagou» ao lançar.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: context.appTextSecondary, height: 1.35),
         ),
@@ -257,10 +258,10 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
     final rotuloMes = toBeginningOfSentenceCase(DateFormat("MMMM 'de' y", 'pt_BR').format(_mes));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pessoas e empresas', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('Pessoas e empresas'), style: TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
-            tooltip: 'Cadastro',
+            tooltip: tr('Cadastro'),
             icon: const Icon(Icons.manage_accounts_rounded),
             onPressed: () => _gerenciarCadastro(context),
           ),
@@ -302,7 +303,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                       icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
                     ),
                   ]),
-                  Text(_receita ? 'Recebido de pessoas e empresas' : 'Pago a pessoas e empresas',
+                  Text(_receita ? tr('Recebido de pessoas e empresas') : tr('Pago a pessoas e empresas'),
                       style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   FittedBox(
@@ -318,9 +319,9 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
               ),
               const SizedBox(height: 12),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Despesas'), icon: Icon(Icons.north_east_rounded)),
-                  ButtonSegment(value: true, label: Text('Receitas'), icon: Icon(Icons.south_west_rounded)),
+                segments: [
+                  ButtonSegment(value: false, label: Text(tr('Despesas')), icon: Icon(Icons.north_east_rounded)),
+                  ButtonSegment(value: true, label: Text(tr('Receitas')), icon: Icon(Icons.south_west_rounded)),
                 ],
                 selected: {_receita},
                 showSelectedIcon: false,
@@ -328,10 +329,10 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
               ),
               const SizedBox(height: 8),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: '', label: Text('Todos')),
-                  ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text('Pessoas')),
-                  ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text('Empresas')),
+                segments: [
+                  ButtonSegment(value: '', label: Text(tr('Todos'))),
+                  ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text(tr('Pessoas'))),
+                  ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text(tr('Empresas'))),
                 ],
                 selected: {_filtroTipo},
                 showSelectedIcon: false,
@@ -457,7 +458,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
         ),
       ));
     } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text('Não consegui gerar o PDF: $e')));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [e]))));
     }
   }
 
@@ -534,11 +535,11 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
               OutlinedButton.icon(
                 onPressed: () => Navigator.pop(ctx),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+                label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
               ),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text('Cadastro', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+              Expanded(
+                child: Text(tr('Cadastro'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
               ),
             ]),
             const SizedBox(height: 10),
@@ -546,7 +547,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
               onPressed: () => editarParceiro(ctx, uid: widget.uid),
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Incluir pessoa ou empresa', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Incluir pessoa ou empresa'), style: TextStyle(fontWeight: FontWeight.w900)),
             ),
             const SizedBox(height: 10),
             Expanded(
@@ -557,7 +558,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                   final l = s.data ?? const <FinanceParceiro>[];
                   if (l.isEmpty) {
                     return Center(
-                      child: Text('Nenhum cadastro ainda.', style: TextStyle(color: c.appTextSecondary)),
+                      child: Text(tr('Nenhum cadastro ainda.'), style: TextStyle(color: c.appTextSecondary)),
                     );
                   }
                   return ListView.separated(
@@ -577,26 +578,26 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
                             .join(' · ')),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                           IconButton(
-                            tooltip: 'Editar',
+                            tooltip: tr('Editar'),
                             icon: const Icon(Icons.edit_rounded),
                             onPressed: () => editarParceiro(c, uid: widget.uid, atual: p),
                           ),
                           IconButton(
-                            tooltip: 'Excluir',
+                            tooltip: tr('Excluir'),
                             icon: const Icon(Icons.delete_rounded, color: Color(0xFFDC2626)),
                             onPressed: () async {
                               final ok = await showDialog<bool>(
                                 context: c,
                                 builder: (d) => AlertDialog(
-                                  title: Text('Excluir «${p.nome}»?'),
-                                  content: const Text(
-                                      'Sai só do cadastro. Os lançamentos continuam com o nome gravado.'),
+                                  title: Text(tr('Excluir «{0}»?', [p.nome])),
+                                  content: Text(
+                                      tr('Sai só do cadastro. Os lançamentos continuam com o nome gravado.')),
                                   actions: [
-                                    TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Retornar')),
+                                    TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Retornar'))),
                                     FilledButton(
                                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
                                       onPressed: () => Navigator.pop(d, true),
-                                      child: const Text('Excluir'),
+                                      child: Text(tr('Excluir')),
                                     ),
                                   ],
                                 ),

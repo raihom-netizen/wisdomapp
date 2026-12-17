@@ -627,17 +627,35 @@ def dividir_args(t):
 
 def coletar_chaves_tr(pastas):
     """Lê todos os tr('…') do código (o que já está envolvido)."""
-    padrao = re.compile(r"\btr\(\s*('(?:[^'\\\n]|\\.)*')")
+    # Literais adjacentes ('a' 'b' em várias linhas) formam UMA chave só.
+    padrao = re.compile(r"\btr\(\s*('(?:[^'\\\n]|\\.)*'(?:\s*'(?:[^'\\\n]|\\.)*')*)")
+    pedaco = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
     chaves = {}
     for p in arquivos(pastas):
         s = ler_dart(p)
         for m in padrao.finditer(s):
-            r = analisar_literal(m.group(1)[1:-1].replace('{', '\x00').replace('}', '\x01'))
+            corpo = ''.join(pedaco.findall(m.group(1)))
+            r = analisar_literal(corpo.replace('{', '\x00').replace('}', '\x01'))
             if not r:
                 continue
             ch = r[0].replace('\x00', '{').replace('\x01', '}')
             chaves[ch] = chaves.get(ch, 0) + 1
     return chaves
+
+
+def chaves_usadas_no_app():
+    """Só entram no mapa os textos que existem no app: os tr('…') e qualquer
+    literal '…' igual a uma chave (rótulos passados a tr(variavel) nos
+    componentes centrais). As traduções reaproveitadas do Gestão YAHWEH que o
+    WisdomApp não usa ficam só nos JSON (não pesam no app)."""
+    usadas = set(coletar_chaves_tr(['lib']))
+    lit = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
+    for p in arquivos(['lib']):
+        for m in lit.finditer(ler_dart(p)):
+            r = analisar_literal(m.group(1).replace('{', '\x00').replace('}', '\x01'))
+            if r:
+                usadas.add(r[0].replace('\x00', '{').replace('\x01', '}'))
+    return usadas
 
 
 def gerar():
@@ -649,6 +667,8 @@ def gerar():
             for f in sorted(os.listdir(d)):
                 if f.endswith('.json'):
                     tab.update(json.load(io.open(os.path.join(d, f), encoding='utf-8')))
+        usadas = chaves_usadas_no_app()
+        tab = {k: v for k, v in tab.items() if k in usadas}
         linhas = ['// GERADO por scripts/l10n_envolver_textos.py gerar — as traduções ficam em',
                   '// scripts/l10n/%s/*.json (editar lá e gerar de novo, ou à mão aqui).' % lang,
                   '// Chave = texto em português ({0}, {1}… = variáveis).',
@@ -701,6 +721,23 @@ def main():
         print('chaves tr():', len(ch))
     elif cmd == 'gerar':
         gerar()
+    elif cmd == 'conferir':
+        # Central de tradução: toda chave tr() precisa de en e es.
+        ch = coletar_chaves_tr(pastas)
+        falta = {}
+        for lang in ('en', 'es'):
+            tab = {}
+            d = os.path.join(SAIDA, lang)
+            for f in sorted(os.listdir(d)):
+                if f.endswith('.json'):
+                    tab.update(json.load(io.open(os.path.join(d, f), encoding='utf-8')))
+            man = io.open(os.path.join(LIB, 'l10n', 'traducoes.dart'), encoding='utf-8').read()
+            for k in ch:
+                if k not in tab and dart_lit(k) + ':' not in man:
+                    falta.setdefault(k, []).append(lang)
+        json.dump(falta, io.open(os.path.join(SAIDA, 'faltando.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+        print('chaves tr():', len(ch), '| sem tradução en/es:', len(falta), '-> scripts/l10n/faltando.json')
+        sys.exit(1 if falta else 0)
 
 
 if __name__ == '__main__':

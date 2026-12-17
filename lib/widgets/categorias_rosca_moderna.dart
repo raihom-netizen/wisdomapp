@@ -8,6 +8,7 @@ import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_line_opening.dart';
 import 'navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Uma fatia do gráfico de categorias.
 class CategoriaFatia {
@@ -321,7 +322,7 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
             ),
             if (fatias.isNotEmpty && modo != CategoriasModo.meses && !widget.telaCheia)
               IconButton(
-                tooltip: 'Ver em tela cheia',
+                tooltip: tr('Ver em tela cheia'),
                 visualDensity: VisualDensity.compact,
                 onPressed: () => _telaCheia(fatias, cores, total),
                 icon: const Icon(Icons.open_in_full_rounded, size: 20),
@@ -534,7 +535,7 @@ class _CategoriasRoscaModernaState extends State<CategoriasRoscaModerna> {
         TextButton.icon(
           onPressed: () => _telaCheia(fatias, cores, total),
           icon: const Icon(Icons.open_in_full_rounded, size: 18),
-          label: Text('Ver todas as ${fatias.length} em tela cheia'),
+          label: Text(tr('Ver todas as {0} em tela cheia', [fatias.length])),
         ),
     ]);
   }
@@ -634,7 +635,7 @@ class _Abas extends StatelessWidget {
           }),
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Segure e arraste para mudar a ordem das abas.',
+            child: Text(tr('Segure e arraste para mudar a ordem das abas.'),
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: context.appTextMuted)),
           ),
         ]);
@@ -901,7 +902,7 @@ class _CategoriasTelaCheia extends StatelessWidget {
         leadingWidth: 118,
         leading: const NavyBackButton(),
         foregroundColor: Colors.white,
-        title: Text('$titulo por categoria', style: const TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('{0} por categoria', [titulo]), style: const TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: const DecoratedBox(
           decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF4F46E5), Color(0xFFDB2777)])),
         ),
@@ -916,10 +917,10 @@ class _CategoriasTelaCheia extends StatelessWidget {
               gradient: const LinearGradient(colors: [Color(0xFF0F172A), Color(0xFF312E81)]),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Total de ${titulo.toLowerCase()}', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+              Text(tr('Total de {0}', [titulo.toLowerCase()]), style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
               Text(CurrencyFormats.formatBRL(total),
                   style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
-              Text('${fatias.length} categorias · toque numa para ver e editar os lançamentos',
+              Text(tr('{0} categorias · toque numa para ver e editar os lançamentos', [fatias.length]),
                   style: const TextStyle(color: Colors.white70, fontSize: 12)),
             ]),
           ),
@@ -938,7 +939,7 @@ class _CategoriasTelaCheia extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Todas as categorias',
+          Text(tr('Todas as categorias'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
           const SizedBox(height: 10),
           for (var i = 0; i < fatias.length; i++)
@@ -960,7 +961,7 @@ class _CategoriasTelaCheia extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFF4F46E5), minimumSize: const Size.fromHeight(50)),
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_back_rounded),
-            label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+            label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
           ),
         ),
       ),

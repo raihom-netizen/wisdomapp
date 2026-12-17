@@ -32,6 +32,7 @@ import '../utils/smart_input_voice_text.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/finance_calendar_color_picker.dart';
 import 'smart_input_batch_preview_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String _kSmartInputGuideCardText =
     'Escreva em linguagem natural: «compra supermercado 100 reais», «6× 250», «10 parcelas de 250». O assistente sugere a categoria (ex.: Supermercado) e você confirma. Vírgulas entre itens viram | no resumo. CSV / TXT: importe acima.';
@@ -376,8 +377,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
             SnackBar(
               content: Text(
                 kIsWeb
-                    ? 'Removido trecho em formato PDF bruto. Copie só o texto dos lançamentos ou importe .csv / .txt.'
-                    : 'Removido trecho em formato PDF bruto. Copie o texto dos lançamentos ou importe .csv / .txt.',
+                    ? tr('Removido trecho em formato PDF bruto. Copie só o texto dos lançamentos ou importe .csv / .txt.')
+                    : tr('Removido trecho em formato PDF bruto. Copie o texto dos lançamentos ou importe .csv / .txt.'),
               ),
             ),
           );
@@ -385,7 +386,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Texto limitado a $_maxFieldChars caracteres no campo.',
+                tr('Texto limitado a {0} caracteres no campo.', [_maxFieldChars]),
               ),
             ),
           );
@@ -480,9 +481,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (t.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Digite ou cole o texto dos lançamentos. Depois toque em «Gerar lançamentos».')),
+                tr('Digite ou cole o texto dos lançamentos. Depois toque em «Gerar lançamentos».'))),
       );
       return;
     }
@@ -493,9 +494,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (!readyNow && nBatch < 2) {
       setState(_clearGeneratedPreview);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Não foi possível reconhecer valores e descrição neste texto. Ajuste e tente de novo.'),
+              tr('Não foi possível reconhecer valores e descrição neste texto. Ajuste e tente de novo.')),
         ),
       );
       return;
@@ -538,14 +539,14 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       builder: (ctx) {
         final ctrl = TextEditingController();
         return AlertDialog(
-          title: const Text('Nova categoria'),
+          title: Text(tr('Nova categoria')),
           content: FastTextField(
             controller: ctrl,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Nome da categoria',
-              hintText: 'Ex.: Farmácia, Bônus, Outros',
+            decoration: InputDecoration(
+              labelText: tr('Nome da categoria'),
+              hintText: tr('Ex.: Farmácia, Bônus, Outros'),
             ),
             onSubmitted: (_) {
               final t = ctrl.text.trim();
@@ -555,13 +556,13 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar')),
+                child: Text(tr('Cancelar'))),
             FilledButton(
               onPressed: () {
                 final t = ctrl.text.trim();
                 if (t.isNotEmpty) Navigator.of(ctx).pop(t);
               },
-              child: const Text('Criar'),
+              child: Text(tr('Criar')),
             ),
           ],
         );
@@ -574,9 +575,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content:
-                  Text('Não foi possível guardar a categoria. Tente de novo.'),
+                  Text(tr('Não foi possível guardar a categoria. Tente de novo.')),
               backgroundColor: Color(0xFFB00020)),
         );
       }
@@ -631,8 +632,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
             SnackBar(
               content: Text(
                 kIsWeb
-                    ? 'A área de transferência continha só dados PDF bruto. Copie o texto dos lançamentos para o campo.'
-                    : 'A área de transferência continha só dados PDF bruto. Importe .txt ou .csv com o texto.',
+                    ? tr('A área de transferência continha só dados PDF bruto. Copie o texto dos lançamentos para o campo.')
+                    : tr('A área de transferência continha só dados PDF bruto. Importe .txt ou .csv com o texto.'),
               ),
             ),
           );
@@ -649,8 +650,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           SnackBar(
             content: Text(
               kIsWeb
-                  ? 'PDF bruto na colagem foi ignorado. Cole só o texto dos lançamentos.'
-                  : 'PDF bruto na colagem foi ignorado. Use ficheiro .txt ou .csv.',
+                  ? tr('PDF bruto na colagem foi ignorado. Cole só o texto dos lançamentos.')
+                  : tr('PDF bruto na colagem foi ignorado. Use ficheiro .txt ou .csv.'),
             ),
           ),
         );
@@ -663,8 +664,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
         SnackBar(
           content: Text(
             kIsWeb
-                ? 'Sem texto na área de transferência (ou o navegador bloqueou o acesso). Use Ctrl+V no campo ou copie de novo.'
-                : 'Área de transferência sem texto. Copie o SMS ou o extrato e toque em «Colar» de novo.',
+                ? tr('Sem texto na área de transferência (ou o navegador bloqueou o acesso). Use Ctrl+V no campo ou copie de novo.')
+                : tr('Área de transferência sem texto. Copie o SMS ou o extrato e toque em «Colar» de novo.'),
           ),
         ),
       );
@@ -712,9 +713,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (_parsedSourceText == null || _parsedSourceText != _textCtrl.text) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Primeiro toque em «Gerar lançamentos». Depois abra a pré-visualização em massa.')),
+                tr('Primeiro toque em «Gerar lançamentos». Depois abra a pré-visualização em massa.'))),
       );
       return;
     }
@@ -723,9 +724,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (raw.length < 2) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'São necessários pelo menos 2 lançamentos reconhecidos no texto.')),
+                  tr('São necessários pelo menos 2 lançamentos reconhecidos no texto.'))),
         );
       }
       return;
@@ -776,9 +777,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
         const ClipboardData(text: _kSmartInputCsvTemplateBody));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
           content: Text(
-              'Modelo CSV copiado. Cole numa folha de cálculo ou guarde como .csv.')),
+              tr('Modelo CSV copiado. Cole numa folha de cálculo ou guarde como .csv.'))),
     );
   }
 
@@ -786,7 +787,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Exemplo copiado. Cole no campo acima.')),
+      SnackBar(content: Text(tr('Exemplo copiado. Cole no campo acima.'))),
     );
   }
 
@@ -807,9 +808,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       await _copyCsvTemplateToClipboard();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Partilha indisponível; o modelo foi copiado para a área de transferência.')),
+                tr('Partilha indisponível; o modelo foi copiado para a área de transferência.'))),
       );
     }
   }
@@ -850,7 +851,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Pré-visualização CSV',
+                tr('Pré-visualização CSV'),
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -882,7 +883,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'O ficheiro não estava em UTF-8 perfeito; lemos também em Latin-1 (acentos podem variar).',
+                          tr('O ficheiro não estava em UTF-8 perfeito; lemos também em Latin-1 (acentos podem variar).'),
                           style: TextStyle(
                               fontSize: 12.5,
                               height: 1.35,
@@ -897,18 +898,18 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
               const SizedBox(height: 14),
               _CsvPreviewStat(
                   icon: Icons.table_rows_rounded,
-                  label: 'Linhas com valor',
+                  label: tr('Linhas com valor'),
                   value: '${rows.length}'),
               const SizedBox(height: 8),
               _CsvPreviewStat(
                   icon: Icons.payments_rounded,
-                  label: 'Soma dos valores',
+                  label: tr('Soma dos valores'),
                   value: CurrencyFormats.formatBRL(sum)),
               if (dMin != null || dMax != null) ...[
                 const SizedBox(height: 8),
                 _CsvPreviewStat(
                   icon: Icons.date_range_rounded,
-                  label: 'Datas no ficheiro',
+                  label: tr('Datas no ficheiro'),
                   value: () {
                     final a = dMin;
                     final b = dMax;
@@ -927,7 +928,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                 ),
               ],
               const SizedBox(height: 12),
-              Text('Cabeçalho / colunas detetadas',
+              Text(tr('Cabeçalho / colunas detetadas'),
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 12,
@@ -956,7 +957,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Linhas sem valor ou data reconhecível são ignoradas pelo importador.',
+                tr('Linhas sem valor ou data reconhecível são ignoradas pelo importador.'),
                 style: TextStyle(
                     fontSize: 11,
                     color: scheme.onSurfaceVariant,
@@ -968,14 +969,14 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancelar'),
+                      child: Text(tr('Cancelar')),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Continuar'),
+                      child: Text(tr('Continuar')),
                     ),
                   ),
                 ],
@@ -1009,9 +1010,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       if (_bytesLookLikePdf(bytes) || lowerName.endsWith('.pdf')) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                  'PDF desativado aqui. Exporte o extrato para .csv ou copie o texto para o campo.'),
+                  tr('PDF desativado aqui. Exporte o extrato para .csv ou copie o texto para o campo.')),
             ),
           );
         }
@@ -1021,9 +1022,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       if (_importBytesLookLikeImage(bytes, name)) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                  'Leitura de imagem (OCR) desativada. Importe .csv ou .txt, ou copie o texto para o campo.'),
+                  tr('Leitura de imagem (OCR) desativada. Importe .csv ou .txt, ou copie o texto para o campo.')),
             ),
           );
         }
@@ -1035,8 +1036,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       if (t.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ficheiro sem texto legível. Use .txt ou .csv.'),
+            SnackBar(
+              content: Text(tr('Ficheiro sem texto legível. Use .txt ou .csv.')),
             ),
           );
         }
@@ -1106,7 +1107,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Ficheiro: ${_shortErr(e)}')));
+            .showSnackBar(SnackBar(content: Text(tr('Ficheiro: {0}', [_shortErr(e)]))));
       }
     } finally {
       if (mounted) setState(() => _importBusy = false);
@@ -1121,9 +1122,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (_parsedSourceText == null || _parsedSourceText != _textCtrl.text) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Toque em «Gerar lançamentos» para analisar o texto. Se editar o texto, gere de novo antes de confirmar.')),
+                tr('Toque em «Gerar lançamentos» para analisar o texto. Se editar o texto, gere de novo antes de confirmar.'))),
       );
       return;
     }
@@ -1135,24 +1136,24 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     }
     final p = _parsed;
     if (p == null || p.valor == null || p.valor! <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Cole um texto com valor em R\$ válido.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Cole um texto com valor em R\$ válido.'))));
       return;
     }
     final desc = (p.descricao ?? '').trim();
     if (desc.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Não foi possível identificar a descrição a partir do texto.')),
+                tr('Não foi possível identificar a descrição a partir do texto.'))),
       );
       return;
     }
     if (desc.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Histórico muito curto — use pelo menos 3 caracteres ou edite o texto.')),
+                tr('Histórico muito curto — use pelo menos 3 caracteres ou edite o texto.'))),
       );
       return;
     }
@@ -1163,8 +1164,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (!isIncome) {
       if (aid.isEmpty || !_accounts.any((a) => a.id == aid)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Selecione a conta para esta despesa.'),
+          SnackBar(
+              content: Text(tr('Selecione a conta para esta despesa.')),
               backgroundColor: Color(0xFFB00020)),
         );
         return;
@@ -1174,9 +1175,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     final cat = _category.trim();
     if (cat.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Lançamento sem categoria. Selecione ou crie uma categoria antes de gravar.'),
+              tr('Lançamento sem categoria. Selecione ou crie uma categoria antes de gravar.')),
           backgroundColor: Color(0xFFB00020),
         ),
       );
@@ -1225,9 +1226,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       if (!p.hasMinimumForConfirmation) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Um dos lançamentos ficou incompleto. Ajuste o texto ou abra «Massa» para rever.')),
+                    tr('Um dos lançamentos ficou incompleto. Ajuste o texto ou abra «Massa» para rever.'))),
           );
         }
         return;
@@ -1238,8 +1239,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     if (!isIncome) {
       if (aid.isEmpty || !_accounts.any((a) => a.id == aid)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Selecione a conta para esta despesa.'),
+          SnackBar(
+              content: Text(tr('Selecione a conta para esta despesa.')),
               backgroundColor: Color(0xFFB00020)),
         );
         return;
@@ -1248,9 +1249,9 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
     final cat = _category.trim();
     if (cat.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Há lançamento sem categoria. Selecione ou crie uma categoria antes de gravar.'),
+              tr('Há lançamento sem categoria. Selecione ou crie uma categoria antes de gravar.')),
           backgroundColor: Color(0xFFB00020),
         ),
       );
@@ -1299,7 +1300,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
       if (ids.isNotEmpty && mounted) {
         HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${ids.length} lançamento(s) guardado(s).')),
+          SnackBar(content: Text(tr('{0} lançamento(s) guardado(s).', [ids.length]))),
         );
         Navigator.of(context)
             .pop(SmartInputPopResult(createdTransactionIds: ids));
@@ -1345,7 +1346,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
           surfaceTintColor: Colors.transparent,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
             onPressed: () => _leaveScreen(),
             style: IconButton.styleFrom(foregroundColor: Colors.white),
             icon: const Icon(Icons.arrow_back_rounded, size: 24),
@@ -1369,7 +1370,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
               ],
             ),
           ),
-          title: const Text('Lançamento inteligente'),
+          title: Text(tr('Lançamento inteligente')),
           centerTitle: true,
           titleTextStyle: const TextStyle(
             color: Colors.white,
@@ -1385,14 +1386,14 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
               padding: const EdgeInsets.only(right: 2),
               child: Center(
                 child: _AppBarGradientChip(
-                  label: 'Colar texto',
+                  label: tr('Colar texto'),
                   icon: Icons.content_paste_go_rounded,
                   onPressed: _pasteClipboard,
                 ),
               ),
             ),
             IconButton(
-              tooltip: 'Fechar',
+              tooltip: tr('Fechar'),
               onPressed: () => _leaveScreen(),
               icon: const Icon(Icons.close_rounded, size: 24),
               style: IconButton.styleFrom(foregroundColor: Colors.white),
@@ -1411,7 +1412,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                           strokeWidth: 3, color: AppColors.primary),
                     ),
                     const SizedBox(height: 20),
-                    Text('Carregando contas e categorias…',
+                    Text(tr('Carregando contas e categorias…'),
                         style: TextStyle(
                             color: scheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600)),
@@ -1449,7 +1450,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                   ? null
                                   : _undoLastFieldChange,
                               icon: const Icon(Icons.undo_rounded, size: 20),
-                              label: const Text('Desfazer colagem ou import'),
+                              label: Text(tr('Desfazer colagem ou import')),
                               style: TextButton.styleFrom(
                                 foregroundColor: AppColors.deepBlue,
                                 textStyle: const TextStyle(
@@ -1510,7 +1511,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                   decoration: InputDecoration(
                                     alignLabelWithHint: true,
                                     hintText:
-                                        'Ex.: compra supermercado 100 reais · 6× 250 · 10 parcelas de 250 · 1000 parcelados em 4. Enter = nova linha.',
+                                        tr('Ex.: compra supermercado 100 reais · 6× 250 · 10 parcelas de 250 · 1000 parcelados em 4. Enter = nova linha.'),
                                     hintStyle: TextStyle(
                                         color: scheme.onSurfaceVariant
                                             .withValues(alpha: 0.72),
@@ -1533,7 +1534,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
-                                        tooltip: 'Limpar campo',
+                                        tooltip: tr('Limpar campo'),
                                         onPressed: _saving || _importBusy
                                             ? null
                                             : _clearField,
@@ -1543,7 +1544,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                       ),
                                       IconButton(
                                         tooltip:
-                                            'Selecionar tudo (depois apague com o teclado)',
+                                            tr('Selecionar tudo (depois apague com o teclado)'),
                                         onPressed: _saving || _importBusy
                                             ? null
                                             : _selectAllInField,
@@ -1585,7 +1586,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                             ),
                                           ],
                                         ),
-                                        child: const Padding(
+                                        child: Padding(
                                           padding: EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 10),
                                           child: Row(
@@ -1597,7 +1598,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                                   size: 20,
                                                   color: Colors.white),
                                               SizedBox(width: 6),
-                                              Text('Colar texto',
+                                              Text(tr('Colar texto'),
                                                   style: TextStyle(
                                                       color: Colors.white,
                                                       fontWeight:
@@ -1626,7 +1627,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                   },
                             icon: const Icon(Icons.auto_fix_high_rounded,
                                 size: 22),
-                            label: const Text('Gerar lançamentos',
+                            label: Text(tr('Gerar lançamentos'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: 15,
@@ -1663,7 +1664,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Assistente: $_batchCandidateCount lançamento(s) neste texto',
+                                              tr('Assistente: {0} lançamento(s) neste texto', [_batchCandidateCount]),
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w900,
                                                 fontSize: 13,
@@ -1713,8 +1714,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                   Expanded(
                                     child: Text(
                                       _importBusy
-                                          ? 'A importar ficheiro…'
-                                          : 'A analisar o texto…',
+                                          ? tr('A importar ficheiro…')
+                                          : tr('A analisar o texto…'),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -1737,11 +1738,11 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                               if (_batchCandidateCount >= 2)
                                 Semantics(
                                   label:
-                                      'Abrir pré-visualização em massa, $_batchCandidateCount lançamentos detetados',
+                                      tr('Abrir pré-visualização em massa, {0} lançamentos detetados', [_batchCandidateCount]),
                                   button: true,
                                   child: _ModernActionButton(
                                     label:
-                                        'Pré-visualizar massa ($_batchCandidateCount)',
+                                        tr('Pré-visualizar massa ({0})', [_batchCandidateCount]),
                                     icon: Icons.grid_view_rounded,
                                     emphasize: true,
                                     onPressed: _saving || _ioBusy
@@ -1751,10 +1752,10 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                 ),
                               Semantics(
                                 label:
-                                    'Adicionar ficheiro CSV ou TXT ao lançamento',
+                                    tr('Adicionar ficheiro CSV ou TXT ao lançamento'),
                                 button: true,
                                 child: _ModernActionButton(
-                                  label: 'Adicionar CSV / TXT',
+                                  label: tr('Adicionar CSV / TXT'),
                                   icon: Icons.add_chart_rounded,
                                   csvAccent: true,
                                   onPressed: _saving || _ioBusy
@@ -1767,7 +1768,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              'Tríades com | (3, 6, 9… partes) viram linhas. Parcelas: use «em N parcelas» (total) ou «N parcelas de R\$» (cada). Máscaras: supermercado10000, datas dd/mm/aaaa.',
+                              tr('Tríades com | (3, 6, 9… partes) viram linhas. Parcelas: use «em N parcelas» (total) ou «N parcelas de R\$» (cada). Máscaras: supermercado10000, datas dd/mm/aaaa.'),
                               style: TextStyle(
                                   fontSize: 11,
                                   height: 1.35,
@@ -1855,7 +1856,7 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                           children: [
                             Expanded(
                               child: _PremiumGhostCtaButton(
-                                label: 'Cancelar',
+                                label: tr('Cancelar'),
                                 onPressed: () {
                                   HapticFeedback.lightImpact();
                                   _leaveScreen();
@@ -1874,8 +1875,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                                             strokeWidth: 2,
                                             color: Colors.white),
                                       )
-                                    : const Text(
-                                        'Confirmar',
+                                    : Text(
+                                        tr('Confirmar'),
                                         style: TextStyle(
                                           fontWeight: FontWeight.w900,
                                           fontSize: 16,
@@ -1983,13 +1984,13 @@ class _SmartInputModeChips extends StatelessWidget {
       segments: [
         ButtonSegment<_SmartInputMode>(
           value: _SmartInputMode.texto,
-          label: const Text('Texto'),
+          label: Text(tr('Texto')),
           icon: Icon(Icons.edit_note_rounded,
               size: 18, color: scheme.onSurfaceVariant),
         ),
         ButtonSegment<_SmartInputMode>(
           value: _SmartInputMode.csv,
-          label: const Text('CSV / TXT'),
+          label: Text(tr('CSV / TXT')),
           icon: Icon(Icons.table_chart_rounded,
               size: 18, color: scheme.onSurfaceVariant),
         ),
@@ -2062,9 +2063,9 @@ class _SmartInputExamplesPanel extends StatelessWidget {
               Icon(Icons.lightbulb_outline_rounded,
                   size: 20, color: AppColors.primary),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Exemplos e modelo CSV',
+                  tr('Exemplos e modelo CSV'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
                 ),
               ),
@@ -2073,7 +2074,7 @@ class _SmartInputExamplesPanel extends StatelessWidget {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'Toque para expandir, copie um exemplo ou o modelo.',
+              tr('Toque para expandir, copie um exemplo ou o modelo.'),
               style: TextStyle(
                   fontSize: 11.5,
                   color: scheme.onSurfaceVariant,
@@ -2081,9 +2082,9 @@ class _SmartInputExamplesPanel extends StatelessWidget {
             ),
           ),
           children: [
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
-              child: Text('Frases prontas',
+              child: Text(tr('Frases prontas'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
             ),
             const SizedBox(height: 6),
@@ -2124,14 +2125,14 @@ class _SmartInputExamplesPanel extends StatelessWidget {
                             ),
                           ),
                           Semantics(
-                            label: 'Copiar exemplo ${e.$1}',
+                            label: tr('Copiar exemplo {0}', [e.$1]),
                             button: true,
                             child: IconButton(
                               onPressed: () {
                                 unawaited(onCopyExample(e.$2));
                               },
                               icon: const Icon(Icons.copy_rounded, size: 20),
-                              tooltip: 'Copiar',
+                              tooltip: tr('Copiar'),
                             ),
                           ),
                         ],
@@ -2141,9 +2142,9 @@ class _SmartInputExamplesPanel extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 8),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
-              child: Text('Modelo para banco / folha de cálculo',
+              child: Text(tr('Modelo para banco / folha de cálculo'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
             ),
             const SizedBox(height: 6),
@@ -2156,14 +2157,14 @@ class _SmartInputExamplesPanel extends StatelessWidget {
                     unawaited(onCopyCsvTemplate());
                   },
                   icon: const Icon(Icons.content_copy_rounded, size: 18),
-                  label: const Text('Copiar modelo .csv'),
+                  label: Text(tr('Copiar modelo .csv')),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: () {
                     unawaited(onShareCsvTemplate());
                   },
                   icon: const Icon(Icons.share_rounded, size: 18),
-                  label: const Text('Partilhar / guardar'),
+                  label: Text(tr('Partilhar / guardar')),
                 ),
               ],
             ),
@@ -2280,7 +2281,7 @@ class _LancExpressoInicioStyleHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Assistente de lançamentos',
+                      tr('Assistente de lançamentos'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
@@ -2292,7 +2293,7 @@ class _LancExpressoInicioStyleHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Linguagem natural: «compra supermercado 100 reais». Categorias coloridas após gerar. Ajuste conta e confirme.',
+                      tr('Linguagem natural: «compra supermercado 100 reais». Categorias coloridas após gerar. Ajuste conta e confirme.'),
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -2618,7 +2619,7 @@ class _HintCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Ex.: «compra supermercado 100 reais» ou «6× 250». Toque em «Gerar lançamentos» — categoria sugerida com cor; depois confirme.',
+                tr('Ex.: «compra supermercado 100 reais» ou «6× 250». Toque em «Gerar lançamentos» — categoria sugerida com cor; depois confirme.'),
                 style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -2817,14 +2818,14 @@ class _ConfirmCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 6),
                       ),
-                      segments: const [
+                      segments: [
                         ButtonSegment<bool>(
                             value: true,
-                            label: Text('Receita'),
+                            label: Text(tr('Receita')),
                             icon: Icon(Icons.south_west_rounded, size: 14)),
                         ButtonSegment<bool>(
                             value: false,
-                            label: Text('Despesa'),
+                            label: Text(tr('Despesa')),
                             icon: Icon(Icons.north_east_rounded, size: 14)),
                       ],
                       showSelectedIcon: false,
@@ -2884,7 +2885,7 @@ class _ConfirmCard extends StatelessWidget {
                   Expanded(
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Categoria',
+                        labelText: tr('Categoria'),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
@@ -2905,8 +2906,8 @@ class _ConfirmCard extends StatelessWidget {
                           value: safeCat,
                           hint: Text(
                             sortedCats.isEmpty
-                                ? 'Crie a primeira categoria (+)'
-                                : 'Categoria',
+                                ? tr('Crie a primeira categoria (+)')
+                                : tr('Categoria'),
                             style: const TextStyle(fontSize: 13),
                           ),
                           selectedItemBuilder: (ctx) => [
@@ -2936,7 +2937,7 @@ class _ConfirmCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   IconButton.filledTonal(
                     onPressed: () => onAddNewCategory(),
-                    tooltip: 'Nova categoria',
+                    tooltip: tr('Nova categoria'),
                     constraints:
                         const BoxConstraints(minWidth: 42, minHeight: 42),
                     padding: EdgeInsets.zero,
@@ -2952,7 +2953,7 @@ class _ConfirmCard extends StatelessWidget {
               if (!isIncome && accounts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('Cadastre uma conta no Financeiro.',
+                  child: Text(tr('Cadastre uma conta no Financeiro.'),
                       style: TextStyle(
                           color: scheme.error,
                           fontSize: 11.5,
@@ -2966,7 +2967,7 @@ class _ConfirmCard extends StatelessWidget {
                     flex: 3,
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Conta',
+                        labelText: tr('Conta'),
                         isDense: true,
                         prefixIcon: const Icon(
                             Icons.account_balance_wallet_rounded,
@@ -2988,13 +2989,13 @@ class _ConfirmCard extends StatelessWidget {
                           isExpanded: true,
                           isDense: true,
                           value: dropdownValue,
-                          hint: Text(isIncome ? 'Sem conta' : 'Conta',
+                          hint: Text(isIncome ? tr('Sem conta') : tr('Conta'),
                               style: const TextStyle(fontSize: 13)),
                           items: [
                             if (isIncome)
-                              const DropdownMenuItem<String?>(
+                              DropdownMenuItem<String?>(
                                 value: null,
-                                child: Text('Saldo geral (sem conta)',
+                                child: Text(tr('Saldo geral (sem conta)'),
                                     style: TextStyle(fontSize: 13)),
                               ),
                             ...accounts.map(
@@ -3030,7 +3031,7 @@ class _ConfirmCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: 'Data',
+                          labelText: tr('Data'),
                           isDense: true,
                           filled: true,
                           fillColor: scheme.surfaceContainerHighest
@@ -3097,7 +3098,7 @@ class _ConfirmCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mostrar no calendário',
+                  tr('Mostrar no calendário'),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -3105,7 +3106,7 @@ class _ConfirmCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Agenda/Escala',
+                  tr('Agenda/Escala'),
                   style: TextStyle(
                       fontSize: 11.5,
                       color: context.isDarkMode
@@ -3149,7 +3150,7 @@ class _ConfirmCard extends StatelessWidget {
           );
           if (picked != null) onCalendarColorChanged(picked);
         },
-        child: const SizedBox(
+        child: SizedBox(
           width: double.infinity,
           height: 40,
           child: Row(
@@ -3158,7 +3159,7 @@ class _ConfirmCard extends StatelessWidget {
               Icon(Icons.palette_outlined, size: 18, color: Colors.white),
               SizedBox(width: 8),
               Text(
-                'Cor no calendário',
+                tr('Cor no calendário'),
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
@@ -3194,8 +3195,8 @@ class _SettlementPills extends StatelessWidget {
       children: [
         Expanded(
           child: _Pill(
-            label: isIncome ? 'Já cai' : 'Débito no saldo',
-            subtitle: isIncome ? 'Saldo hoje' : 'Efetivo',
+            label: isIncome ? tr('Já cai') : tr('Débito no saldo'),
+            subtitle: isIncome ? tr('Saldo hoje') : tr('Efetivo'),
             active: !isPending,
             primaryColor: isIncome ? AppColors.success : AppColors.deepBlue,
             secondaryColor:
@@ -3207,8 +3208,8 @@ class _SettlementPills extends StatelessWidget {
         SizedBox(width: dense ? 8 : 10),
         Expanded(
           child: _Pill(
-            label: isIncome ? 'A receber' : 'Crédito (pend.)',
-            subtitle: 'Pendente',
+            label: isIncome ? tr('A receber') : tr('Crédito (pend.)'),
+            subtitle: tr('Pendente'),
             active: isPending,
             primaryColor: AppColors.financePendente,
             secondaryColor: const Color(0xFFEA580C),

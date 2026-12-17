@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Campo obrigatório ausente em formulários do app.
 class FormMissingField {
@@ -86,8 +87,8 @@ Future<void> showFormMissingFieldsAlert(
                         const SizedBox(height: 3),
                         Text(
                           missing.length == 1
-                              ? 'Falta 1 campo obrigatório'
-                              : 'Faltam ${missing.length} campos obrigatórios',
+                              ? tr('Falta 1 campo obrigatório')
+                              : tr('Faltam {0} campos obrigatórios', [missing.length]),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontWeight: FontWeight.w600,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/color_palette.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Seletor de cor padrão do app — paleta completa dividida em Paleta 01/02/03.
 ///
@@ -311,7 +312,7 @@ class _ColorPaletteTabsDialogState extends State<ColorPaletteTabsDialog> {
         child: TextButton.icon(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded, size: 19),
-          label: const Text('Retornar',
+          label: Text(tr('Retornar'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
           style: TextButton.styleFrom(
             foregroundColor: const Color(0xFF6366F1),

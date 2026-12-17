@@ -10,6 +10,7 @@ import '../../utils/insights_engine.dart';
 import '../../widgets/fast_text_field.dart';
 import '../../widgets/shell_keyboard_bottom_pad.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Editor moderno de dica financeira (criar / editar).
 class AdminFinancialTipEditorSheet {
@@ -184,7 +185,7 @@ class _EditorBodyState extends State<_EditorBody> {
   Future<void> _save() async {
     if (_tituloCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe o título da dica.')),
+        SnackBar(content: Text(tr('Informe o título da dica.'))),
       );
       return;
     }
@@ -233,7 +234,7 @@ class _EditorBodyState extends State<_EditorBody> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -271,7 +272,7 @@ class _EditorBodyState extends State<_EditorBody> {
                   children: [
                     Expanded(
                       child: Text(
-                        widget.existing == null ? 'Nova dica' : 'Editar dica',
+                        widget.existing == null ? tr('Nova dica') : tr('Editar dica'),
                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
                       ),
                     ),
@@ -310,7 +311,7 @@ class _EditorBodyState extends State<_EditorBody> {
                     if (widget.biblicalMode) ...[
                       const SizedBox(height: 16),
                       Text(
-                        'Versículo bíblico',
+                        tr('Versículo bíblico'),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           color: _accent,
@@ -335,7 +336,7 @@ class _EditorBodyState extends State<_EditorBody> {
                       ),
                     ],
                     const SizedBox(height: 16),
-                    Text('Aparência', style: TextStyle(fontWeight: FontWeight.w800, color: _accent)),
+                    Text(tr('Aparência'), style: TextStyle(fontWeight: FontWeight.w800, color: _accent)),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -387,13 +388,13 @@ class _EditorBodyState extends State<_EditorBody> {
                       'Favorita (dica do dia)',
                       _favorita,
                       (v) => setState(() => _favorita = v),
-                      subtitle: 'Rotação diária entre favoritas sincronizadas.',
+                      subtitle: tr('Rotação diária entre favoritas sincronizadas.'),
                     ),
                     _modernSwitch(
                       'Exibir no Início',
                       _exibirNoInicio,
                       (v) => setState(() => _exibirNoInicio = v),
-                      subtitle: 'Incluída ao sincronizar para usuários.',
+                      subtitle: tr('Incluída ao sincronizar para usuários.'),
                     ),
                     const SizedBox(height: 16),
                     FilledButton.icon(
@@ -405,7 +406,7 @@ class _EditorBodyState extends State<_EditorBody> {
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
                           : const Icon(Icons.save_rounded),
-                      label: Text(_saving ? 'Salvando…' : 'Salvar dica'),
+                      label: Text(_saving ? tr('Salvando…') : tr('Salvar dica')),
                       style: FilledButton.styleFrom(
                         backgroundColor: _accent,
                         foregroundColor: Colors.white,

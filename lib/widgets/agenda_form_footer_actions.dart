@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/gemini_theme.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Rodapé duplo (Cancelar + ação principal) — Audiência, Compromisso, Lançamento expresso, etc.
 /// Layout estável em telemóveis (evita o texto «Cancelar» a partir ao meio); padrão visual premium.
@@ -61,7 +62,7 @@ class AgendaFormFooterActions extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Cancelar',
+                  tr('Cancelar'),
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,

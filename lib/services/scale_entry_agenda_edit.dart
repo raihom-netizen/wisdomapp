@@ -11,6 +11,7 @@ import '../widgets/lancamento_expresso_plantao_sheet.dart';
 import 'agenda_reminder_edit_service.dart';
 import 'audiencia_reminder_service.dart';
 import 'express_compromisso_agenda_sync.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre [CompromissoFormPage] / compromisso expresso em tela cheia.
 class ScaleEntryAgendaEdit {
@@ -189,9 +190,9 @@ class ScaleEntryAgendaEdit {
 
     if (scaleEntryUsesAgendaFullEditor(entry) && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Não foi possível abrir a edição. Abra o módulo Agenda.',
+            tr('Não foi possível abrir a edição. Abra o módulo Agenda.'),
           ),
         ),
       );

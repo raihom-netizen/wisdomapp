@@ -6,6 +6,7 @@ import '../screens/escolha_plano_page.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Garante que o fluxo Pluggy/Open Finance **não** abre para quem não tem
 /// [UserProfile.canUseOpenFinanceBanks], mesmo via link direto.
@@ -38,7 +39,7 @@ class OpenFinanceEntitlementGuard extends StatelessWidget {
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Não foi possível carregar o perfil. ${snap.error}', textAlign: TextAlign.center),
+                child: Text(tr('Não foi possível carregar o perfil. {0}', [snap.error]), textAlign: TextAlign.center),
               ),
             ),
           );
@@ -75,15 +76,15 @@ class _OpenFinanceUnavailableScaffold extends StatelessWidget {
           children: [
             Icon(Icons.account_balance_wallet_outlined, size: 56, color: AppColors.primary.withValues(alpha: 0.85)),
             const SizedBox(height: 16),
-            const Text(
-              'Ligação automática a bancos indisponível',
+            Text(
+              tr('Ligação automática a bancos indisponível'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
             Text(
-              'O WISDOMAPP funciona com o plano Premium: finanças, metas e agenda com lançamentos à mão. '
-              'Não vendemos nem ativamos novas integrações automáticas com instituições a partir desta versão.',
+              tr('O WISDOMAPP funciona com o plano Premium: finanças, metas e agenda com lançamentos à mão. '
+              'Não vendemos nem ativamos novas integrações automáticas com instituições a partir desta versão.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -101,11 +102,11 @@ class _OpenFinanceUnavailableScaffold extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => const EscolhaPlanoPage()),
                 );
               },
-              child: const Text('Ver plano Premium'),
+              child: Text(tr('Ver plano Premium')),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              child: const Text('Voltar'),
+              child: Text(tr('Voltar')),
             ),
           ],
         ),

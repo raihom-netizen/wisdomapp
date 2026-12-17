@@ -26,6 +26,7 @@ import '../widgets/finance_transaction_edit_dialog.dart';
 import '../widgets/finance_transfer_bottom_sheet.dart';
 import '../screens/finance_screen.dart' show FinanceInsightSheet, FinanceInsightScope;
 import '../widgets/finance_account_category_sheet.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre o mesmo painel de conta do módulo Financeiro (gráficos, edição, comprovantes).
 abstract final class FinanceAccountCategorySheetLauncher {
@@ -203,14 +204,14 @@ abstract final class FinanceAccountCategorySheetLauncher {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamento?'),
-        content: const Text('Esta ação não pode ser desfeita.'),
+        title: Text(tr('Excluir lançamento?')),
+        content: Text(tr('Esta ação não pode ser desfeita.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -241,7 +242,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lançamento excluído.')),
+        SnackBar(content: Text(tr('Lançamento excluído.'))),
       );
     }
   }
@@ -271,7 +272,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     if (context.mounted) {
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$deleted lançamento(s) excluído(s).')),
+        SnackBar(content: Text(tr('{0} lançamento(s) excluído(s).', [deleted]))),
       );
     }
   }
@@ -346,7 +347,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isIncome ? 'Recebimento confirmado.' : 'Pagamento confirmado.'),
+          content: Text(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
         ),
       );
     } catch (e) {
@@ -381,7 +382,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     if (!allowed.contains(ext)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo inválido. Use PDF/PNG/JPG.')),
+          SnackBar(content: Text(tr('Arquivo inválido. Use PDF/PNG/JPG.'))),
         );
       }
       return;
@@ -389,7 +390,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     if (bytes.lengthInBytes > maxBytes) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo grande demais. Limite: 5 MB.')),
+          SnackBar(content: Text(tr('Arquivo grande demais. Limite: 5 MB.'))),
         );
       }
       return;
@@ -408,13 +409,13 @@ abstract final class FinanceAccountCategorySheetLauncher {
       FinanceTransactionsHub.notifyMutated(uid: _fsUid(uid));
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Comprovante enviado e vinculado.')),
+          SnackBar(content: Text(tr('Comprovante enviado e vinculado.'))),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e')),
+          SnackBar(content: Text(tr('Erro: {0}', [e]))),
         );
       }
     }
@@ -438,7 +439,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     if (docs.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nenhum lançamento para exportar.')),
+          SnackBar(content: Text(tr('Nenhum lançamento para exportar.'))),
         );
       }
       return;

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../services/home_start_module_cache.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Campo em `users/{uid}/settings/planning` — índice do módulo no [HomeShell].
 const String kHomeDefaultStartModuleField = 'defaultStartModuleIndex';
@@ -199,9 +200,9 @@ Future<void> showHomeStartModulePickerSheet(
                               ),
                             ),
                             const SizedBox(width: 14),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Escolha a tela inicial do app',
+                                tr('Escolha a tela inicial do app'),
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
@@ -215,7 +216,7 @@ Future<void> showHomeStartModulePickerSheet(
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Essa preferência pode ser alterada a qualquer momento. O app abre direto no módulo escolhido.',
+                          tr('Essa preferência pode ser alterada a qualquer momento. O app abre direto no módulo escolhido.'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
@@ -261,8 +262,8 @@ Future<void> showHomeStartModulePickerSheet(
                           ),
                         ),
                         icon: const Icon(Icons.check_circle_rounded, size: 22),
-                        label: const Text(
-                          'Salvar preferência',
+                        label: Text(
+                          tr('Salvar preferência'),
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 15,
@@ -283,7 +284,7 @@ Future<void> showHomeStartModulePickerSheet(
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                      'Não foi possível salvar agora. Tente de novo. ($e)'),
+                                      tr('Não foi possível salvar agora. Tente de novo. ({0})', [e])),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -295,8 +296,8 @@ Future<void> showHomeStartModulePickerSheet(
                           onSaved?.call(current);
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Tela inicial padrão atualizada.'),
+                              SnackBar(
+                                content: Text(tr('Tela inicial padrão atualizada.')),
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );

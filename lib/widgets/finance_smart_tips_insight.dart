@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_smart_tips_composer.dart';
 import 'finance_premium_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Monta [FinanceSmartTipsStats] a partir dos lançamentos do período (bloco de dicas + painel assistente).
 FinanceSmartTipsStats buildFinanceSmartTipsStats({
@@ -222,7 +223,7 @@ class FinanceSmartTipsInsightBlock extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Dicas inteligentes para você',
+                              tr('Dicas inteligentes para você'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 14,
@@ -231,7 +232,7 @@ class FinanceSmartTipsInsightBlock extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Economia, dívidas, metas e contexto de mercado',
+                              tr('Economia, dívidas, metas e contexto de mercado'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -263,7 +264,7 @@ class FinanceSmartTipsInsightBlock extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
-                    'Resumo rápido neste painel; abra o painel completo para alertas e todas as dicas.',
+                    tr('Resumo rápido neste painel; abra o painel completo para alertas e todas as dicas.'),
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.4,
@@ -300,7 +301,7 @@ class FinanceSmartTipsInsightBlock extends StatelessWidget {
 List<Widget> _premiumCtaTexts(bool fullWidth) {
   return [
     Text(
-      'SUPER PREMIUM',
+      tr('SUPER PREMIUM'),
       style: TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w900,
@@ -317,7 +318,7 @@ List<Widget> _premiumCtaTexts(bool fullWidth) {
       ),
     ),
     Text(
-      'Painel completo do assistente',
+      tr('Painel completo do assistente'),
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.9),
         fontWeight: FontWeight.w700,
@@ -453,7 +454,7 @@ class _SmartTipTile extends StatelessWidget {
                     border: Border.all(color: accent.withValues(alpha: 0.28)),
                   ),
                   child: Text(
-                    personalized ? 'Para você' : 'Mercado & educação',
+                    personalized ? tr('Para você') : tr('Mercado & educação'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -558,7 +559,7 @@ class FinanceSmartTipsCompactBar extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Dicas inteligentes para você',
+                      tr('Dicas inteligentes para você'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -577,7 +578,7 @@ class FinanceSmartTipsCompactBar extends StatelessWidget {
                       minimumSize: const Size(48, 40),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Veja mais', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                    child: Text(tr('Veja mais'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
                   ),
                 ],
               ),
@@ -614,8 +615,8 @@ Future<void> showFinanceSmartTipsPreviewSheet({
         child: Column(
           children: [
             FinancePremiumSheetHeader(
-              title: 'Dicas inteligentes',
-              subtitle: 'Economia, dívidas, metas e contexto de mercado',
+              title: tr('Dicas inteligentes'),
+              subtitle: tr('Economia, dívidas, metas e contexto de mercado'),
               icon: Icons.lightbulb_rounded,
               iconGradient: [
                 Colors.amber.shade700,

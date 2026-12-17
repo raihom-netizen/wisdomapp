@@ -24,6 +24,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../services/extrato_import_service.dart';
 import '../services/smart_input_pdf_text_service.dart';
 import '../utils/documento_fiscal_lido.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 
 /// O que saiu da leitura: o documento interpretado e o arquivo para anexar.
@@ -64,34 +65,34 @@ Future<DocumentoFiscalCapturado?> lerDocumentoFiscal(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 18, 20, 4),
-            child: Text('Ler boleto ou nota fiscal',
+            child: Text(tr('Ler boleto ou nota fiscal'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: Text(
-              'Eu trago o valor, o vencimento e o fornecedor — e o arquivo '
-              'fica anexado no lançamento.',
+              tr('Eu trago o valor, o vencimento e o fornecedor — e o arquivo '
+              'fica anexado no lançamento.'),
               style: TextStyle(fontSize: 12.5),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.qr_code_scanner_rounded),
-            title: const Text('Apontar a câmera'),
-            subtitle: const Text('Código de barras do boleto ou QR da nota'),
+            title: Text(tr('Apontar a câmera')),
+            subtitle: Text(tr('Código de barras do boleto ou QR da nota')),
             onTap: () => Navigator.pop(ctx, 'camera'),
           ),
           ListTile(
             leading: const Icon(Icons.image_rounded),
-            title: const Text('Foto já tirada'),
-            subtitle: const Text('Da galeria ou dos Arquivos'),
+            title: Text(tr('Foto já tirada')),
+            subtitle: Text(tr('Da galeria ou dos Arquivos')),
             onTap: () => Navigator.pop(ctx, 'galeria'),
           ),
           ListTile(
             leading: const Icon(Icons.picture_as_pdf_rounded),
-            title: const Text('PDF do boleto ou da nota'),
+            title: Text(tr('PDF do boleto ou da nota')),
             onTap: () => Navigator.pop(ctx, 'pdf'),
           ),
           const SizedBox(height: 8),
@@ -275,7 +276,7 @@ class _CameraDocumentoFiscalPageState
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Boleto ou nota fiscal'),
+        title: Text(tr('Boleto ou nota fiscal')),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),

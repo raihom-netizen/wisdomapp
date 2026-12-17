@@ -19,6 +19,7 @@ import '../utils/connectivity_offline.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'functions_service.dart';
 import 'logs_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado de [TransactionSaveService.saveFromNovoLancamentoResult] para UI otimista.
 class TransactionSaveResult {
@@ -315,8 +316,8 @@ class TransactionSaveService {
     );
     if (context != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Comprovante enviado e vinculado ao lançamento.'),
+        SnackBar(
+          content: Text(tr('Comprovante enviado e vinculado ao lançamento.')),
         ),
       );
     }
@@ -369,9 +370,9 @@ class TransactionSaveService {
     if (type == 'expense' && financeAccountId.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-                'Despesa sem conta. Cadastre e selecione uma conta no lançamento.'),
+                tr('Despesa sem conta. Cadastre e selecione uma conta no lançamento.')),
             backgroundColor: Color(0xFFB00020),
           ),
         );
@@ -525,10 +526,10 @@ class TransactionSaveService {
             debugPrint('TransactionSaveService receipt (web): $e');
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                    'Lançamento registado. O comprovante não foi anexado agora — '
-                    'pode anexar depois na lista (menu ⋮ no item).',
+                    tr('Lançamento registado. O comprovante não foi anexado agora — '
+                    'pode anexar depois na lista (menu ⋮ no item).'),
                   ),
                   backgroundColor: Colors.orange,
                   duration: Duration(seconds: 5),
@@ -551,10 +552,10 @@ class TransactionSaveService {
             } catch (e) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'Lançamento registado. O comprovante não foi anexado agora — '
-                      'pode anexar depois na lista (menu ⋮ no item).',
+                      tr('Lançamento registado. O comprovante não foi anexado agora — '
+                      'pode anexar depois na lista (menu ⋮ no item).'),
                     ),
                     backgroundColor: Colors.orange,
                     duration: Duration(seconds: 5),

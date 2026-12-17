@@ -11,6 +11,7 @@ import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/finance_confirm_payment_sheet.dart';
 import '../widgets/finance_credit_card_fatura_sheet.dart';
 import '../widgets/finance_premium_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Callbacks compartilhados entre Financeiro e Painel para o sheet da fatura.
 class FinanceFaturaSheetHandlers {
@@ -61,8 +62,8 @@ class FinanceFaturaEmAbertoHub {
     if (cards.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cadastre um cartão de crédito em Bancos e cartões.'),
+          SnackBar(
+            content: Text(tr('Cadastre um cartão de crédito em Bancos e cartões.')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -147,8 +148,8 @@ class _FinanceFaturaCardPickerSheet extends StatelessWidget {
           child: Column(
             children: [
               FinancePremiumSheetHeader(
-                title: 'Escolha o cartão',
-                subtitle: '${cards.length} cartões · Toque para ver fatura, editar e pagar',
+                title: tr('Escolha o cartão'),
+                subtitle: tr('{0} cartões · Toque para ver fatura, editar e pagar', [cards.length]),
                 icon: Icons.credit_card_rounded,
                 iconGradient: const [purple, Color(0xFF4F46E5)],
                 onBack: () => Navigator.pop(context),
@@ -208,7 +209,7 @@ class _FinanceFaturaCardPickerSheet extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Total em aberto',
+                                    tr('Total em aberto'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -349,8 +350,8 @@ class _FinanceFaturaCardPickerTile extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               hasFatura
-                                  ? 'Fatura em aberto · toque para pagar'
-                                  : 'Sem lançamentos na fatura',
+                                  ? tr('Fatura em aberto · toque para pagar')
+                                  : tr('Sem lançamentos na fatura'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -380,7 +381,7 @@ class _FinanceFaturaCardPickerTile extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Abrir',
+                                tr('Abrir'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -497,7 +498,7 @@ class FinanceFaturaEmAbertoBand extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Fatura em aberto',
+                      tr('Fatura em aberto'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,

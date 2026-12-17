@@ -9,6 +9,7 @@ import '../../services/user_backup_format.dart';
 import '../../services/user_backup_service.dart';
 import '../../theme/theme_context.dart';
 import '../../widgets/backup_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Opções de destino desta exportação.
 enum DestinoExportacao { pasta, drive, compartilhar }
@@ -198,11 +199,11 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
             BackupTopo(
               chaveRetornar: const ValueKey('backup_exportar_retornar'),
               titulo: _etapa == _Etapa.sucesso
-                  ? 'Backup pronto!'
-                  : 'Fazer backup agora',
+                  ? tr('Backup pronto!')
+                  : tr('Fazer backup agora'),
               subtitulo: _etapa == _Etapa.sucesso
-                  ? 'Uma cópia dos seus dados está guardada com você.'
-                  : 'Uma cópia de todos os seus dados num arquivo .json.',
+                  ? tr('Uma cópia dos seus dados está guardada com você.')
+                  : tr('Uma cópia de todos os seus dados num arquivo .json.'),
               icone: _etapa == _Etapa.sucesso
                   ? Icons.verified_rounded
                   : Icons.cloud_upload_rounded,
@@ -222,7 +223,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
                       valueListenable: _progresso,
                       builder: (_, p, __) => BackupProgressoPainel(
                         progresso: p,
-                        titulo: 'Copiando seus dados',
+                        titulo: tr('Copiando seus dados'),
                         onCancelar: _cancelar,
                       ),
                     ),
@@ -298,7 +299,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
         const SizedBox(height: 20),
         BackupBotao(
           key: const ValueKey('backup_exportar_iniciar'),
-          rotulo: 'Fazer backup agora',
+          rotulo: tr('Fazer backup agora'),
           icone: Icons.cloud_upload_rounded,
           onPressed: _iniciar,
         ),
@@ -328,14 +329,14 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$_totalItens itens salvos',
+                    Text(tr('{0} itens salvos', [_totalItens]),
                         key: const ValueKey('backup_sucesso_total'),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 19,
                             fontWeight: FontWeight.w900)),
                     const SizedBox(height: 2),
-                    Text('Arquivo de ${formatarTamanho(tamanho)}',
+                    Text(tr('Arquivo de {0}', [formatarTamanho(tamanho)]),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontWeight: FontWeight.w600)),
@@ -365,7 +366,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
               if (itens.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('Nenhum dado encontrado na conta.',
+                  child: Text(tr('Nenhum dado encontrado na conta.'),
                       style: TextStyle(color: context.appTextMuted)),
                 ),
               for (final e in itens)
@@ -387,7 +388,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
         if (_json != null && backupDriveDisponivel) ...[
           BackupBotao(
             key: const ValueKey('backup_sucesso_compartilhar'),
-            rotulo: 'Compartilhar / Drive',
+            rotulo: tr('Compartilhar / Drive'),
             icone: Icons.share_rounded,
             gradiente: kGradBackupDrive,
             onPressed: () => enviarBackupCompartilhando(_nome!, _json!),
@@ -396,7 +397,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
         ],
         BackupBotaoContorno(
           key: const ValueKey('backup_sucesso_retornar'),
-          rotulo: 'Retornar',
+          rotulo: tr('Retornar'),
           icone: Icons.arrow_back_rounded,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -437,13 +438,13 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
         ),
         const SizedBox(height: 20),
         BackupBotao(
-          rotulo: 'Tentar de novo',
+          rotulo: tr('Tentar de novo'),
           icone: Icons.refresh_rounded,
           onPressed: _iniciar,
         ),
         const SizedBox(height: 12),
         BackupBotaoContorno(
-          rotulo: 'Retornar',
+          rotulo: tr('Retornar'),
           icone: Icons.arrow_back_rounded,
           onPressed: () => Navigator.of(context).maybePop(),
         ),

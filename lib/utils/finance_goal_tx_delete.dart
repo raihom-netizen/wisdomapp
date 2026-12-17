@@ -7,6 +7,7 @@ import '../services/fixed_income_service.dart';
 import '../services/goal_deposit_service.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/goal_deposit_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Confirma exclusão de lançamento — aviso Meta / semanas (padrão integrado).
 Future<bool> confirmFinanceTransactionDelete({
@@ -57,7 +58,7 @@ Future<bool> confirmFinanceTransactionDelete({
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, 'cancelar'),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             if (ehFixa)
               OutlinedButton(
@@ -65,14 +66,14 @@ Future<bool> confirmFinanceTransactionDelete({
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFFDC2626),
                 ),
-                child: const Text('Parar a fixa'),
+                child: Text(tr('Parar a fixa')),
               ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, 'excluir'),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444),
               ),
-              child: Text(ehFixa ? 'Só este mês' : 'Excluir'),
+              child: Text(ehFixa ? tr('Só este mês') : tr('Excluir')),
             ),
           ],
         ),
@@ -104,22 +105,22 @@ Future<void> _pararFixaToda(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text('Parar a $rotulo?',
+          title: Text(tr('Parar a {0}?', [rotulo]),
               style: const TextStyle(fontWeight: FontWeight.w900)),
-          content: const Text(
-            'Apaga o cadastro e todos os lançamentos ainda em aberto dela (este '
-            'mês e os próximos). O que já foi recebido/pago continua no histórico.',
+          content: Text(
+            tr('Apaga o cadastro e todos os lançamentos ainda em aberto dela (este '
+            'mês e os próximos). O que já foi recebido/pago continua no histórico.'),
             style: TextStyle(height: 1.35),
           ),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Voltar')),
+                child: Text(tr('Voltar'))),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFEF4444)),
-              child: const Text('Parar a fixa'),
+              child: Text(tr('Parar a fixa')),
             ),
           ],
         ),
@@ -135,12 +136,12 @@ Future<void> _pararFixaToda(
         ? await FixedIncomeService().delete(fsUid, fixaId)
         : await FixedExpenseService().delete(fsUid, fixaId);
     messenger?.showSnackBar(SnackBar(
-      content: Text('${rotulo[0].toUpperCase()}${rotulo.substring(1)} excluída. '
-          '$removidos lançamento(s) em aberto removido(s).'),
+      content: Text(tr('{0}{1} excluída. '
+          '{2} lançamento(s) em aberto removido(s).', [rotulo[0].toUpperCase(), rotulo.substring(1), removidos])),
     ));
   } catch (_) {
-    messenger?.showSnackBar(const SnackBar(
-      content: Text('Não consegui excluir a fixa agora. Tente pela tela de fixas.'),
+    messenger?.showSnackBar(SnackBar(
+      content: Text(tr('Não consegui excluir a fixa agora. Tente pela tela de fixas.')),
     ));
   }
 }

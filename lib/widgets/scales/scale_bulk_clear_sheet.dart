@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Opções de limpeza de escalas — chips modernos (padrão Agenda WISDOMAPP).
 class ScaleBulkClearSheet extends StatelessWidget {
@@ -66,7 +67,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Remover escalas',
+                          tr('Remover escalas'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
@@ -76,7 +77,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Limpeza rápida por período',
+                          tr('Limpeza rápida por período'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -91,13 +92,13 @@ class ScaleBulkClearSheet extends StatelessWidget {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded),
-                    tooltip: 'Fechar',
+                    tooltip: tr('Fechar'),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                'Para um dia específico, toque na data no calendário. Esta ação não pode ser desfeita.',
+                tr('Para um dia específico, toque na data no calendário. Esta ação não pode ser desfeita.'),
                 style: TextStyle(
                   fontSize: 13,
                   color: context.isDarkMode
@@ -108,7 +109,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _ClearOptionTile(
-                title: 'Semana',
+                title: tr('Semana'),
                 subtitle:
                     'Plantões da semana do dia ${DateFormat('dd/MM').format(ref)}',
                 icon: Icons.view_week_rounded,
@@ -120,8 +121,8 @@ class ScaleBulkClearSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _ClearOptionTile(
-                title: 'Mês',
-                subtitle: 'Plantões de $monthLabel',
+                title: tr('Mês'),
+                subtitle: tr('Plantões de {0}', [monthLabel]),
                 icon: Icons.calendar_month_rounded,
                 colors: const [Color(0xFFF59E0B), Color(0xFFEA580C)],
                 onTap: () {
@@ -131,8 +132,8 @@ class ScaleBulkClearSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _ClearOptionTile(
-                title: 'Período',
-                subtitle: 'Escolher data inicial e final',
+                title: tr('Período'),
+                subtitle: tr('Escolher data inicial e final'),
                 icon: Icons.date_range_rounded,
                 colors: const [Color(0xFFA855F7), Color(0xFF7C3AED)],
                 onTap: () {
@@ -142,8 +143,8 @@ class ScaleBulkClearSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _ClearOptionTile(
-                title: 'Últimos lançamentos',
-                subtitle: 'Lotes do botão mágico (últimos 3 dias)',
+                title: tr('Últimos lançamentos'),
+                subtitle: tr('Lotes do botão mágico (últimos 3 dias)'),
                 icon: Icons.history_rounded,
                 colors: const [Color(0xFF10B981), Color(0xFF059669)],
                 onTap: () {
@@ -158,7 +159,7 @@ class ScaleBulkClearSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                child: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
           ),

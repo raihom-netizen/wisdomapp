@@ -8,6 +8,7 @@ import '../services/finance_advanced_settings_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/extrato_import.dart';
 import 'importar_rapido_card.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card «Importar extrato ou fatura» com Câmera / Galeria / Arquivo à vista.
 ///
@@ -97,7 +98,7 @@ Future<void> importarExtrato({
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não consegui abrir o arquivo: $e')),
+        SnackBar(content: Text(tr('Não consegui abrir o arquivo: {0}', [e]))),
       );
     }
     return;
@@ -260,7 +261,7 @@ Future<FinanceAccount?> _escolherConta(
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
               child: Text(
-                'Para qual conta vai o extrato?',
+                tr('Para qual conta vai o extrato?'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -314,7 +315,7 @@ class _LendoDialogo extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              'Lendo o arquivo e separando os lançamentos…',
+              tr('Lendo o arquivo e separando os lançamentos…'),
               style: TextStyle(fontSize: 14, color: context.appTextPrimary),
             ),
           ),

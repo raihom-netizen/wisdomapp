@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Barra estreita com atalhos de limpeza rápida (semana / mês / período).
 class AgendaBulkClearToolbar extends StatelessWidget {
@@ -42,7 +43,7 @@ class AgendaBulkClearToolbar extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            'Limpeza rápida',
+            tr('Limpeza rápida'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -51,21 +52,21 @@ class AgendaBulkClearToolbar extends StatelessWidget {
           ),
           const Spacer(),
           _ChipAction(
-            label: 'Semana',
+            label: tr('Semana'),
             icon: Icons.view_week_rounded,
             colors: const [Color(0xFF0EA5E9), Color(0xFF2563EB)],
             onTap: enabled ? onClearWeek : null,
           ),
           const SizedBox(width: 6),
           _ChipAction(
-            label: 'Mês',
+            label: tr('Mês'),
             icon: Icons.calendar_month_rounded,
             colors: const [Color(0xFFF59E0B), Color(0xFFEA580C)],
             onTap: enabled ? onClearMonth : null,
           ),
           const SizedBox(width: 6),
           _ChipAction(
-            label: 'Período',
+            label: tr('Período'),
             icon: Icons.date_range_rounded,
             colors: const [Color(0xFFA855F7), Color(0xFF7C3AED)],
             onTap: enabled ? onClearPeriod : null,

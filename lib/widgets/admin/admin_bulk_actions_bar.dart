@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 
 
@@ -79,7 +80,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
             Text(
 
-              '$selectedCount selecionado(s)',
+              tr('{0} selecionado(s)', [selectedCount]),
 
               style: const TextStyle(fontWeight: FontWeight.w800),
 
@@ -93,7 +94,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.schedule_rounded, size: 18),
 
-                label: const Text('+30 dias'),
+                label: Text(tr('+30 dias')),
 
               ),
 
@@ -105,7 +106,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.download_rounded, size: 18),
 
-                label: const Text('Exportar'),
+                label: Text(tr('Exportar')),
 
               ),
 
@@ -117,7 +118,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.notifications_rounded, size: 18),
 
-                label: const Text('Push'),
+                label: Text(tr('Push')),
 
               ),
 
@@ -129,7 +130,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.person_remove_rounded, size: 18),
 
-                label: const Text('Remover'),
+                label: Text(tr('Remover')),
 
                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
 
@@ -143,7 +144,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.delete_forever_rounded, size: 18),
 
-                label: const Text('Excluir total'),
+                label: Text(tr('Excluir total')),
 
                 style: FilledButton.styleFrom(backgroundColor: AppColors.error),
 
@@ -157,7 +158,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
                 icon: const Icon(Icons.compare_arrows_rounded, size: 18),
 
-                label: const Text('Comparar'),
+                label: Text(tr('Comparar')),
 
               ),
 
@@ -165,7 +166,7 @@ class AdminBulkActionsBar extends StatelessWidget {
 
               onPressed: onClear,
 
-              child: const Text('Limpar'),
+              child: Text(tr('Limpar')),
 
             ),
 

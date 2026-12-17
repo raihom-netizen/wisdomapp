@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/version_check_service.dart';
 import 'pwa_install_helper.dart';
 import 'url_launcher_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Google Play / APK: web fora do Safari iPhone e app Android nativo.
 bool get showAndroidStoreUi {
@@ -31,14 +32,14 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
     if (isIos) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Abrindo TestFlight…')),
+          SnackBar(content: Text(tr('Abrindo TestFlight…'))),
         );
       }
       await openUrlPreferChrome(VersionCheckService.effectiveTestFlightUrl);
     } else {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Abrindo Play Store…')),
+          SnackBar(content: Text(tr('Abrindo Play Store…'))),
         );
       }
       final raw = VersionCheckService.apkDownloadUrl?.trim();
@@ -56,8 +57,8 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
         SnackBar(
           content: Text(
             isIos
-                ? 'No TestFlight, toque em Atualizar para a nova build.'
-                : 'Na Play Store, toque em Atualizar.',
+                ? tr('No TestFlight, toque em Atualizar para a nova build.')
+                : tr('Na Play Store, toque em Atualizar.'),
           ),
         ),
       );
@@ -65,7 +66,7 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o link.')),
+        SnackBar(content: Text(tr('Não foi possível abrir o link.'))),
       );
     }
   }

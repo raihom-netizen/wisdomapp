@@ -9,6 +9,7 @@ import '../services/scales_calendar_week_start_prefs.dart';
 import '../theme/app_colors.dart';
 import 'modern_module_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 DateTime _normD(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -267,7 +268,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
     final d = DateTime(_viewYear, _viewMonth, day);
     if (!_daySelectable(d)) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Esta data está fora do período permitido.')),
+        SnackBar(content: Text(tr('Esta data está fora do período permitido.'))),
       );
       return;
     }
@@ -293,7 +294,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
   void _confirmar() {
     if (_selected.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Marque ao menos um dia.')),
+        SnackBar(content: Text(tr('Marque ao menos um dia.'))),
       );
       return;
     }
@@ -349,7 +350,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
           ),
         ),
         title: Text(
-          isSingle ? 'Selecione a data' : 'Selecione a(s) data(s)',
+          isSingle ? tr('Selecione a data') : tr('Selecione a(s) data(s)'),
           style: const TextStyle(
             fontWeight: FontWeight.w900,
             letterSpacing: 0.2,
@@ -357,7 +358,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_rounded),
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -366,7 +367,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
               onPressed: () => setState(_selected.clear),
               style: TextButton.styleFrom(foregroundColor: Colors.white),
               child: Text(
-                'Limpar',
+                tr('Limpar'),
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
@@ -397,7 +398,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                         _premiumMonthNavButton(
                           icon: Icons.chevron_left_rounded,
                           onTap: _canPrevMonth ? () => _shiftMonth(-1) : null,
-                          tooltip: 'Mês anterior',
+                          tooltip: tr('Mês anterior'),
                         ),
                         Expanded(
                           child: Padding(
@@ -419,7 +420,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                         _premiumMonthNavButton(
                           icon: Icons.chevron_right_rounded,
                           onTap: _canNextMonth ? () => _shiftMonth(1) : null,
-                          tooltip: 'Próximo mês',
+                          tooltip: tr('Próximo mês'),
                         ),
                       ],
                     ),
@@ -600,7 +601,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                             SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Vermelho/negrito: sábado, domingo e feriados.',
+                                tr('Vermelho/negrito: sábado, domingo e feriados.'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: context.appTextSecondary,
@@ -633,7 +634,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                                   size: 16, color: Colors.red.shade700),
                               SizedBox(width: 6),
                               Text(
-                                'Feriados de $tituloMes',
+                                tr('Feriados de {0}', [tituloMes]),
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w900,
@@ -750,8 +751,8 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                         SizedBox(width: 6),
                         Text(
                           isSingle
-                              ? '1 dia selecionado'
-                              : '${_selected.length} dia(s) selecionado(s)',
+                              ? tr('1 dia selecionado')
+                              : tr('{0} dia(s) selecionado(s)', [_selected.length]),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -778,7 +779,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: Text('Cancelar',
+                      child: Text(tr('Cancelar'),
                           style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
@@ -788,7 +789,7 @@ class _MultiDateMonthBodyState extends State<_MultiDateMonthBody> {
                     child: FilledButton.icon(
                       onPressed: _confirmar,
                       icon: Icon(Icons.check_rounded),
-                      label: Text('Confirmar',
+                      label: Text(tr('Confirmar'),
                           style: TextStyle(fontWeight: FontWeight.w900)),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,

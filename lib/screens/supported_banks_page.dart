@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/debounced_text_controller.dart';
 import 'escolha_plano_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Lista de bancos de referência (mercado). A ligação automática a contas **não** está à venda.
 class SupportedBanksPage extends StatefulWidget {
@@ -54,7 +55,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
     final u = FirebaseAuth.instance.currentUser;
     if (u == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Entre na sua conta para ver os planos.')),
+        SnackBar(content: Text(tr('Entre na sua conta para ver os planos.'))),
       );
       return;
     }
@@ -65,8 +66,8 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
 
     if (!profile.hasActiveLicense) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Renove ou ative a licença Premium para continuar.'),
+        SnackBar(
+          content: Text(tr('Renove ou ative a licença Premium para continuar.')),
         ),
       );
     }
@@ -81,7 +82,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
     return Scaffold(
       backgroundColor: context.isDarkMode ? context.appScaffold : const Color(0xFFF0F4FA),
       appBar: AppBar(
-        title: const Text('Bancos suportados'),
+        title: Text(tr('Bancos suportados')),
         backgroundColor: const Color(0xFF0F172A),
         foregroundColor: Colors.white,
       ),
@@ -105,7 +106,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Plano Premium',
+                          tr('Plano Premium'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
@@ -123,7 +124,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Ou ${p.premiumAnnualLine} (${p.premiumAnnualEquivPerMonthLine} em média)',
+                          tr('Ou {0} ({1} em média)', [p.premiumAnnualLine, p.premiumAnnualEquivPerMonthLine]),
                           style: TextStyle(
                               fontSize: 12.5,
                               color: context.appTextSecondary,
@@ -131,7 +132,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'A lista abaixo é só de referência. O app não abre novas ligações automáticas a bancos; use lançamentos manuais no Premium.',
+                          tr('A lista abaixo é só de referência. O app não abre novas ligações automáticas a bancos; use lançamentos manuais no Premium.'),
                           style: TextStyle(
                               fontSize: 12,
                               color: context.appTextSecondary,
@@ -165,14 +166,14 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                           FocusManager.instance.primaryFocus?.unfocus(),
                       decoration: InputDecoration(
                         hintText:
-                            'Busca offline: nome, código ou apelido (ex.: nu, 237, c6…)',
+                            tr('Busca offline: nome, código ou apelido (ex.: nu, 237, c6…)'),
                         prefixIcon: Icon(Icons.search_rounded,
                             color: AppColors.primary.withValues(alpha: 0.85)),
                         border: InputBorder.none,
                         suffixIcon: _searchCtrl.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Limpar',
+                                tooltip: tr('Limpar'),
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   setState(() {});
@@ -191,7 +192,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            'Nenhum banco encontrado para "${_searchCtrl.text}".',
+                            tr('Nenhum banco encontrado para "{0}".', [_searchCtrl.text]),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 color: context.appTextSecondary, height: 1.4),
@@ -230,7 +231,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('Ver plano Premium'),
+              child: Text(tr('Ver plano Premium')),
             ),
           ),
         ),
@@ -305,7 +306,7 @@ class _BankBrandTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Logo offline · sem rede',
+                tr('Logo offline · sem rede'),
                 style: TextStyle(
                     fontSize: 10,
                     color: context.appTextMuted,

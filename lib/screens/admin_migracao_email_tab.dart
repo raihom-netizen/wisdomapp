@@ -9,6 +9,7 @@ import '../services/functions_service.dart';
 import '../services/logs_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/module_header_premium.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Migração premium: transferir todos os dados de um e-mail para outro (licença, lançamentos, etc.).
 class AdminMigracaoEmailTab extends StatefulWidget {
@@ -67,8 +68,8 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
       if (!mounted) return;
       setState(() => _preview = res);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Simulação concluída — nenhum dado foi alterado.'),
+        SnackBar(
+          content: Text(tr('Simulação concluída — nenhum dado foi alterado.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -110,19 +111,19 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Confirmar migração premium'),
+        title: Text(tr('Confirmar migração premium')),
         content: Text(
-          '$modeLabel\n\n'
-          'De: $source\n'
-          'Para: $target$warnDelete\n\n'
+          tr('{0}\n\n'
+          'De: {1}\n'
+          'Para: {2}{3}\n\n'
           'Serão transferidos: lançamentos, escalas, agenda, contas, metas, '
-          'comprovantes (Storage), licença (data de vencimento), convênio e CPF.',
+          'comprovantes (Storage), licença (data de vencimento), convênio e CPF.', [modeLabel, source, target, warnDelete]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Migrar agora'),
+            child: Text(tr('Migrar agora')),
           ),
         ],
       ),
@@ -232,11 +233,11 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ModuleHeaderPremium(
-              title: 'Migração de e-mail',
+            ModuleHeaderPremium(
+              title: tr('Migração de e-mail'),
               icon: Icons.swap_horiz_rounded,
               subtitle:
-                  'Premium: transfira lançamentos, escalas, licença (vencimento), convênio e anexos de uma conta para outra.',
+                  tr('Premium: transfira lançamentos, escalas, licença (vencimento), convênio e anexos de uma conta para outra.'),
             ),
             const SizedBox(height: 16),
             Container(
@@ -259,7 +260,7 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
                       Icon(Icons.workspace_premium_rounded, color: AppColors.primary, size: 22),
                       const SizedBox(width: 8),
                       Text(
-                        'Super Premium',
+                        tr('Super Premium'),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           color: AppColors.primary,
@@ -270,8 +271,8 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Use quando o cliente quer passar a usar um e-mail novo mantendo todo o histórico. '
-                    'Recomendado: simular antes de executar.',
+                    tr('Use quando o cliente quer passar a usar um e-mail novo mantendo todo o histórico. '
+                    'Recomendado: simular antes de executar.'),
                     style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade800, height: 1.4),
                   ),
                 ],
@@ -279,15 +280,15 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
             ),
             const SizedBox(height: 20),
             SegmentedButton<String>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: 'full_migration',
-                  label: Text('Migração completa'),
+                  label: Text(tr('Migração completa')),
                   icon: Icon(Icons.cloud_sync_rounded, size: 18),
                 ),
                 ButtonSegment(
                   value: 'same_account',
-                  label: Text('Só trocar e-mail'),
+                  label: Text(tr('Só trocar e-mail')),
                   icon: Icon(Icons.alternate_email_rounded, size: 18),
                 ),
               ],
@@ -299,8 +300,8 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
             const SizedBox(height: 8),
             Text(
               _mode == 'same_account'
-                  ? 'Mesmo UID: apenas atualiza o e-mail de login (dados já estão na conta).'
-                  : 'Copia todas as subcoleções e Storage para a conta do e-mail novo.',
+                  ? tr('Mesmo UID: apenas atualiza o e-mail de login (dados já estão na conta).')
+                  : tr('Copia todas as subcoleções e Storage para a conta do e-mail novo.'),
               style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.3),
             ),
             const SizedBox(height: 16),
@@ -310,7 +311,7 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               decoration: InputDecoration(
-                labelText: 'E-mail de origem (conta antiga)',
+                labelText: tr('E-mail de origem (conta antiga)'),
                 hintText: 'usuario.antigo@email.com',
                 prefixIcon: const Icon(Icons.mail_outline_rounded),
                 border: const OutlineInputBorder(),
@@ -325,7 +326,7 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               decoration: InputDecoration(
-                labelText: 'E-mail de destino (conta nova)',
+                labelText: tr('E-mail de destino (conta nova)'),
                 hintText: 'usuario.novo@email.com',
                 prefixIcon: const Icon(Icons.mark_email_read_outlined),
                 border: const OutlineInputBorder(),
@@ -338,17 +339,17 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
               SwitchListTile(
                 value: _createTarget,
                 onChanged: _busy ? null : (v) => setState(() => _createTarget = v),
-                title: const Text('Criar conta destino se não existir'),
-                subtitle: const Text(
-                  'Cria login Firebase com senha temporária; envie link de redefinição ao cliente.',
+                title: Text(tr('Criar conta destino se não existir')),
+                subtitle: Text(
+                  tr('Cria login Firebase com senha temporária; envie link de redefinição ao cliente.'),
                 ),
                 contentPadding: EdgeInsets.zero,
               ),
               SwitchListTile(
                 value: _deactivateSource,
                 onChanged: _busy ? null : (v) => setState(() => _deactivateSource = v),
-                title: const Text('Desativar conta antiga'),
-                subtitle: const Text('Bloqueia login do e-mail antigo após migrar.'),
+                title: Text(tr('Desativar conta antiga')),
+                subtitle: Text(tr('Bloqueia login do e-mail antigo após migrar.')),
                 contentPadding: EdgeInsets.zero,
               ),
               SwitchListTile(
@@ -359,11 +360,11 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
                           _deleteSourceAfter = v;
                           if (v) _deactivateSource = true;
                         }),
-                title: const Text(
-                  'Excluir conta antiga após migrar',
+                title: Text(
+                  tr('Excluir conta antiga após migrar'),
                   style: TextStyle(color: Color(0xFFB91C1C)),
                 ),
-                subtitle: const Text('Irreversível — igual exclusão total no painel.'),
+                subtitle: Text(tr('Irreversível — igual exclusão total no painel.')),
                 contentPadding: EdgeInsets.zero,
               ),
             ],
@@ -377,8 +378,8 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
                     const SizedBox(height: 12),
                     Text(
                       _busyIsSimulate
-                          ? 'Simulando volumes (servidor otimizado) — costuma levar poucos segundos…'
-                          : 'Migrando dados no servidor — Firestore, Storage e índices em paralelo…',
+                          ? tr('Simulando volumes (servidor otimizado) — costuma levar poucos segundos…')
+                          : tr('Migrando dados no servidor — Firestore, Storage e índices em paralelo…'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.35),
                     ),
@@ -393,12 +394,12 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
                   OutlinedButton.icon(
                     onPressed: _simulate,
                     icon: const Icon(Icons.preview_rounded),
-                    label: const Text('Simular'),
+                    label: Text(tr('Simular')),
                   ),
                   FilledButton.icon(
                     onPressed: _execute,
                     icon: const Icon(Icons.rocket_launch_rounded),
-                    label: const Text('Executar migração'),
+                    label: Text(tr('Executar migração')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -409,7 +410,7 @@ class _AdminMigracaoEmailTabState extends State<AdminMigracaoEmailTab> {
             if (_preview != null) ...[
               const SizedBox(height: 20),
               Text(
-                (_preview!['dryRun'] == true) ? 'Resultado da simulação' : 'Resultado',
+                (_preview!['dryRun'] == true) ? tr('Resultado da simulação') : tr('Resultado'),
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
               ),
               _statsBlock('Origem', _preview!['sourceStats'] is Map

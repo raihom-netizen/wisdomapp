@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/color_palette.dart';
 import 'color_palette_tabs_dialog.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Seletor de cor para lançamentos financeiros exibidos no calendário Agenda/Escala.
 /// Padrão: vermelho para despesas, verde para receitas.
@@ -48,7 +49,7 @@ abstract final class FinanceCalendarColorPicker {
 
     return await mostrarSeletorDeCores(
       context,
-      titulo: isIncome ? 'Cor da receita no calendário' : 'Cor da despesa no calendário',
+      titulo: isIncome ? tr('Cor da receita no calendário') : tr('Cor da despesa no calendário'),
       selecionadaHex: currentSix,
     );
   }

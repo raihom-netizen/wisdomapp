@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'receipt_file_reader.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum _ReceiptPickSource { camera, gallery, file }
 
@@ -134,36 +135,36 @@ class ReceiptAttachmentUtils {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: Text(
-                  'Anexar comprovante',
+                  tr('Anexar comprovante'),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Text(
-                  'PDF, foto, print ou imagem da galeria (até 5 MB)',
+                  tr('PDF, foto, print ou imagem da galeria (até 5 MB)'),
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_camera_rounded),
-                title: const Text('Tirar foto'),
-                subtitle: const Text('Câmera do aparelho'),
+                title: Text(tr('Tirar foto')),
+                subtitle: Text(tr('Câmera do aparelho')),
                 onTap: () => Navigator.pop(ctx, _ReceiptPickSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_rounded),
-                title: const Text('Galeria / imagem'),
-                subtitle: const Text('Print ou foto salva'),
+                title: Text(tr('Galeria / imagem')),
+                subtitle: Text(tr('Print ou foto salva')),
                 onTap: () => Navigator.pop(ctx, _ReceiptPickSource.gallery),
               ),
               ListTile(
                 leading: const Icon(Icons.picture_as_pdf_rounded),
-                title: const Text('PDF ou arquivo'),
-                subtitle: const Text('PDF, PNG ou JPG'),
+                title: Text(tr('PDF ou arquivo')),
+                subtitle: Text(tr('PDF, PNG ou JPG')),
                 onTap: () => Navigator.pop(ctx, _ReceiptPickSource.file),
               ),
             ],
@@ -223,7 +224,7 @@ class ReceiptAttachmentUtils {
     if (!allowedExtensions.contains(ext)) {
       if (showSnack && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo inválido. Use PDF, PNG ou JPG.')),
+          SnackBar(content: Text(tr('Arquivo inválido. Use PDF, PNG ou JPG.'))),
         );
       }
       return null;
@@ -233,9 +234,9 @@ class ReceiptAttachmentUtils {
     if (bytes == null || bytes.isEmpty) {
       if (showSnack && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Não foi possível ler o arquivo. Conceda acesso à galeria/arquivos ou tente outro.',
+              tr('Não foi possível ler o arquivo. Conceda acesso à galeria/arquivos ou tente outro.'),
             ),
             duration: Duration(seconds: 4),
           ),
@@ -267,7 +268,7 @@ class ReceiptAttachmentUtils {
     if (bytes.isEmpty) {
       if (showSnack && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo vazio.')),
+          SnackBar(content: Text(tr('Arquivo vazio.'))),
         );
       }
       return null;
@@ -275,7 +276,7 @@ class ReceiptAttachmentUtils {
     if (bytes.lengthInBytes > maxBytes) {
       if (showSnack && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo grande demais. Limite: 5 MB.')),
+          SnackBar(content: Text(tr('Arquivo grande demais. Limite: 5 MB.'))),
         );
       }
       return null;
@@ -287,7 +288,7 @@ class ReceiptAttachmentUtils {
     if (!allowedExtensions.contains(ext)) {
       if (showSnack && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo inválido. Use PDF, PNG ou JPG.')),
+          SnackBar(content: Text(tr('Arquivo inválido. Use PDF, PNG ou JPG.'))),
         );
       }
       return null;

@@ -15,6 +15,7 @@ import 'fixas_mes_a_mes.dart';
 import 'fixas_totalizador_card.dart';
 import 'fixas_visao_geral.dart';
 import 'navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kVermelho = Color(0xFFDC2626);
 const _kVerde = Color(0xFF16A34A);
@@ -101,14 +102,14 @@ class _FixasContasPageState extends State<FixasContasPage>
       // sobre fundo claro, invisíveis).
       appBar: navyBackAppBar(
         context,
-        title: Text('Contas fixas — $mes',
+        title: Text(tr('Contas fixas — {0}', [mes]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           if (widget.onAbrirFinanceiro != null)
             IconButton(
-              tooltip: 'Abrir Financeiro',
+              tooltip: tr('Abrir Financeiro'),
               icon: const Icon(Icons.account_balance_wallet_rounded),
               onPressed: () {
                 Navigator.of(context).maybePop();
@@ -265,8 +266,8 @@ class _FixasAbaState extends State<_FixasAba>
               onPressed: () => unawaited(_gerenciar()),
               icon: const Icon(Icons.edit_note_rounded),
               label: Text(widget.receita
-                  ? 'Cadastrar e editar receitas fixas'
-                  : 'Cadastrar e editar despesas fixas'),
+                  ? tr('Cadastrar e editar receitas fixas')
+                  : tr('Cadastrar e editar despesas fixas')),
             ),
           ),
         ],

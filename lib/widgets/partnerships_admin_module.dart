@@ -32,6 +32,7 @@ import 'admin/admin_page_shell.dart';
 import 'admin/admin_ui_kit.dart';
 import 'module_header_premium.dart';
 import '../utils/br_masks.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 String _formatPartnershipVigenciaSubtitle(Map<String, dynamic> m) {
   final cs = m['contractStartsAt'];
@@ -478,9 +479,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     }
     if (target == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Nenhum convênio UNIMIL encontrado (id «unimil» ou plano premium_unimil). Cadastre em «Novo convênio».',
+            tr('Nenhum convênio UNIMIL encontrado (id «unimil» ou plano premium_unimil). Cadastre em «Novo convênio».'),
           ),
         ),
       );
@@ -518,8 +519,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     if (planCode.isEmpty) planCode = 'premium_assego';
     if (slug.isEmpty || name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Informe ID curto (slug) e nome do convênio/parceria.'),
+        SnackBar(
+          content: Text(tr('Informe ID curto (slug) e nome do convênio/parceria.')),
         ),
       );
       return;
@@ -556,8 +557,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
         SnackBar(
           content: Text(
             quotaOk
-                ? 'Convênio "$name" salvo (plano, vigência se informada, teto e excedente).'
-                : 'Convênio "$name" criado, mas não foi possível gravar teto/excedente — tente de novo no card do convênio.',
+                ? tr('Convênio "{0}" salvo (plano, vigência se informada, teto e excedente).', [name])
+                : tr('Convênio "{0}" criado, mas não foi possível gravar teto/excedente — tente de novo no card do convênio.', [name]),
           ),
           backgroundColor: quotaOk ? AppColors.success : Colors.orange.shade800,
         ),
@@ -576,7 +577,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar convênio: $e'),
+          content: Text(tr('Erro ao salvar convênio: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -675,13 +676,13 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (showTitleBlock) ...[
-        const Text(
-          'Novo convênio',
+        Text(
+          tr('Novo convênio'),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Text(
-          'Ao salvar, o perfil do convênio fica pronto no Firestore e o link público já pode ser divulgado.',
+          tr('Ao salvar, o perfil do convênio fica pronto no Firestore e o link público já pode ser divulgado.'),
           style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
         ),
         const SizedBox(height: 10),
@@ -691,8 +692,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
             Expanded(
               child: FastTextField(
                 controller: _idCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'ID (slug)',
+                decoration: InputDecoration(
+                  labelText: tr('ID (slug)'),
                   hintText: 'minha_empresa',
                   border: OutlineInputBorder(),
                   isDense: true,
@@ -703,9 +704,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
             Expanded(
               child: FastTextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nome',
-                  hintText: 'Nome do parceiro',
+                decoration: InputDecoration(
+                  labelText: tr('Nome'),
+                  hintText: tr('Nome do parceiro'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -720,8 +721,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               child: FastTextField(
                 controller: _daysCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Duração (dias)',
+                decoration: InputDecoration(
+                  labelText: tr('Duração (dias)'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -731,11 +732,11 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
             Expanded(
               child: FastTextField(
                 controller: _newPlanCodeCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Plano do convênio (controle)',
-                  hintText: 'premium_unimil, premium_assego, premium…',
+                decoration: InputDecoration(
+                  labelText: tr('Plano do convênio (controle)'),
+                  hintText: tr('premium_unimil, premium_assego, premium…'),
                   helperText:
-                      'Permissões no app = mesmo pacote premium; o código identifica o convênio.',
+                      tr('Permissões no app = mesmo pacote premium; o código identifica o convênio.'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -773,7 +774,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Vigência do contrato (opcional)',
+          tr('Vigência do contrato (opcional)'),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -810,13 +811,13 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                 _novoContratoFim = null;
               }),
               icon: const Icon(Icons.clear_rounded),
-              label: const Text('Limpar datas'),
+              label: Text(tr('Limpar datas')),
             ),
           ],
         ),
         const SizedBox(height: 10),
         Text(
-          'Teto de usuários e valor do excedente (franquia/cobrança)',
+          tr('Teto de usuários e valor do excedente (franquia/cobrança)'),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -833,17 +834,17 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
               ],
-              decoration: const InputDecoration(
-                labelText: 'Teto (usuários incluídos)',
-                helperText: 'Ex.: 4000 — referência orçamento 4K.',
+              decoration: InputDecoration(
+                labelText: tr('Teto (usuários incluídos)'),
+                helperText: tr('Ex.: 4000 — referência orçamento 4K.'),
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
             );
             final exced = BrlAmountTextField(
               controller: _novoValorExcedenteCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Valor por usuário excedente (R\$)',
+              decoration: InputDecoration(
+                labelText: tr('Valor por usuário excedente (R\$)'),
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
@@ -883,7 +884,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                     ),
                   )
                 : const Icon(Icons.save_rounded),
-            label: Text(_saving ? 'Salvando...' : 'Salvar convênio'),
+            label: Text(_saving ? tr('Salvando...') : tr('Salvar convênio')),
           ),
         ),
       ],
@@ -898,9 +899,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
           resizeToAvoidBottomInset: scaffoldKeyboardResizeToAvoidBottomInset(),
           backgroundColor: const Color(0xFFF0F4F9),
           appBar: AppBar(
-            title: const Text('Incluir convênio'),
+            title: Text(tr('Incluir convênio')),
             leading: IconButton(
-              tooltip: 'Fechar',
+              tooltip: tr('Fechar'),
               icon: const Icon(Icons.close_rounded),
               onPressed: () => Navigator.pop(ctx),
             ),
@@ -910,16 +911,16 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               padding: const EdgeInsets.all(16),
               children: [
                 ModuleHeaderPremium(
-                  title: 'Novo convênio',
+                  title: tr('Novo convênio'),
                   icon: Icons.add_business_rounded,
                   subtitle:
-                      'Cadastro dedicado em tela cheia — teclado e campos sem interferência de seleção.',
+                      tr('Cadastro dedicado em tela cheia — teclado e campos sem interferência de seleção.'),
                 ),
                 const SizedBox(height: 12),
                 _partnershipAdminPremiumCard(
-                  title: 'Identificação e contrato',
+                  title: tr('Identificação e contrato'),
                   subtitle:
-                      'Slug, nome, plano, vigência e teto — mesmo fluxo da lista principal.',
+                      tr('Slug, nome, plano, vigência e teto — mesmo fluxo da lista principal.'),
                   headerIcon: Icons.app_registration_rounded,
                   child: _buildNovoConvenioFormSection(showTitleBlock: false),
                 ),
@@ -940,14 +941,14 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     final ok = await showDialog<bool>(
       context: routeContext,
       builder: (dlgCtx) => AlertDialog(
-        title: const Text('Desativar convênio'),
+        title: Text(tr('Desativar convênio')),
         content: Text(
-          'O convênio «$nome» será marcado como inativo. Continuar?',
+          tr('O convênio «{0}» será marcado como inativo. Continuar?', [nome]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dlgCtx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -955,7 +956,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dlgCtx, true),
-            child: const Text('Desativar'),
+            child: Text(tr('Desativar')),
           ),
         ],
       ),
@@ -1002,7 +1003,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Convênio «$nome» desativado.'),
+          content: Text(tr('Convênio «{0}» desativado.', [nome])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1011,7 +1012,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!routeContext.mounted) return;
       ScaffoldMessenger.of(routeContext).showSnackBar(
         SnackBar(
-          content: Text('Erro ao desativar: $e'),
+          content: Text(tr('Erro ao desativar: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1022,18 +1023,18 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Prorrogar licenças'),
+        title: Text(tr('Prorrogar licenças')),
         content: Text(
-          'Deseja prorrogar +1 ciclo para os usuários do convênio "$partnershipId"?',
+          tr('Deseja prorrogar +1 ciclo para os usuários do convênio "{0}"?', [partnershipId]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Prorrogar'),
+            child: Text(tr('Prorrogar')),
           ),
         ],
       ),
@@ -1048,7 +1049,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Convênio $partnershipId: $renewed/$total licença(s) prorrogada(s).',
+            tr('Convênio {0}: {1}/{2} licença(s) prorrogada(s).', [partnershipId, renewed, total]),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -1057,7 +1058,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao prorrogar: $e'),
+          content: Text(tr('Erro ao prorrogar: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1085,8 +1086,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
           ), oQue: 'a gravação');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cadastro marcado como conferido no painel ADM.'),
+        SnackBar(
+          content: Text(tr('Cadastro marcado como conferido no painel ADM.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1094,7 +1095,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao marcar conferido: $e'),
+          content: Text(tr('Erro ao marcar conferido: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1127,8 +1128,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
           ), oQue: 'a gravação');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('URL do CSV salva no convênio.'),
+        SnackBar(
+          content: Text(tr('URL do CSV salva no convênio.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1136,7 +1137,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar URL: $e'),
+          content: Text(tr('Erro ao salvar URL: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1166,8 +1167,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       ), oQue: 'a gravação');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Parâmetros financeiros salvos no convênio.'),
+        SnackBar(
+          content: Text(tr('Parâmetros financeiros salvos no convênio.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1175,7 +1176,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar parâmetros financeiros: $e'),
+          content: Text(tr('Erro ao salvar parâmetros financeiros: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1207,8 +1208,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return false;
       if (showSuccessSnack) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Franquia e preço de excedente salvos no convênio.'),
+          SnackBar(
+            content: Text(tr('Franquia e preço de excedente salvos no convênio.')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -1219,7 +1220,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!silentErrors) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar franquia: $e'),
+            content: Text(tr('Erro ao salvar franquia: {0}', [e])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1242,7 +1243,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     if (bytes == null || bytes.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível ler o arquivo.')),
+        SnackBar(content: Text(tr('Não foi possível ler o arquivo.'))),
       );
       return;
     }
@@ -1250,8 +1251,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     if (csvText.length > 900000) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Arquivo muito grande (máx. ~900 KB). Use importação por URL ou divida o CSV.'),
+        SnackBar(
+          content: Text(tr('Arquivo muito grande (máx. ~900 KB). Use importação por URL ou divida o CSV.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1259,7 +1260,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Enviando CSV para importação no servidor...')),
+      SnackBar(content: Text(tr('Enviando CSV para importação no servidor...'))),
     );
     try {
       final res = await FunctionsService().importPartnershipCsvManual(
@@ -1291,7 +1292,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$msg Revise membros/usuários e toque em «Conferência OK» quando estiver tudo certo.',
+            tr('{0} Revise membros/usuários e toque em «Conferência OK» quando estiver tudo certo.', [msg]),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -1315,7 +1316,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro na importação manual: $friendly'),
+          content: Text(tr('Erro na importação manual: {0}', [friendly])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1329,7 +1330,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
   }) async {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sincronizando CSV no servidor...')),
+      SnackBar(content: Text(tr('Sincronizando CSV no servidor...'))),
     );
     try {
       final res = await FunctionsService().syncPartnershipCsvSource(
@@ -1371,7 +1372,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$msg$pruneLine Revise membros/usuários e toque em «Conferência OK» no CSV quando estiver tudo certo.',
+            tr('{0}{1} Revise membros/usuários e toque em «Conferência OK» no CSV quando estiver tudo certo.', [msg, pruneLine]),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -1395,7 +1396,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro na sincronização: $friendly'),
+          content: Text(tr('Erro na sincronização: {0}', [friendly])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1431,9 +1432,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
         (!t.startsWith('http://') && !t.startsWith('https://'))) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Informe uma URL http(s) pública do CSV (o programador externo mantém o arquivo; o sistema baixa e importa).',
+            tr('Informe uma URL http(s) pública do CSV (o programador externo mantém o arquivo; o sistema baixa e importa).'),
           ),
         ),
       );
@@ -1458,8 +1459,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
           ), oQue: 'a gravação');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Conferência registrada. Fluxo CSV marcado como OK por você.'),
+        SnackBar(
+          content: Text(tr('Conferência registrada. Fluxo CSV marcado como OK por você.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1467,7 +1468,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao atualizar conferência: $e'),
+          content: Text(tr('Erro ao atualizar conferência: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1515,13 +1516,13 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       await Clipboard.setData(ClipboardData(text: line));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Relatório (1 linha + cabeçalho) copiado para a área de transferência.')),
+        SnackBar(content: Text(tr('Relatório (1 linha + cabeçalho) copiado para a área de transferência.'))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao montar relatório: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('Erro ao montar relatório: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1547,7 +1548,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (emails.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nenhum membro com e-mail encontrado.')),
+          SnackBar(content: Text(tr('Nenhum membro com e-mail encontrado.'))),
         );
         return;
       }
@@ -1555,7 +1556,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${emails.length} e-mail(s) copiados (até 800).'),
+          content: Text(tr('{0} e-mail(s) copiados (até 800).', [emails.length])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1563,7 +1564,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao exportar e-mails: $e'),
+          content: Text(tr('Erro ao exportar e-mails: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1622,7 +1623,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                         child: Text(
-                          'Buscar associação / convênio',
+                          tr('Buscar associação / convênio'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1637,9 +1638,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           autofocus: true,
                           textInputAction: TextInputAction.search,
                           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             prefixIcon: Icon(Icons.search_rounded),
-                            hintText: 'Nome, slug ou ID…',
+                            hintText: tr('Nome, slug ou ID…'),
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -1648,8 +1649,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                       ),
                       ListTile(
                         leading: const Icon(Icons.select_all_rounded),
-                        title: const Text('Todas as associações'),
-                        subtitle: const Text('Consolidado e lista completos'),
+                        title: Text(tr('Todas as associações')),
+                        subtitle: Text(tr('Consolidado e lista completos')),
                         minVerticalPadding: 14,
                         onTap: () =>
                             Navigator.pop(ctx, const _PartnershipPickResult.all()),
@@ -1658,7 +1659,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                         child: Text(
-                          '${filtered.length} resultado(s)',
+                          tr('{0} resultado(s)', [filtered.length]),
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -1671,7 +1672,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                             ? Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Text(
-                                  'Nenhum convênio encontrado para "$q".',
+                                  tr('Nenhum convênio encontrado para "{0}".', [q]),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(color: AdminUi.apoioOf(context)),
                                 ),
@@ -1689,7 +1690,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                     minVerticalPadding: 14,
                                     title: Text(nm),
                                     subtitle: Text(
-                                      '${d.id} • slug: $slug',
+                                      tr('{0} • slug: {1}', [d.id, slug]),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1757,10 +1758,10 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
         padding: AdminPageShell.listPadding(context, top: 8),
         children: [
           ModuleHeaderPremium(
-            title: 'Convênios e parcerias',
+            title: tr('Convênios e parcerias'),
             icon: Icons.handshake_rounded,
             subtitle:
-                'Cadastre o parceiro, use o link público automático, acompanhe cadastros, gráficos e volume de dados no Firestore (membros, usuários vinculados e submissões).',
+                tr('Cadastre o parceiro, use o link público automático, acompanhe cadastros, gráficos e volume de dados no Firestore (membros, usuários vinculados e submissões).'),
           ),
           Align(
             alignment: Alignment.centerRight,
@@ -1769,15 +1770,15 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               child: FilledButton.tonalIcon(
                 onPressed: _openNovoConvenioFullscreen,
                 icon: const Icon(Icons.add_business_rounded),
-                label: const Text('Incluir convênio — tela cheia'),
+                label: Text(tr('Incluir convênio — tela cheia')),
               ),
             ),
           ),
           const SizedBox(height: 6),
           _partnershipAdminPremiumCard(
-            title: 'Novo convênio',
+            title: tr('Novo convênio'),
             subtitle:
-                'Ao salvar, o perfil do convênio fica pronto no Firestore e o link público já pode ser divulgado.',
+                tr('Ao salvar, o perfil do convênio fica pronto no Firestore e o link público já pode ser divulgado.'),
             headerIcon: Icons.add_business_rounded,
             child: _buildNovoConvenioFormSection(showTitleBlock: false),
           ),
@@ -1795,7 +1796,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               final docs = snap.data?.docs ?? [];
               if (snap.hasError) {
                 return _partnershipAdminPremiumCard(
-                  title: 'Erro ao carregar convênios',
+                  title: tr('Erro ao carregar convênios'),
                   headerIcon: Icons.error_outline_rounded,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1808,7 +1809,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                       FilledButton.icon(
                         onPressed: () => setState(() => _convTentativa++),
                         icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: const Text('Tentar de novo'),
+                        label: Text(tr('Tentar de novo')),
                       ),
                     ],
                   ),
@@ -1823,9 +1824,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               }
               if (docs.isEmpty) {
                 return _partnershipAdminPremiumCard(
-                  title: 'Nenhum convênio cadastrado',
+                  title: tr('Nenhum convênio cadastrado'),
                   subtitle:
-                      'Use o formulário «Novo convênio» acima ou «Incluir convênio — tela cheia» para criar o primeiro parceiro.',
+                      tr('Use o formulário «Novo convênio» acima ou «Incluir convênio — tela cheia» para criar o primeiro parceiro.'),
                   headerIcon: Icons.inbox_rounded,
                   child: const SizedBox.shrink(),
                 );
@@ -1852,16 +1853,16 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
               return Column(
                 children: [
                   _partnershipAdminPremiumCard(
-                    title: 'Filtros — consolidado e financeiro',
+                    title: tr('Filtros — consolidado e financeiro'),
                     subtitle:
-                        'Período usa a data de cadastro (createdAt) em usuários e membros. '
-                        'Se não houver usuário vinculado no período, usa membros ativos no período.',
+                        tr('Período usa a data de cadastro (createdAt) em usuários e membros. '
+                        'Se não houver usuário vinculado no período, usa membros ativos no período.'),
                     headerIcon: Icons.filter_alt_rounded,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                           Text(
-                            'Plano do convênio (consulta)',
+                            tr('Plano do convênio (consulta)'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1874,7 +1875,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                             runSpacing: 8,
                             children: [
                               ChoiceChip(
-                                label: const Text('Todos os planos'),
+                                label: Text(tr('Todos os planos')),
                                 selected: _filtroPlanCode == null,
                                 onSelected: (_) =>
                                     setState(() => _filtroPlanCode = null),
@@ -1910,9 +1911,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Filtra a lista e o consolidado pelo campo planCode do convênio. '
+                            tr('Filtra a lista e o consolidado pelo campo planCode do convênio. '
                             'Ao escolher premium_unimil, abre também a grade de usuários. '
-                            'Não altera permissões dos usuários no app.',
+                            'Não altera permissões dos usuários no app.'),
                             style: TextStyle(
                                 fontSize: 11, color: Colors.grey.shade600),
                           ),
@@ -1923,15 +1924,15 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                               alignment: Alignment.centerLeft,
                             ),
                             icon: const Icon(Icons.grid_on_rounded),
-                            label: const Text(
-                              'UNIMIL — grade de usuários (mesmo atalho do chip premium_unimil)',
+                            label: Text(
+                              tr('UNIMIL — grade de usuários (mesmo atalho do chip premium_unimil)'),
                             ),
                             onPressed: docs.isEmpty
                                 ? null
                                 : () => _abrirGradeUnimil(context, docs),
                           ),
                           Text(
-                            'Convênio id «unimil» ou o primeiro com plano premium_unimil.',
+                            tr('Convênio id «unimil» ou o primeiro com plano premium_unimil.'),
                             style: TextStyle(
                                 fontSize: 11, color: Colors.grey.shade600),
                           ),
@@ -1941,25 +1942,25 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                             runSpacing: 8,
                             children: [
                               ChoiceChip(
-                                label: const Text('Todo período'),
+                                label: Text(tr('Todo período')),
                                 selected: _filtroFinancePeriodoDias == 0,
                                 onSelected: (_) => setState(
                                     () => _filtroFinancePeriodoDias = 0),
                               ),
                               ChoiceChip(
-                                label: const Text('30 dias'),
+                                label: Text(tr('30 dias')),
                                 selected: _filtroFinancePeriodoDias == 30,
                                 onSelected: (_) => setState(
                                     () => _filtroFinancePeriodoDias = 30),
                               ),
                               ChoiceChip(
-                                label: const Text('90 dias'),
+                                label: Text(tr('90 dias')),
                                 selected: _filtroFinancePeriodoDias == 90,
                                 onSelected: (_) => setState(
                                     () => _filtroFinancePeriodoDias = 90),
                               ),
                               ChoiceChip(
-                                label: const Text('365 dias'),
+                                label: Text(tr('365 dias')),
                                 selected: _filtroFinancePeriodoDias == 365,
                                 onSelected: (_) => setState(
                                     () => _filtroFinancePeriodoDias = 365),
@@ -1968,7 +1969,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Associação / convênio',
+                            tr('Associação / convênio'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -2000,7 +2001,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                               if (selectedPid != null) ...[
                                 const SizedBox(width: 8),
                                 IconButton(
-                                  tooltip: 'Limpar filtro de associação',
+                                  tooltip: tr('Limpar filtro de associação'),
                                   onPressed: () => setState(
                                       () => _filtroPartnershipId = null),
                                   icon: const Icon(Icons.clear_rounded),
@@ -2010,7 +2011,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Toque para buscar por nome, slug ou ID — útil quando há muitos convênios.',
+                            tr('Toque para buscar por nome, slug ou ID — útil quando há muitos convênios.'),
                             style: TextStyle(
                                 fontSize: 11, color: Colors.grey.shade600),
                           ),
@@ -2093,9 +2094,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Uso no banco (Firestore): contagens neste convênio — '
+                            tr('Uso no banco (Firestore): contagens neste convênio — '
                             'membros ativos, usuários do app (partnershipId ou plano igual ao do convênio, ex.: premium_assego, se alterado manualmente no painel) e submissões pelo link. '
-                            'Não inclui escalas/transações dos usuários.',
+                            'Não inclui escalas/transações dos usuários.'),
                             style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
                           ),
                           const SizedBox(height: 10),
@@ -2110,7 +2111,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Link público do convênio',
+                                  tr('Link público do convênio'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -2138,20 +2139,20 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                         );
                                         if (!panelCtx.mounted) return;
                                         ScaffoldMessenger.of(panelCtx).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('Link público copiado.'),
+                                          SnackBar(
+                                            content: Text(tr('Link público copiado.')),
                                           ),
                                         );
                                       },
                                       icon: const Icon(Icons.copy_rounded),
-                                      label: const Text('Copiar link'),
+                                      label: Text(tr('Copiar link')),
                                     ),
                                     OutlinedButton.icon(
                                       onPressed: () => url_helper.openUrlPreferChrome(
                                             publicLink,
                                           ),
                                       icon: const Icon(Icons.open_in_new_rounded),
-                                      label: const Text('Abrir link'),
+                                      label: Text(tr('Abrir link')),
                                     ),
                                     if (id == 'assego')
                                       OutlinedButton.icon(
@@ -2159,7 +2160,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                               'https://wisdomapp-b9e98.web.app/assego_usuarios',
                                             ),
                                         icon: const Icon(Icons.link_rounded),
-                                        label: const Text('Link legado ASSEGO'),
+                                        label: Text(tr('Link legado ASSEGO')),
                                       ),
                                   ],
                                 ),
@@ -2236,7 +2237,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                   Border.all(color: const Color(0xFFCBD5E1)),
                             ),
                             child: Text(
-                              'Fluxo recomendado: URL CSV pública (parceiro mantém o link). Alternativa: upload manual do arquivo .csv aqui no painel — mesma conferência e status no convênio. Usuários em plano de convênio (premium_*) têm o mesmo pacote de acesso premium na web/app conforme licença ativa.',
+                              tr('Fluxo recomendado: URL CSV pública (parceiro mantém o link). Alternativa: upload manual do arquivo .csv aqui no painel — mesma conferência e status no convênio. Usuários em plano de convênio (premium_*) têm o mesmo pacote de acesso premium na web/app conforme licença ativa.'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -2270,9 +2271,9 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                 children: [
                                   Row(
                                     children: [
-                                      const Expanded(
+                                      Expanded(
                                         child: Text(
-                                          'Cadastros pelo link (últimos envios)',
+                                          tr('Cadastros pelo link (últimos envios)'),
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w800,
@@ -2281,14 +2282,14 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                       ),
                                       if (pending > 0)
                                         Chip(
-                                          label: Text('$pending a conferir'),
+                                          label: Text(tr('{0} a conferir', [pending])),
                                           backgroundColor: Colors.orange.shade100,
                                         ),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
                                   AppBarChart(
-                                    title: 'Cadastros nos últimos 7 dias (amostra até 120 envios)',
+                                    title: tr('Cadastros nos últimos 7 dias (amostra até 120 envios)'),
                                     values: chart.values,
                                     labels: chart.labels,
                                     barColor: widget.brandBlue,
@@ -2297,7 +2298,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                   const SizedBox(height: 8),
                                   if (subDocs.isEmpty)
                                     Text(
-                                      'Nenhum cadastro pelo formulário público ainda.',
+                                      tr('Nenhum cadastro pelo formulário público ainda.'),
                                       style: TextStyle(color: Colors.grey.shade600),
                                     )
                                   else
@@ -2347,7 +2348,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                                   ),
                                                   const SizedBox(height: 2),
                                                   Text(
-                                                    'Recebido em $when • Status: $status',
+                                                    tr('Recebido em {0} • Status: {1}', [when, status]),
                                                     style: const TextStyle(
                                                       fontSize: 12,
                                                       color: Color(0xFF475569),
@@ -2363,7 +2364,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                                   id,
                                                   doc.id,
                                                 ),
-                                                child: const Text('Marcar conferido'),
+                                                child: Text(tr('Marcar conferido')),
                                               ),
                                           ],
                                         ),
@@ -2374,8 +2375,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                             },
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            'Relatórios rápidos',
+                          Text(
+                            tr('Relatórios rápidos'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -2393,12 +2394,12 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                   partnershipPlanCode: planCode,
                                 ),
                                 icon: const Icon(Icons.analytics_outlined),
-                                label: const Text('Copiar resumo CSV'),
+                                label: Text(tr('Copiar resumo CSV')),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () => _copyMembersEmailsSample(id),
                                 icon: const Icon(Icons.mark_email_read_outlined),
-                                label: const Text('Copiar e-mails membros'),
+                                label: Text(tr('Copiar e-mails membros')),
                               ),
                             ],
                           ),
@@ -2410,7 +2411,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                               FilledButton.tonalIcon(
                                 onPressed: () => _renewPartnership(id),
                                 icon: const Icon(Icons.autorenew_rounded),
-                                label: const Text('Prorrogar +1 ciclo'),
+                                label: Text(tr('Prorrogar +1 ciclo')),
                               ),
                             ],
                           ),
@@ -2427,7 +2428,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                           appBar: AppBar(
                             title: Text(name),
                             leading: IconButton(
-                              tooltip: 'Fechar',
+                              tooltip: tr('Fechar'),
                               icon: const Icon(Icons.close_rounded),
                               onPressed: () => Navigator.pop(ctx),
                             ),
@@ -2437,7 +2438,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                     _confirmDeactivatePartnership(ctx, d),
                                 icon: Icon(Icons.visibility_off_outlined,
                                     color: Colors.orange.shade900),
-                                label: const Text('Desativar'),
+                                label: Text(tr('Desativar')),
                               ),
                             ],
                           ),
@@ -2463,8 +2464,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                             titleSpacing: 0,
                             title: ListTile(
                               contentPadding: const EdgeInsets.only(right: 8),
-                              title: const Text(
-                                'Editar convênio',
+                              title: Text(
+                                tr('Editar convênio'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 17,
@@ -2477,7 +2478,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                               ),
                             ),
                             leading: IconButton(
-                              tooltip: 'Fechar',
+                              tooltip: tr('Fechar'),
                               icon: const Icon(Icons.close_rounded),
                               onPressed: () => Navigator.pop(ctx),
                             ),
@@ -2506,8 +2507,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                     });
                                   },
                                   icon: const Icon(Icons.open_in_new_rounded),
-                                  label: const Text(
-                                    'Abrir gestão completa (link, CSV, usuários, financeiro)',
+                                  label: Text(
+                                    tr('Abrir gestão completa (link, CSV, usuários, financeiro)'),
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -2531,7 +2532,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                         ),
                       ),
                       child: Text(
-                        active ? 'Ativo' : 'Inativo',
+                        active ? tr('Ativo') : tr('Inativo'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -2665,7 +2666,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                                       size: 14, color: Colors.orange.shade900),
                                                   const SizedBox(width: 4),
                                                   Text(
-                                                    'CSV',
+                                                    tr('CSV'),
                                                     style: TextStyle(
                                                       fontWeight: FontWeight.w800,
                                                       fontSize: 11,
@@ -2711,7 +2712,7 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                                           size: 14, color: Colors.orange.shade900),
                                                       const SizedBox(width: 4),
                                                       Text(
-                                                        'CSV',
+                                                        tr('CSV'),
                                                         style: TextStyle(
                                                           fontWeight: FontWeight.w800,
                                                           fontSize: 11,
@@ -2759,8 +2760,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                   style: btnStyle,
                                   onPressed: openEditPartnershipOnly,
                                   icon: const Icon(Icons.edit_rounded, size: 20),
-                                  label: const Text(
-                                    'Editar',
+                                  label: Text(
+                                    tr('Editar'),
                                     style: TextStyle(fontWeight: FontWeight.w800),
                                   ),
                                 );
@@ -2768,8 +2769,8 @@ class _PartnershipsAdminModuleState extends State<PartnershipsAdminModule> {
                                   style: outStyle,
                                   onPressed: openFullPartnershipPanel,
                                   icon: const Icon(Icons.dashboard_customize_outlined, size: 20),
-                                  label: const Text(
-                                    'Gestão completa',
+                                  label: Text(
+                                    tr('Gestão completa'),
                                     style: TextStyle(fontWeight: FontWeight.w800),
                                   ),
                                 );
@@ -2956,7 +2957,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar convênio: $e'),
+          content: Text(tr('Erro ao salvar convênio: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2969,21 +2970,21 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Aplicar licença aos usuários'),
-        content: const Text(
-          'Recalcula plano, vínculo e data de validade da licença para os usuários deste convênio, '
+        title: Text(tr('Aplicar licença aos usuários')),
+        content: Text(
+          tr('Recalcula plano, vínculo e data de validade da licença para os usuários deste convênio, '
           'alinhando ao fim do contrato (+ dias extras de prorrogação, se configurados). '
           'Inclui quem está só com o mesmo código de plano no cadastro, sem partnershipId '
-          '(mesmo critério das métricas). Deseja continuar?',
+          '(mesmo critério das métricas). Deseja continuar?'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Aplicar'),
+            child: Text(tr('Aplicar')),
           ),
         ],
       ),
@@ -3001,7 +3002,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Licenças atualizadas: $renewed / $total usuário(s).',
+            tr('Licenças atualizadas: {0} / {1} usuário(s).', [renewed, total]),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -3010,7 +3011,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao aplicar: $e'),
+          content: Text(tr('Erro ao aplicar: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -3072,7 +3073,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Dados do convênio',
+                  tr('Dados do convênio'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -3085,7 +3086,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
           ),
           const SizedBox(height: 8),
           Text(
-            'Nome, plano, vigência do contrato e prorrogação. Depois de alterar, use «Aplicar licença aos usuários».',
+            tr('Nome, plano, vigência do contrato e prorrogação. Depois de alterar, use «Aplicar licença aos usuários».'),
             style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context), height: 1.4),
           ),
           const SizedBox(height: 14),
@@ -3093,8 +3094,8 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
             controller: _nameCtrl,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: 'Nome do convênio',
-              hintText: 'Ex.: Assego App',
+              labelText: tr('Nome do convênio'),
+              hintText: tr('Ex.: Assego App'),
               filled: true,
               fillColor: AdminUi.cardOf(context),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -3112,9 +3113,9 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
           const SizedBox(height: 12),
           FastTextField(
             controller: _planCodeCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Código do plano aplicado',
-              hintText: 'premium_assego, premium_unimil, …',
+            decoration: InputDecoration(
+              labelText: tr('Código do plano aplicado'),
+              hintText: tr('premium_assego, premium_unimil, …'),
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -3151,8 +3152,8 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
           FastTextField(
             controller: _durationCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Duração padrão (dias) — quando não há data final',
+            decoration: InputDecoration(
+              labelText: tr('Duração padrão (dias) — quando não há data final'),
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -3187,7 +3188,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
                   _contractEnd = null;
                 }),
                 icon: const Icon(Icons.clear_rounded),
-                label: const Text('Limpar datas'),
+                label: Text(tr('Limpar datas')),
               ),
             ],
           ),
@@ -3196,10 +3197,10 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
             controller: _licenseExtensionDaysCtrl,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Prorrogação extra (dias após o fim do contrato)',
+            decoration: InputDecoration(
+              labelText: tr('Prorrogação extra (dias após o fim do contrato)'),
               helperText:
-                  'Ex.: 30 se a renovação pode levar um mês. Só vale quando há data final. Máx. 120.',
+                  tr('Ex.: 30 se a renovação pode levar um mês. Só vale quando há data final. Máx. 120.'),
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -3219,7 +3220,7 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_rounded),
-                label: Text(_saving ? 'Salvando…' : 'Salvar alterações'),
+                label: Text(_saving ? tr('Salvando…') : tr('Salvar alterações')),
               ),
               FilledButton.tonalIcon(
                 onPressed: _applying ? null : _applyLicenseToUsers,
@@ -3230,13 +3231,13 @@ class _PartnershipVigenciaEditorState extends State<_PartnershipVigenciaEditor> 
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.groups_rounded),
-                label: Text(_applying ? 'Aplicando…' : 'Aplicar licença aos usuários'),
+                label: Text(_applying ? tr('Aplicando…') : tr('Aplicar licença aos usuários')),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'ID interno (slug): ${widget.partnershipId}',
+            tr('ID interno (slug): {0}', [widget.partnershipId]),
             style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontWeight: FontWeight.w600),
           ),
         ],
@@ -3315,14 +3316,14 @@ class _PartnershipMetricsRowState extends State<_PartnershipMetricsRow> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                'Não foi possível carregar métricas. '
-                '${AdminLoadGuard.mensagem(snap.error)}',
+                tr('Não foi possível carregar métricas. '
+                '{0}', [AdminLoadGuard.mensagem(snap.error)]),
                 style: TextStyle(color: Colors.red.shade700, fontSize: 12),
               ),
               TextButton(
                 onPressed: () =>
                     setState(() => _metricsFuture = _loadMetrics()),
-                child: const Text('Tentar de novo'),
+                child: Text(tr('Tentar de novo')),
               ),
             ],
           );
@@ -3470,9 +3471,9 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
               Icon(Icons.analytics_outlined,
                   color: Colors.purple.shade800, size: 22),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Orçamento / franquia (ex.: 4 mil usuários)',
+                  tr('Orçamento / franquia (ex.: 4 mil usuários)'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -3484,8 +3485,8 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
           ),
           const SizedBox(height: 6),
           Text(
-            'Controle para cobrança: usuários incluídos na franquia e valor por excedente. '
-            'Permissões no app permanecem as do premium (mesmo comportamento dos demais convênios).',
+            tr('Controle para cobrança: usuários incluídos na franquia e valor por excedente. '
+            'Permissões no app permanecem as do premium (mesmo comportamento dos demais convênios).'),
             style: TextStyle(
                 fontSize: 11, color: Colors.grey.shade800, height: 1.35),
           ),
@@ -3497,19 +3498,19 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                 controller: _quotaCtrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Usuários incluídos na franquia',
+                decoration: InputDecoration(
+                  labelText: tr('Usuários incluídos na franquia'),
                   helperText:
-                      'Padrão 4000 (referência orçamento 4K); ajuste por contrato.',
+                      tr('Padrão 4000 (referência orçamento 4K); ajuste por contrato.'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
               );
               final priceField = BrlAmountTextField(
                 controller: _excessPriceCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Valor por usuário excedente (R\$)',
-                  helperText: 'Para fechar o valor dos excedentes na cobrança.',
+                decoration: InputDecoration(
+                  labelText: tr('Valor por usuário excedente (R\$)'),
+                  helperText: tr('Para fechar o valor dos excedentes na cobrança.'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -3543,7 +3544,7 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
               }
               if (snap.hasError) {
                 return Text(
-                  'Erro ao contar usuários.',
+                  tr('Erro ao contar usuários.'),
                   style: TextStyle(color: Colors.red.shade700, fontSize: 12),
                 );
               }
@@ -3563,13 +3564,13 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                         avatar: Icon(Icons.groups_rounded,
                             size: 18, color: Colors.indigo.shade900),
                         label: Text(
-                            'Usuários no app (este convênio): $users'),
+                            tr('Usuários no app (este convênio): {0}', [users])),
                       ),
                       Chip(
                         avatar: Icon(Icons.check_circle_outline_rounded,
                             size: 18, color: Colors.green.shade900),
                         label: Text(
-                          'Dentro da franquia: ${users <= quota ? users : quota}',
+                          tr('Dentro da franquia: {0}', [users <= quota ? users : quota]),
                         ),
                       ),
                       Chip(
@@ -3578,13 +3579,13 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                             color: excess > 0
                                 ? Colors.orange.shade900
                                 : AdminUi.apoioOf(context)),
-                        label: Text('Excedentes: $excess'),
+                        label: Text(tr('Excedentes: {0}', [excess])),
                       ),
                       Chip(
                         avatar: Icon(Icons.payments_outlined,
                             size: 18, color: Colors.purple.shade900),
                         label: Text(
-                          'Total excedentes: ${CurrencyFormats.formatBRL(totalExcessBrl)}',
+                          tr('Total excedentes: {0}', [CurrencyFormats.formatBRL(totalExcessBrl)]),
                         ),
                       ),
                     ],
@@ -3601,15 +3602,15 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                           await Clipboard.setData(ClipboardData(text: line));
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Linha copiada (id;plano;usuários;franquia;excedentes;preço_unit;total_excedentes).',
+                                tr('Linha copiada (id;plano;usuários;franquia;excedentes;preço_unit;total_excedentes).'),
                               ),
                             ),
                           );
                         },
                         icon: const Icon(Icons.content_copy_rounded),
-                        label: const Text('Copiar linha para cobrança'),
+                        label: Text(tr('Copiar linha para cobrança')),
                       ),
                       OutlinedButton.icon(
                         onPressed: () {
@@ -3618,7 +3619,7 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                           });
                         },
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Atualizar contagem'),
+                        label: Text(tr('Atualizar contagem')),
                       ),
                       FilledButton.icon(
                         onPressed: _saving
@@ -3646,7 +3647,7 @@ class _PartnershipQuotaBillingPanelState extends State<_PartnershipQuotaBillingP
                                     strokeWidth: 2),
                               )
                             : const Icon(Icons.save_rounded),
-                        label: Text(_saving ? 'Salvando…' : 'Salvar franquia'),
+                        label: Text(_saving ? tr('Salvando…') : tr('Salvar franquia')),
                       ),
                     ],
                   ),
@@ -3699,13 +3700,13 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
     final email = _normalizedEmail();
     if (email == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um e-mail.')),
+        SnackBar(content: Text(tr('Informe um e-mail.'))),
       );
       return;
     }
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-mail inválido.')),
+        SnackBar(content: Text(tr('E-mail inválido.'))),
       );
       return;
     }
@@ -3731,7 +3732,7 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro: $e'),
+          content: Text(tr('Erro: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -3744,33 +3745,33 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
     final email = _normalizedEmail();
     if (email == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um e-mail.')),
+        SnackBar(content: Text(tr('Informe um e-mail.'))),
       );
       return;
     }
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-mail inválido.')),
+        SnackBar(content: Text(tr('E-mail inválido.'))),
       );
       return;
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover do convênio?'),
+        title: Text(tr('Remover do convênio?')),
         content: Text(
-          '$email será removido da lista deste convênio '
-          '(membro inativo; o usuário volta ao premium varejo quando aplicável).',
+          tr('{0} será removido da lista deste convênio '
+          '(membro inativo; o usuário volta ao premium varejo quando aplicável).', [email]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -3786,7 +3787,7 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Removido do convênio: $email'),
+          content: Text(tr('Removido do convênio: {0}', [email])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -3794,7 +3795,7 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro: $e'),
+          content: Text(tr('Erro: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -3817,13 +3818,13 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Inclusão manual por e-mail',
+            Text(
+              tr('Inclusão manual por e-mail'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
-              'Digite o e-mail e use Incluir ou Remover. Combine com CSV, URL/sync automático e com a migração em massa na lista abaixo.',
+              tr('Digite o e-mail e use Incluir ou Remover. Combine com CSV, URL/sync automático e com a migração em massa na lista abaixo.'),
               style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
             ),
             const SizedBox(height: 10),
@@ -3835,8 +3836,8 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
                   enabled: !_busy,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'E-mail',
+                  decoration: InputDecoration(
+                    labelText: tr('E-mail'),
                     hintText: 'nome@empresa.com',
                     border: OutlineInputBorder(),
                     isDense: true,
@@ -3861,7 +3862,7 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.person_add_alt_1_rounded),
-                      label: Text(_submittingInclude ? 'Aguarde…' : 'Incluir'),
+                      label: Text(_submittingInclude ? tr('Aguarde…') : tr('Incluir')),
                     ),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
@@ -3876,7 +3877,7 @@ class _PartnershipManualEmailCardState extends State<_PartnershipManualEmailCard
                             )
                           : const Icon(Icons.person_remove_rounded),
                       label: Text(
-                        _submittingRemove ? 'Aguarde…' : 'Remover do convênio',
+                        _submittingRemove ? tr('Aguarde…') : tr('Remover do convênio'),
                       ),
                     ),
                   ],
@@ -3964,23 +3965,23 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Migrar para este convênio'),
+          title: Text(tr('Migrar para este convênio')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${_selectedUids.length} usuário(s). O servidor define partnershipId, '
+                  tr('{0} usuário(s). O servidor define partnershipId, '
                   'aplica o plano abaixo e recalcula a data da licença conforme o convênio '
-                  '(vigência em dias ou data final do contrato).',
+                  '(vigência em dias ou data final do contrato).', [_selectedUids.length]),
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
                 ),
                 const SizedBox(height: 12),
                 FastTextField(
                   controller: ctrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Código do plano',
+                  decoration: InputDecoration(
+                    labelText: tr('Código do plano'),
                     hintText: 'premium_unimil',
                     border: OutlineInputBorder(),
                   ),
@@ -3991,11 +3992,11 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Migrar'),
+              child: Text(tr('Migrar')),
             ),
           ],
         ),
@@ -4020,7 +4021,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Migração concluída: $updated / $requested usuário(s).'),
+          content: Text(tr('Migração concluída: {0} / {1} usuário(s).', [updated, requested])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -4028,7 +4029,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro na migração: $e'),
+          content: Text(tr('Erro na migração: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4040,19 +4041,19 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Inativar licença'),
+        title: Text(tr('Inativar licença')),
         content: Text(
-          '${_selectedUids.length} usuário(s): o campo planStatus será definido como cancelado — '
-          'sem acesso premium até reativar no painel Admin › Usuários.',
+          tr('{0} usuário(s): o campo planStatus será definido como cancelado — '
+          'sem acesso premium até reativar no painel Admin › Usuários.', [_selectedUids.length]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Inativar'),
+            child: Text(tr('Inativar')),
           ),
         ],
       ),
@@ -4077,8 +4078,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         _localRefreshNonce++;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Licença inativada para os usuários selecionados.'),
+        SnackBar(
+          content: Text(tr('Licença inativada para os usuários selecionados.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -4086,7 +4087,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro: $e'),
+          content: Text(tr('Erro: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4100,20 +4101,20 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir permanentemente?'),
+        title: Text(tr('Excluir permanentemente?')),
         content: Text(
-          'Remove login e dados de $n usuário(s) via Cloud Function. '
-          'Esta ação não pode ser desfeita.',
+          tr('Remove login e dados de {0} usuário(s) via Cloud Function. '
+          'Esta ação não pode ser desfeita.', [n]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir todos'),
+            child: Text(tr('Excluir todos')),
           ),
         ],
       ),
@@ -4141,7 +4142,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Exclusão: $okCount ok • $fail falha(s).'),
+        content: Text(tr('Exclusão: {0} ok • {1} falha(s).', [okCount, fail])),
         backgroundColor: fail == 0 ? AppColors.success : Colors.orange.shade700,
       ),
     );
@@ -4159,8 +4160,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       setState(() => _localRefreshNonce++);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Licença inativada.'),
+        SnackBar(
+          content: Text(tr('Licença inativada.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -4168,7 +4169,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro: $e'),
+          content: Text(tr('Erro: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4189,7 +4190,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar usuário do convênio'),
+        title: Text(tr('Editar usuário do convênio')),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
@@ -4202,8 +4203,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Nome',
+                  decoration: InputDecoration(
+                    labelText: tr('Nome'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -4214,8 +4215,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'E-mail',
+                  decoration: InputDecoration(
+                    labelText: tr('E-mail'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -4227,8 +4228,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Telefone',
+                  decoration: InputDecoration(
+                    labelText: tr('Telefone'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -4238,8 +4239,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Plano',
+                  decoration: InputDecoration(
+                    labelText: tr('Plano'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -4248,8 +4249,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   controller: partnershipCtrl,
                   textInputAction: TextInputAction.done,
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'ID do convênio',
+                  decoration: InputDecoration(
+                    labelText: tr('ID do convênio'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -4260,11 +4261,11 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -4275,8 +4276,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     if (emailNorm.isEmpty || !emailNorm.contains('@')) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Informe um e-mail válido. Todo usuário precisa de e-mail.'),
+        SnackBar(
+          content: Text(tr('Informe um e-mail válido. Todo usuário precisa de e-mail.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4297,8 +4298,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       setState(() => _localRefreshNonce++);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Usuário atualizado com sucesso.'),
+        SnackBar(
+          content: Text(tr('Usuário atualizado com sucesso.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -4306,7 +4307,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao editar usuário: $e'),
+          content: Text(tr('Erro ao editar usuário: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4320,7 +4321,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('E-mail autorizado (sub-login)'),
+        title: Text(tr('E-mail autorizado (sub-login)')),
         content: SizedBox(
           width: 480,
           child: SingleChildScrollView(
@@ -4338,7 +4339,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Fechar'),
+            child: Text(tr('Fechar')),
           ),
         ],
       ),
@@ -4387,7 +4388,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao atualizar licença: $e'),
+          content: Text(tr('Erro ao atualizar licença: {0}', [e])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4403,19 +4404,19 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover usuário?'),
+        title: Text(tr('Remover usuário?')),
         content: Text(
-          'Remover ${name.isEmpty ? uid : name}? Perde acesso ao app; pode reativar depois no Admin › Usuários.',
+          tr('Remover {0}? Perde acesso ao app; pode reativar depois no Admin › Usuários.', [name.isEmpty ? uid : name]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -4436,7 +4437,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     if (!mounted) return;
     setState(() => _localRefreshNonce++);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Usuário removido. Pode reativar no filtro Removidos.')),
+      SnackBar(content: Text(tr('Usuário removido. Pode reativar no filtro Removidos.'))),
     );
   }
 
@@ -4544,8 +4545,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           partnershipName.isNotEmpty
-                              ? 'Convênio: $partnershipName'
-                              : 'Convênio: $partnershipId',
+                              ? tr('Convênio: {0}', [partnershipName])
+                              : tr('Convênio: {0}', [partnershipId]),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -4582,8 +4583,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
             DropdownButtonFormField<String>(
               initialValue: adminUserPlanDropdownValue(plan),
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Plano / convênio',
+              decoration: InputDecoration(
+                labelText: tr('Plano / convênio'),
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
@@ -4610,14 +4611,14 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Plano: ${UserProfile.planDisplayLabelForFirestorePlan(newPlan)}',
+                        tr('Plano: {0}', [UserProfile.planDisplayLabelForFirestorePlan(newPlan)]),
                       ),
                     ),
                   );
                 } catch (e) {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Erro: $e')),
+                    SnackBar(content: Text(tr('Erro: {0}', [e]))),
                   );
                 }
               },
@@ -4635,30 +4636,30 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                     if (!mounted) return;
                     setState(() => _localRefreshNonce++);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Prazo +15 dias.')),
+                      SnackBar(content: Text(tr('Prazo +15 dias.'))),
                     );
                   },
                   icon: const Icon(Icons.date_range, size: 18),
-                  label: const Text('+15 dias'),
+                  label: Text(tr('+15 dias')),
                 ),
               if (!isRemoved)
                 OutlinedButton.icon(
                   onPressed: () => _editLicenseDate(uid: uid, data: u),
                   icon: const Icon(Icons.edit_calendar_rounded, size: 18),
-                  label: const Text('Licença'),
+                  label: Text(tr('Licença')),
                 ),
               if (!isRemoved)
                 OutlinedButton.icon(
                   onPressed: () => _editUserDialog(uid: uid, data: u),
                   icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: const Text('Editar'),
+                  label: Text(tr('Editar')),
                 ),
               if (!isRemoved)
                 OutlinedButton.icon(
                   onPressed: () =>
                       _showAuthorizedDelegateDialog(uid: uid, data: u),
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('Autorizado'),
+                  label: Text(tr('Autorizado')),
                 ),
               if (isRemoved)
                 FilledButton.icon(
@@ -4667,11 +4668,11 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                     if (!mounted) return;
                     setState(() => _localRefreshNonce++);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Usuário reativado.')),
+                      SnackBar(content: Text(tr('Usuário reativado.'))),
                     );
                   },
                   icon: const Icon(Icons.person_add_rounded, size: 18),
-                  label: const Text('Reativar'),
+                  label: Text(tr('Reativar')),
                 ),
               if (!isRemoved)
                 FilledButton.icon(
@@ -4685,7 +4686,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                     email: email,
                   ),
                   icon: const Icon(Icons.person_remove_rounded, size: 18),
-                  label: const Text('Remover'),
+                  label: Text(tr('Remover')),
                 ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: AppColors.error),
@@ -4695,7 +4696,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   email: email,
                 ),
                 icon: const Icon(Icons.delete_forever_rounded, size: 18),
-                label: const Text('Excluir'),
+                label: Text(tr('Excluir')),
               ),
             ],
           ),
@@ -4713,19 +4714,19 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir usuário permanentemente?'),
+        title: Text(tr('Excluir usuário permanentemente?')),
         content: Text(
-          'Esta ação remove login e dados do usuário de forma definitiva.\n\n$name\n$email\nUID: $uid',
+          tr('Esta ação remove login e dados do usuário de forma definitiva.\n\n{0}\n{1}\nUID: {2}', [name, email, uid]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir permanente'),
+            child: Text(tr('Excluir permanente')),
           ),
         ],
       ),
@@ -4741,8 +4742,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       setState(() => _localRefreshNonce++);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Usuário excluído permanentemente.'),
+        SnackBar(
+          content: Text(tr('Usuário excluído permanentemente.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -4753,7 +4754,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
           : (e.details?.toString() ?? e.code);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Falha ao excluir: $detail'),
+          content: Text(tr('Falha ao excluir: {0}', [detail])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4761,7 +4762,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Falha ao excluir: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('Falha ao excluir: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4795,8 +4796,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
     if (filtered.isEmpty) {
       return Text(
         query.isEmpty
-            ? 'Nenhum usuário encontrado para este convênio.'
-            : 'Nenhum usuário encontrado para a busca informada.',
+            ? tr('Nenhum usuário encontrado para este convênio.')
+            : tr('Nenhum usuário encontrado para a busca informada.'),
         style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
       );
     }
@@ -4811,7 +4812,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Usuários vinculados: ${list.length} • filtrados: ${filtered.length}',
+            tr('Usuários vinculados: {0} • filtrados: {1}', [list.length, filtered.length]),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
           if (_selectedUids.isNotEmpty) ...[
@@ -4822,23 +4823,23 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
               children: [
                 TextButton(
                   onPressed: () => setState(() => _selectedUids.clear()),
-                  child: Text('Limpar (${_selectedUids.length})'),
+                  child: Text(tr('Limpar ({0})', [_selectedUids.length])),
                 ),
                 FilledButton.icon(
                   onPressed: _migrateSelected,
                   icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: const Text('Migrar convênio/plano'),
+                  label: Text(tr('Migrar convênio/plano')),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _inactivateSelected,
                   icon: const Icon(Icons.block_rounded, size: 18),
-                  label: const Text('Inativar licença'),
+                  label: Text(tr('Inativar licença')),
                 ),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(backgroundColor: AppColors.error),
                   onPressed: _bulkDeletePermanentSelected,
                   icon: const Icon(Icons.delete_forever_rounded, size: 18),
-                  label: const Text('Excluir definitivo'),
+                  label: Text(tr('Excluir definitivo')),
                 ),
               ],
             ),
@@ -4860,11 +4861,11 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
               isDense: true,
               border: const OutlineInputBorder(),
               prefixIcon: const Icon(Icons.search_rounded),
-              hintText: 'Buscar por nome ou e-mail',
+              hintText: tr('Buscar por nome ou e-mail'),
               suffixIcon: query.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Limpar busca',
+                      tooltip: tr('Limpar busca'),
                       onPressed: () {
                         _searchCtrl.clear();
                         setState(() {});
@@ -4888,7 +4889,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                     },
               icon: const Icon(Icons.select_all_rounded, size: 18),
               label: Text(
-                'Selecionar todos os visíveis (até $selectCap)',
+                tr('Selecionar todos os visíveis (até {0})', [selectCap]),
               ),
             ),
           ),
@@ -4901,15 +4902,15 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                 headingRowHeight: 44,
                 dataRowMinHeight: 48,
                 columnSpacing: 12,
-                columns: const [
+                columns: [
                   DataColumn(label: Text('')),
-                  DataColumn(label: Text('Nome')),
-                  DataColumn(label: Text('E-mail')),
-                  DataColumn(label: Text('Plano')),
-                  DataColumn(label: Text('Convênio')),
-                  DataColumn(label: Text('Licença')),
-                  DataColumn(label: Text('Autorizado')),
-                  DataColumn(label: Text('Ações')),
+                  DataColumn(label: Text(tr('Nome'))),
+                  DataColumn(label: Text(tr('E-mail'))),
+                  DataColumn(label: Text(tr('Plano'))),
+                  DataColumn(label: Text(tr('Convênio'))),
+                  DataColumn(label: Text(tr('Licença'))),
+                  DataColumn(label: Text(tr('Autorizado'))),
+                  DataColumn(label: Text(tr('Ações'))),
                 ],
                 rows: filtered.take(400).map((doc) {
                   final u = doc.data();
@@ -4976,7 +4977,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                       ),
                       DataCell(
                         PopupMenuButton<String>(
-                          tooltip: 'Ações',
+                          tooltip: tr('Ações'),
                           onSelected: (v) {
                             if (v == 'edit') {
                               _editUserDialog(uid: doc.id, data: u);
@@ -4997,14 +4998,14 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                               );
                             }
                           },
-                          itemBuilder: (_) => const [
+                          itemBuilder: (_) => [
                             PopupMenuItem(
                               value: 'edit',
                               child: Row(
                                 children: [
                                   Icon(Icons.edit_rounded, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Editar cadastro'),
+                                  Text(tr('Editar cadastro')),
                                 ],
                               ),
                             ),
@@ -5014,7 +5015,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                                 children: [
                                   Icon(Icons.block_rounded, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Inativar licença'),
+                                  Text(tr('Inativar licença')),
                                 ],
                               ),
                             ),
@@ -5024,7 +5025,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                                 children: [
                                   Icon(Icons.event_rounded, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Data licença'),
+                                  Text(tr('Data licença')),
                                 ],
                               ),
                             ),
@@ -5034,7 +5035,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                                 children: [
                                   Icon(Icons.person_add_alt_1_rounded, size: 18),
                                   SizedBox(width: 8),
-                                  Text('E-mail autorizado'),
+                                  Text(tr('E-mail autorizado')),
                                 ],
                               ),
                             ),
@@ -5044,7 +5045,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                                 children: [
                                   Icon(Icons.delete_forever_rounded, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Excluir permanente'),
+                                  Text(tr('Excluir permanente')),
                                 ],
                               ),
                             ),
@@ -5061,7 +5062,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Há mais de 400 usuários: refine a busca para listar todos em lotes.',
+                tr('Há mais de 400 usuários: refine a busca para listar todos em lotes.'),
                 style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
               ),
             ),
@@ -5073,7 +5074,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Usuários vinculados: ${list.length} • filtrados: ${filtered.length}',
+          tr('Usuários vinculados: {0} • filtrados: {1}', [list.length, filtered.length]),
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         ),
         if (_selectedUids.isNotEmpty) ...[
@@ -5084,23 +5085,23 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
             children: [
               TextButton(
                 onPressed: () => setState(() => _selectedUids.clear()),
-                child: Text('Limpar (${_selectedUids.length})'),
+                child: Text(tr('Limpar ({0})', [_selectedUids.length])),
               ),
               FilledButton.icon(
                 onPressed: _migrateSelected,
                 icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                label: const Text('Migrar convênio/plano'),
+                label: Text(tr('Migrar convênio/plano')),
               ),
               FilledButton.tonalIcon(
                 onPressed: _inactivateSelected,
                 icon: const Icon(Icons.block_rounded, size: 18),
-                label: const Text('Inativar licença'),
+                label: Text(tr('Inativar licença')),
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: AppColors.error),
                 onPressed: _bulkDeletePermanentSelected,
                 icon: const Icon(Icons.delete_forever_rounded, size: 18),
-                label: const Text('Excluir definitivo'),
+                label: Text(tr('Excluir definitivo')),
               ),
             ],
           ),
@@ -5122,11 +5123,11 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
             isDense: true,
             border: const OutlineInputBorder(),
             prefixIcon: const Icon(Icons.search_rounded),
-            hintText: 'Buscar por nome ou e-mail',
+            hintText: tr('Buscar por nome ou e-mail'),
             suffixIcon: query.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Limpar busca',
+                    tooltip: tr('Limpar busca'),
                     onPressed: () {
                       _searchCtrl.clear();
                       setState(() {});
@@ -5149,7 +5150,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                     });
                   },
             icon: const Icon(Icons.select_all_rounded, size: 18),
-            label: Text('Selecionar todos os visíveis (até $selectCap)'),
+            label: Text(tr('Selecionar todos os visíveis (até {0})', [selectCap])),
           ),
         ),
         const SizedBox(height: 8),
@@ -5221,7 +5222,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            'Autorizado: $delegateEmail',
+                            tr('Autorizado: {0}', [delegateEmail]),
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF4338CA),
@@ -5233,7 +5234,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'Ações do usuário',
+                  tooltip: tr('Ações do usuário'),
                   onSelected: (v) {
                     if (v == 'edit') {
                       _editUserDialog(uid: doc.id, data: u);
@@ -5251,14 +5252,14 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                       );
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'edit',
                       child: Row(
                         children: [
                           Icon(Icons.edit_rounded, size: 18),
                           SizedBox(width: 8),
-                          Text('Alterar / editar cadastro'),
+                          Text(tr('Alterar / editar cadastro')),
                         ],
                       ),
                     ),
@@ -5268,7 +5269,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         children: [
                           Icon(Icons.block_rounded, size: 18),
                           SizedBox(width: 8),
-                          Text('Inativar licença'),
+                          Text(tr('Inativar licença')),
                         ],
                       ),
                     ),
@@ -5278,7 +5279,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         children: [
                           Icon(Icons.event_rounded, size: 18),
                           SizedBox(width: 8),
-                          Text('Editar data licença'),
+                          Text(tr('Editar data licença')),
                         ],
                       ),
                     ),
@@ -5288,7 +5289,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         children: [
                           Icon(Icons.person_add_alt_1_rounded, size: 18),
                           SizedBox(width: 8),
-                          Text('E-mail autorizado'),
+                          Text(tr('E-mail autorizado')),
                         ],
                       ),
                     ),
@@ -5298,7 +5299,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
                         children: [
                           Icon(Icons.delete_forever_rounded, size: 18),
                           SizedBox(width: 8),
-                          Text('Excluir permanente'),
+                          Text(tr('Excluir permanente')),
                         ],
                       ),
                     ),
@@ -5311,8 +5312,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         if (filtered.length > (widget.useRichUserCards ? 120 : 80))
           Text(
             widget.useRichUserCards
-                ? 'Mostrando até 120 usuários. Refine a busca.'
-                : 'Mostrando 80 usuários. Refine a busca para reduzir a base.',
+                ? tr('Mostrando até 120 usuários. Refine a busca.')
+                : tr('Mostrando 80 usuários. Refine a busca para reduzir a base.'),
             style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
           ),
       ],
@@ -5342,8 +5343,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
           children: [
             Text(
               widget.useRichUserCards
-                  ? 'Utilizadores com convênio — edição como na tela Usuários'
-                  : 'Utilizadores com partnershipId preenchido',
+                  ? tr('Utilizadores com convênio — edição como na tela Usuários')
+                  : tr('Utilizadores com partnershipId preenchido'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -5364,7 +5365,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
               ),
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return Text('Erro: ${AdminLoadGuard.mensagem(snap.error)}');
+                  return Text(tr('Erro: {0}', [AdminLoadGuard.mensagem(snap.error)]));
                 }
                 if (!snap.hasData) {
                   return const LinearProgressIndicator(minHeight: 3);
@@ -5396,8 +5397,8 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
         children: [
           Text(
             widget.layout == PartnershipUsersPanelLayout.dataTable
-                ? 'Grade de usuários — edição, licença e exclusão'
-                : 'Usuários do convênio (seleção / migração / edição / licença / exclusão)',
+                ? tr('Grade de usuários — edição, licença e exclusão')
+                : tr('Usuários do convênio (seleção / migração / edição / licença / exclusão)'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
@@ -5418,7 +5419,7 @@ class _PartnershipUsersPanelState extends State<PartnershipUsersPanel> {
             builder: (context, byPidSnap) {
               if (byPidSnap.hasError) {
                 return Text(
-                  'Erro: ${AdminLoadGuard.mensagem(byPidSnap.error)}',
+                  tr('Erro: {0}', [AdminLoadGuard.mensagem(byPidSnap.error)]),
                   style: TextStyle(color: Colors.red.shade700, fontSize: 12),
                 );
               }
@@ -5587,13 +5588,13 @@ class _ConsolidadoConveniosCardState extends State<_ConsolidadoConveniosCard> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Não foi possível carregar o consolidado dos convênios. '
-                    '${AdminLoadGuard.mensagem(snap.error)}',
+                    tr('Não foi possível carregar o consolidado dos convênios. '
+                    '{0}', [AdminLoadGuard.mensagem(snap.error)]),
                     style: TextStyle(color: Colors.red.shade700, fontSize: 12),
                   ),
                   TextButton(
                     onPressed: () => setState(() => _rowsFuture = _loadRows()),
-                    child: const Text('Tentar de novo'),
+                    child: Text(tr('Tentar de novo')),
                   ),
                 ],
               );
@@ -5634,7 +5635,7 @@ class _ConsolidadoConveniosCardState extends State<_ConsolidadoConveniosCard> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Consolidado geral dos associados',
+                        tr('Consolidado geral dos associados'),
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
@@ -5677,7 +5678,7 @@ class _ConsolidadoConveniosCardState extends State<_ConsolidadoConveniosCard> {
                 ),
                 const SizedBox(height: 10),
                 AppBarChart(
-                  title: 'Consolidado financeiro (usuário e total)',
+                  title: tr('Consolidado financeiro (usuário e total)'),
                   values: [
                     perUserCost < 0 ? 0 : perUserCost,
                     perUserRevenue < 0 ? 0 : perUserRevenue,
@@ -5695,7 +5696,7 @@ class _ConsolidadoConveniosCardState extends State<_ConsolidadoConveniosCard> {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      'Valores em zero no período — ajuste filtros ou aguarde cadastros vinculados ao convênio.',
+                      tr('Valores em zero no período — ajuste filtros ou aguarde cadastros vinculados ao convênio.'),
                       style: TextStyle(fontSize: 11, color: Colors.grey.shade600, height: 1.35),
                     ),
                   ),
@@ -5935,11 +5936,11 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ModuleHeaderPremium(
+          ModuleHeaderPremium(
             dense: true,
-            title: 'Financeiro SAS — Convênio',
+            title: tr('Financeiro SAS — Convênio'),
             subtitle:
-                'Custo e receita por usuário, receita mensal do contrato e duração fechada (12+ meses). Escolha o período para ver lucro e lista usuário a usuário.',
+                tr('Custo e receita por usuário, receita mensal do contrato e duração fechada (12+ meses). Escolha o período para ver lucro e lista usuário a usuário.'),
             icon: Icons.account_balance_wallet_rounded,
           ),
           Padding(
@@ -5948,7 +5949,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Período de análise (${billingMonths.toStringAsFixed(2)} meses · base ~30 dias)',
+                  tr('Período de análise ({0} meses · base ~30 dias)', [billingMonths.toStringAsFixed(2)]),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -5979,7 +5980,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                       avatar: Icon(Icons.schedule_rounded,
                           size: 18, color: Colors.blue.shade800),
                       label: Text(
-                        'Valor total contrato: ${CurrencyFormats.formatBRL(contractTotalClosed)} ($contractMonthsPlanned meses)',
+                        tr('Valor total contrato: {0} ({1} meses)', [CurrencyFormats.formatBRL(contractTotalClosed), contractMonthsPlanned]),
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -5991,25 +5992,25 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                     final narrow = constraints.maxWidth < 560;
                     final fieldCost = BrlAmountTextField(
                       controller: _costCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Custo por usuário (R\$)',
+                      decoration: InputDecoration(
+                        labelText: tr('Custo por usuário (R\$)'),
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
                     );
                     final fieldRev = BrlAmountTextField(
                       controller: _revenueCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Receita por usuário (R\$)',
+                      decoration: InputDecoration(
+                        labelText: tr('Receita por usuário (R\$)'),
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
                     );
                     final fieldContract = BrlAmountTextField(
                       controller: _monthlyContractCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Receita mensal do contrato (R\$)',
-                        helperText: 'O que você recebe por mês do convênio',
+                      decoration: InputDecoration(
+                        labelText: tr('Receita mensal do contrato (R\$)'),
+                        helperText: tr('O que você recebe por mês do convênio'),
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -6020,9 +6021,9 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Meses do contrato',
-                        helperText: 'Ex.: 12 ou 24',
+                      decoration: InputDecoration(
+                        labelText: tr('Meses do contrato'),
+                        helperText: tr('Ex.: 12 ou 24'),
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -6077,7 +6078,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                             }
                           },
                     icon: const Icon(Icons.save_rounded),
-                    label: Text(_saving ? 'Salvando...' : 'Salvar parâmetros'),
+                    label: Text(_saving ? tr('Salvando...') : tr('Salvar parâmetros')),
                   ),
                 ),
                 const Divider(height: 28),
@@ -6097,8 +6098,8 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Não foi possível carregar o financeiro deste convênio. '
-                              '${AdminLoadGuard.mensagem(snap.error)}',
+                              tr('Não foi possível carregar o financeiro deste convênio. '
+                              '{0}', [AdminLoadGuard.mensagem(snap.error)]),
                               style: TextStyle(
                                   fontSize: 12, color: Colors.red.shade700),
                             ),
@@ -6106,7 +6107,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                               onPressed: () => setState(
                                   () => _financeiroDoPeriodo(fs, forcar: true)),
                               icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text('Tentar de novo'),
+                              label: Text(tr('Tentar de novo')),
                             ),
                           ],
                         ),
@@ -6135,8 +6136,8 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                       children: [
                         Text(
                           widget.periodDays <= 0
-                              ? 'Cadastros no período (partnershipId ou plan do convênio + createdAt). Filtro global de dias não altera esta grade — use as datas acima.'
-                              : 'Cadastros no período (partnershipId ou plan do convênio + createdAt).',
+                              ? tr('Cadastros no período (partnershipId ou plan do convênio + createdAt). Filtro global de dias não altera esta grade — use as datas acima.')
+                              : tr('Cadastros no período (partnershipId ou plan do convênio + createdAt).'),
                           style: TextStyle(
                             fontSize: 11,
                             color: AdminUi.apoioOf(context),
@@ -6148,33 +6149,33 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                           runSpacing: 8,
                           children: [
                             _financeChip(
-                              label: 'Usuários no período',
+                              label: tr('Usuários no período'),
                               value: '$qtd',
                               color: const Color(0xFFDBEAFE),
                             ),
                             _financeChip(
-                              label: 'Dados estimados (total)',
+                              label: tr('Dados estimados (total)'),
                               value:
                                   '${mbTotal.toStringAsFixed(2)} MB (~$_kMbEstimativaPorUsuario MB/u)',
                               color: const Color(0xFFE0F2FE),
                             ),
                             _financeChip(
-                              label: 'Custo total (período)',
+                              label: tr('Custo total (período)'),
                               value: CurrencyFormats.formatBRL(totalCostPeriod),
                               color: const Color(0xFFFEE2E2),
                             ),
                             _financeChip(
-                              label: 'Receita usuários (período)',
+                              label: tr('Receita usuários (período)'),
                               value: CurrencyFormats.formatBRL(totalRevenueUsers),
                               color: const Color(0xFFDCFCE7),
                             ),
                             _financeChip(
-                              label: 'Receita contrato (período)',
+                              label: tr('Receita contrato (período)'),
                               value: CurrencyFormats.formatBRL(contractInPeriod),
                               color: const Color(0xFFE9D5FF),
                             ),
                             _financeChip(
-                              label: 'Resultado no período',
+                              label: tr('Resultado no período'),
                               value: CurrencyFormats.formatBRL(resultado),
                               color: lucroColor,
                             ),
@@ -6182,7 +6183,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                         ),
                         const SizedBox(height: 12),
                         AppBarChart(
-                          title: 'Visão rápida (valores no período)',
+                          title: tr('Visão rápida (valores no período)'),
                           values: [
                             totalCostPeriod < 0 ? 0 : totalCostPeriod,
                             totalRevenueUsers < 0 ? 0 : totalRevenueUsers,
@@ -6200,7 +6201,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Resultado = receita do contrato no período + (receita/usuário × Q) − (custo/usuário × Q). Unidades ~MB são estimativa.',
+                          tr('Resultado = receita do contrato no período + (receita/usuário × Q) − (custo/usuário × Q). Unidades ~MB são estimativa.'),
                           style: TextStyle(
                             fontSize: 11,
                             color: AdminUi.apoioOf(context),
@@ -6208,7 +6209,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Detalhe usuário a usuário (até ${docs.length} listados)',
+                          tr('Detalhe usuário a usuário (até {0} listados)', [docs.length]),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
@@ -6219,7 +6220,7 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(
-                              'Nenhum usuário com cadastro neste intervalo.',
+                              tr('Nenhum usuário com cadastro neste intervalo.'),
                               style: TextStyle(color: Colors.grey.shade600),
                             ),
                           )
@@ -6262,15 +6263,15 @@ class _PartnershipFinancialPanelState extends State<_PartnershipFinancialPanel> 
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Custo atribuído: ${CurrencyFormats.formatBRL(costUser)}',
+                                          tr('Custo atribuído: {0}', [CurrencyFormats.formatBRL(costUser)]),
                                           style: const TextStyle(fontSize: 12),
                                         ),
                                         Text(
-                                          'Receita/usuário: ${CurrencyFormats.formatBRL(revenueUser)}',
+                                          tr('Receita/usuário: {0}', [CurrencyFormats.formatBRL(revenueUser)]),
                                           style: const TextStyle(fontSize: 12),
                                         ),
                                         Text(
-                                          'Dados ~ $_kMbEstimativaPorUsuario MB (estimativa)',
+                                          tr('Dados ~ {0} MB (estimativa)', [_kMbEstimativaPorUsuario]),
                                           style: const TextStyle(fontSize: 12),
                                         ),
                                       ],
@@ -6378,21 +6379,21 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'CSV — URL ou upload manual',
+        Text(
+          tr('CSV — URL ou upload manual'),
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
-          'Por URL: integração/API — o parceiro mantém um CSV público em https; o sistema baixa e importa em cada sync. Por arquivo: upload manual. Mesmo fluxo de conferência.',
+          tr('Por URL: integração/API — o parceiro mantém um CSV público em https; o sistema baixa e importa em cada sync. Por arquivo: upload manual. Mesmo fluxo de conferência.'),
           style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
         ),
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Remover quem não está mais no CSV'),
+          title: Text(tr('Remover quem não está mais no CSV')),
           subtitle: Text(
-            'Ao sincronizar, retira do convênio os e-mails que saíram da lista (automático).',
+            tr('Ao sincronizar, retira do convênio os e-mails que saíram da lista (automático).'),
             style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
           ),
           value: _removeMissingNotInCsv,
@@ -6421,7 +6422,7 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Aguardando sua conferência (importação CSV)',
+                              tr('Aguardando sua conferência (importação CSV)'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 12,
@@ -6430,7 +6431,7 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Confira membros, usuários criados e logs de sync. Depois toque em «Conferência OK».',
+                              tr('Confira membros, usuários criados e logs de sync. Depois toque em «Conferência OK».'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.grey.shade800,
@@ -6442,7 +6443,7 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
                       ),
                       TextButton(
                         onPressed: widget.onDismissReview,
-                        child: const Text('Conferência OK'),
+                        child: Text(tr('Conferência OK')),
                       ),
                     ],
                   ),
@@ -6452,8 +6453,8 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
           ),
         FastTextField(
           controller: _ctrl,
-          decoration: const InputDecoration(
-            labelText: 'URL do CSV (https://...)',
+          decoration: InputDecoration(
+            labelText: tr('URL do CSV (https://...)'),
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -6483,7 +6484,7 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
                 backgroundColor: const Color(0xFF0F766E),
                 foregroundColor: Colors.white,
               ),
-              label: const Text('Escolher arquivo .csv (manual)'),
+              label: Text(tr('Escolher arquivo .csv (manual)')),
             ),
             FilledButton.icon(
               onPressed: () => widget.onPipelineExternal(
@@ -6495,18 +6496,18 @@ class _CsvSourceBlockState extends State<_CsvSourceBlock> {
                 backgroundColor: AppColors.deepBlueDark,
                 foregroundColor: Colors.white,
               ),
-              label: const Text('Gravar URL + importar (fluxo completo)'),
+              label: Text(tr('Gravar URL + importar (fluxo completo)')),
             ),
             FilledButton.tonalIcon(
               onPressed: () => widget.onSaveUrl(_ctrl.text),
               icon: const Icon(Icons.save_outlined),
-              label: const Text('Só gravar URL'),
+              label: Text(tr('Só gravar URL')),
             ),
             FilledButton.icon(
               onPressed: () =>
                   widget.onSync(_ctrl.text, _removeMissingNotInCsv),
               icon: const Icon(Icons.sync_rounded),
-              label: const Text('Sincronizar agora'),
+              label: Text(tr('Sincronizar agora')),
             ),
           ],
         ),
@@ -6581,7 +6582,7 @@ class AdminPartnershipUsersPreviewPage extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.pop(context),
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
         ),
       ),
       body: SafeArea(

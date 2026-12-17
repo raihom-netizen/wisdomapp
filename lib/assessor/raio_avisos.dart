@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'raio_cartao.dart';
 import 'raio_modelo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «O Raio ⚡ avisa o usuário» (02/12/2026) — mesmo pacote do Controle
 /// Total / MoovaUp / Gestão Yahweh.
@@ -102,7 +103,7 @@ class RaioAviso {
         titulo: titulo.isEmpty ? 'Mensagem do Raio' : titulo,
         emoji: emoji,
         cor: cor,
-        subtitulo: quando.isEmpty ? '📬 Mensagem do Raio' : '📬 Mensagem do Raio · $quando',
+        subtitulo: quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando]),
         linhas: [for (final l in corpo) RaioCardLinha(texto: l)],
         acaoRotulo: acaoRotulo,
         acaoModulo: comando,

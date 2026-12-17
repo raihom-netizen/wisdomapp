@@ -16,6 +16,7 @@ import '../services/notification_sound_preferences.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../widgets/modern_module_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Despertador dos avisos, por módulo: como avisar (som ou só vibrar), qual
 /// toque (banco do app — curtos e longos — ou MP3 próprio) e a soneca
@@ -348,7 +349,7 @@ class _NotificationDespertadorScreenState
             gradient: LinearGradient(colors: AppColors.logoGradient),
           ),
         ),
-        title: const Text('Despertador e sons',
+        title: Text(tr('Despertador e sons'),
             style: TextStyle(fontWeight: FontWeight.w900)),
       ),
       body: _carregando
@@ -384,7 +385,7 @@ class _NotificationDespertadorScreenState
         ),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Text('⏰', style: TextStyle(fontSize: 34)),
           SizedBox(width: 12),
@@ -393,7 +394,7 @@ class _NotificationDespertadorScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Despertar por item',
+                  tr('Despertar por item'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -402,9 +403,9 @@ class _NotificationDespertadorScreenState
                 ),
                 SizedBox(height: 3),
                 Text(
-                  'Ligue o Despertar em cada compromisso; aqui você '
+                  tr('Ligue o Despertar em cada compromisso; aqui você '
                   'escolhe como ele toca. Item com o Despertar desligado '
-                  'chega como notificação normal.',
+                  'chega como notificação normal.'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 12.5,
@@ -458,7 +459,7 @@ class _NotificationDespertadorScreenState
                               fontSize: 15.5)),
                       const SizedBox(height: 2),
                       Text(
-                        'Com Despertar: ${s.vezes}× a cada ${s.intervalo} min',
+                        tr('Com Despertar: {0}× a cada {1} min', [s.vezes, s.intervalo]),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w600,
@@ -599,7 +600,7 @@ class _NotificationDespertadorScreenState
                       (tocando == _idDoCatalogo(_som[m.chave]) ||
                           tocando == _som[m.chave]?.customPath);
                   return IconButton.filledTonal(
-                    tooltip: tocandoEste ? 'Parar' : 'Ouvir',
+                    tooltip: tocandoEste ? tr('Parar') : tr('Ouvir'),
                     onPressed: () =>
                         tocandoEste ? _player.stop() : _ouvir(m),
                     icon: Icon(tocandoEste
@@ -617,13 +618,13 @@ class _NotificationDespertadorScreenState
                 TextButton.icon(
                   onPressed: () => _escolherToque(m),
                   icon: const Icon(Icons.library_music_rounded, size: 18),
-                  label: const Text('Banco de toques'),
+                  label: Text(tr('Banco de toques')),
                   style: TextButton.styleFrom(foregroundColor: cor),
                 ),
                 TextButton.icon(
                   onPressed: () => _meuMp3(m),
                   icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: const Text('Meu MP3'),
+                  label: Text(tr('Meu MP3')),
                   style: TextButton.styleFrom(foregroundColor: cor),
                 ),
               ],
@@ -693,13 +694,13 @@ class _NotificationDespertadorScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('• O despertador repete só o push. O e-mail avisa uma vez.', style: estilo),
-        Text('• Tocar no aviso (ou concluir o evento) também encerra as repetições.', style: estilo),
-        Text('• Nenhuma repetição passa do horário do evento.', style: estilo),
-        Text('• Android: para os botões funcionarem com o app fechado, deixe o '
-            'WisdomApp sem restrição de bateria.', style: estilo),
-        Text('• iPhone: aviso sem som também não vibra (regra da Apple). O MP3 '
-            'próprio toca até 29 s.', style: estilo),
+        Text(tr('• O despertador repete só o push. O e-mail avisa uma vez.'), style: estilo),
+        Text(tr('• Tocar no aviso (ou concluir o evento) também encerra as repetições.'), style: estilo),
+        Text(tr('• Nenhuma repetição passa do horário do evento.'), style: estilo),
+        Text(tr('• Android: para os botões funcionarem com o app fechado, deixe o '
+            'WisdomApp sem restrição de bateria.'), style: estilo),
+        Text(tr('• iPhone: aviso sem som também não vibra (regra da Apple). O MP3 '
+            'próprio toca até 29 s.'), style: estilo),
       ],
     );
   }
@@ -745,9 +746,9 @@ class _PreviaNotificacao extends StatelessWidget {
                 child: Icon(modulo.icone, size: 14, color: Colors.white),
               ),
               const SizedBox(width: 8),
-              const Text('WisdomApp',
+              Text(tr('WisdomApp'),
                   style: TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700)),
-              const Text(' · agora', style: TextStyle(color: Colors.white38, fontSize: 11.5)),
+              Text(tr(' · agora'), style: TextStyle(color: Colors.white38, fontSize: 11.5)),
               const Spacer(),
               Icon(vibrar ? Icons.vibration_rounded : Icons.volume_up_rounded,
                   size: 15, color: Colors.white54),
@@ -927,7 +928,7 @@ class _ListaDeToques extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-              child: Text('Toque de ${modulo.titulo}',
+              child: Text(tr('Toque de {0}', [modulo.titulo]),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: context.appTextPrimary)),
             ),
             grupo('🚨 Despertador — extra longos', 'Uns 25 segundos tocando. A prévia aqui para em 15 s; no aviso toca inteiro.', kToquesExtraLongos),

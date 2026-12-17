@@ -10,6 +10,7 @@ import '../services/user_categories_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/modern_module_ui.dart';
 import '../utils/finance_category_grouping.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre o picker de categorias para filtros (receitas, despesas ou ambos).
 Future<String?> pickFinanceCategoryForFilter({
@@ -54,25 +55,25 @@ Future<String?> pickFinanceCategoryForFilter({
     typed = await showDialog<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Text('Filtrar por categoria'),
+        title: Text(tr('Filtrar por categoria')),
         content: FastTextField(
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            hintText: 'Nome da categoria',
+          decoration: InputDecoration(
+            hintText: tr('Nome da categoria'),
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogCtx), child: Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () {
               final name = ctrl.text.trim();
               if (name.isEmpty) return;
               Navigator.pop(dialogCtx, name);
             },
-            child: Text('Aplicar'),
+            child: Text(tr('Aplicar')),
           ),
         ],
       ),
@@ -178,24 +179,24 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
       added = await showDialog<bool>(
             context: context,
             builder: (dialogCtx) => AlertDialog(
-              title: Text(widget.isIncome ? 'Nova categoria de receita' : 'Nova categoria de despesa'),
+              title: Text(widget.isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa')),
               content: FastTextField(
                 controller: ctrl,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  hintText: 'Nome da categoria',
+                decoration: InputDecoration(
+                  hintText: tr('Nome da categoria'),
                   border: OutlineInputBorder(),
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: Text('Cancelar')),
+                TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: Text(tr('Cancelar'))),
                 FilledButton(
                   onPressed: () {
                     if (ctrl.text.trim().isEmpty) return;
                     Navigator.pop(dialogCtx, true);
                   },
-                  child: Text('Adicionar'),
+                  child: Text(tr('Adicionar')),
                 ),
               ],
             ),
@@ -246,7 +247,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_rounded),
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -262,7 +263,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Pesquisar categoria',
+                    hintText: tr('Pesquisar categoria'),
                     prefixIcon: Icon(Icons.search_rounded, color: AppColors.primary),
                     suffixIcon: _searchCtrl.text.isEmpty
                         ? null
@@ -288,7 +289,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                   child: FilledButton.icon(
                     onPressed: _incluirNova,
                     icon: Icon(Icons.add_circle_rounded),
-                    label: Text('Incluir nova categoria', style: TextStyle(fontWeight: FontWeight.w900)),
+                    label: Text(tr('Incluir nova categoria'), style: TextStyle(fontWeight: FontWeight.w900)),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
@@ -318,11 +319,11 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                       child: Icon(Icons.edit_note_rounded, color: Colors.blueGrey.shade700, size: 22),
                     ),
                     title: Text(
-                      'Outra (digitar nome)',
+                      tr('Outra (digitar nome)'),
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: context.appTextPrimary),
                     ),
                     subtitle: Text(
-                      'Use quando a categoria não estiver na lista',
+                      tr('Use quando a categoria não estiver na lista'),
                       style: TextStyle(fontSize: 11.5, color: context.appTextMuted),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded, color: context.appTextMuted),
@@ -336,8 +337,8 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                     child: Center(
                       child: Text(
                         _searchCtrl.text.trim().isEmpty
-                            ? 'Carregando categorias…'
-                            : 'Nenhuma categoria corresponde à pesquisa.',
+                            ? tr('Carregando categorias…')
+                            : tr('Nenhuma categoria corresponde à pesquisa.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: context.appTextSecondary, fontSize: 13.5),
                       ),

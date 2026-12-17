@@ -11,6 +11,7 @@ import '../../assessor/raio_cartao.dart';
 import '../../assessor/raio_videos_catalogo.dart';
 import '../../assessor/raio_videos_ui.dart';
 import '../../constants/admin_master_config.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel MASTER › «Vídeos do Raio ⚡» (29/11/2026, modelo do Gestão YAHWEH
 /// `admin_assessor_digital_page.dart`): por TEMA, sobe o vídeo (em pé, o
@@ -76,10 +77,10 @@ class _AdminRaioVideosPageState extends State<AdminRaioVideosPage> {
   @override
   Widget build(BuildContext context) {
     if (!AdminMasterConfig.currentUserIsMaster()) {
-      return const Scaffold(
+      return Scaffold(
         body: Column(children: [
-          RaioTopoTela(titulo: '🎬 Vídeos do Raio ⚡'),
-          Expanded(child: Center(child: Text('Só o master pode enviar vídeos e prints do Raio.'))),
+          RaioTopoTela(titulo: tr('🎬 Vídeos do Raio ⚡')),
+          Expanded(child: Center(child: Text(tr('Só o master pode enviar vídeos e prints do Raio.')))),
         ]),
       );
     }
@@ -90,11 +91,11 @@ class _AdminRaioVideosPageState extends State<AdminRaioVideosPage> {
       backgroundColor: const Color(0xFFF1F5FB),
       body: Column(children: [
         RaioTopoTela(
-          titulo: '🎬 Vídeos do Raio ⚡',
-          subtitulo: '$comVideo de ${_temas.length} temas com vídeo',
+          titulo: tr('🎬 Vídeos do Raio ⚡'),
+          subtitulo: tr('{0} de {1} temas com vídeo', [comVideo, _temas.length]),
           acoes: [
             IconButton(
-              tooltip: 'Recarregar',
+              tooltip: tr('Recarregar'),
               onPressed: _carregando ? null : _carregar,
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             ),
@@ -119,9 +120,9 @@ class _AdminRaioVideosPageState extends State<AdminRaioVideosPage> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: const Color(0xFFF5B301).withValues(alpha: 0.5)),
                         ),
-                        child: const Text(
-                          '💡 Vídeo padrão: o MESMO em pé dos Reels (1080×1920, MP4). Prints: capturas da tela, na ordem '
-                          'dos passos. Tema sem vídeo mostra o texto e o selo «vídeo em breve».',
+                        child: Text(
+                          tr('💡 Vídeo padrão: o MESMO em pé dos Reels (1080×1920, MP4). Prints: capturas da tela, na ordem '
+                          'dos passos. Tema sem vídeo mostra o texto e o selo «vídeo em breve».'),
                           style: TextStyle(color: Color(0xFF5B4A0E), height: 1.35),
                         ),
                       ),
@@ -129,7 +130,7 @@ class _AdminRaioVideosPageState extends State<AdminRaioVideosPage> {
                       TextField(
                         onChanged: (v) => setState(() => _filtro = v),
                         decoration: InputDecoration(
-                          hintText: 'Procurar tema ou chave…',
+                          hintText: tr('Procurar tema ou chave…'),
                           prefixIcon: const Icon(Icons.search_rounded),
                           filled: true,
                           fillColor: Colors.white,
@@ -311,7 +312,7 @@ class _EditorTemaState extends State<_EditorTema> {
             }
             _videos
               ..clear()
-              ..add(_Midia(url: url, path: path, titulo: 'Como fazer: ${_t.titulo}'));
+              ..add(_Midia(url: url, path: path, titulo: tr('Como fazer: {0}', [_t.titulo])));
           } else {
             _prints.add(_Midia(url: url, path: path));
           }
@@ -331,15 +332,15 @@ class _EditorTemaState extends State<_EditorTema> {
     final link = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Link do vídeo'),
+        title: Text(tr('Link do vídeo')),
         content: TextField(
           controller: c,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'https://youtube.com/shorts/… ou link MP4'),
+          decoration: InputDecoration(hintText: tr('https://youtube.com/shorts/… ou link MP4')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Usar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(tr('Usar'))),
         ],
       ),
     );
@@ -351,7 +352,7 @@ class _EditorTemaState extends State<_EditorTema> {
       }
       _videos
         ..clear()
-        ..add(_Midia(url: link, titulo: 'Como fazer: ${_t.titulo}', vertical: !link.contains('watch?v=')));
+        ..add(_Midia(url: link, titulo: tr('Como fazer: {0}', [_t.titulo]), vertical: !link.contains('watch?v=')));
       _sujo = true;
     });
   }
@@ -418,11 +419,11 @@ class _EditorTemaState extends State<_EditorTema> {
         final sair = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Sair sem salvar?'),
-            content: const Text('Os arquivos enviados só aparecem no app depois de «Salvar».'),
+            title: Text(tr('Sair sem salvar?')),
+            content: Text(tr('Os arquivos enviados só aparecem no app depois de «Salvar».')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Continuar editando')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sair')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Continuar editando'))),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sair'))),
             ],
           ),
         );
@@ -436,10 +437,10 @@ class _EditorTemaState extends State<_EditorTema> {
         body: Column(children: [
           RaioTopoTela(
             titulo: '${_t.emoji} ${_t.titulo}',
-            subtitulo: 'chave: ${_t.chave} · Storage assessor_midia/${_t.chave}/',
+            subtitulo: tr('chave: {0} · Storage assessor_midia/{1}/', [_t.chave, _t.chave]),
             acoes: [
               IconButton(
-                tooltip: 'Ver como fica no app',
+                tooltip: tr('Ver como fica no app'),
                 onPressed: () => unawaited(abrirRaioVideoTema(
                   context,
                   _t.copyWith(
@@ -457,7 +458,7 @@ class _EditorTemaState extends State<_EditorTema> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Enviando $_enviando… ${((_progresso ?? 0) * 100).toStringAsFixed(0)}%',
+                Text(tr('Enviando {0}… {1}%', [_enviando, ((_progresso ?? 0) * 100).toStringAsFixed(0)]),
                     style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 LinearProgressIndicator(value: _progresso),
@@ -474,12 +475,12 @@ class _EditorTemaState extends State<_EditorTema> {
                       _ativo = v;
                       _sujo = true;
                     }),
-                    title: const Text('Tema visível no Raio', style: TextStyle(fontWeight: FontWeight.w800)),
-                    subtitle: const Text('Desligado = some do card «Vídeos — como usar».'),
+                    title: Text(tr('Tema visível no Raio'), style: TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text(tr('Desligado = some do card «Vídeos — como usar».')),
                   ),
                   _secao('🎬 Vídeo (em pé, 9:16)', const Color(0xFF7C3AED)),
                   if (_videos.isEmpty)
-                    const Text('Sem vídeo — o app mostra o texto e o selo «vídeo em breve».',
+                    Text(tr('Sem vídeo — o app mostra o texto e o selo «vídeo em breve».'),
                         style: TextStyle(color: Color(0xFF475569))),
                   for (var i = 0; i < _videos.length; i++)
                     Card(
@@ -488,10 +489,10 @@ class _EditorTemaState extends State<_EditorTema> {
                           leading: const Icon(Icons.smart_display_rounded, color: Color(0xFFDB2777)),
                           title: Text(_videos[i].path.isNotEmpty ? _videos[i].path.split('/').last : _videos[i].url,
                               maxLines: 1, overflow: TextOverflow.ellipsis),
-                          subtitle: Text(_videos[i].vertical ? 'Em pé (9:16)' : 'Deitado (16:9)'),
+                          subtitle: Text(_videos[i].vertical ? tr('Em pé (9:16)') : tr('Deitado (16:9)')),
                           trailing: Wrap(children: [
                             IconButton(
-                              tooltip: 'Assistir',
+                              tooltip: tr('Assistir'),
                               icon: const Icon(Icons.play_arrow_rounded),
                               onPressed: () => unawaited(abrirRaioVideoPlayer(
                                 context,
@@ -500,7 +501,7 @@ class _EditorTemaState extends State<_EditorTema> {
                               )),
                             ),
                             IconButton(
-                              tooltip: 'Remover',
+                              tooltip: tr('Remover'),
                               icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
                               onPressed: () => _remover(_videos, i),
                             ),
@@ -509,7 +510,7 @@ class _EditorTemaState extends State<_EditorTema> {
                         SwitchListTile(
                           dense: true,
                           value: _videos[i].vertical,
-                          title: const Text('Vídeo em pé (Reels)'),
+                          title: Text(tr('Vídeo em pé (Reels)')),
                           onChanged: (v) => setState(() {
                             _videos[i].vertical = v;
                             _sujo = true;
@@ -522,12 +523,12 @@ class _EditorTemaState extends State<_EditorTema> {
                       onPressed: _progresso != null ? null : () => _enviar(video: true),
                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFF7C3AED)),
                       icon: const Icon(Icons.upload_rounded),
-                      label: Text(_videos.isEmpty ? 'Enviar vídeo (MP4)' : 'Trocar vídeo (MP4)'),
+                      label: Text(_videos.isEmpty ? tr('Enviar vídeo (MP4)') : tr('Trocar vídeo (MP4)')),
                     ),
                     OutlinedButton.icon(
                       onPressed: _progresso != null ? null : _colarLink,
                       icon: const Icon(Icons.link_rounded),
-                      label: const Text('Colar link (YouTube)'),
+                      label: Text(tr('Colar link (YouTube)')),
                     ),
                   ]),
                   _secao('🖼️ Prints (na ordem dos passos)', const Color(0xFF2563EB)),
@@ -565,7 +566,7 @@ class _EditorTemaState extends State<_EditorTema> {
                               initialValue: _prints[i].titulo,
                               maxLines: 3,
                               minLines: 1,
-                              decoration: InputDecoration(labelText: 'Legenda do print ${i + 1} (opcional)'),
+                              decoration: InputDecoration(labelText: tr('Legenda do print {0} (opcional)', [i + 1])),
                               onChanged: (v) {
                                 _prints[i].titulo = v.trim();
                                 _sujo = true;
@@ -574,7 +575,7 @@ class _EditorTemaState extends State<_EditorTema> {
                           ),
                           Column(children: [
                             IconButton(
-                              tooltip: 'Subir',
+                              tooltip: tr('Subir'),
                               icon: const Icon(Icons.arrow_upward_rounded),
                               onPressed: i == 0
                                   ? null
@@ -585,7 +586,7 @@ class _EditorTemaState extends State<_EditorTema> {
                                       }),
                             ),
                             IconButton(
-                              tooltip: 'Remover',
+                              tooltip: tr('Remover'),
                               icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
                               onPressed: () => _remover(_prints, i),
                             ),
@@ -599,7 +600,7 @@ class _EditorTemaState extends State<_EditorTema> {
                       onPressed: _progresso != null ? null : () => _enviar(video: false),
                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFF2563EB)),
                       icon: const Icon(Icons.add_photo_alternate_rounded),
-                      label: const Text('Enviar prints'),
+                      label: Text(tr('Enviar prints')),
                     ),
                   ),
                   _secao('📝 Passo a passo (um passo por linha)', const Color(0xFF16A34A)),
@@ -616,8 +617,8 @@ class _EditorTemaState extends State<_EditorTema> {
                     minLines: 1,
                     maxLines: 4,
                     onChanged: (_) => _sujo = true,
-                    decoration: const InputDecoration(
-                      labelText: '💡 Dica (opcional)',
+                    decoration: InputDecoration(
+                      labelText: tr('💡 Dica (opcional)'),
                       border: OutlineInputBorder(),
                       filled: true,
                       fillColor: Colors.white,
@@ -632,15 +633,15 @@ class _EditorTemaState extends State<_EditorTema> {
                       icon: _salvando
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.save_rounded),
-                      label: const Text('Salvar e publicar no Raio', style: TextStyle(fontWeight: FontWeight.w900)),
+                      label: Text(tr('Salvar e publicar no Raio'), style: TextStyle(fontWeight: FontWeight.w900)),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Row(children: [
+                  Row(children: [
                     RaioAvatar(tamanho: 30),
                     SizedBox(width: 8),
                     Expanded(
-                      child: Text('O card «Vídeos — como usar» do chat do Raio lê este tema na hora (cache de 5 min).',
+                      child: Text(tr('O card «Vídeos — como usar» do chat do Raio lê este tema na hora (cache de 5 min).'),
                           style: TextStyle(color: Color(0xFF475569), fontSize: 12.5)),
                     ),
                   ]),

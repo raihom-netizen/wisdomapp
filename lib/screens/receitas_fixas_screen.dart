@@ -33,6 +33,7 @@ import '../widgets/fixed_flow_finance_account_field.dart';
 import '../widgets/fixed_pending_prefs_sheet.dart';
 import '../utils/fixed_flow_schedule.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const EdgeInsets _kFixedFlowKeyboardScrollPad =
     EdgeInsets.fromLTRB(0, 0, 0, 260);
@@ -391,7 +392,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                       foregroundColor: Colors.white,
                       iconTheme: const IconThemeData(color: Colors.white),
                       leading: IconButton(
-                        tooltip: 'Fechar',
+                        tooltip: tr('Fechar'),
                         icon: Icon(Icons.close_rounded),
                         onPressed: () => Navigator.maybePop(ctx, false),
                         style: IconButton.styleFrom(
@@ -405,8 +406,8 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                           Expanded(
                             child: Text(
                               isEdit
-                                  ? 'Editar receita fixa'
-                                  : 'Nova receita fixa',
+                                  ? tr('Editar receita fixa')
+                                  : tr('Nova receita fixa'),
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
@@ -430,9 +431,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               scrollPadding: _kFixedFlowKeyboardScrollPad,
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Descrição',
+                                labelText: tr('Descrição'),
                                 hintText:
-                                    'Ex: Aluguel recebido, comissões, juros',
+                                    tr('Ex: Aluguel recebido, comissões, juros'),
                                 prefixIcon: Icon(Icons.description_outlined,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -447,7 +448,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                'Sugestões (modelos e já cadastradas) — toque para preencher ou escreva outra',
+                                tr('Sugestões (modelos e já cadastradas) — toque para preencher ou escreva outra'),
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -497,11 +498,11 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (ctx) => AlertDialog(
-                                  title: Text('Nova categoria de receita'),
+                                  title: Text(tr('Nova categoria de receita')),
                                   content: FastTextField(
                                     controller: nameCtrl,
-                                    decoration: const InputDecoration(
-                                      hintText: 'Nome da categoria',
+                                    decoration: InputDecoration(
+                                      hintText: tr('Nome da categoria'),
                                       border: OutlineInputBorder(),
                                     ),
                                     autofocus: true,
@@ -512,7 +513,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                     TextButton(
                                         onPressed: () =>
                                             Navigator.pop(ctx, false),
-                                        child: Text('Cancelar')),
+                                        child: Text(tr('Cancelar'))),
                                     FilledButton(
                                       onPressed: () {
                                         if (nameCtrl.text.trim().isEmpty) {
@@ -520,7 +521,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                         }
                                         Navigator.pop(ctx, true);
                                       },
-                                      child: Text('Adicionar'),
+                                      child: Text(tr('Adicionar')),
                                     ),
                                   ],
                                 ),
@@ -545,7 +546,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              'Categoria "$name" adicionada.')));
+                                              tr('Categoria "{0}" adicionada.', [name]))));
                                 }
                               } catch (e) {
                                 if (context.mounted) {
@@ -565,7 +566,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               scrollPadding: _kFixedFlowKeyboardScrollPad,
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Valor (R\$)',
+                                labelText: tr('Valor (R\$)'),
                                 hintText: '0,00',
                                 prefixIcon: Icon(Icons.attach_money_rounded,
                                     color: AppColors.primary
@@ -578,14 +579,14 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             initialValue: dayOfMonth.clamp(1, 31),
                             decoration: _fixedFlowPremiumInputDeco(
                               context,
-                              labelText: 'Dia do mês do lançamento',
+                              labelText: tr('Dia do mês do lançamento'),
                               prefixIcon: Icon(Icons.calendar_today_rounded,
                                   color: AppColors.primary
                                       .withValues(alpha: 0.88)),
                             ),
                             items: List.generate(31, (i) => i + 1)
                                 .map((d) => DropdownMenuItem(
-                                    value: d, child: Text('Dia $d')))
+                                    value: d, child: Text(tr('Dia {0}', [d]))))
                                 .toList(),
                             onChanged: (v) => setModalState(
                                 () => dayOfMonth = v ?? dayOfMonth),
@@ -649,7 +650,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               ),
                               SizedBox(width: 10),
                               Text(
-                                'Tipo de controle',
+                                tr('Tipo de controle'),
                                 style: TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w900,
@@ -674,15 +675,15 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             ),
                             padding: const EdgeInsets.all(5),
                             child: SegmentedButton<String>(
-                              segments: const [
+                              segments: [
                                 ButtonSegment(
                                     value: FixedIncomeService.modePeriod,
-                                    label: Text('Por período'),
+                                    label: Text(tr('Por período')),
                                     icon: Icon(Icons.date_range_rounded,
                                         size: 20)),
                                 ButtonSegment(
                                     value: FixedIncomeService.modeInstallments,
-                                    label: Text('Por parcelas'),
+                                    label: Text(tr('Por parcelas')),
                                     icon: Icon(Icons.receipt_long_rounded,
                                         size: 20)),
                               ],
@@ -729,10 +730,10 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               ],
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Total de parcelas',
-                                hintText: 'Ex.: 12 ou 360',
+                                labelText: tr('Total de parcelas'),
+                                hintText: tr('Ex.: 12 ou 360'),
                                 helperText:
-                                    'Máximo ${AppBusinessRules.maxFixedFlowInstallments} parcelas',
+                                    tr('Máximo {0} parcelas', [AppBusinessRules.maxFixedFlowInstallments]),
                                 prefixIcon: Icon(Icons.numbers_rounded,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -767,9 +768,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               ],
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Começar da parcela nº',
+                                labelText: tr('Começar da parcela nº'),
                                 helperText:
-                                    'Ex.: já pagou 3 de 12 — comece da 4ª',
+                                    tr('Ex.: já pagou 3 de 12 — comece da 4ª'),
                                 prefixIcon: Icon(Icons.play_arrow_rounded,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -788,8 +789,8 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             tileColor: context.appChipIdleBg,
                             title: Text(mode ==
                                     FixedIncomeService.modeInstallments
-                                ? 'Data da primeira parcela (que você controla)'
-                                : 'Data início'),
+                                ? tr('Data da primeira parcela (que você controla)')
+                                : tr('Data início')),
                             subtitle: Text(
                                 DateFormat('dd/MM/yyyy').format(startDate)),
                             trailing: Icon(Icons.edit_calendar_rounded,
@@ -814,7 +815,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             SizedBox(height: 12),
                             ListTile(
                               tileColor: context.appChipIdleBg,
-                              title: Text('Data fim (opcional)'),
+                              title: Text(tr('Data fim (opcional)')),
                               subtitle: Text(endDate == null
                                   ? 'Sem data fim'
                                   : DateFormat('dd/MM/yyyy').format(endDate!)),
@@ -826,7 +827,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                         icon: Icon(Icons.clear_rounded),
                                         onPressed: () =>
                                             setModalState(() => endDate = null),
-                                        tooltip: 'Remover data fim',
+                                        tooltip: tr('Remover data fim'),
                                       ),
                                     Icon(Icons.edit_calendar_rounded,
                                         color: AppColors.primary
@@ -853,7 +854,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                'Serão geradas ${totalParcelas - parcelaInicial + 1} parcelas (da $parcelaInicialª à $totalParcelasª).',
+                                tr('Serão geradas {0} parcelas (da {1}ª à {2}ª).', [totalParcelas - parcelaInicial + 1, parcelaInicial, totalParcelas]),
                                 style: TextStyle(
                                     fontSize: 13,
                                     color: context.appTextSecondary),
@@ -883,15 +884,15 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                               }
                               if (desc.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Informe a descrição.')));
+                                    SnackBar(
+                                        content: Text(tr('Informe a descrição.'))));
                                 return;
                               }
                               if (amount <= 0) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Informe um valor maior que zero.')));
+                                            tr('Informe um valor maior que zero.'))));
                                 return;
                               }
                               if (mode == FixedIncomeService.modeInstallments &&
@@ -899,9 +900,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                       parcelaInicial < 1 ||
                                       parcelaInicial > totalParcelas)) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Por parcelas: informe total de parcelas e parcela inicial válidos.')));
+                                            tr('Por parcelas: informe total de parcelas e parcela inicial válidos.'))));
                                 return;
                               }
                               DateTime? effectiveEnd = endDate;
@@ -946,12 +947,12 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(SnackBar(
                                               content: Text(
-                                                  'Receita fixa atualizada. $updatedCount parcela(s) futura(s) ajustada(s) para o novo dia.')));
+                                                  tr('Receita fixa atualizada. {0} parcela(s) futura(s) ajustada(s) para o novo dia.', [updatedCount]))));
                                     } else {
                                       ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
+                                          .showSnackBar(SnackBar(
                                               content: Text(
-                                                  'Receita fixa atualizada.')));
+                                                  tr('Receita fixa atualizada.'))));
                                     }
                                   }
                                 } else {
@@ -978,9 +979,9 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   );
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                           content: Text(
-                                              'Receita fixa criada. Gerando lançamentos no Financeiro…')),
+                                              tr('Receita fixa criada. Gerando lançamentos no Financeiro…'))),
                                     );
                                   }
                                 }
@@ -995,7 +996,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              '$created lançamento(s) criado(s) no Financeiro.')),
+                                              tr('{0} lançamento(s) criado(s) no Financeiro.', [created]))),
                                     );
                                   }
                                 } catch (e) {
@@ -1104,7 +1105,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                 Icon(Icons.add_rounded, color: Colors.white, size: 26),
                 SizedBox(width: 12),
                 Text(
-                  'Nova receita fixa',
+                  tr('Nova receita fixa'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -1163,7 +1164,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                 Icon(Icons.check_rounded, color: Colors.white, size: 22),
                 SizedBox(width: 10),
                 Text(
-                  isEdit ? 'Salvar alterações' : 'Criar receita fixa',
+                  isEdit ? tr('Salvar alterações') : tr('Criar receita fixa'),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -1185,15 +1186,15 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
     final escolha = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir receita fixa?'),
+        title: Text(tr('Excluir receita fixa?')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${item['description']} não gerará mais lançamentos.'),
             const SizedBox(height: 16),
-            const Text(
-              'Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já recebidos permanecem.',
+            Text(
+              tr('Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já recebidos permanecem.'),
               style: TextStyle(fontSize: 13),
             ),
           ],
@@ -1201,16 +1202,16 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'todas'),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Remover também os recebidos'),
+            child: Text(tr('Remover também os recebidos')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, 'pendentes'),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -1230,8 +1231,8 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
           SnackBar(
             content: Text(
               removed > 0
-                  ? 'Receita fixa excluída. $removed lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.'
-                  : 'Receita fixa excluída. Nenhum pendente restante na Agenda.',
+                  ? tr('Receita fixa excluída. {0} lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.', [removed])
+                  : tr('Receita fixa excluída. Nenhum pendente restante na Agenda.'),
             ),
           ),
         );
@@ -1256,7 +1257,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
-          'Receitas fixas',
+          tr('Receitas fixas'),
           style: TextStyle(
               fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 0.2),
         ),
@@ -1264,7 +1265,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
         leading: const NavyBackButton(),
         actions: [
           IconButton(
-            tooltip: 'Exibição nas receitas pendentes',
+            tooltip: tr('Exibição nas receitas pendentes'),
             icon: Icon(Icons.tune_rounded),
             onPressed: _openPreferencesSheet,
             style: IconButton.styleFrom(foregroundColor: Colors.white),
@@ -1273,7 +1274,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () => Navigator.maybePop(context),
             child:
-                Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
         flexibleSpace: Container(
@@ -1325,7 +1326,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                 padding: EdgeInsets.fromLTRB(
                     24, 0, 24, 120 + MediaQuery.paddingOf(context).bottom),
                 child: Text(
-                  'Nenhuma receita fixa. Toque em «Nova receita fixa» para adicionar.',
+                  tr('Nenhuma receita fixa. Toque em «Nova receita fixa» para adicionar.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 15,
@@ -1353,7 +1354,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                   child: Text(
-                    'Suas receitas fixas (${items.length})',
+                    tr('Suas receitas fixas ({0})', [items.length]),
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -1449,21 +1450,21 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                         if (v == 'delete') _delete(e);
                                       },
                                       itemBuilder: (_) => [
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                             value: 'edit',
                                             child: Row(children: [
                                               Icon(Icons.edit_rounded,
                                                   size: 20),
                                               SizedBox(width: 8),
-                                              Text('Editar')
+                                              Text(tr('Editar'))
                                             ])),
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                             value: 'delete',
                                             child: Row(children: [
                                               Icon(Icons.delete_outline_rounded,
                                                   size: 20),
                                               SizedBox(width: 8),
-                                              Text('Excluir')
+                                              Text(tr('Excluir'))
                                             ])),
                                       ],
                                     ),
@@ -1533,7 +1534,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mostrar no calendário',
+                  tr('Mostrar no calendário'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -1541,7 +1542,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                   ),
                 ),
                 Text(
-                  'Agenda/Escala',
+                  tr('Agenda/Escala'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: context.appTextSecondary,
@@ -1594,7 +1595,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
           width: double.infinity,
           child: Center(
             child: Text(
-              'Cor no calendário',
+              tr('Cor no calendário'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,

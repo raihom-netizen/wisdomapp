@@ -9,6 +9,7 @@ import '../../utils/admin_load_guard.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
 import '../admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin — **Usuários ativos** (porte do Controle Total, 02/10/2026): quem usa
 /// o sistema de verdade, dia a dia — não só quem baixou.
@@ -165,7 +166,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Usuários ativos',
+            titulo: tr('Usuários ativos'),
             subtitulo: d == null
                 ? 'Quem usa o sistema de verdade — não só quem baixou.'
                 : 'Atualizado ${_df.format(DateTime.fromMillisecondsSinceEpoch(geradoEm))}'
@@ -178,10 +179,10 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
           Align(
             alignment: Alignment.centerLeft,
             child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 7, label: Text('7 dias')),
-                ButtonSegment(value: 30, label: Text('30 dias')),
-                ButtonSegment(value: 90, label: Text('90 dias')),
+              segments: [
+                ButtonSegment(value: 7, label: Text(tr('7 dias'))),
+                ButtonSegment(value: 30, label: Text(tr('30 dias'))),
+                ButtonSegment(value: 90, label: Text(tr('90 dias'))),
               ],
               selected: {_dias},
               showSelectedIcon: false,
@@ -198,8 +199,8 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
               erro: _mensagemErro(_erro),
               onTentar: () => _carregar(forcar: true),
               titulo: d == null
-                  ? 'Não foi possível carregar os usuários ativos'
-                  : 'Não deu para atualizar (mostrando o último resultado)',
+                  ? tr('Não foi possível carregar os usuários ativos')
+                  : tr('Não deu para atualizar (mostrando o último resultado)'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Contando quem usou o app em cada dia…'),
@@ -212,7 +213,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
             const SizedBox(height: 4),
             _indicadores(),
             AdminSecao(
-              titulo: 'Ativos por dia — toque numa barra para ver quem',
+              titulo: tr('Ativos por dia — toque numa barra para ver quem'),
               cor: AdminUi.azul,
               icone: Icons.bar_chart_rounded,
             ),
@@ -230,7 +231,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
       maxColunas: 3,
       children: [
         AdminKpi(
-          rotulo: 'Ativos hoje',
+          rotulo: tr('Ativos hoje'),
           valor: '${_n('ativosHoje')}',
           sub: 'Abriram o app ou lançaram algo hoje',
           icone: Icons.today_rounded,
@@ -241,7 +242,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
           },
         ),
         AdminKpi(
-          rotulo: 'Ativos em 7 dias',
+          rotulo: tr('Ativos em 7 dias'),
           valor: '${_n('ativos7')}',
           sub: 'Média de ${_resumo['mediaDiaria7'] ?? 0} por dia',
           icone: Icons.date_range_rounded,
@@ -252,7 +253,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
           },
         ),
         AdminKpi(
-          rotulo: 'Clientes reais',
+          rotulo: tr('Clientes reais'),
           valor: '${_n('clientesReais')}',
           sub: 'Usaram em $_minDias dias ou mais ($_dias d)',
           icone: Icons.verified_rounded,
@@ -261,7 +262,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
               (x) => x.diasAtivos >= _minDias),
         ),
         AdminKpi(
-          rotulo: 'Usaram pouco',
+          rotulo: tr('Usaram pouco'),
           valor: '${_n('usaramPouco')}',
           sub: 'Só 1 a ${_minDias - 1} dia(s) no período',
           icone: Icons.hourglass_bottom_rounded,
@@ -270,7 +271,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
               (x) => x.diasAtivos > 0 && x.diasAtivos < _minDias),
         ),
         AdminKpi(
-          rotulo: 'Só cadastraram',
+          rotulo: tr('Só cadastraram'),
           valor: '${_n('soCadastro')}',
           sub: 'Nenhum dia de uso em $_dias d',
           icone: Icons.person_off_rounded,
@@ -278,7 +279,7 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
           onTap: () => _abrirGrid('Só cadastraram (sem uso em $_dias d)', (x) => x.diasAtivos == 0),
         ),
         AdminKpi(
-          rotulo: 'Cadastrados',
+          rotulo: tr('Cadastrados'),
           valor: '${_n('cadastrados')}',
           sub: 'Contas com e-mail completo',
           icone: Icons.people_alt_rounded,
@@ -386,12 +387,12 @@ class _AdminUsuariosAtivosTabState extends State<AdminUsuariosAtivosTab> {
   Widget _nota() {
     final retratos = (_d?['retratosGuardados'] as num?)?.toInt() ?? 0;
     return Text(
-      'Conta como ativo no dia quem abriu o app (Web, Android ou iPhone — '
+      tr('Conta como ativo no dia quem abriu o app (Web, Android ou iPhone — '
       '`clientTelemetry.lastPingAt`) ou lançou/alterou um lançamento ou compromisso. '
       'O «abriu o app» só é guardado dia a dia pela rotina noturna '
-      '(ctAdminAtivosDiario; $retratos dia(s) guardado(s) no período) — antes '
+      '(ctAdminAtivosDiario; {0} dia(s) guardado(s) no período) — antes '
       'disso o gráfico mostra quem lançou algo, por isso os dias antigos ficam '
-      'mais baixos. «Cliente real» = usou em $_minDias dias ou mais no período.',
+      'mais baixos. «Cliente real» = usou em {1} dias ou mais no período.', [retratos, _minDias]),
       style: TextStyle(fontSize: 12, height: 1.4, color: AdminUi.apoioOf(context)),
     );
   }
@@ -480,7 +481,7 @@ class _GridUsuariosPageState extends State<_GridUsuariosPage> {
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${linhas.length} linha(s) copiadas — cole no Excel/Planilhas.'),
+      content: Text(tr('{0} linha(s) copiadas — cole no Excel/Planilhas.', [linhas.length])),
     ));
   }
 
@@ -501,7 +502,7 @@ class _GridUsuariosPageState extends State<_GridUsuariosPage> {
         title: Text('${widget.titulo} · ${linhas.length}'),
         actions: [
           IconButton(
-            tooltip: 'Copiar relatório (CSV)',
+            tooltip: tr('Copiar relatório (CSV)'),
             onPressed: linhas.isEmpty ? null : () => _copiar(linhas),
             icon: const Icon(Icons.copy_all_rounded),
           ),
@@ -555,10 +556,10 @@ class _GridUsuariosPageState extends State<_GridUsuariosPage> {
                                   DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                                     Text(u.rotulo, style: const TextStyle(fontWeight: FontWeight.w700)),
                                     if (u.subLogin)
-                                      const Padding(
+                                      Padding(
                                         padding: EdgeInsets.only(left: 6),
                                         child: Tooltip(
-                                          message: 'Sub-login (acesso compartilhado)',
+                                          message: tr('Sub-login (acesso compartilhado)'),
                                           child: Icon(Icons.link_rounded, size: 14),
                                         ),
                                       ),

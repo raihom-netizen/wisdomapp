@@ -11,6 +11,7 @@ import '../widgets/fast_text_field.dart';
 import '../widgets/module_header_premium.dart';
 import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Módulo admin: sugestões e críticas — abas Abertos/Respondidos, filtros, seleção e exclusão.
 class AdminSugestoesTab extends StatefulWidget {
@@ -130,7 +131,7 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(count == 1 ? 'Excluir sugestão?' : 'Excluir $count sugestões?'),
+        title: Text(count == 1 ? tr('Excluir sugestão?') : tr('Excluir {0} sugestões?', [count])),
         content: Text(
           count == 1
               ? 'Esta mensagem será removida permanentemente. Não pode ser desfeita.'
@@ -140,12 +141,12 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(count == 1 ? 'Excluir' : 'Excluir todas'),
+            child: Text(count == 1 ? tr('Excluir') : tr('Excluir todas')),
           ),
         ],
       ),
@@ -162,14 +163,14 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
           if (mounted) {
             setState(() => _selectedIds.remove(docId));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Sugestão excluída.')),
+              SnackBar(content: Text(tr('Sugestão excluída.'))),
             );
           }
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Erro ao excluir: $e'),
+                content: Text(tr('Erro ao excluir: {0}', [e])),
                 backgroundColor: AppColors.error,
               ),
             );
@@ -190,14 +191,14 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
           if (mounted) {
             setState(_selectedIds.clear);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('$n sugestão(ões) excluída(s).')),
+              SnackBar(content: Text(tr('{0} sugestão(ões) excluída(s).', [n]))),
             );
           }
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Erro ao excluir: $e'),
+                content: Text(tr('Erro ao excluir: {0}', [e])),
                 backgroundColor: AppColors.error,
               ),
             );
@@ -218,11 +219,11 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ModuleHeaderPremium(
-                title: 'Sugestões e Críticas',
+              ModuleHeaderPremium(
+                title: tr('Sugestões e Críticas'),
                 icon: Icons.feedback_rounded,
                 subtitle:
-                    'Abertos e respondidos, filtros, seleção múltipla e exclusão para limpar a base.',
+                    tr('Abertos e respondidos, filtros, seleção múltipla e exclusão para limpar a base.'),
               ),
               const SizedBox(height: 12),
               Material(
@@ -294,11 +295,11 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                     AdminErroCard(
                       erro: snap.error,
                       onTentar: _tentarDeNovo,
-                      titulo: 'Conexão perdida (mostrando a última lista)',
+                      titulo: tr('Conexão perdida (mostrando a última lista)'),
                     ),
                   AdminKpiGrid(children: [
                     AdminKpi(
-                      rotulo: 'Em aberto',
+                      rotulo: tr('Em aberto'),
                       valor: '$abertos',
                       sub: '$emAnalise em análise',
                       icone: Icons.mark_email_unread_rounded,
@@ -307,7 +308,7 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                       onTap: () => _tabCtrl.animateTo(0),
                     ),
                     AdminKpi(
-                      rotulo: 'Respondidas',
+                      rotulo: tr('Respondidas'),
                       valor: '$respondidos',
                       sub: all.isEmpty
                           ? '—'
@@ -318,14 +319,14 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                       onTap: () => _tabCtrl.animateTo(1),
                     ),
                     AdminKpi(
-                      rotulo: 'Últimos 7 dias',
+                      rotulo: tr('Últimos 7 dias'),
                       valor: '$semana',
                       sub: 'Novas mensagens',
                       icone: Icons.schedule_rounded,
                       cor: AdminUi.azul,
                     ),
                     AdminKpi(
-                      rotulo: 'Total',
+                      rotulo: tr('Total'),
                       valor: '${all.length}',
                       sub: all.length >= 500 ? 'Mostrando as 500 mais recentes' : 'Na base',
                       icone: Icons.forum_rounded,
@@ -335,8 +336,8 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                   const SizedBox(height: 10),
                   Text(
                     _isRepliedTab()
-                        ? '$respondidos respondido(s) no total · ${filtered.length} após filtros'
-                        : '$abertos aberto(s) no total · ${filtered.length} após filtros',
+                        ? tr('{0} respondido(s) no total · {1} após filtros', [respondidos, filtered.length])
+                        : tr('{0} aberto(s) no total · {1} após filtros', [abertos, filtered.length]),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -388,7 +389,7 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
           FastTextField(
             controller: _searchCtrl,
             decoration: InputDecoration(
-              labelText: 'Buscar (nome, e-mail, mensagem)',
+              labelText: tr('Buscar (nome, e-mail, mensagem)'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _searchQuery.isEmpty
                   ? null
@@ -410,15 +411,15 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
               final narrow = c.maxWidth < 400;
               final period = DropdownButtonFormField<String>(
                 initialValue: _periodFilter,
-                decoration: const InputDecoration(
-                  labelText: 'Período',
+                decoration: InputDecoration(
+                  labelText: tr('Período'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'todos', child: Text('Todos')),
-                  DropdownMenuItem(value: '7', child: Text('Últimos 7 dias')),
-                  DropdownMenuItem(value: '30', child: Text('Últimos 30 dias')),
+                items: [
+                  DropdownMenuItem(value: 'todos', child: Text(tr('Todos'))),
+                  DropdownMenuItem(value: '7', child: Text(tr('Últimos 7 dias'))),
+                  DropdownMenuItem(value: '30', child: Text(tr('Últimos 30 dias'))),
                 ],
                 onChanged: (v) => setState(() => _periodFilter = v ?? 'todos'),
               );
@@ -470,8 +471,8 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                   visible.isEmpty
                       ? 'Selecionar todos'
                       : allSelected
-                          ? 'Desmarcar todos (${visible.length})'
-                          : 'Selecionar todos (${visible.length})',
+                          ? tr('Desmarcar todos ({0})', [visible.length])
+                          : tr('Selecionar todos ({0})', [visible.length]),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -481,7 +482,7 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
             ),
             if (_selectedIds.isNotEmpty) ...[
               Text(
-                '${_selectedIds.length} selecionado(s)',
+                tr('{0} selecionado(s)', [_selectedIds.length]),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               FilledButton.icon(
@@ -491,11 +492,11 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
                 ),
                 onPressed: _deleteSelected,
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('Excluir selecionados'),
+                label: Text(tr('Excluir selecionados')),
               ),
               TextButton(
                 onPressed: () => setState(_selectedIds.clear),
-                child: const Text('Limpar'),
+                child: Text(tr('Limpar')),
               ),
             ],
           ],
@@ -519,8 +520,8 @@ class _AdminSugestoesTabState extends State<AdminSugestoesTab>
           const SizedBox(height: 12),
           Text(
             respondedTab
-                ? 'Nenhuma sugestão respondida com estes filtros.'
-                : 'Nenhuma sugestão em aberto com estes filtros.',
+                ? tr('Nenhuma sugestão respondida com estes filtros.')
+                : tr('Nenhuma sugestão em aberto com estes filtros.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AdminUi.apoioOf(context)),
           ),
@@ -638,7 +639,7 @@ class _FeedbackCard extends StatelessWidget {
                 ),
                 if (!isReplied)
                   PopupMenuButton<String>(
-                    tooltip: 'Status',
+                    tooltip: tr('Status'),
                     icon: const Icon(Icons.flag_outlined),
                     onSelected: (st) async {
                       try {
@@ -653,19 +654,19 @@ class _FeedbackCard extends StatelessWidget {
                     },
                     itemBuilder: (_) => [
                       if (!emAnalise)
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'em_analise',
-                          child: Text('Marcar «Em análise»'),
+                          child: Text(tr('Marcar «Em análise»')),
                         ),
                       if (emAnalise)
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'pending',
-                          child: Text('Voltar para «Nova»'),
+                          child: Text(tr('Voltar para «Nova»')),
                         ),
                     ],
                   ),
                 IconButton(
-                  tooltip: 'Excluir',
+                  tooltip: tr('Excluir'),
                   onPressed: onDelete,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
@@ -698,7 +699,7 @@ class _FeedbackCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Resposta do admin:',
+                      tr('Resposta do admin:'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -724,7 +725,7 @@ class _FeedbackCard extends StatelessWidget {
               child: _ReplyFeedbackButton(
                 docId: doc.id,
                 onReplied: onReplied,
-                label: isReplied ? 'Responder de novo' : 'Responder',
+                label: isReplied ? tr('Responder de novo') : tr('Responder'),
               ),
             ),
           ],
@@ -765,25 +766,25 @@ class _ReplyFeedbackButtonState extends State<_ReplyFeedbackButton> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Responder'),
+        title: Text(tr('Responder')),
         content: FastTextField(
           controller: _replyCtrl,
           maxLines: 4,
           textInputAction: TextInputAction.newline,
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          decoration: const InputDecoration(
-            labelText: 'Sua resposta',
-            hintText: 'Digite sua resposta ao usuário...',
+          decoration: InputDecoration(
+            labelText: tr('Sua resposta'),
+            hintText: tr('Digite sua resposta ao usuário...'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, _replyCtrl.text.trim()),
-            child: const Text('Enviar'),
+            child: Text(tr('Enviar')),
           ),
         ],
       ),
@@ -794,7 +795,7 @@ class _ReplyFeedbackButtonState extends State<_ReplyFeedbackButton> {
       await UserFeedbackService().replyToFeedback(widget.docId, reply);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Resposta enviada.')),
+          SnackBar(content: Text(tr('Resposta enviada.'))),
         );
         widget.onReplied();
       }

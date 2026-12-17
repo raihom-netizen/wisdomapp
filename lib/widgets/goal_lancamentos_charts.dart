@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
 import '../utils/fifty_two_weeks_plan.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um ponto de depósito para os gráficos da Meta (só exibição).
 class GoalChartDeposit {
@@ -417,7 +418,7 @@ class _GoalEvolucaoChartState extends State<GoalEvolucaoChart> {
             icon: Icon(
                 ampliado ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
                 size: 16),
-            label: Text(ampliado ? 'Ver alvo no gráfico' : 'Ampliar depósitos',
+            label: Text(ampliado ? tr('Ver alvo no gráfico') : tr('Ampliar depósitos'),
                 style: const TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w800)),
           ),

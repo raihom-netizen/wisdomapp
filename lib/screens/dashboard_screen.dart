@@ -110,6 +110,7 @@ import '../widgets/shell_keyboard_bottom_pad.dart';
 import '../widgets/brl_amount_text_field.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Bora Investir — hub orçamento doméstico (abre no navegador; o site B3 bloqueia iframe).
 const String _kDicasBoraInvestirUrl =
@@ -700,7 +701,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (ok && mounted && context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Aporte registrado!')));
+          .showSnackBar(SnackBar(content: Text(tr('Aporte registrado!'))));
     }
   }
 
@@ -906,9 +907,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (firestoreUserDocIdStrictFromSession().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content:
-              Text('Sessão a carregar — aguarde um instante e toque de novo.'),
+              Text(tr('Sessão a carregar — aguarde um instante e toque de novo.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -929,11 +930,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              n > 1 ? '$n lançamentos guardados.' : 'Lançamento guardado.'),
+              n > 1 ? tr('{0} lançamentos guardados.', [n]) : tr('Lançamento guardado.')),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
-            label: 'Desfazer',
+            label: tr('Desfazer'),
             onPressed: () async {
               await FinanceService.deleteTransactionsByDocumentIds(
                 uid: _userFsId,
@@ -1010,7 +1011,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Lançamento expresso',
+                              tr('Lançamento expresso'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
@@ -1022,7 +1023,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Receita, despesa ou colar linha de SMS do banco',
+                              tr('Receita, despesa ou colar linha de SMS do banco'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: context.isDarkMode
@@ -1042,7 +1043,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Expanded(
                           child: _premiumGradientButton(
-                            label: 'Receita',
+                            label: tr('Receita'),
                             icon: Icons.trending_up_rounded,
                             gradient: const [
                               Color(0xFF10B981),
@@ -1054,7 +1055,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _premiumGradientButton(
-                            label: 'Despesa',
+                            label: tr('Despesa'),
                             icon: Icons.trending_down_rounded,
                             gradient: const [
                               Color(0xFFF43F5E),
@@ -1067,14 +1068,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     )
                   else ...[
                     _premiumGradientButton(
-                      label: 'Receita',
+                      label: tr('Receita'),
                       icon: Icons.trending_up_rounded,
                       gradient: const [Color(0xFF10B981), Color(0xFF059669)],
                       onTap: () => _lancamentoRapido(context, 'income'),
                     ),
                     const SizedBox(height: 8),
                     _premiumGradientButton(
-                      label: 'Despesa',
+                      label: tr('Despesa'),
                       icon: Icons.trending_down_rounded,
                       gradient: const [Color(0xFFF43F5E), Color(0xFFDC2626)],
                       onTap: () => _lancamentoRapido(context, 'expense'),
@@ -1137,9 +1138,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     size: 20, color: Colors.white),
                               ),
                               const SizedBox(width: 10),
-                              const Flexible(
+                              Flexible(
                                 child: Text(
-                                  'Lançamento por mensagem (SMS / banco)',
+                                  tr('Lançamento por mensagem (SMS / banco)'),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: Colors.white,
@@ -1288,7 +1289,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Escala / compromisso rápido',
+                      tr('Escala / compromisso rápido'),
                       style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
@@ -1298,7 +1299,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Sem abrir Escalas · aparece no calendário e nos relatórios',
+                      tr('Sem abrir Escalas · aparece no calendário e nos relatórios'),
                       style: TextStyle(
                           fontSize: 11,
                           color: context.isDarkMode
@@ -1316,7 +1317,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Expanded(
                 child: _premiumGradientButton(
-                  label: 'Plantão expresso',
+                  label: tr('Plantão expresso'),
                   sublabel: 'Com valor financeiro',
                   icon: Icons.bolt_rounded,
                   gradient: const [Color(0xFFFB923C), Color(0xFFF97316)],
@@ -1328,7 +1329,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: _premiumGradientButton(
-                  label: 'Compromisso particular',
+                  label: tr('Compromisso particular'),
                   sublabel: 'Sem valor financeiro',
                   icon: Icons.event_available_rounded,
                   gradient: const [Color(0xFF14B8A6), Color(0xFF0D9488)],
@@ -1361,9 +1362,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             debugPrint('[Dicas Bora Investir] abrir link: $e');
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                    'Não foi possível abrir o link. Verifique a conexão e tente de novo.'),
+                    tr('Não foi possível abrir o link. Verifique a conexão e tente de novo.')),
                 backgroundColor: AppColors.error,
               ),
             );
@@ -1505,7 +1506,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Dicas · Orçamentos domésticos',
+                            tr('Dicas · Orçamentos domésticos'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1518,7 +1519,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Toque para abrir no navegador.',
+                            tr('Toque para abrir no navegador.'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1546,7 +1547,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Abrir',
+                              tr('Abrir'),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.98),
                                 fontWeight: FontWeight.w800,
@@ -1680,7 +1681,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(height: 6),
                     if (widget.onNavigateTo != null)
-                      Text('Toque para abrir Escalas',
+                      Text(tr('Toque para abrir Escalas'),
                           style: TextStyle(
                               fontSize: 12,
                               color: context.isDarkMode
@@ -1732,7 +1733,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno). Padrão GO: até 23:59 no dia; 00h às 07h (próx. dia) no mês seguinte.',
+                                      tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno). Padrão GO: até 23:59 no dia; 00h às 07h (próx. dia) no mês seguinte.'),
                                       style: TextStyle(
                                           fontSize: 11,
                                           color: Colors.amber.shade900),
@@ -1747,7 +1748,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 'Por vínculo (Estado / Município / Particular)'),
                             const SizedBox(height: 8),
                             Text(
-                                'Usa o mesmo filtro de período da seção Produtividade de Escalas acima.',
+                                tr('Usa o mesmo filtro de período da seção Produtividade de Escalas acima.'),
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: context.isDarkMode
@@ -1828,7 +1829,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Filtro desta seção (Escalas + Por vínculo)',
+          Text(tr('Filtro desta seção (Escalas + Por vínculo)'),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -1999,8 +2000,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Atualização disponível',
+                          Text(
+                            tr('Atualização disponível'),
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -2051,8 +2052,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         kIsWeb
                             ? 'Atualizar'
                             : isIosMobile
-                                ? 'TestFlight'
-                                : 'Play Store',
+                                ? tr('TestFlight')
+                                : tr('Play Store'),
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 12),
                       ),
@@ -2110,9 +2111,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           } catch (_) {
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Abra wisdomapp-b9e98.web.app no Safari.',
+                  tr('Abra wisdomapp-b9e98.web.app no Safari.'),
                 ),
               ),
             );
@@ -2138,7 +2139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Promoção limitada — abra o site oficial para ver os detalhes.',
+                      tr('Promoção limitada — abra o site oficial para ver os detalhes.'),
                       style: baseStyle,
                     ),
                     const SizedBox(height: 10),
@@ -2148,7 +2149,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child:
-                            Text('wisdomapp-b9e98.web.app', style: linkStyle),
+                            Text(tr('wisdomapp-b9e98.web.app'), style: linkStyle),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -2236,8 +2237,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: AppColors.amber.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
-                      'OFERTA',
+                    child: Text(
+                      tr('OFERTA'),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
@@ -2264,7 +2265,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${promo.priceLabel} · +${promo.durationDays} dias após pagamento aprovado',
+                tr('{0} · +{1} dias após pagamento aprovado', [promo.priceLabel, promo.durationDays]),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -2274,7 +2275,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Mercado Pago: PIX ou cartão, direto no app.',
+                tr('Mercado Pago: PIX ou cartão, direto no app.'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -2296,8 +2297,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.payment_rounded, size: 22),
-                  label: const Text(
-                    'Pagar agora',
+                  label: Text(
+                    tr('Pagar agora'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -2308,7 +2309,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onPressed: () =>
                       setState(() => _hiddenWebAndroidPromoId = promo.id),
                   child: Text(
-                    'Ocultar',
+                    tr('Ocultar'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontWeight: FontWeight.w600,
@@ -2345,7 +2346,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Promoção limitada',
+                  tr('Promoção limitada'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -2365,7 +2366,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${promo.priceLabel} · +${promo.durationDays} dias após pagamento aprovado (Mercado Pago).',
+                  tr('{0} · +{1} dias após pagamento aprovado (Mercado Pago).', [promo.priceLabel, promo.durationDays]),
                   style: TextStyle(
                       fontSize: 13, color: Colors.grey.shade800, height: 1.35),
                 ),
@@ -2377,8 +2378,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         openPublicPromoMercadoPagoCheckout(context, promo),
                     style: TextButton.styleFrom(
                         foregroundColor: const Color(0xFF1B5E20)),
-                    child: const Text(
-                      'Pagar com PIX ou cartão — abrir checkout',
+                    child: Text(
+                      tr('Pagar com PIX ou cartão — abrir checkout'),
                       style: TextStyle(
                           fontWeight: FontWeight.w800,
                           decoration: TextDecoration.underline),
@@ -2624,9 +2625,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           if (context.mounted) {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                    'Não foi possível abrir o link do Android.'),
+                                                    tr('Não foi possível abrir o link do Android.')),
                                               ),
                                             );
                                           }
@@ -2652,9 +2653,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           if (context.mounted) {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                    'Não foi possível abrir o link do iPhone.'),
+                                                    tr('Não foi possível abrir o link do iPhone.')),
                                               ),
                                             );
                                           }
@@ -3030,7 +3031,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      'Não foi possível carregar o resumo da agenda.',
+                      tr('Não foi possível carregar o resumo da agenda.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -3154,7 +3155,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Compromissos em aberto',
+                                    tr('Compromissos em aberto'),
                                     style: TextStyle(
                                       fontSize: isNarrow ? 14 : 15,
                                       fontWeight: FontWeight.w900,
@@ -3168,7 +3169,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Período do resumo em aberto',
+                                    tr('Período do resumo em aberto'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -3218,7 +3219,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             child: AgendaResumoCountCard(
                               icon: Icons.person_outline_rounded,
-                              label: 'Compromissos',
+                              label: tr('Compromissos'),
                               count: compromissos + audiencias,
                               palette:
                                   AgendaResumoCountPalette.compromisso(),
@@ -3244,7 +3245,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
-                                      'Toque para ver os compromissos particulares em aberto neste período.',
+                                      tr('Toque para ver os compromissos particulares em aberto neste período.'),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
@@ -3456,7 +3457,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Não foi possível sincronizar os movimentos. Os seus dados não foram apagados — verifique a rede ou saia e entre de novo.',
+                    tr('Não foi possível sincronizar os movimentos. Os seus dados não foram apagados — verifique a rede ou saia e entre de novo.'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -3471,7 +3472,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 20),
-              label: const Text('Tentar novamente'),
+              label: Text(tr('Tentar novamente')),
             ),
           ],
         ),
@@ -3530,7 +3531,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Hoje vence: ${desc.isEmpty ? label : desc}',
+                      tr('Hoje vence: {0}', [desc.isEmpty ? label : desc]),
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -3541,7 +3542,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${SensitiveBalancePreferences.formatBrl(amount.abs(), hidden: _hideSensitiveBalances)} · Clique em Confirmar pagamento no Financeiro ou no painel acima.',
+                      tr('{0} · Clique em Confirmar pagamento no Financeiro ou no painel acima.', [SensitiveBalancePreferences.formatBrl(amount.abs(), hidden: _hideSensitiveBalances)]),
                       style: TextStyle(
                           fontSize: 11,
                           color: context.isDarkMode
@@ -3556,7 +3557,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (widget.onNavigateTo != null)
                 TextButton(
                   onPressed: () => widget.onNavigateTo!(1),
-                  child: const Text('Ir ao Financeiro'),
+                  child: Text(tr('Ir ao Financeiro')),
                 ),
             ],
           ),
@@ -3742,8 +3743,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               IconButton(
                 tooltip: _hideSensitiveBalances
-                    ? 'Mostrar valores'
-                    : 'Ocultar valores',
+                    ? tr('Mostrar valores')
+                    : tr('Ocultar valores'),
                 onPressed: () async {
                   final v = !_hideSensitiveBalances;
                   await SensitiveBalancePreferences.set(v);
@@ -3760,7 +3761,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 8),
           _summaryCard(
-            label: 'Saldo de abertura',
+            label: tr('Saldo de abertura'),
             value: saldoAnterior,
             labelAndValueColor: saldoAnterior >= 0
                 ? AppColors.saldoPositive
@@ -3780,7 +3781,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Expanded(
                 child: _summaryCard(
-                  label: 'Receitas',
+                  label: tr('Receitas'),
                   value: receitasVal,
                   labelAndValueColor: AppColors.saldoPositive,
                   hint: 'Toque para gráficos',
@@ -3797,7 +3798,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: _summaryCard(
-                  label: 'Despesas pagas',
+                  label: tr('Despesas pagas'),
                   value: despesasVal,
                   labelAndValueColor: AppColors.saldoNegative,
                   hint: despesasPendentesCount > 0
@@ -3828,7 +3829,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       )
                     : _summaryCard(
-                        label: 'Saldo (acum.)',
+                        label: tr('Saldo (acum.)'),
                         value: saldoAcumulado,
                         labelAndValueColor: AppColors.saldoPositive,
                         hint: 'Toque para gráficos',
@@ -3894,7 +3895,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Saldo por contas',
+                            tr('Saldo por contas'),
                             style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
@@ -3903,7 +3904,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     : const Color(0xFF14532D)),
                           ),
                           Text(
-                            'Corrente, poupança e cartões — toque para ver',
+                            tr('Corrente, poupança e cartões — toque para ver'),
                             style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -3936,7 +3937,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       )
                   : () => mostrarAvisoSeLicencaInativa(context, widget.profile),
               icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-              label: const Text('Exportar PDF'),
+              label: Text(tr('Exportar PDF')),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFE65100),
                 foregroundColor: Colors.white,
@@ -4051,7 +4052,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('Receitas pendentes',
+                                Text(tr('Receitas pendentes'),
                                     style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
@@ -4059,7 +4060,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                             .withValues(alpha: 0.98))),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${listPendentes.length} lançamento(s) em aberto · Toque para ver',
+                                  tr('{0} lançamento(s) em aberto · Toque para ver', [listPendentes.length]),
                                   style: TextStyle(
                                       fontSize: 11,
                                       color:
@@ -4194,7 +4195,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('Despesas pendentes',
+                                Text(tr('Despesas pendentes'),
                                     style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
@@ -4202,7 +4203,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                             .withValues(alpha: 0.98))),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${listPendentes.length} lançamento(s) em aberto · Toque para ver',
+                                  tr('{0} lançamento(s) em aberto · Toque para ver', [listPendentes.length]),
                                   style: TextStyle(
                                       fontSize: 11,
                                       color:
@@ -4375,8 +4376,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         SnackBar(
           content: Text(
             unique.length > 1
-                ? 'Fatura: ${unique.length} lançamentos pagos.'
-                : 'Pagamento da fatura confirmado.',
+                ? tr('Fatura: {0} lançamentos pagos.', [unique.length])
+                : tr('Pagamento da fatura confirmado.'),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -4480,7 +4481,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Saldo (acum.)',
+          Text(tr('Saldo (acum.)'),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -4502,7 +4503,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           if (onTap != null) ...[
             const SizedBox(height: 4),
-            Text('Toque para gráficos',
+            Text(tr('Toque para gráficos'),
                 style: TextStyle(
                     fontSize: 9,
                     color: context.isDarkMode
@@ -4729,9 +4730,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           return Column(
                             children: [
                               FinancePremiumSheetHeader(
-                                title: 'Saldo por contas',
+                                title: tr('Saldo por contas'),
                                 subtitle:
-                                    'Conta corrente: lançamentos e gráficos · Cartão: fatura em aberto',
+                                    tr('Conta corrente: lançamentos e gráficos · Cartão: fatura em aberto'),
                                 icon: Icons.account_balance_wallet_rounded,
                                 iconGradient: const [
                                   AppColors.deepBlueDark,
@@ -4776,8 +4777,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     icon: const Icon(
                                         Icons.picture_as_pdf_rounded,
                                         size: 22),
-                                    label: const Text(
-                                        'Exportar PDF (período do painel)'),
+                                    label: Text(
+                                        tr('Exportar PDF (período do painel)')),
                                     style: FilledButton.styleFrom(
                                       minimumSize: const Size.fromHeight(50),
                                       backgroundColor: Colors.transparent,
@@ -4813,7 +4814,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                               ),
                                             ),
                                           Text(
-                                            'Carregando suas contas…',
+                                            tr('Carregando suas contas…'),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                                 fontSize: 12,
@@ -4830,7 +4831,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                 20, 8, 20, 24),
                                             children: [
                                               Text(
-                                                'Cadastre contas em Financeiro → Bancos e cartões.',
+                                                tr('Cadastre contas em Financeiro → Bancos e cartões.'),
                                                 style: TextStyle(
                                                     fontSize: 14,
                                                     color: context.isDarkMode
@@ -4849,8 +4850,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                   },
                                                   icon: const Icon(Icons
                                                       .open_in_new_rounded),
-                                                  label: const Text(
-                                                      'Abrir Financeiro'),
+                                                  label: Text(
+                                                      tr('Abrir Financeiro')),
                                                 ),
                                               ],
                                             ],
@@ -4912,7 +4913,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                                       .start,
                                                               children: [
                                                                 Text(
-                                                                  'Saldo de abertura sem conta',
+                                                                  tr('Saldo de abertura sem conta'),
                                                                   style:
                                                                       TextStyle(
                                                                     fontWeight:
@@ -4928,8 +4929,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                                 const SizedBox(
                                                                     height: 4),
                                                                 Text(
-                                                                  'Parte do saldo de abertura veio de lançamentos antigos sem banco/cartão vinculado. '
-                                                                  'Atribua conta nesses lançamentos no Financeiro para o total por banco fechar com o saldo acumulado.',
+                                                                  tr('Parte do saldo de abertura veio de lançamentos antigos sem banco/cartão vinculado. '
+                                                                  'Atribua conta nesses lançamentos no Financeiro para o total por banco fechar com o saldo acumulado.'),
                                                                   style: TextStyle(
                                                                       fontSize:
                                                                           12,
@@ -5012,7 +5013,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                                       .start,
                                                               children: [
                                                                 Text(
-                                                                  'Período sem conta vinculada',
+                                                                  tr('Período sem conta vinculada'),
                                                                   style:
                                                                       TextStyle(
                                                                     fontWeight:
@@ -5028,8 +5029,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                                 const SizedBox(
                                                                     height: 4),
                                                                 Text(
-                                                                  'Há receitas ou despesas pagas neste período sem banco/cartão. '
-                                                                  'Esse valor entra no «Saldo (acum.)» do painel e não aparece nas linhas acima até você atribuir conta.',
+                                                                  tr('Há receitas ou despesas pagas neste período sem banco/cartão. '
+                                                                  'Esse valor entra no «Saldo (acum.)» do painel e não aparece nas linhas acima até você atribuir conta.'),
                                                                   style: TextStyle(
                                                                       fontSize:
                                                                           12,
@@ -5213,8 +5214,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                         children: [
                                                           Text(
                                                             isCard
-                                                                ? 'Ver fatura'
-                                                                : 'Gráficos',
+                                                                ? tr('Ver fatura')
+                                                                : tr('Gráficos'),
                                                             style: TextStyle(
                                                               fontSize: 11,
                                                               color: isCard
@@ -5234,7 +5235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                               null)
                                                         IconButton(
                                                           tooltip:
-                                                              'Ver lançamentos desta conta no Financeiro',
+                                                              tr('Ver lançamentos desta conta no Financeiro'),
                                                           onPressed: () {
                                                             FinanceShellNavigation
                                                                 .requestOpenFinanceiro(
@@ -5254,7 +5255,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                       if (!isCard)
                                                         IconButton(
                                                           tooltip:
-                                                              'Exportar PDF desta conta',
+                                                              tr('Exportar PDF desta conta'),
                                                           onPressed: widget
                                                                   .profile
                                                                   .hasActiveLicense
@@ -5362,9 +5363,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (periodDocs.isEmpty) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content:
-                    Text('Nenhum lançamento no período para exportar.')),
+                    Text(tr('Nenhum lançamento no período para exportar.'))),
           );
         }
         return;
@@ -5448,7 +5449,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro ao exportar PDF: $e'),
+              content: Text(tr('Erro ao exportar PDF: {0}', [e])),
               backgroundColor: AppColors.error),
         );
       }
@@ -5530,7 +5531,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
-            isIncome ? 'Recebimento confirmado.' : 'Pagamento confirmado.'),
+            isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
         behavior: SnackBarBehavior.floating,
       ));
     } catch (e) {
@@ -5561,8 +5562,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         maxChildSize: 0.92,
         expand: false,
         builder: (ctx, scrollController) => _DashboardPendingListSheetContent(
-          title: 'Receitas pendentes',
-          subtitle: 'Horário · use Ordenar abaixo',
+          title: tr('Receitas pendentes'),
+          subtitle: tr('Horário · use Ordenar abaixo'),
           iconColor: blueLight,
           list: listPendentes,
           scrollController: scrollController,
@@ -5669,28 +5670,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _excluirLancamentoDashboard(context, docId);
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'editar',
                       child: ListTile(
-                          title: Text('Editar'),
+                          title: Text(tr('Editar')),
                           leading: Icon(Icons.edit_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'anexo',
                       child: ListTile(
-                          title: Text('Ver anexo'),
+                          title: Text(tr('Ver anexo')),
                           leading: Icon(Icons.visibility_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'anexar',
                       child: ListTile(
-                          title: Text('Anexar comprovante'),
+                          title: Text(tr('Anexar comprovante')),
                           leading: Icon(Icons.attach_file_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'excluir',
                       child: ListTile(
-                          title: Text('Remover'),
+                          title: Text(tr('Remover')),
                           leading: Icon(Icons.delete_outline_rounded,
                               color: AppColors.error),
                           dense: true)),
@@ -5718,7 +5719,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onPressed: () =>
                       _confirmarRecebimentoDashboard(context, docId),
                   icon: const Icon(Icons.check_circle_rounded, size: 18),
-                  label: const Text('Confirmar recebimento',
+                  label: Text(tr('Confirmar recebimento'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: FilledButton.styleFrom(
@@ -5732,7 +5733,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _excluirLancamentoDashboard(context, docId),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Excluir',
+                  label: Text(tr('Excluir'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: OutlinedButton.styleFrom(
@@ -5782,8 +5783,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         maxChildSize: 0.92,
         expand: false,
         builder: (ctx, scrollController) => _DashboardPendingListSheetContent(
-          title: 'Despesas pendentes',
-          subtitle: 'Horário · use Ordenar abaixo',
+          title: tr('Despesas pendentes'),
+          subtitle: tr('Horário · use Ordenar abaixo'),
           iconColor: AppColors.logoOrange,
           list: listPendentes,
           scrollController: scrollController,
@@ -5890,28 +5891,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _excluirLancamentoDashboard(context, docId);
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'editar',
                       child: ListTile(
-                          title: Text('Editar'),
+                          title: Text(tr('Editar')),
                           leading: Icon(Icons.edit_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'anexo',
                       child: ListTile(
-                          title: Text('Ver anexo'),
+                          title: Text(tr('Ver anexo')),
                           leading: Icon(Icons.visibility_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'anexar',
                       child: ListTile(
-                          title: Text('Anexar comprovante'),
+                          title: Text(tr('Anexar comprovante')),
                           leading: Icon(Icons.attach_file_rounded),
                           dense: true)),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'excluir',
                       child: ListTile(
-                          title: Text('Remover'),
+                          title: Text(tr('Remover')),
                           leading: Icon(Icons.delete_outline_rounded,
                               color: AppColors.error),
                           dense: true)),
@@ -5938,7 +5939,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 FilledButton.icon(
                   onPressed: () => _confirmarPagamentoDashboard(context, docId),
                   icon: const Icon(Icons.check_circle_rounded, size: 18),
-                  label: const Text('Confirmar pagamento',
+                  label: Text(tr('Confirmar pagamento'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: FilledButton.styleFrom(
@@ -5952,7 +5953,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _excluirLancamentoDashboard(context, docId),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Excluir',
+                  label: Text(tr('Excluir'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: OutlinedButton.styleFrom(
@@ -6061,7 +6062,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
       }
     }
   }
@@ -6073,16 +6074,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamento'),
-        content: const Text('Deseja realmente excluir este lançamento?'),
+        title: Text(tr('Excluir lançamento')),
+        content: Text(tr('Deseja realmente excluir este lançamento?')),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -6098,7 +6099,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Lançamento excluído.')));
+            SnackBar(content: Text(tr('Lançamento excluído.'))));
       }
     } catch (e) {
       if (context.mounted) {
@@ -6129,7 +6130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$deleted lançamento(s) excluído(s).')));
+          SnackBar(content: Text(tr('{0} lançamento(s) excluído(s).', [deleted]))));
     }
   }
 
@@ -6470,7 +6471,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Receitas',
+                      Text(tr('Receitas'),
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -6502,7 +6503,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Despesas',
+                      Text(tr('Despesas'),
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -6673,7 +6674,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: spots.isEmpty
           ? Center(
-              child: Text('Sem dados no período',
+              child: Text(tr('Sem dados no período'),
                   style: TextStyle(
                       fontSize: 14,
                       color: context.isDarkMode
@@ -6884,7 +6885,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Meta: $title',
+                tr('Meta: {0}', [title]),
                 style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
@@ -6905,7 +6906,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       decoration: BoxDecoration(
                           color: Colors.greenAccent.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(8)),
-                      child: const Text('Quase lá!',
+                      child: Text(tr('Quase lá!'),
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -6929,7 +6930,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Faltam ${CurrencyFormats.formatBRL(faltam)} para atingir o objetivo',
+                tr('Faltam {0} para atingir o objetivo', [CurrencyFormats.formatBRL(faltam)]),
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
                 softWrap: true,
               ),
@@ -6942,7 +6943,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           _registrarAporte(context, goal.reference),
                       icon: const Icon(Icons.add_rounded,
                           size: 18, color: Colors.white),
-                      label: const Text('Fazer aporte',
+                      label: Text(tr('Fazer aporte'),
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
@@ -6960,7 +6961,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onPressed: () => _verEditarAportes(context, goal, title),
                       icon: const Icon(Icons.list_alt_rounded,
                           size: 18, color: Colors.white),
-                      label: const Text('Ver/Editar Aportes',
+                      label: Text(tr('Ver/Editar Aportes'),
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
@@ -7016,7 +7017,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Meta: Reserva de Emergência',
+              Text(tr('Meta: Reserva de Emergência'),
                   style: TextStyle(
                       color: Colors.white, fontWeight: FontWeight.w500)),
               const Text('75%',
@@ -7036,8 +7037,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-              'Crie objetivos no módulo Objetivos Financeiros e acompanhe aqui.',
+          Text(
+              tr('Crie objetivos no módulo Objetivos Financeiros e acompanhe aqui.'),
               style: TextStyle(color: Colors.white70, fontSize: 12)),
           if (widget.onNavigateTo != null) ...[
             const SizedBox(height: 16),
@@ -7047,7 +7048,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onPressed: () => widget.onNavigateTo!(2),
                 icon: const Icon(Icons.add_rounded,
                     size: 20, color: Colors.white),
-                label: const Text('Criar objetivo',
+                label: Text(tr('Criar objetivo'),
                     style: TextStyle(
                         color: Colors.white, fontWeight: FontWeight.w600)),
                 style: OutlinedButton.styleFrom(
@@ -7147,7 +7148,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fontSize: 13, fontWeight: FontWeight.w700, color: color)),
           if (entries != null && periodLabel != null) ...[
             const SizedBox(height: 4),
-            Text('Toque para ver',
+            Text(tr('Toque para ver'),
                 style: TextStyle(
                     fontSize: 9,
                     color: context.isDarkMode
@@ -7229,7 +7230,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: Colors.orange,
                           borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 6),
-                  Text('Diurnas (R\$)',
+                  Text(tr('Diurnas (R\$)'),
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -7249,7 +7250,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: Colors.indigo,
                           borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 6),
-                  Text('Noturnas (R\$)',
+                  Text(tr('Noturnas (R\$)'),
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -7651,7 +7652,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               runSpacing: 10,
               children: [
                 metricPill(
-                  title: forPainelTopo ? 'Horas tiradas' : 'Já fez',
+                  title: forPainelTopo ? tr('Horas tiradas') : tr('Já fez'),
                   value: jaStr,
                   bg: passouTeto
                       ? Colors.white.withValues(alpha: 0.92)
@@ -7659,7 +7660,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fg: const Color(0xFF1A237E),
                 ),
                 metricPill(
-                  title: forPainelTopo ? 'Previsão' : 'Previsão no mês',
+                  title: forPainelTopo ? tr('Previsão') : tr('Previsão no mês'),
                   value: prevStr,
                   bg: passouTeto
                       ? Colors.deepOrange.shade50
@@ -7667,7 +7668,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fg: const Color(0xFFE65100),
                 ),
                 metricPill(
-                  title: 'Teto',
+                  title: tr('Teto'),
                   value: tetoStr,
                   bg: passouTeto ? Colors.red.shade50 : const Color(0xFFE3F2FD),
                   fg: const Color(0xFF0D47A1),
@@ -7832,7 +7833,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${labels[t]} — total',
+                      tr('{0} — total', [labels[t]]),
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -7852,7 +7853,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     Text(
-                      '${totalByTypeCounts[t] ?? 0} plantão(ões)',
+                      tr('{0} plantão(ões)', [totalByTypeCounts[t] ?? 0]),
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -7875,7 +7876,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          'Já tirados: ${jaByTypeCounts[t] ?? 0} · ${CurrencyFormats.formatBRL(jaByTypeValues[t] ?? 0)}',
+                          tr('Já tirados: {0} · {1}', [jaByTypeCounts[t] ?? 0, CurrencyFormats.formatBRL(jaByTypeValues[t] ?? 0)]),
                           style: TextStyle(
                               fontSize: chipFont,
                               color: context.isDarkMode
@@ -7900,7 +7901,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          'Não tirados: ${naoByTypeCounts[t] ?? 0} · ${CurrencyFormats.formatBRL(naoByTypeValues[t] ?? 0)}',
+                          tr('Não tirados: {0} · {1}', [naoByTypeCounts[t] ?? 0, CurrencyFormats.formatBRL(naoByTypeValues[t] ?? 0)]),
                           style: TextStyle(
                               fontSize: chipFont,
                               color: context.isDarkMode
@@ -7911,7 +7912,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     const SizedBox(height: 7),
-                    Text('Toque para ver lista',
+                    Text(tr('Toque para ver lista'),
                         style: TextStyle(
                             fontSize: compact ? 10 : 11,
                             fontWeight: FontWeight.w600,
@@ -7945,7 +7946,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Por vínculo (Estado / Município / Particular)',
+              tr('Por vínculo (Estado / Município / Particular)'),
               style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -7957,7 +7958,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           if (totalPorVinculo == 0)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text('Nenhum plantão por vínculo neste período.',
+              child: Text(tr('Nenhum plantão por vínculo neste período.'),
                   style: TextStyle(
                       fontSize: 12,
                       color: context.isDarkMode
@@ -7983,7 +7984,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     : Colors.grey.shade200),
             const SizedBox(height: 14),
             Text(
-              'Total no período (Estado + Município + Particular)',
+              tr('Total no período (Estado + Município + Particular)'),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -7993,7 +7994,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Soma de já tirados + não tirados (inclui Particular) no filtro acima.',
+              tr('Soma de já tirados + não tirados (inclui Particular) no filtro acima.'),
               style: TextStyle(
                   fontSize: 11,
                   color: context.isDarkMode
@@ -8038,7 +8039,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'Total (R\$)',
+                          tr('Total (R\$)'),
                           style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -8057,13 +8058,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 color: context.appDeepTitle),
                           ),
                         ),
-                        Text('$countTotalPeriod plantão(ões)',
+                        Text(tr('{0} plantão(ões)', [countTotalPeriod]),
                             style: TextStyle(
                                 fontSize: 10,
                                 color: context.isDarkMode
                                     ? context.appTextMuted
                                     : Colors.grey.shade600)),
-                        Text('Toque para ver',
+                        Text(tr('Toque para ver'),
                             style: TextStyle(
                                 fontSize: 9,
                                 color: context.isDarkMode
@@ -8182,7 +8183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Text(
-                            'Já tirados: $countJa',
+                            tr('Já tirados: {0}', [countJa]),
                             style: TextStyle(
                                 fontSize: chipFont,
                                 fontWeight: FontWeight.w700,
@@ -8261,7 +8262,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'Controle de Plantões / Compromissos - ordinários',
+                  tr('Controle de Plantões / Compromissos - ordinários'),
                   style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
@@ -8273,7 +8274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Soma plantões sem financeiro no painel e compromissos. Já tirados: pagos ou dia já passou (plantões sem financeiro). A tirar: hoje ou futuro, ainda não pagos.',
+            tr('Soma plantões sem financeiro no painel e compromissos. Já tirados: pagos ou dia já passou (plantões sem financeiro). A tirar: hoje ou futuro, ainda não pagos.'),
             style: TextStyle(
                 fontSize: 13,
                 color: context.isDarkMode
@@ -8286,7 +8287,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'Nenhum plantão sem financeiro nem compromisso neste período.',
+                tr('Nenhum plantão sem financeiro nem compromisso neste período.'),
                 style: TextStyle(
                     fontSize: 12,
                     color: context.isDarkMode
@@ -8296,7 +8297,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           statusRow(
-            label: 'Plantões / compromissos',
+            label: tr('Plantões / compromissos'),
             countJa: todosJa.length,
             countNao: todosNao.length,
             onTapTotal: () => _abrirPlantoesTotal(
@@ -8384,7 +8385,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: context.isDarkMode
                                       ? context.appTextMuted
                                       : Colors.grey.shade600)),
-                          Text('${entries.length} plantão(ões)',
+                          Text(tr('{0} plantão(ões)', [entries.length]),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.isDarkMode
@@ -8406,7 +8407,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Icon(Icons.work_off_rounded,
                                 size: 64, color: Colors.grey.shade400),
                             const SizedBox(height: 16),
-                            Text('Nenhum plantão já tirado no período',
+                            Text(tr('Nenhum plantão já tirado no período'),
                                 style: TextStyle(
                                     fontSize: 16,
                                     color: context.isDarkMode
@@ -8443,7 +8444,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         });
                       },
                       icon: const Icon(Icons.calendar_month_rounded, size: 20),
-                      label: const Text('Ver mais no módulo Escalas'),
+                      label: Text(tr('Ver mais no módulo Escalas')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.primary),
@@ -8523,7 +8524,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: context.isDarkMode
                                       ? context.appTextMuted
                                       : Colors.grey.shade600)),
-                          Text('${entries.length} plantão(ões)',
+                          Text(tr('{0} plantão(ões)', [entries.length]),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.isDarkMode
@@ -8545,7 +8546,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Icon(Icons.event_available_rounded,
                                 size: 64, color: Colors.grey.shade400),
                             const SizedBox(height: 16),
-                            Text('Nenhum plantão não tirado no período',
+                            Text(tr('Nenhum plantão não tirado no período'),
                                 style: TextStyle(
                                     fontSize: 16,
                                     color: context.isDarkMode
@@ -8582,7 +8583,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         });
                       },
                       icon: const Icon(Icons.calendar_month_rounded, size: 20),
-                      label: const Text('Ver mais no módulo Escalas'),
+                      label: Text(tr('Ver mais no módulo Escalas')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.primary),
@@ -8662,7 +8663,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: context.isDarkMode
                                       ? context.appTextMuted
                                       : Colors.grey.shade600)),
-                          Text('${sorted.length} plantão(ões)',
+                          Text(tr('{0} plantão(ões)', [sorted.length]),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.isDarkMode
@@ -8684,7 +8685,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Icon(Icons.work_off_rounded,
                                 size: 64, color: Colors.grey.shade400),
                             const SizedBox(height: 16),
-                            const Text('Nenhum plantão no período',
+                            Text(tr('Nenhum plantão no período'),
                                 style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.grey,
@@ -8716,7 +8717,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         });
                       },
                       icon: const Icon(Icons.calendar_month_rounded, size: 20),
-                      label: const Text('Ver mais no módulo Escalas'),
+                      label: Text(tr('Ver mais no módulo Escalas')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.primary),
@@ -8798,7 +8799,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: context.isDarkMode
                                       ? context.appTextMuted
                                       : Colors.grey.shade600)),
-                          Text('${entries.length} plantão(ões)',
+                          Text(tr('{0} plantão(ões)', [entries.length]),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.isDarkMode
@@ -8859,7 +8860,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         });
                       },
                       icon: const Icon(Icons.calendar_month_rounded, size: 20),
-                      label: const Text('Ver mais no módulo Escalas'),
+                      label: Text(tr('Ver mais no módulo Escalas')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.primary),
@@ -8982,8 +8983,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await scaleRef.update(scalePlantaoFirestorePatch(edited));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nº escala e observações atualizados.'),
+          SnackBar(
+            content: Text(tr('Nº escala e observações atualizados.')),
           ),
         );
       }
@@ -9085,7 +9086,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: const Icon(Icons.edit_outlined, size: 22),
             onPressed: () =>
                 _editarItemEscalaNoPainel(e, sheetContext: context),
-            tooltip: 'Editar',
+            tooltip: tr('Editar'),
             style: IconButton.styleFrom(
               foregroundColor: AppColors.primary,
               minimumSize: const Size(40, 40),
@@ -9157,13 +9158,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Ocorrências em aberto',
+                          Text(tr('Ocorrências em aberto'),
                               style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   color: context.appDeepTitle)),
                           Text(
-                              '${ocorrenciasEmAberto.length} ocorrência(s) · ainda não usadas para folga',
+                              tr('{0} ocorrência(s) · ainda não usadas para folga', [ocorrenciasEmAberto.length]),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.isDarkMode
@@ -9185,7 +9186,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Icon(Icons.inbox_rounded,
                                 size: 64, color: Colors.grey.shade400),
                             const SizedBox(height: 16),
-                            Text('Nenhuma ocorrência em aberto',
+                            Text(tr('Nenhuma ocorrência em aberto'),
                                 style: TextStyle(
                                     fontSize: 16,
                                     color: context.isDarkMode
@@ -9338,13 +9339,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Folgas no ano',
+                            Text(tr('Folgas no ano'),
                                 style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
                                     color: context.appDeepTitle)),
                             Text(
-                                '${folgasOrdenadas.length} data(s) em que você folgou',
+                                tr('{0} data(s) em que você folgou', [folgasOrdenadas.length]),
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: context.isDarkMode
@@ -9366,7 +9367,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Icon(Icons.beach_access_rounded,
                                   size: 64, color: Colors.grey.shade400),
                               const SizedBox(height: 16),
-                              Text('Nenhuma folga registrada no ano',
+                              Text(tr('Nenhuma folga registrada no ano'),
                                   style: TextStyle(
                                       fontSize: 16,
                                       color: context.isDarkMode
@@ -9513,8 +9514,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                       const SizedBox(width: 4),
                                                       Text(
                                                           isExpanded
-                                                              ? 'Ocultar'
-                                                              : 'Ver ocorrências',
+                                                              ? tr('Ocultar')
+                                                              : tr('Ver ocorrências'),
                                                           style: const TextStyle(
                                                               fontSize: 13,
                                                               fontWeight:
@@ -9539,7 +9540,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           padding: const EdgeInsets.fromLTRB(
                                               18, 8, 18, 4),
                                           child: Text(
-                                              'Ocorrências (RAI) usadas para esta folga:',
+                                              tr('Ocorrências (RAI) usadas para esta folga:'),
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w700,
@@ -9860,7 +9861,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   if (widget.onNavigateTo != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 32),
-                      child: Text('Toque para abrir o módulo',
+                      child: Text(tr('Toque para abrir o módulo'),
                           style: TextStyle(
                               fontSize: 12,
                               color: context.isDarkMode
@@ -9994,7 +9995,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(
-                              'Parabéns profissional, você já pode marcar sua folga!',
+                              tr('Parabéns profissional, você já pode marcar sua folga!'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
@@ -10035,7 +10036,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Icon(Icons.touch_app_rounded,
                                       color: const Color(0xFF2962FF), size: 30),
                                   const SizedBox(height: 10),
-                                  Text('Pontos em aberto',
+                                  Text(tr('Pontos em aberto'),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -10049,7 +10050,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           fontWeight: FontWeight.w900,
                                           color: context.appDeepTitle)),
                                   const SizedBox(height: 2),
-                                  Text('Toque para ver lista',
+                                  Text(tr('Toque para ver lista'),
                                       style: TextStyle(
                                           fontSize: 10,
                                           color: context.isDarkMode
@@ -10102,7 +10103,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           fontWeight: FontWeight.w900,
                                           color: context.appDeepTitle)),
                                   const SizedBox(height: 2),
-                                  Text('Toque para ver datas',
+                                  Text(tr('Toque para ver datas'),
                                       style: TextStyle(
                                           fontSize: 10,
                                           color: context.isDarkMode
@@ -10136,7 +10137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     child: barGroups.isEmpty
                         ? Center(
-                            child: Text('Nenhuma ocorrência no período.',
+                            child: Text(tr('Nenhuma ocorrência no período.'),
                                 style: TextStyle(
                                     color: context.isDarkMode
                                         ? context.appTextMuted
@@ -10162,7 +10163,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                 blurRadius: 4)
                                           ])),
                                   const SizedBox(width: 8),
-                                  Text('Em aberto',
+                                  Text(tr('Em aberto'),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -10184,7 +10185,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                 blurRadius: 4)
                                           ])),
                                   const SizedBox(width: 8),
-                                  Text('Já usado para folga',
+                                  Text(tr('Já usado para folga'),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -10246,7 +10247,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                     padding:
                                                         const EdgeInsets.only(
                                                             top: 6),
-                                                    child: Text('Período',
+                                                    child: Text(tr('Período'),
                                                         style: const TextStyle(
                                                             fontSize: 9,
                                                             fontWeight:
@@ -10385,7 +10386,7 @@ class _DashboardPendingListSheetContentState
           style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.padded),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         if (_selectedIds.isNotEmpty)
           FilledButton.icon(
@@ -10411,8 +10412,8 @@ class _DashboardPendingListSheetContentState
                         strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.delete_outline_rounded, size: 20),
             label: Text(_deletingBatch
-                ? 'Excluindo...'
-                : 'Excluir (${_selectedIds.length})'),
+                ? tr('Excluindo...')
+                : tr('Excluir ({0})', [_selectedIds.length])),
             style: FilledButton.styleFrom(
                 backgroundColor: AppColors.error,
                 minimumSize: const Size(48, 48),
@@ -10489,7 +10490,7 @@ class _DashboardPendingListSheetContentState
                                         overflow: TextOverflow.ellipsis),
                                   if (widget.list.isNotEmpty)
                                     Text(
-                                        'Total: ${CurrencyFormats.formatBRL(_totalValue)}',
+                                        tr('Total: {0}', [CurrencyFormats.formatBRL(_totalValue)]),
                                         style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
@@ -10537,7 +10538,7 @@ class _DashboardPendingListSheetContentState
                                     overflow: TextOverflow.ellipsis),
                               if (widget.list.isNotEmpty)
                                 Text(
-                                    'Total: ${CurrencyFormats.formatBRL(_totalValue)}',
+                                    tr('Total: {0}', [CurrencyFormats.formatBRL(_totalValue)]),
                                     style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,

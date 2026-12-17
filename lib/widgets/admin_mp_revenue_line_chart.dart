@@ -5,6 +5,7 @@ import '../constants/currency_formats.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Gráfico de linhas — recebimentos Mercado Pago **bruto** vs **líquido** (após taxas estimadas).
 class AdminMpRevenueLineChart extends StatelessWidget {
@@ -47,7 +48,7 @@ class AdminMpRevenueLineChart extends StatelessWidget {
                 height: height * 0.45,
                 child: Center(
                   child: Text(
-                    'Sem recebimentos aprovados no período.',
+                    tr('Sem recebimentos aprovados no período.'),
                     style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 13),
                   ),
                 ),
@@ -126,7 +127,7 @@ class AdminMpRevenueLineChart extends StatelessWidget {
                     children: [
                       Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                       Text(
-                        'Bruto (aprovado) × líquido estimado (taxas PIX/cartão)',
+                        tr('Bruto (aprovado) × líquido estimado (taxas PIX/cartão)'),
                         style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context), height: 1.25),
                       ),
                     ],
@@ -139,8 +140,8 @@ class AdminMpRevenueLineChart extends StatelessWidget {
               spacing: 16,
               runSpacing: 8,
               children: [
-                _LegendDot(color: const Color(0xFF6366F1), label: 'Bruto MP'),
-                _LegendDot(color: const Color(0xFF10B981), label: 'Líquido MP'),
+                _LegendDot(color: const Color(0xFF6366F1), label: tr('Bruto MP')),
+                _LegendDot(color: const Color(0xFF10B981), label: tr('Líquido MP')),
               ],
             ),
             const SizedBox(height: 8),

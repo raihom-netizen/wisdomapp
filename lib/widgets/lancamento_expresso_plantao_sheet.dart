@@ -28,6 +28,7 @@ import '../utils/agenda_reminder_module_scope.dart';
 import '../services/yearly_commitment_repeat_service.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'agenda_form_footer_actions.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Lançamento rápido na escala sem exigir plantão pré-cadastrado.
 ///
@@ -89,7 +90,7 @@ Future<void> showLancamentoExpressoPlantaoSheet({
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: 'Fechar',
+            tooltip: tr('Fechar'),
             onPressed: () => Navigator.of(sheetCtx).pop(),
           ),
         ),
@@ -505,15 +506,15 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
       try {
         await Clipboard.setData(ClipboardData(text: texto));
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
-              Text('Compartilhamento indisponível — texto copiado para colar.'),
+              Text(tr('Compartilhamento indisponível — texto copiado para colar.')),
           duration: Duration(seconds: 3),
         ));
       } catch (_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Não foi possível compartilhar agora.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Não foi possível compartilhar agora.')),
         ));
       }
     }
@@ -551,7 +552,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Não foi possível duplicar: $e'),
+        content: Text(tr('Não foi possível duplicar: {0}', [e])),
       ));
     }
   }
@@ -584,7 +585,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
           Expanded(
             child: _acaoEdicaoChip(
               icon: Icons.copy_all_rounded,
-              label: 'Duplicar +7 dias',
+              label: tr('Duplicar +7 dias'),
               color: const Color(0xFF1E88E5),
               onTap: _loading ? null : _duplicar,
             ),
@@ -593,7 +594,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
           Expanded(
             child: _acaoEdicaoChip(
               icon: Icons.ios_share_rounded,
-              label: 'Compartilhar',
+              label: tr('Compartilhar'),
               color: const Color(0xFF25D366),
               onTap: _loading ? null : _compartilhar,
             ),
@@ -743,7 +744,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
   Future<void> _abrirSeletorCor() async {
     final escolhida = await mostrarSeletorDeCores(
       context,
-      titulo: 'Cor no calendário',
+      titulo: tr('Cor no calendário'),
       selecionadaHex: _colorHexPicked,
     );
     if (escolhida == null || !mounted) return;
@@ -999,8 +1000,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
           SnackBar(
             content: Text(
               _privateOverrideFixed
-                  ? 'Particular: informe o valor fixo (diária) em reais.'
-                  : 'Particular: informe o valor da hora em reais.',
+                  ? tr('Particular: informe o valor fixo (diária) em reais.')
+                  : tr('Particular: informe o valor da hora em reais.'),
             ),
           ),
         );
@@ -1296,13 +1297,13 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               if (!_isCompromissoMode) ...[
                 _expressoCard(
                   icon: Icons.flash_on_rounded,
-                  title: 'Lançamento expresso',
+                  title: tr('Lançamento expresso'),
                   subtitle: _isEditing
-                      ? 'Edite aqui o item criado pelo lançamento expresso.'
-                      : 'Plantão com financeiro ou compromisso sem valor — mesmo fluxo visual do pré-cadastro.',
+                      ? tr('Edite aqui o item criado pelo lançamento expresso.')
+                      : tr('Plantão com financeiro ou compromisso sem valor — mesmo fluxo visual do pré-cadastro.'),
                   children: [
                     Text(
-                      'Avulso e seguro: fica só no calendário e nos relatórios (coleção da escala). Não é gravado no pré-cadastro de Plantões. Para reutilizar um nome, cadastre depois em Configurações → Plantões.',
+                      tr('Avulso e seguro: fica só no calendário e nos relatórios (coleção da escala). Não é gravado no pré-cadastro de Plantões. Para reutilizar um nome, cadastre depois em Configurações → Plantões.'),
                       style: TextStyle(
                           fontSize: 12.5,
                           color: context.appTextSecondary,
@@ -1319,7 +1320,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               // visíveis. Mantém UX premium e visual.
               _expressoCard(
                 icon: Icons.event_available_rounded,
-                title: _isCompromissoMode ? 'Quando' : 'Data e horário',
+                title: _isCompromissoMode ? tr('Quando') : tr('Data e horário'),
                 children: [
                   if (_isEditing)
                     FilledButton.tonalIcon(
@@ -1427,7 +1428,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                           onTap: _loading ? null : () => _pickTime(true),
                           borderRadius: BorderRadius.circular(14),
                           child: InputDecorator(
-                            decoration: _fieldDeco(labelText: 'Início').copyWith(
+                            decoration: _fieldDeco(labelText: tr('Início')).copyWith(
                               suffixIcon: const Icon(Icons.schedule_rounded,
                                   color: AppColors.primary, size: 20),
                               contentPadding: const EdgeInsets.symmetric(
@@ -1449,7 +1450,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                           onTap: _loading ? null : () => _pickTime(false),
                           borderRadius: BorderRadius.circular(14),
                           child: InputDecorator(
-                            decoration: _fieldDeco(labelText: 'Fim').copyWith(
+                            decoration: _fieldDeco(labelText: tr('Fim')).copyWith(
                               suffixIcon: const Icon(Icons.schedule_rounded,
                                   color: AppColors.primary, size: 20),
                               contentPadding: const EdgeInsets.symmetric(
@@ -1476,16 +1477,16 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               const SizedBox(height: 10),
               _expressoCard(
                 icon: Icons.tune_rounded,
-                title: 'Opções',
+                title: tr('Opções'),
                 children: [
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: _financeiro,
-                    title: const Text('Habilitar financeiro',
+                    title: Text(tr('Habilitar financeiro'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 14)),
-                    subtitle: const Text(
-                      'Calcula valor (Estado, Município ou Particular). Desligado = compromisso sem valor.',
+                    subtitle: Text(
+                      tr('Calcula valor (Estado, Município ou Particular). Desligado = compromisso sem valor.'),
                       style: TextStyle(fontSize: 12.5, height: 1.35),
                     ),
                     activeTrackColor: AppColors.primary.withValues(alpha: 0.45),
@@ -1507,7 +1508,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                   ),
                   if (_financeiro) ...[
                     const SizedBox(height: 6),
-                    Text('Vínculo',
+                    Text(tr('Vínculo'),
                         style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 13,
@@ -1539,8 +1540,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                             if (_privateTemplate != null && !_privateOverride)
                               Text(
                                 _isPrivateFixedFromTemplate(_privateTemplate!)
-                                    ? 'Valor fixo do plantão «${_privateTemplate!.name}» (Configurações → Plantões).'
-                                    : 'Por hora conforme tabela da escala e o plantão «${_privateTemplate!.name}» (Configurações → Plantões).',
+                                    ? tr('Valor fixo do plantão «{0}» (Configurações → Plantões).', [_privateTemplate!.name])
+                                    : tr('Por hora conforme tabela da escala e o plantão «{0}» (Configurações → Plantões).', [_privateTemplate!.name]),
                                 style: TextStyle(
                                     fontSize: 12.5,
                                     color: context.appTextSecondary,
@@ -1549,7 +1550,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                             else if (_privateTemplate == null &&
                                 !_privateOverride)
                               Text(
-                                'Nenhum plantão Particular com financeiro no pré-cadastro. Usando a tabela de horas da escala (Configurações → Escala). Use a opção abaixo para informar valor por hora ou fixo.',
+                                tr('Nenhum plantão Particular com financeiro no pré-cadastro. Usando a tabela de horas da escala (Configurações → Escala). Use a opção abaixo para informar valor por hora ou fixo.'),
                                 style: TextStyle(
                                     fontSize: 12.5,
                                     color: context.appTextSecondary,
@@ -1557,12 +1558,12 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                               ),
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: const Text(
-                                  'Definir valor só neste lançamento',
+                              title: Text(
+                                  tr('Definir valor só neste lançamento'),
                                   style:
                                       TextStyle(fontWeight: FontWeight.w700)),
-                              subtitle: const Text(
-                                  'Valor da hora ou valor fixo (diária), sem alterar o pré-cadastro.'),
+                              subtitle: Text(
+                                  tr('Valor da hora ou valor fixo (diária), sem alterar o pré-cadastro.')),
                               value: _privateOverride,
                               activeTrackColor:
                                   AppColors.primary.withValues(alpha: 0.45),
@@ -1588,15 +1589,15 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                             ),
                             if (_privateOverride) ...[
                               SegmentedButton<bool>(
-                                segments: const [
+                                segments: [
                                   ButtonSegment<bool>(
                                       value: false,
-                                      label: Text('Por hora'),
+                                      label: Text(tr('Por hora')),
                                       icon: Icon(Icons.schedule_rounded,
                                           size: 18)),
                                   ButtonSegment<bool>(
                                       value: true,
-                                      label: Text('Valor fixo'),
+                                      label: Text(tr('Valor fixo')),
                                       icon: Icon(Icons.payments_rounded,
                                           size: 18)),
                                 ],
@@ -1612,8 +1613,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                                 controller: _particularValorOverrideCtrl,
                                 decoration: _fieldDeco(
                                   labelText: _privateOverrideFixed
-                                      ? 'Valor fixo do plantão (R\$)'
-                                      : 'Valor da hora (R\$)',
+                                      ? tr('Valor fixo do plantão (R\$)')
+                                      : tr('Valor da hora (R\$)'),
                                   hintText: '0,00',
                                 ),
                               ),
@@ -1629,7 +1630,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               const SizedBox(height: 10),
               _expressoCard(
                 icon: Icons.badge_rounded,
-                title: 'Identificação',
+                title: tr('Identificação'),
                 subtitle: _isCompromissoMode
                     ? 'Toque num ícone para preencher rápido — ou abra a lista.'
                     : null,
@@ -1647,14 +1648,14 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     controller: _nomeCtrl,
                     decoration: _fieldDeco(
                         labelText: _isCompromissoMode
-                            ? 'Descrição *'
-                            : 'Nome da escala / plantão *',
+                            ? tr('Descrição *')
+                            : tr('Nome da escala / plantão *'),
                         hintText: _isCompromissoMode
-                            ? 'EX.: REUNIÃO COM EQUIPE'
-                            : 'EX.: UPA NORTE').copyWith(
+                            ? tr('EX.: REUNIÃO COM EQUIPE')
+                            : tr('EX.: UPA NORTE')).copyWith(
                       suffixIcon: _isCompromissoMode
                           ? IconButton(
-                              tooltip: 'Escolher da lista',
+                              tooltip: tr('Escolher da lista'),
                               icon: const Icon(
                                 Icons.arrow_drop_down_circle_rounded,
                                 color: AppColors.primary,
@@ -1672,8 +1673,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     FastTextField(
                       controller: _scaleNumberCtrl,
                       decoration: _fieldDeco(
-                          labelText: 'Número da escala',
-                          hintText: 'EX.: RAI 123'),
+                          labelText: tr('Número da escala'),
+                          hintText: tr('EX.: RAI 123')),
                       textCapitalization: TextCapitalization.characters,
                       inputFormatters: [UpperCaseTextFormatter()],
                     ),
@@ -1686,10 +1687,10 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     maxLength: kScaleNotesMaxLength,
                     maxLengthEnforcement: MaxLengthEnforcement.enforced,
                     decoration: _fieldDeco(
-                        labelText: 'Observações',
+                        labelText: tr('Observações'),
                         hintText: _isCompromissoMode
-                            ? 'Detalhes do compromisso (até $kScaleNotesMaxLength caracteres)'
-                            : 'Detalhes do plantão (até $kScaleNotesMaxLength caracteres)'),
+                            ? tr('Detalhes do compromisso (até {0} caracteres)', [kScaleNotesMaxLength])
+                            : tr('Detalhes do plantão (até {0} caracteres)', [kScaleNotesMaxLength])),
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: [UpperCaseTextFormatter()],
                   ),
@@ -1698,10 +1699,10 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               const SizedBox(height: 10),
               _expressoCard(
                 icon: Icons.palette_rounded,
-                title: 'Cor no calendário',
+                title: tr('Cor no calendário'),
                 subtitle: _isCompromissoMode
-                    ? 'Como o compromisso aparece no calendário.'
-                    : 'Mesmas 72 cores do pré-cadastro (Configurações → Plantões).',
+                    ? tr('Como o compromisso aparece no calendário.')
+                    : tr('Mesmas 72 cores do pré-cadastro (Configurações → Plantões).'),
                 children: [
                   Material(
                     color: pickedFill,
@@ -1716,7 +1717,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                         width: double.infinity,
                         child: Center(
                           child: Text(
-                            'Toque para escolher a cor',
+                            tr('Toque para escolher a cor'),
                             style: TextStyle(
                                 color: onPicked,
                                 fontWeight: FontWeight.w900,
@@ -1733,9 +1734,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                 const SizedBox(height: 10),
                 _expressoCard(
                   icon: Icons.event_repeat_rounded,
-                  title: 'Repetir todo ano',
+                  title: tr('Repetir todo ano'),
                   subtitle:
-                      'Repete exatamente o que você escreveu — 1 vez por ano, sem criar outro similar. Para 3+ dias, use o calendário sem esta opção.',
+                      tr('Repete exatamente o que você escreveu — 1 vez por ano, sem criar outro similar. Para 3+ dias, use o calendário sem esta opção.'),
                   children: [
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -1744,8 +1745,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                       onChanged: _loading
                           ? null
                           : (v) => setState(() => _repeatYearly = v),
-                      title: const Text(
-                        'Ativar repetição anual',
+                      title: Text(
+                        tr('Ativar repetição anual'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 13.5),
                       ),
@@ -1761,7 +1762,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                 const SizedBox(height: 10),
                 _expressoCard(
                   icon: Icons.payments_rounded,
-                  title: 'Valor estimado',
+                  title: tr('Valor estimado'),
                   children: [
                     if (_daysSorted.length > 1)
                       Padding(
@@ -1777,7 +1778,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Diurnas',
+                        Text(tr('Diurnas'),
                             style: TextStyle(
                                 color: context.appTextSecondary,
                                 fontSize: 13,
@@ -1791,7 +1792,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Noturnas',
+                        Text(tr('Noturnas'),
                             style: TextStyle(
                                 color: context.appTextSecondary,
                                 fontSize: 13,
@@ -1806,7 +1807,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total',
+                        Text(tr('Total'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 15,

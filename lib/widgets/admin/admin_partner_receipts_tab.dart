@@ -15,6 +15,7 @@ import '../../widgets/fast_text_field.dart';
 import '../../widgets/module_header_premium.dart';
 import 'admin_page_shell.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Recebimentos Mercado Pago — somente a parte do sócio (read-only).
 class AdminPartnerReceiptsTab extends StatefulWidget {
@@ -201,10 +202,10 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
       padding: AdminPageShell.listPadding(context, top: 8),
       children: [
         ModuleHeaderPremium(
-          title: 'Recebimentos · ${AppBrand.idealizerName}',
+          title: tr('Recebimentos · {0}', [AppBrand.idealizerName]),
           icon: Icons.receipt_long_rounded,
           subtitle:
-              'Somente sua parte (bruto e líquido). Visualização — sem edição de credenciais.',
+              tr('Somente sua parte (bruto e líquido). Visualização — sem edição de credenciais.'),
         ),
         const SizedBox(height: 16),
         Container(
@@ -225,7 +226,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Bruto no período',
+                    Text(tr('Bruto no período'),
                         style: TextStyle(
                             fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700)),
                     Text(fmt.format(_periodGross),
@@ -240,7 +241,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Líquido no período',
+                    Text(tr('Líquido no período'),
                         style: TextStyle(
                             fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700)),
                     Text(fmt.format(_periodNet),
@@ -265,8 +266,8 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                 autocorrect: false,
                 enableSuggestions: false,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'Buscar por e-mail ou nome',
+                decoration: InputDecoration(
+                  hintText: tr('Buscar por e-mail ou nome'),
                   border: OutlineInputBorder(),
                   isDense: true,
                   contentPadding:
@@ -291,10 +292,10 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
               value: _filterStatus,
               isDense: true,
               underline: const SizedBox(),
-              items: const [
-                DropdownMenuItem(value: 'all', child: Text('Todos')),
-                DropdownMenuItem(value: 'approved', child: Text('Aprovado')),
-                DropdownMenuItem(value: 'cancelled', child: Text('Cancelado')),
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(tr('Todos'))),
+                DropdownMenuItem(value: 'approved', child: Text(tr('Aprovado'))),
+                DropdownMenuItem(value: 'cancelled', child: Text(tr('Cancelado'))),
               ],
               onChanged: (v) => setState(() => _filterStatus = v ?? 'all'),
             ),
@@ -304,13 +305,13 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
         Row(
           children: [
             ChoiceChip(
-              label: const Text('Mais recente'),
+              label: Text(tr('Mais recente')),
               selected: !_orderByUser,
               onSelected: (_) => setState(() => _orderByUser = false),
             ),
             const SizedBox(width: 6),
             ChoiceChip(
-              label: const Text('Por usuário'),
+              label: Text(tr('Por usuário')),
               selected: _orderByUser,
               onSelected: (_) => setState(() => _orderByUser = true),
             ),
@@ -323,7 +324,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
             if (snap.hasError) {
               return AdminErroCard(
                 erro: snap.error,
-                titulo: 'Não foi possível carregar os pagamentos',
+                titulo: tr('Não foi possível carregar os pagamentos'),
                 onTentar: () => setState(() => _paymentsStream = _novaEscuta()),
               );
             }
@@ -415,7 +416,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'Nenhum recebimento da sua parte no período.',
+                      tr('Nenhum recebimento da sua parte no período.'),
                       style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
                     ),
                   );
@@ -435,7 +436,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
   Widget _buildPeriodRow(BuildContext context) {
     return Row(
       children: [
-        Text('Período:',
+        Text(tr('Período:'),
             style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 12,
@@ -453,8 +454,8 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
           },
           child: Text(DateFormat('dd/MM/yyyy').format(_filterStart)),
         ),
-        const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4), child: Text('até')),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4), child: Text(tr('até'))),
         OutlinedButton(
           onPressed: () async {
             final d = await showDatePicker(
@@ -526,7 +527,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                         fontWeight: FontWeight.w700, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
-                Text('Plano: $plan',
+                Text(tr('Plano: {0}', [plan]),
                     style: TextStyle(
                         fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700)),
                 if (dt != null)
@@ -551,7 +552,7 @@ class _AdminPartnerReceiptsTabState extends State<AdminPartnerReceiptsTab> {
                 ),
               ),
               Text(
-                'Líq. ${CurrencyFormats.formatBRL(pNet)}',
+                tr('Líq. {0}', [CurrencyFormats.formatBRL(pNet)]),
                 style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
               ),
             ],

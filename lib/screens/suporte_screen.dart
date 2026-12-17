@@ -5,6 +5,7 @@ import '../widgets/fast_text_field.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../services/user_feedback_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Página de Suporte — igual à página de sugestões: usuário envia mensagem, admin responde no painel.
 /// Não exibe telefone nem e-mail; todo atendimento via Admin > Sugestões.
@@ -31,14 +32,14 @@ class _SuporteScreenState extends State<SuporteScreen> {
     final msg = _messageController.text.trim();
     if (msg.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Digite sua mensagem.')),
+        SnackBar(content: Text(tr('Digite sua mensagem.'))),
       );
       return;
     }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Faça login para enviar.')),
+        SnackBar(content: Text(tr('Faça login para enviar.'))),
       );
       return;
     }
@@ -69,8 +70,8 @@ class _SuporteScreenState extends State<SuporteScreen> {
           _messageController.clear();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Mensagem enviada. Você receberá retorno no app quando respondermos.'),
+          SnackBar(
+            content: Text(tr('Mensagem enviada. Você receberá retorno no app quando respondermos.')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -79,7 +80,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
       if (mounted) {
         setState(() => _sending = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao enviar: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao enviar: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -92,7 +93,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Suporte'),
+        title: Text(tr('Suporte')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -106,18 +107,18 @@ class _SuporteScreenState extends State<SuporteScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Central de Suporte',
+              tr('Central de Suporte'),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: context.appTextPrimary),
             ),
             const SizedBox(height: 8),
             Text(
-              'Envie sua dúvida ou problema. Atendemos pelo painel do app e você receberá a resposta aqui.',
+              tr('Envie sua dúvida ou problema. Atendemos pelo painel do app e você receberá a resposta aqui.'),
               style: TextStyle(fontSize: 14, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.6),
             ),
             const SizedBox(height: 28),
             if (isLoggedIn) ...[
-              const Text(
-                'Sua mensagem',
+              Text(
+                tr('Sua mensagem'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
@@ -126,7 +127,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
                 maxLines: 5,
                 enabled: !_sending && !_sent,
                 decoration: InputDecoration(
-                  hintText: 'Digite sua dúvida, problema ou sugestão...',
+                  hintText: tr('Digite sua dúvida, problema ou sugestão...'),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                   filled: true,
                 ),
@@ -139,7 +140,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
                   icon: _sending
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Icon(_sent ? Icons.check_rounded : Icons.send_rounded, size: 20),
-                  label: Text(_sending ? 'Enviando...' : _sent ? 'Enviado' : 'Enviar'),
+                  label: Text(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar')),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -158,13 +159,13 @@ class _SuporteScreenState extends State<SuporteScreen> {
                     children: [
                       Icon(Icons.login_rounded, size: 48, color: AppColors.primary),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Faça login para enviar',
+                      Text(
+                        tr('Faça login para enviar'),
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Entre na sua conta para enviar sua mensagem de suporte. Você receberá a resposta no próprio app.',
+                        tr('Entre na sua conta para enviar sua mensagem de suporte. Você receberá a resposta no próprio app.'),
                         style: TextStyle(fontSize: 14, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.5),
                       ),
                       const SizedBox(height: 20),
@@ -173,7 +174,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
                         child: FilledButton.icon(
                           onPressed: () => Navigator.of(context).pushReplacementNamed('/login'),
                           icon: const Icon(Icons.login_rounded, size: 20),
-                          label: const Text('Entrar'),
+                          label: Text(tr('Entrar')),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

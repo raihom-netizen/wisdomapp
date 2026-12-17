@@ -6,6 +6,7 @@ import '../theme/theme_context.dart';
 import '../utils/vendas_parcelamento.dart';
 import 'brl_amount_text_field.dart';
 import '../utils/date_picker_a11y.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 // Origem: Controle Total `screens/vendas/vendas_parcelamento_painel.dart`
 // (b581b87b). Percentual: só dígitos e vírgula (no CT, `kMascaraDecimal`).
@@ -154,7 +155,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
             decoration: InputDecoration(
               isDense: true,
-              labelText: 'Outro',
+              labelText: tr('Outro'),
               suffixText: '×',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -168,7 +169,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
       if ((int.tryParse(_outro.text) ?? 0) > VendasParcelamentoConfig.maxParcelas)
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('Máximo de ${VendasParcelamentoConfig.maxParcelas} parcelas.',
+          child: Text(tr('Máximo de {0} parcelas.', [VendasParcelamentoConfig.maxParcelas]),
               style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w700, fontSize: 12)),
         ),
 
@@ -205,7 +206,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: 'A cada N dias',
+                  labelText: tr('A cada N dias'),
                   suffixText: 'dias',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -231,7 +232,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: c.entradaPct ? 'Entrada (%)' : 'Entrada (R\$)',
+                labelText: c.entradaPct ? tr('Entrada (%)') : tr('Entrada (R\$)'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               onChanged: (v) => _mudar(c.copyWith(entrada: _num(v))),
@@ -265,7 +266,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             isDense: true,
-            labelText: c.acrescimoModo.emPct ? 'Acréscimo (%)' : 'Acréscimo (R\$)',
+            labelText: c.acrescimoModo.emPct ? tr('Acréscimo (%)') : tr('Acréscimo (R\$)'),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
           onChanged: (v) => _mudar(c.copyWith(acrescimo: _num(v))),
@@ -300,7 +301,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               isDense: true,
-              labelText: c.descontoPct ? 'Desconto (%)' : 'Desconto (R\$)',
+              labelText: c.descontoPct ? tr('Desconto (%)') : tr('Desconto (R\$)'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onChanged: (v) => _mudar(c.copyWith(desconto: _num(v))),
@@ -341,14 +342,14 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
             key: const ValueKey('parcelas.restaurar'),
             onPressed: () => _mudar(c),
             icon: const Icon(Icons.restart_alt_rounded),
-            label: const Text('Voltar à divisão automática'),
+            label: Text(tr('Voltar à divisão automática')),
           ),
         ),
       if (r.arredondou)
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            'ℹ️ Os centavos que não dividem certo ficam na última parcela — a soma fecha exatamente o total.',
+            tr('ℹ️ Os centavos que não dividem certo ficam na última parcela — a soma fecha exatamente o total.'),
             style: TextStyle(fontSize: 12, color: context.appTextSecondary),
           ),
         ),
@@ -440,7 +441,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
                     style: TextStyle(fontSize: 12.5, color: context.appTextSecondary, fontWeight: FontWeight.w600),
                   ),
                   if (editada)
-                    const Text('✏️ editada', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFEA580C))),
+                    Text(tr('✏️ editada'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFEA580C))),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -467,12 +468,12 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          title: Text('Editar ${p.rotulo}'),
+          title: Text(tr('Editar {0}', [p.rotulo])),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             BrlAmountTextField(
               key: const ValueKey('parcela.editar.valor'),
               controller: valor,
-              labelText: 'Valor da parcela',
+              labelText: tr('Valor da parcela'),
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: 10),
@@ -482,18 +483,18 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
                 if (d != null) set(() => data = DateTime(d.year, d.month, d.day, data.hour, data.minute));
               },
               icon: const Icon(Icons.event_rounded),
-              label: Text('Vence ${_data(data)}'),
+              label: Text(tr('Vence {0}', [_data(data)])),
             ),
             const SizedBox(height: 8),
-            Text('As outras parcelas se ajustam para o total continuar o mesmo.',
+            Text(tr('As outras parcelas se ajustam para o total continuar o mesmo.'),
                 style: TextStyle(fontSize: 12, color: ctx.appTextSecondary)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
             FilledButton(
               key: const ValueKey('parcela.editar.ok'),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Aplicar'),
+              child: Text(tr('Aplicar')),
             ),
           ],
         ),

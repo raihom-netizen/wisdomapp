@@ -13,6 +13,7 @@ import '../../utils/admin_user_search.dart';
 import '../../utils/admin_users_pager.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Promover usuário a admin» — SÓ o master vê (02/10/2026).
 ///
@@ -211,7 +212,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text('Papel de ${nome.isEmpty ? email : nome}'),
+          title: Text(tr('Papel de {0}', [nome.isEmpty ? email : nome])),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -260,11 +261,11 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, escolhido),
-              child: const Text('Continuar'),
+              child: Text(tr('Continuar')),
             ),
           ],
         ),
@@ -272,7 +273,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
     );
     if (papel == null || !mounted) return;
     final ok = await _confirmar(
-      titulo: 'Confirmar papel',
+      titulo: tr('Confirmar papel'),
       texto: '${nome.isEmpty ? email : '$nome ($email)'} passa a ser '
           '«${TeamRoleConfig.label(papel)}» no Painel Admin.\n\n'
           '${TeamRoleConfig.description(papel)}',
@@ -288,7 +289,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
     final email = (d['email'] ?? '').toString().trim();
     final nome = adminUserDisplayName(d);
     final ok = await _confirmar(
-      titulo: 'Remover do painel?',
+      titulo: tr('Remover do painel?'),
       texto: '${nome.isEmpty ? email : '$nome ($email)'} perde o acesso ao '
           'Painel Admin e volta a ser usuário comum. O plano e a licença '
           'continuam como estão.',
@@ -313,7 +314,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: perigo
@@ -359,10 +360,10 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
-          const AdminHero(
-            titulo: 'Promover a admin',
+          AdminHero(
+            titulo: tr('Promover a admin'),
             subtitulo:
-                'Dê ou tire acesso ao Painel Admin. Só o master vê esta tela.',
+                tr('Dê ou tire acesso ao Painel Admin. Só o master vê esta tela.'),
             icone: Icons.admin_panel_settings_rounded,
             cores: [Color(0xFF78350F), Color(0xFFD97706), Color(0xFF7C3AED)],
           ),
@@ -405,7 +406,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               IconButton(
-                tooltip: 'Atualizar',
+                tooltip: tr('Atualizar'),
                 visualDensity: VisualDensity.compact,
                 onPressed: () {
                   unawaited(_pager.reload());
@@ -425,7 +426,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
           if (erro != null && docs.isEmpty)
             AdminErroCard(
               erro: erro,
-              titulo: 'Não deu para carregar os usuários',
+              titulo: tr('Não deu para carregar os usuários'),
               onTentar: () {
                 if (_filtroDeEquipe) {
                   unawaited(_carregarEquipe());
@@ -457,7 +458,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
                     : OutlinedButton.icon(
                         onPressed: () => unawaited(_pager.loadMore()),
                         icon: const Icon(Icons.expand_more_rounded),
-                        label: const Text('Carregar mais'),
+                        label: Text(tr('Carregar mais')),
                       ),
               ),
               if (_pager.error != null)
@@ -642,7 +643,7 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
               children: [
                 if (MediaQuery.sizeOf(context).width < 520)
                   IconButton.filledTonal(
-                    tooltip: papel == null ? 'Promover' : 'Trocar papel',
+                    tooltip: papel == null ? tr('Promover') : tr('Trocar papel'),
                     onPressed: () => _promover(doc),
                     icon: const Icon(Icons.upgrade_rounded, size: 20),
                   )
@@ -650,11 +651,11 @@ class _AdminPromoverAdminTabState extends State<AdminPromoverAdminTab> {
                   FilledButton.tonalIcon(
                     onPressed: () => _promover(doc),
                     icon: const Icon(Icons.upgrade_rounded, size: 18),
-                    label: Text(papel == null ? 'Promover' : 'Trocar papel'),
+                    label: Text(papel == null ? tr('Promover') : tr('Trocar papel')),
                   ),
                 if (papel != null)
                   IconButton(
-                    tooltip: 'Remover do painel',
+                    tooltip: tr('Remover do painel'),
                     onPressed: () => _rebaixar(doc),
                     icon: Icon(Icons.person_remove_rounded,
                         color: Colors.red.shade400),

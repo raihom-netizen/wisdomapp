@@ -25,6 +25,7 @@ import 'acoes_card.dart';
 import 'finance_pix_sheets.dart';
 import '../utils/finance_line_opening.dart';
 import '../utils/premium_upgrade.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Evita chip/valor duplicados quando a descrição já inclui o sufixo «· N/Total» (despesas fixas por parcelas).
 bool financeDescriptionEndsWithParcelSuffix(
@@ -386,7 +387,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                                         color: AppColors.financePendente),
                                     SizedBox(width: 3),
                                     Text(
-                                      'Vence ${DateTimeFormats.formatDate(financeVencimentoEfetivo(d)!)}',
+                                      tr('Vence {0}', [DateTimeFormats.formatDate(financeVencimentoEfetivo(d)!)]),
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppColors.financePendente,
@@ -456,7 +457,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                         onPressed: () => abrirDividirLancamento(context, uid: profile.uid, docId: id, dados: d),
                         style: TextButton.styleFrom(foregroundColor: const Color(0xFF7C3AED)),
                         icon: const Icon(Icons.call_split_rounded, size: 18),
-                        label: const Text('➗ Dividir em parcelas', style: TextStyle(fontWeight: FontWeight.w800)),
+                        label: Text(tr('➗ Dividir em parcelas'), style: TextStyle(fontWeight: FontWeight.w800)),
                       ),
                     ),
                   ],
@@ -474,7 +475,7 @@ class FinanceTransactionListTile extends StatelessWidget {
                       width: 210,
                       child: BotaoBaixaModerno(
                         key: ValueKey('voltar_pendente_$id'),
-                        rotulo: 'Voltar para pendente',
+                        rotulo: tr('Voltar para pendente'),
                         icone: Icons.undo_rounded,
                         cores: const [Color(0xFFF59E0B), Color(0xFFD97706)],
                         onTap: () => onVoltarPendente!(context, id, d),
@@ -501,12 +502,12 @@ class FinanceTransactionListTile extends StatelessWidget {
                       children: [
                         if (hasReceiptView && profile.temAcessoPremium)
                           AcaoCard.ver(
-                            dica: 'Ver comprovante',
+                            dica: tr('Ver comprovante'),
                             onPressed: () =>
                                 mostrarComprovanteReceipt(context, receipt),
                           ),
                         AcaoCard.anexar(
-                          dica: 'Anexar comprovante',
+                          dica: tr('Anexar comprovante'),
                           onPressed: profile.temAcessoPremium
                               ? () => onAttachReceipt(context, id)
                               : () => mostrarAvisoSeLicencaInativa(
@@ -545,9 +546,9 @@ class FinanceTransactionListTile extends StatelessWidget {
                                 mostrarComprovanteReceipt(context, receipt);
                               } else if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Não há comprovante anexado.')));
+                                            tr('Não há comprovante anexado.'))));
                               }
                             }
                             if (v == 'attach') {
@@ -737,7 +738,7 @@ class FinanceContraparteBloco extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  receita ? 'RECEBIDO DE' : 'PAGO A',
+                  receita ? tr('RECEBIDO DE') : tr('PAGO A'),
                   style: TextStyle(
                     fontSize: 10,
                     letterSpacing: 0.8,
@@ -787,14 +788,14 @@ class FinanceContraparteBloco extends StatelessWidget {
           ),
           if (copiavel)
             IconButton(
-              tooltip: 'Copiar documento',
+              tooltip: tr('Copiar documento'),
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.copy_rounded, size: 18, color: c1),
               onPressed: () {
                 Clipboard.setData(ClipboardData(
                     text: docBruto.replaceAll(RegExp(r'[^0-9]'), '')));
                 ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-                  content: Text('$doc copiado.'),
+                  content: Text(tr('{0} copiado.', [doc])),
                   duration: const Duration(seconds: 2),
                 ));
               },

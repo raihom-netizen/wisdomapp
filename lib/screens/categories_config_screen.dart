@@ -9,6 +9,7 @@ import '../services/user_categories_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Edição de categorias (receitas e despesas) no módulo financeiro — padrão, renomear, excluir/ocultar.
 class CategoriesConfigScreen extends StatefulWidget {
@@ -88,8 +89,8 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Não foi possível carregar as categorias.'),
-          action: SnackBarAction(label: 'Tentar de novo', onPressed: () => unawaited(_load())),
+          content: Text(tr('Não foi possível carregar as categorias.')),
+          action: SnackBarAction(label: tr('Tentar de novo'), onPressed: () => unawaited(_load())),
         ));
       }
     } finally {
@@ -107,7 +108,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => _ModernInputDialog(
-        title: isIncome ? 'Nova categoria de receita' : 'Nova categoria de despesa',
+        title: isIncome ? tr('Nova categoria de receita') : tr('Nova categoria de despesa'),
         hint: 'Ex.: Investimentos, Alimentação',
         controller: ctrl,
         actionLabel: 'Criar',
@@ -121,7 +122,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Categoria adicionada'),
+          content: Text(tr('Categoria adicionada')),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.deepBlue,
         ),
@@ -135,7 +136,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => _ModernInputDialog(
-        title: 'Editar categoria',
+        title: tr('Editar categoria'),
         hint: 'Nome',
         controller: ctrl,
         actionLabel: 'Guardar',
@@ -149,8 +150,8 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     if (_isDefault(isIncome, t) && t.toLowerCase() != currentName.toLowerCase()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Esse nome já é uma categoria padrão. Use outro nome (ou oculte a padrão antes).'),
+          SnackBar(
+            content: Text(tr('Esse nome já é uma categoria padrão. Use outro nome (ou oculte a padrão antes).')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -165,8 +166,8 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Categoria actualizada'),
+        SnackBar(
+          content: Text(tr('Categoria actualizada')),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.deepBlue,
         ),
@@ -180,10 +181,10 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => _ModernConfirmDialog(
-        title: def ? 'Ocultar categoria' : 'Excluir categoria',
+        title: def ? tr('Ocultar categoria') : tr('Excluir categoria'),
         message: def
-            ? '«$name» deixa de aparecer nas listas. Os lançamentos antigos mantêm a categoria. Pode repor mais abaixo.'
-            : 'A categoria personalizada «$name» será removida. O histórico de lançamentos antigos mantém a designação.',
+            ? tr('«{0}» deixa de aparecer nas listas. Os lançamentos antigos mantêm a categoria. Pode repor mais abaixo.', [name])
+            : tr('A categoria personalizada «{0}» será removida. O histórico de lançamentos antigos mantém a designação.', [name]),
         confirmLabel: def ? 'Ocultar' : 'Excluir',
         destructive: !def,
         icon: def ? Icons.visibility_off_outlined : Icons.delete_outline_rounded,
@@ -198,7 +199,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(def ? 'Categoria padrão oculta' : 'Categoria excluída'),
+          content: Text(def ? tr('Categoria padrão oculta') : tr('Categoria excluída')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -211,8 +212,8 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
     if (mounted) {
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Categoria padrão restaurada'),
+        SnackBar(
+          content: Text(tr('Categoria padrão restaurada')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -230,7 +231,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
             children: [
               const CircularProgressIndicator(strokeWidth: 3, color: AppColors.primary),
               const SizedBox(height: 16),
-              Text('Carregando categorias…', style: TextStyle(fontWeight: FontWeight.w600, color: context.appTextSecondary)),
+              Text(tr('Carregando categorias…'), style: TextStyle(fontWeight: FontWeight.w600, color: context.appTextSecondary)),
             ],
           ),
         ),
@@ -242,7 +243,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
           ? context.appScaffold
           : const Color(0xFFF0F4F9),
       appBar: AppBar(
-        title: const Text('Categorias', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: -0.2)),
+        title: Text(tr('Categorias'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: -0.2)),
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: kAppNavyBar,
@@ -307,7 +308,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Edite, oculte categorias padrão ou crie categorias personalizadas.',
+                      tr('Edite, oculte categorias padrão ou crie categorias personalizadas.'),
                       style: TextStyle(
                         fontSize: 13.5,
                         height: 1.35,
@@ -328,12 +329,12 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Buscar categoria',
+                hintText: tr('Buscar categoria'),
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 suffixIcon: _busca.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Limpar',
+                        tooltip: tr('Limpar'),
                         icon: const Icon(Icons.clear_rounded, size: 20),
                         onPressed: () {
                           _buscaCtrl.clear();
@@ -437,7 +438,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                   const Icon(Icons.add_rounded, size: 22, color: Colors.white),
                   const SizedBox(width: 8),
                   Text(
-                    _tabController.index == 0 ? 'Nova receita' : 'Nova despesa',
+                    _tabController.index == 0 ? tr('Nova receita') : tr('Nova despesa'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.25,
@@ -546,7 +547,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                 border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
               ),
               child: Text(
-                'Categorias padrão ocultas — pode repor abaixo',
+                tr('Categorias padrão ocultas — pode repor abaixo'),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -598,7 +599,7 @@ class _CategoriesConfigScreenState extends State<CategoriesConfigScreen> with Si
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           onPressed: () => unawaited(_restoreDefault(isIncome, name)),
-                          child: const Text('Repor', style: TextStyle(fontWeight: FontWeight.w900)),
+                          child: Text(tr('Repor'), style: TextStyle(fontWeight: FontWeight.w900)),
                         ),
                       ],
                     ),
@@ -693,7 +694,7 @@ class _CategoryTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                isDefault ? 'Padrão' : 'Personalizada',
+                isDefault ? tr('Padrão') : tr('Personalizada'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -710,7 +711,7 @@ class _CategoryTile extends StatelessWidget {
     );
 
     final editBtn = _RoundIcon(
-      tooltip: 'Editar nome',
+      tooltip: tr('Editar nome'),
       onTap: onEdit,
       icon: Icons.edit_rounded,
       background: isDark
@@ -719,7 +720,7 @@ class _CategoryTile extends StatelessWidget {
       foreground: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1565C0),
     );
     final removeBtn = _RoundIcon(
-      tooltip: isDefault ? 'Ocultar' : 'Excluir',
+      tooltip: isDefault ? tr('Ocultar') : tr('Excluir'),
       onTap: onRemove,
       icon: isDefault ? Icons.visibility_off_rounded : Icons.delete_outline_rounded,
       background: isDefault
@@ -901,7 +902,7 @@ class _ModernInputDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () {
@@ -956,7 +957,7 @@ class _ModernConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),

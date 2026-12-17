@@ -7,6 +7,7 @@ import '../utils/compromisso_schedule_dates.dart';
 import 'compromisso_form_visual.dart';
 import 'multi_date_month_picker_dialog.dart';
 import 'br_datetime_input.dart' show BrDateInputFormatter;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum _ScheduleScope { thisMonth, restOfYear, fullYear, customPeriod }
 
@@ -154,11 +155,11 @@ class _CompromissoSchedulePersonalizeBodyState
       },
       decoration: InputDecoration(
         labelText: rotulo,
-        hintText: 'dd/mm/aaaa',
+        hintText: tr('dd/mm/aaaa'),
         isDense: true,
         prefixIcon: Icon(icone, size: 18, color: c),
         suffixIcon: IconButton(
-          tooltip: 'Calendário',
+          tooltip: tr('Calendário'),
           icon: const Icon(Icons.calendar_month_rounded, color: c),
           onPressed: () => _pickPeriodDay(start: inicio),
         ),
@@ -254,7 +255,7 @@ class _CompromissoSchedulePersonalizeBodyState
     final generated = _preview;
     if (generated.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Marque ao menos um dia da semana.')),
+        SnackBar(content: Text(tr('Marque ao menos um dia da semana.'))),
       );
       return;
     }
@@ -350,7 +351,7 @@ class _CompromissoSchedulePersonalizeBodyState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Personalizar datas',
+                              tr('Personalizar datas'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -360,7 +361,7 @@ class _CompromissoSchedulePersonalizeBodyState
                               ),
                             ),
                             Text(
-                              'Referência: $refLabel',
+                              tr('Referência: {0}', [refLabel]),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -373,7 +374,7 @@ class _CompromissoSchedulePersonalizeBodyState
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Fechar',
+                        tooltip: tr('Fechar'),
                         onPressed: () => Navigator.pop(context),
                         color: onAccent,
                         icon: const Icon(Icons.close_rounded),
@@ -390,17 +391,17 @@ class _CompromissoSchedulePersonalizeBodyState
                     _sectionCard(
                       icon: Icons.beach_access_rounded,
                       color: _kFerias,
-                      title: 'Período contínuo (férias, viagem…)',
+                      title: tr('Período contínuo (férias, viagem…)'),
                       subtitle:
-                          'Marca todos os dias entre duas datas — ideal para férias.',
+                          tr('Marca todos os dias entre duas datas — ideal para férias.'),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           FilledButton.tonalIcon(
                             onPressed: _pickPeriodRangeAllDays,
                             icon: const Icon(Icons.date_range_rounded),
-                            label: const Text(
-                              'Escolher início e fim do período',
+                            label: Text(
+                              tr('Escolher início e fim do período'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontWeight: FontWeight.w800),
                             ),
@@ -421,9 +422,9 @@ class _CompromissoSchedulePersonalizeBodyState
                     _sectionCard(
                       icon: Icons.view_week_rounded,
                       color: accent,
-                      title: 'Dia da semana',
+                      title: tr('Dia da semana'),
                       subtitle:
-                          'Ex.: toda terça deste mês, ou todas as segundas do ano.',
+                          tr('Ex.: toda terça deste mês, ou todas as segundas do ano.'),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -444,7 +445,7 @@ class _CompromissoSchedulePersonalizeBodyState
                           _atalhosDias(accent),
                           const SizedBox(height: 14),
                           Text(
-                            'ALCANCE',
+                            tr('ALCANCE'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w900,
@@ -501,7 +502,7 @@ class _CompromissoSchedulePersonalizeBodyState
                                       children: [
                                         Expanded(
                                           child: _campoData(
-                                            rotulo: 'Data inicial',
+                                            rotulo: tr('Data inicial'),
                                             ctrl: _deCtrl,
                                             icone: Icons.first_page_rounded,
                                             inicio: true,
@@ -510,7 +511,7 @@ class _CompromissoSchedulePersonalizeBodyState
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: _campoData(
-                                            rotulo: 'Data final',
+                                            rotulo: tr('Data final'),
                                             ctrl: _ateCtrl,
                                             icone: Icons.last_page_rounded,
                                             inicio: false,
@@ -561,8 +562,8 @@ class _CompromissoSchedulePersonalizeBodyState
                                                 Expanded(
                                                   child: Text(
                                                     previewCount == 0
-                                                        ? 'Nenhum dia neste intervalo.'
-                                                        : '$previewCount dia(s) serão adicionados à seleção.',
+                                                        ? tr('Nenhum dia neste intervalo.')
+                                                        : tr('{0} dia(s) serão adicionados à seleção.', [previewCount]),
                                                     style: TextStyle(
                                                       fontWeight:
                                                           FontWeight.w800,
@@ -598,7 +599,7 @@ class _CompromissoSchedulePersonalizeBodyState
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Já selecionados: ${widget.initialSelected.length} dia(s)',
+                              tr('Já selecionados: {0} dia(s)', [widget.initialSelected.length]),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -832,7 +833,7 @@ class _CompromissoSchedulePersonalizeBodyState
                     Icon(Icons.check_rounded, color: on),
                     const SizedBox(width: 8),
                     Text(
-                      'Adicionar dias da semana',
+                      tr('Adicionar dias da semana'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 15,

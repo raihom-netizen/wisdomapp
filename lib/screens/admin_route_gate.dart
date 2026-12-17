@@ -15,6 +15,7 @@ import '../widgets/admin_menu_lateral.dart';
 import 'admin_screen.dart';
 import 'landing_screen.dart';
 import 'login_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Rota `/admin`: login se necessário → verificação admin → [AdminScreen].
 class AdminRouteGate extends StatelessWidget {
@@ -107,8 +108,8 @@ class _AdminScreenHostState extends State<_AdminScreenHost> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Não foi possível carregar o perfil admin.\n'
-                        '${AdminLoadGuard.mensagem(snap.error)}',
+                        tr('Não foi possível carregar o perfil admin.\n'
+                        '{0}', [AdminLoadGuard.mensagem(snap.error)]),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 14),
@@ -116,7 +117,7 @@ class _AdminScreenHostState extends State<_AdminScreenHost> {
                         onPressed: () =>
                             setState(() => _profileStream = _escutaPerfil()),
                         icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: const Text('Tentar de novo'),
+                        label: Text(tr('Tentar de novo')),
                       ),
                     ],
                   ),

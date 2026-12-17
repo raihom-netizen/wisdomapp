@@ -18,6 +18,7 @@ import '../widgets/finance_graficos_modernos.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
 import 'report_preview_screen.dart';
 import '../widgets/arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum _Filtro { todos, automaticas, despesas, receitas }
 
@@ -198,7 +199,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
         ),
       ));
     } catch (_) {
-      msg.showSnackBar(const SnackBar(content: Text('Não consegui gerar o PDF agora. Tente de novo.')));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF agora. Tente de novo.'))));
     }
   }
 
@@ -259,7 +260,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
               : null,
           body: Column(children: [
             MpTopoTelaCheia(
-              titulo: 'Mercado Pago · detalhamento',
+              titulo: tr('Mercado Pago · detalhamento'),
               subtitulo: widget.account.displayName,
               acoes: [
                 IconButton(
@@ -268,12 +269,12 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
                   icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
                 ),
                 IconButton(
-                  tooltip: 'Compartilhar',
+                  tooltip: tr('Compartilhar'),
                   onPressed: _carregando
                       ? null
                       : () => CompartilharItem.abrirPrevia(
                             context,
-                            titulo: 'Mercado Pago · resumo',
+                            titulo: tr('Mercado Pago · resumo'),
                             texto: _texto(r),
                             cor: kMpAzulEscuro,
                             icone: Icons.account_balance_wallet_rounded,
@@ -495,7 +496,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           leading: const Icon(Icons.hub_rounded, color: Colors.blueGrey),
-          title: Text('Outros projetos (não lançados)',
+          title: Text(tr('Outros projetos (não lançados)'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
@@ -562,7 +563,7 @@ class _MpExtratoDetalhePageState extends State<MpExtratoDetalhePage> {
         controller: _busca,
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search_rounded),
-          hintText: 'Buscar descrição ou categoria',
+          hintText: tr('Buscar descrição ou categoria'),
           isDense: true,
           filled: true,
           fillColor: context.appInputFill,

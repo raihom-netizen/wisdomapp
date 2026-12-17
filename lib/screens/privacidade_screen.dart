@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/documento_legal_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Política de Privacidade do WISDOMAPP (modelo moderno do Controle Total:
 /// `DocumentoLegalPage` — 29/11/2026).
@@ -40,8 +41,8 @@ class PrivacidadeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DocumentoLegalPage(
-      titulo: 'Política de Privacidade',
+    return DocumentoLegalPage(
+      titulo: tr('Política de Privacidade'),
       atualizacao: 'Última atualização: novembro de 2026',
       introducao: 'Sua privacidade é importante. Veja como o WISDOMAPP trata os seus dados.',
       secoes: secoes,

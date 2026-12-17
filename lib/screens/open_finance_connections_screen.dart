@@ -19,6 +19,7 @@ import 'open_finance_coverage_screen.dart';
 import 'supported_banks_screen.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Hub de conexões bancárias: lista `users/{uid}/bank_connections` (funcionalidade legada / desativada para novas ligações).
 ///
@@ -94,13 +95,13 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
   Widget build(BuildContext context) {
     if (_checkingBio) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Conexões bancárias')),
+        appBar: AppBar(title: Text(tr('Conexões bancárias'))),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     if (!_bioOk) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Conexões bancárias')),
+        appBar: AppBar(title: Text(tr('Conexões bancárias'))),
         body: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -108,8 +109,8 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
             children: [
               Icon(Icons.fingerprint_rounded, size: 56, color: AppColors.primary.withValues(alpha: 0.85)),
               const SizedBox(height: 16),
-              const Text(
-                'Confirme sua identidade para ver bancos e conexões.',
+              Text(
+                tr('Confirme sua identidade para ver bancos e conexões.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4),
               ),
@@ -120,11 +121,11 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                   await _runBiometricGate();
                 },
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Tentar de novo'),
+                label: Text(tr('Tentar de novo')),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Voltar'),
+                child: Text(tr('Voltar')),
               ),
             ],
           ),
@@ -141,7 +142,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Conexões bancárias'),
+        title: Text(tr('Conexões bancárias')),
         actions: [
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.white),
@@ -150,7 +151,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                 MaterialPageRoute<void>(builder: (_) => const SupportedBanksScreen()),
               );
             },
-            child: const Text('Lista de bancos'),
+            child: Text(tr('Lista de bancos')),
           ),
         ],
       ),
@@ -159,7 +160,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
         create: () => ref.snapshots(),
         builder: (context, snap) {
           if (snap.hasError) {
-            return Center(child: Text('Erro: ${snap.error}', style: TextStyle(color: AppColors.error)));
+            return Center(child: Text(tr('Erro: {0}', [snap.error]), style: TextStyle(color: AppColors.error)));
           }
           if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -192,7 +193,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Conexão segura',
+                              tr('Conexão segura'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -217,9 +218,9 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Compras no crédito, débito e Pix podem ser capturadas e lançadas automaticamente '
+                        tr('Compras no crédito, débito e Pix podem ser capturadas e lançadas automaticamente '
                         '(notificação ou API do agregador). Você autoriza o compartilhamento no ambiente do banco — '
-                        'sem guardar número de cartão neste app.',
+                        'sem guardar número de cartão neste app.'),
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.45,
@@ -242,8 +243,8 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'Limite de $included bancos inclusos atingido. Não é possível contratar vagas extra. '
-                                    'Remova uma conexão antiga ou use lançamentos manuais no plano Premium. Em dúvida, contacte o suporte.',
+                                    tr('Limite de {0} bancos inclusos atingido. Não é possível contratar vagas extra. '
+                                    'Remova uma conexão antiga ou use lançamentos manuais no plano Premium. Em dúvida, contacte o suporte.', [included]),
                                     style: TextStyle(
                                         fontSize: 12.5,
                                         height: 1.35,
@@ -270,7 +271,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                                   ),
                                 ),
                         icon: const Icon(Icons.link_rounded),
-                        label: Text(atLimit ? 'Limite de bancos atingido' : 'Conectar meu banco'),
+                        label: Text(atLimit ? tr('Limite de bancos atingido') : tr('Conectar meu banco')),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -283,7 +284,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                             MaterialPageRoute<void>(builder: (_) => const OpenFinanceCoverageScreen()),
                           ),
                           icon: const Icon(Icons.list_alt_rounded, size: 20),
-                          label: const Text('Guia: instituições de referência'),
+                          label: Text(tr('Guia: instituições de referência')),
                         ),
                       ),
                     ],
@@ -300,7 +301,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
               const PremiumProResumoVisaoCard(),
               const SizedBox(height: 20),
               Text(
-                'Minhas contas',
+                tr('Minhas contas'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -316,7 +317,7 @@ class _OpenFinanceConnectionsScreenState extends State<OpenFinanceConnectionsScr
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Text(
-                      'Nenhuma instituição ainda. Use o botão acima para buscar seu banco e autorizar o acesso.',
+                      tr('Nenhuma instituição ainda. Use o botão acima para buscar seu banco e autorizar o acesso.'),
                       style: TextStyle(fontSize: 14, color: context.appTextSecondary, height: 1.4),
                     ),
                   ),

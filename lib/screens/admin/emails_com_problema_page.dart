@@ -8,6 +8,7 @@ import '../../utils/admin_load_guard.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
 import '../admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin — **E-mails com problema** (porte do Controle Total, 02/10/2026).
 ///
@@ -35,7 +36,7 @@ class EmailsComProblemaPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AdminPageShell.backgroundOf(context),
-      appBar: AppBar(title: const Text('E-mails com problema')),
+      appBar: AppBar(title: Text(tr('E-mails com problema'))),
       body: const EmailsComProblemaTab(),
     );
   }
@@ -142,7 +143,7 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'E-mails com problema',
+            titulo: tr('E-mails com problema'),
             subtitulo: d == null
                 ? 'Cadastros e avisos em que o e-mail não chega'
                 : 'Atualizado ${_df.format(DateTime.fromMillisecondsSinceEpoch(geradoEm))}'
@@ -156,7 +157,7 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
             AdminErroCard(
               erro: _erroAmigavel,
               onTentar: () => _carregar(forcar: true),
-              titulo: d == null ? 'Não foi possível carregar a lista' : 'Não deu para atualizar',
+              titulo: d == null ? tr('Não foi possível carregar a lista') : tr('Não deu para atualizar'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Conferindo cadastros, login e avisos…'),
@@ -190,7 +191,7 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
             ]),
           ),
       ],
-      AdminSecao(titulo: 'Resumo', cor: AdminUi.vermelho, icone: Icons.analytics_rounded),
+      AdminSecao(titulo: tr('Resumo'), cor: AdminUi.vermelho, icone: Icons.analytics_rounded),
       AdminKpiGrid(children: [
         for (final e in _rotulos.entries)
           if (n(e.key) > 0 || e.key == 'formato' || e.key == 'aviso_nao_saiu')
@@ -222,7 +223,7 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
         cor: AdminUi.azul,
         icone: Icons.list_alt_rounded,
         trailing: IconButton(
-          tooltip: 'Copiar lista (CSV)',
+          tooltip: tr('Copiar lista (CSV)'),
           onPressed: lista.isEmpty ? null : () => _copiar(lista),
           icon: const Icon(Icons.copy_all_rounded, size: 20),
         ),
@@ -245,11 +246,11 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
         if (lista.length > 200)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Mostrando 200 de ${lista.length}. Use a busca ou copie o CSV.',
+            child: Text(tr('Mostrando 200 de {0}. Use a busca ou copie o CSV.', [lista.length]),
                 style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
           ),
         if (d['cortado'] == true)
-          Text('A lista do servidor foi cortada em 400 contas (as mais graves primeiro).',
+          Text(tr('A lista do servidor foi cortada em 400 contas (as mais graves primeiro).'),
               style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
       ],
     ];
@@ -351,6 +352,6 @@ class _EmailsComProblemaTabState extends State<EmailsComProblemaTab> {
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${l.length} linha(s) copiadas — cole no Excel.')));
+        .showSnackBar(SnackBar(content: Text(tr('{0} linha(s) copiadas — cole no Excel.', [l.length]))));
   }
 }

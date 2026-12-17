@@ -6,6 +6,7 @@ import '../theme/theme_context.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/create_financial_goal_dialog.dart';
 import '../widgets/goal_52_weeks_objective_card.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Último snapshot dos objetivos por usuário — o Início pinta na hora ao
 /// voltar de outro módulo, sem piscar o card vazio.
@@ -93,7 +94,7 @@ class _HomeObjectiveFinancePanelState extends State<HomeObjectiveFinancePanel> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Não foi possível carregar seus objetivos agora.',
+                    tr('Não foi possível carregar seus objetivos agora.'),
                     style: TextStyle(
                         fontSize: 13, color: context.appTextPrimary),
                   ),
@@ -101,7 +102,7 @@ class _HomeObjectiveFinancePanelState extends State<HomeObjectiveFinancePanel> {
                 TextButton.icon(
                   onPressed: () => setState(() => _goals = null),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Tentar de novo'),
+                  label: Text(tr('Tentar de novo')),
                 ),
               ],
             ),
@@ -145,8 +146,8 @@ class _HomeObjectiveFinancePanelState extends State<HomeObjectiveFinancePanel> {
                 icon: const Icon(Icons.flag_rounded, size: 20),
                 label: Text(
                   hiddenCount == 1
-                      ? 'Veja mais 1 objetivo em Objetivos Financeiros'
-                      : 'Veja mais $hiddenCount objetivos em Objetivos Financeiros',
+                      ? tr('Veja mais 1 objetivo em Objetivos Financeiros')
+                      : tr('Veja mais {0} objetivos em Objetivos Financeiros', [hiddenCount]),
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -208,12 +209,12 @@ class _EmptyObjectiveCard extends StatelessWidget {
                 child: const Icon(Icons.flag_rounded, color: Colors.white, size: 24),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Objetivos Financeiros',
+                      tr('Objetivos Financeiros'),
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
@@ -221,7 +222,7 @@ class _EmptyObjectiveCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Projeto 52 semanas - viagem, carro, casa, reforma...',
+                      tr('Projeto 52 semanas - viagem, carro, casa, reforma...'),
                       style: TextStyle(
                         color: Colors.white70,
                         fontWeight: FontWeight.w600,
@@ -234,8 +235,8 @@ class _EmptyObjectiveCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Informe sua meta e o valor. O app monta a programação semanal automaticamente.',
+          Text(
+            tr('Informe sua meta e o valor. O app monta a programação semanal automaticamente.'),
             style: TextStyle(color: Colors.white, fontSize: 13, height: 1.35),
           ),
           const SizedBox(height: 14),
@@ -254,8 +255,8 @@ class _EmptyObjectiveCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                'Criar objetivo',
+              label: Text(
+                tr('Criar objetivo'),
                 style: TextStyle(fontWeight: FontWeight.w900),
               ),
             ),

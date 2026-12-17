@@ -8,6 +8,7 @@ import '../utils/finance_account_balance_utils.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
 import '../screens/finance_accounts_screen.dart'
     show cadastrarContaFinanceiraRetornandoId;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Conta onde o dinheiro da meta será guardado — integrado ao Financeiro.
 class GoalFinanceAccountField extends StatelessWidget {
@@ -53,7 +54,7 @@ class GoalFinanceAccountField extends StatelessWidget {
       onChanged(found.id);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Conta «${found.displayName}» selecionada.')),
+          SnackBar(content: Text(tr('Conta «{0}» selecionada.', [found.displayName]))),
         );
       }
       return;
@@ -68,7 +69,7 @@ class GoalFinanceAccountField extends StatelessWidget {
       onChanged(id);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cofrinho / caixa pessoal criado e vinculado à meta.')),
+          SnackBar(content: Text(tr('Cofrinho / caixa pessoal criado e vinculado à meta.'))),
         );
       }
     } catch (e) {
@@ -93,9 +94,9 @@ class GoalFinanceAccountField extends StatelessWidget {
       if (!ok) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                  'Conta salva no Financeiro. Para a meta, escolha um banco (conta corrente ou poupança), não cartão.'),
+                  tr('Conta salva no Financeiro. Para a meta, escolha um banco (conta corrente ou poupança), não cartão.')),
             ),
           );
         }
@@ -156,8 +157,8 @@ class GoalFinanceAccountField extends StatelessWidget {
       initialValue: _effectiveSelectedId(accounts),
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'Conta que guarda o dinheiro',
-        hintText: 'Escolha banco ou cofrinho',
+        labelText: tr('Conta que guarda o dinheiro'),
+        hintText: tr('Escolha banco ou cofrinho'),
         prefixIcon: Icon(Icons.savings_rounded, color: Colors.teal.shade700, size: 22),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         filled: true,
@@ -327,7 +328,7 @@ class GoalFinanceAccountField extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Nenhuma conta cadastrada. Crie um cofrinho ou cadastre seu banco.',
+                  tr('Nenhuma conta cadastrada. Crie um cofrinho ou cadastre seu banco.'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -346,8 +347,8 @@ class GoalFinanceAccountField extends StatelessWidget {
             onTap: () => _createCaixaPessoal(context),
             gradient: const [Color(0xFF059669), Color(0xFF10B981)],
             icon: Icons.savings_rounded,
-            title: 'Cofrinho / Caixa pessoal',
-            subtitle: 'Dinheiro em casa, sem banco',
+            title: tr('Cofrinho / Caixa pessoal'),
+            subtitle: tr('Dinheiro em casa, sem banco'),
             light: true,
           ),
           const SizedBox(height: 10),
@@ -356,8 +357,8 @@ class GoalFinanceAccountField extends StatelessWidget {
             onTap: () => _openQuickBankSheet(context),
             borderColor: const Color(0xFF6366F1),
             icon: Icons.account_balance_rounded,
-            title: 'Cadastrar banco',
-            subtitle: 'Nubank, Bradesco, Caixa...',
+            title: tr('Cadastrar banco'),
+            subtitle: tr('Nubank, Bradesco, Caixa...'),
             light: false,
           ),
         ],
@@ -467,7 +468,7 @@ class GoalFinanceAccountField extends StatelessWidget {
             onPressed: () => _createCaixaPessoal(context),
             icon: Icon(Icons.savings_rounded, size: 18, color: Colors.green.shade700),
             label: Text(
-              'Cofrinho',
+              tr('Cofrinho'),
               style: TextStyle(fontWeight: FontWeight.w800, color: Colors.green.shade800),
             ),
             style: OutlinedButton.styleFrom(
@@ -483,7 +484,7 @@ class GoalFinanceAccountField extends StatelessWidget {
             onPressed: () => _openQuickBankSheet(context),
             icon: Icon(Icons.add_business_rounded, size: 18, color: Colors.indigo.shade700),
             label: Text(
-              'Novo banco',
+              tr('Novo banco'),
               style: TextStyle(fontWeight: FontWeight.w800, color: Colors.indigo.shade800),
             ),
             style: OutlinedButton.styleFrom(
@@ -541,12 +542,12 @@ class GoalFinanceAccountField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Onde guardar o dinheiro',
+              Text(
+                tr('Onde guardar o dinheiro'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
               ),
               Text(
-                'Vinculado ao Financeiro - depósitos entram nesta conta.',
+                tr('Vinculado ao Financeiro - depósitos entram nesta conta.'),
                 style: TextStyle(
                     fontSize: 11.5,
                     color: context.isDarkMode

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb, visibleForTesting;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Offline de verdade: o `await` da gravação não prende mais a tela.
 ///
@@ -128,7 +129,7 @@ extension TransacaoOffline on FirebaseFirestore {
   Future<T> runTransactionOffline<T>(TransactionHandler<T> acao) {
     if (ConexaoApp.offline) {
       return Future<T>.error(
-        FirebaseException(plugin: 'cloud_firestore', code: 'unavailable', message: 'Sem conexão.'),
+        FirebaseException(plugin: 'cloud_firestore', code: 'unavailable', message: tr('Sem conexão.')),
       );
     }
     return runTransaction<T>(acao);

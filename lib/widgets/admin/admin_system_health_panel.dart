@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../constants/app_version.dart';
 import '../../theme/theme_context.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel de saúde do sistema no Resumo admin.
 class AdminSystemHealthPanel extends StatelessWidget {
@@ -27,32 +28,32 @@ class AdminSystemHealthPanel extends StatelessWidget {
     final hasTxWarning = (txResumoAviso ?? '').trim().isNotEmpty;
     final items = <_HealthRow>[
       _HealthRow(
-        label: 'Versão publicada',
+        label: tr('Versão publicada'),
         value: 'v${AppVersion.current}',
         ok: true,
         icon: Icons.verified_rounded,
       ),
       _HealthRow(
-        label: 'Utilizadores indexados',
+        label: tr('Utilizadores indexados'),
         value: '$totalUsers',
         ok: totalUsers > 0,
         icon: Icons.people_rounded,
       ),
       _HealthRow(
-        label: 'Último lançamento',
+        label: tr('Último lançamento'),
         value: _fmt(latestTransactionAt),
         ok: latestTransactionAt != null &&
             DateTime.now().difference(latestTransactionAt!).inDays < 14,
         icon: Icons.receipt_long_rounded,
       ),
       _HealthRow(
-        label: 'Último cadastro',
+        label: tr('Último cadastro'),
         value: _fmt(latestUserCreatedAt),
         ok: latestUserCreatedAt != null,
         icon: Icons.person_add_rounded,
       ),
       _HealthRow(
-        label: 'Estimativa Firestore',
+        label: tr('Estimativa Firestore'),
         value:
             '${usersEstimatedMb.toStringAsFixed(1)} MB users · ${txEstimatedMb.toStringAsFixed(1)} MB tx',
         ok: !hasTxWarning,
@@ -60,7 +61,7 @@ class AdminSystemHealthPanel extends StatelessWidget {
       ),
       if (hasTxWarning)
         _HealthRow(
-          label: 'Aviso resumo',
+          label: tr('Aviso resumo'),
           value: txResumoAviso!,
           ok: false,
           icon: Icons.warning_amber_rounded,
@@ -89,8 +90,8 @@ class AdminSystemHealthPanel extends StatelessWidget {
               Icon(Icons.health_and_safety_rounded,
                   color: Colors.teal.shade700, size: 22),
               const SizedBox(width: 8),
-              const Text(
-                'Saúde do sistema',
+              Text(
+                tr('Saúde do sistema'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
               ),
             ],

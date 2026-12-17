@@ -11,6 +11,7 @@ import '../course/course_yt_palette.dart';
 import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_video_player_shell.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Conteúdo de curso/dica **dentro do módulo** — vídeo inline, fotos, detalhes modernos.
 class CourseModuleMediaPanel extends StatefulWidget {
@@ -394,7 +395,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Gostei',
+                                  tr('Gostei'),
                                   style: TextStyle(
                                     color: _progress.liked
                                         ? (CourseYt.isDark(context)
@@ -419,7 +420,7 @@ class _CourseModuleMediaPanelState extends State<CourseModuleMediaPanel>
                           icon: Icon(Icons.fullscreen_rounded,
                               size: 18, color: widget.accent),
                           label: Text(
-                            'Ampliar',
+                            tr('Ampliar'),
                             style: TextStyle(
                               fontWeight: FontWeight.w900,
                               color: widget.accent,
@@ -568,7 +569,7 @@ class _DescriptionCard extends StatelessWidget {
                 Icon(Icons.auto_awesome_rounded, size: 16, color: accent),
                 const SizedBox(width: 6),
                 Text(
-                  'Sobre este conteúdo',
+                  tr('Sobre este conteúdo'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 13,
@@ -593,7 +594,7 @@ class _DescriptionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              expanded ? 'Ver menos' : 'Ver mais',
+              expanded ? tr('Ver menos') : tr('Ver mais'),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
@@ -632,7 +633,7 @@ class _RelatedStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Mais conteúdos',
+            tr('Mais conteúdos'),
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 14,

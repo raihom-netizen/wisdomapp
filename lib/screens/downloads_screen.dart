@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import '../utils/date_picker_a11y.dart';
 import '../utils/pwa_install_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class DownloadsScreen extends StatefulWidget {
   final String? uid;
@@ -121,10 +122,10 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         final version = snap.data?.version;
         final url = (tf != null && tf.isNotEmpty) ? tf : _defaultTestFlightPublicLink;
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Card(
+          return Card(
             child: ListTile(
               leading: SizedBox(width: 24, height: 24, child: CircularProgressIndicator()),
-              title: Text('Carregando...'),
+              title: Text(tr('Carregando...')),
             ),
           );
         }
@@ -132,7 +133,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           child: ListTile(
             leading: const Icon(Icons.download, color: Colors.blueGrey),
             title: Text('WISDOMAPP (TestFlight)${version != null && version.isNotEmpty ? ' (v$version)' : ''}'),
-            subtitle: const Text('Toque para instalar no iPhone (beta)'),
+            subtitle: Text(tr('Toque para instalar no iPhone (beta)')),
             trailing: IconButton(
               icon: const Icon(Icons.open_in_new),
               onPressed: () async {
@@ -141,7 +142,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 } catch (_) {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Não foi possível abrir o link.')),
+                      SnackBar(content: Text(tr('Não foi possível abrir o link.'))),
                     );
                   }
                 }
@@ -183,32 +184,32 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         final apkUrl = snap.data?.apkUrl;
         final version = snap.data?.version;
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Card(child: ListTile(leading: SizedBox(width: 24, height: 24, child: CircularProgressIndicator()), title: Text('Carregando...')));
+          return Card(child: ListTile(leading: SizedBox(width: 24, height: 24, child: CircularProgressIndicator()), title: Text(tr('Carregando...'))));
         }
         if (apkUrl != null && apkUrl.isNotEmpty) {
           return Card(
             child: ListTile(
               leading: const Icon(Icons.shop_rounded, color: Colors.green),
               title: Text('WISDOMAPP — Google Play${version != null && version.isNotEmpty ? ' (v$version)' : ''}'),
-              subtitle: const Text('Abrir na loja para instalar ou atualizar'),
+              subtitle: Text(tr('Abrir na loja para instalar ou atualizar')),
               trailing: IconButton(
                 icon: const Icon(Icons.open_in_new),
                 onPressed: () async {
                   try {
                     await openUrlPreferChrome(apkUrl);
                   } catch (_) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível abrir o link.')));
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Não foi possível abrir o link.'))));
                   }
                 },
               ),
             ),
           );
         }
-        return const Card(
+        return Card(
           child: ListTile(
             leading: Icon(Icons.download),
-            title: Text('Sem downloads publicados'),
-            subtitle: Text('Os links aparecerão aqui quando forem liberados.'),
+            title: Text(tr('Sem downloads publicados')),
+            subtitle: Text(tr('Os links aparecerão aqui quando forem liberados.')),
           ),
         );
       },
@@ -251,7 +252,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                       } catch (_) {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Não foi possível abrir o link.')),
+                            SnackBar(content: Text(tr('Não foi possível abrir o link.'))),
                           );
                         }
                       }
@@ -387,7 +388,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao gerar PDF: $e')),
+          SnackBar(content: Text(tr('Erro ao gerar PDF: {0}', [e]))),
         );
       }
     }
@@ -402,10 +403,10 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               ? IconButton(
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () => Navigator.of(context).pop(),
-                  tooltip: 'Voltar',
+                  tooltip: tr('Voltar'),
                 )
               : null,
-          title: const Text('Downloads'),
+          title: Text(tr('Downloads')),
         ),
         body: SafeArea(
           top: false,
@@ -413,7 +414,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-            const ModuleHeaderPremium(title: 'Downloads Premium', icon: Icons.download_rounded, subtitle: 'Instaladores e acesso web.'),
+            ModuleHeaderPremium(title: tr('Downloads Premium'), icon: Icons.download_rounded, subtitle: tr('Instaladores e acesso web.')),
             const SizedBox(height: 8),
             StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: _publicDownloads.orderBy('order', descending: false).snapshots(),
@@ -433,7 +434,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
 
     if (kIsWeb && !profile.isAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Downloads')),
+        appBar: AppBar(title: Text(tr('Downloads'))),
         body: SafeArea(
           top: false,
           child: Center(
@@ -442,12 +443,12 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Acesso web liberado apenas para a equipe administrativa.'),
+                Text(tr('Acesso web liberado apenas para a equipe administrativa.')),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () =>
                       AccountSwitchFlow.confirmAndOpenLogin(context),
-                  child: const Text('Sair'),
+                  child: Text(tr('Sair')),
                 ),
               ],
             ),
@@ -463,10 +464,10 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: 'Voltar',
+                tooltip: tr('Voltar'),
               )
             : null,
-        title: const Text('Downloads'),
+        title: Text(tr('Downloads')),
       ),
       body: SafeArea(
         top: false,
@@ -474,7 +475,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.all(12),
           children: [
-          const ModuleHeaderPremium(title: 'Downloads Premium', icon: Icons.download_rounded, subtitle: 'Relatórios, comprovantes e arquivos do app.'),
+          ModuleHeaderPremium(title: tr('Downloads Premium'), icon: Icons.download_rounded, subtitle: tr('Relatórios, comprovantes e arquivos do app.')),
           const SizedBox(height: 8),
           StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: _publicDownloads.orderBy('order', descending: false).snapshots(),
@@ -487,21 +488,21 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           Card(
             child: ListTile(
               leading: Icon(Icons.picture_as_pdf, color: profile.hasActiveLicense ? (context.isDarkMode ? context.appDeepTitle : AppColors.deepBlueDark) : Colors.grey),
-              title: const Text('Relatório financeiro (PDF)', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('Gere PDF do período para contador ou arquivo pessoal. Layout Clean Premium.'),
+              title: Text(tr('Relatório financeiro (PDF)'), style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(tr('Gere PDF do período para contador ou arquivo pessoal. Layout Clean Premium.')),
               trailing: IconButton(
                 icon: Icon(Icons.description, color: profile.hasActiveLicense ? (context.isDarkMode ? context.appDeepTitle : AppColors.deepBlueDark) : Colors.grey),
                 onPressed: profile.hasActiveLicense
                     ? () => _gerarRelatorioPdf(context, uid)
                     : () => mostrarAvisoSeLicencaInativa(context, profile),
-                tooltip: 'Gerar PDF',
+                tooltip: tr('Gerar PDF'),
               ),
             ),
           ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.receipt_long),
-              title: const Text('Comprovantes'),
+              title: Text(tr('Comprovantes')),
               subtitle: Text('Período: ${_from.day.toString().padLeft(2, '0')}/${_from.month.toString().padLeft(2, '0')}/${_from.year} até ${_to.day.toString().padLeft(2, '0')}/${_to.month.toString().padLeft(2, '0')}/${_to.year}'),
               trailing: IconButton(icon: const Icon(Icons.filter_alt), onPressed: _pickFrom),
             ),
@@ -509,8 +510,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           Card(
             child: ListTile(
               leading: Icon(Icons.download_for_offline, color: profile.hasActiveLicense ? null : Colors.grey),
-              title: const Text('Exportar lançamentos (CSV)'),
-              subtitle: const Text('Gera CSV do período para copiar/usar em planilha.'),
+              title: Text(tr('Exportar lançamentos (CSV)')),
+              subtitle: Text(tr('Gera CSV do período para copiar/usar em planilha.')),
               trailing: IconButton(
                 icon: Icon(Icons.file_download, color: profile.hasActiveLicense ? null : Colors.grey),
                 onPressed: profile.hasActiveLicense ? () async {
@@ -529,7 +530,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   showDialog(
                     context: context,
                     builder: (_) => AlertDialog(
-                      title: const Text('CSV (copiar)'),
+                      title: Text(tr('CSV (copiar)')),
                       content: SingleChildScrollView(child: Text(csv)),
                       actions: [
                         TextButton(
@@ -538,15 +539,15 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                             if (context.mounted) {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('CSV copiado para a área de transferência.')),
+                                SnackBar(content: Text(tr('CSV copiado para a área de transferência.'))),
                               );
                             }
                           },
-                          child: const Text('Copiar'),
+                          child: Text(tr('Copiar')),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Fechar'),
+                          child: Text(tr('Fechar')),
                         ),
                       ],
                     ),
@@ -557,9 +558,9 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           ),
           Row(
             children: [
-              Expanded(child: OutlinedButton.icon(onPressed: _pickFrom, icon: const Icon(Icons.date_range), label: const Text('De'))),
+              Expanded(child: OutlinedButton.icon(onPressed: _pickFrom, icon: const Icon(Icons.date_range), label: Text(tr('De')))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: _pickTo, icon: const Icon(Icons.event), label: const Text('Até'))),
+              Expanded(child: OutlinedButton.icon(onPressed: _pickTo, icon: const Icon(Icons.event), label: Text(tr('Até')))),
             ],
           ),
           const SizedBox(height: 8),
@@ -572,7 +573,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             builder: (context, snap) {
               if (!snap.hasData) return const Center(child: CircularProgressIndicator());
               final docs = snap.data!.docs.where((d) => d.data().containsKey('receipt')).toList();
-              if (docs.isEmpty) return const Center(child: Text('Nenhum comprovante no período.'));
+              if (docs.isEmpty) return Center(child: Text(tr('Nenhum comprovante no período.')));
 
               return Column(
                 children: docs.map((doc) {
@@ -600,12 +601,12 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                                     showDialog(
                                       context: context,
                                       builder: (_) => AlertDialog(
-                                        title: const Text('Link do comprovante'),
+                                        title: Text(tr('Link do comprovante')),
                                         content: Text(link),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(context),
-                                            child: const Text('Fechar'),
+                                            child: Text(tr('Fechar')),
                                           ),
                                         ],
                                       ),

@@ -11,6 +11,7 @@ import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin_menu_lateral.dart' show AdminMenuItem;
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
 final _moedaCurta = NumberFormat.compactCurrency(locale: 'pt_BR', symbol: r'R$');
@@ -124,8 +125,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
               erro: _erro,
               onTentar: _carregar,
               titulo: d == null
-                  ? 'Não foi possível carregar os números'
-                  : 'Não deu para atualizar (mostrando os últimos números)',
+                  ? tr('Não foi possível carregar os números')
+                  : tr('Não deu para atualizar (mostrando os últimos números)'),
             ),
           if (d == null && _carregando)
             const AdminCarregando(texto: 'Lendo cadastros e pagamentos…'),
@@ -303,8 +304,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Painel geral',
+                Text(
+                  tr('Painel geral'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 22,
@@ -323,7 +324,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
             ),
           ),
           IconButton(
-            tooltip: 'Atualizar',
+            tooltip: tr('Atualizar'),
             onPressed: _carregando ? null : _carregar,
             icon: _carregando
                 ? const SizedBox(
@@ -735,7 +736,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
     final total = entradas.fold<int>(0, (s, e) => s + e.value);
     if (total == 0) {
       return Center(
-        child: Text('Sem cadastros',
+        child: Text(tr('Sem cadastros'),
             style: TextStyle(color: AdminUi.apoioOf(context))),
       );
     }
@@ -864,8 +865,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
               cor: d.lucroPrevistoMes < 0 ? _vermelho : _verde, forte: true),
           const SizedBox(height: 4),
           Text(
-            'Previsão considera só quem já pagou (último valor pago, vencimento '
-            'dentro do mês). Teste grátis, cortesia e convênio não entram.',
+            tr('Previsão considera só quem já pagou (último valor pago, vencimento '
+            'dentro do mês). Teste grátis, cortesia e convênio não entram.'),
             style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
           ),
         ],
@@ -880,16 +881,16 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
             children: [
               const Icon(Icons.receipt_rounded, color: _vermelho, size: 18),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Custos fixos mensais',
+                  tr('Custos fixos mensais'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _editarCustos(d.custos),
                 icon: const Icon(Icons.edit_rounded, size: 16),
-                label: const Text('Editar'),
+                label: Text(tr('Editar')),
               ),
             ],
           ),
@@ -897,8 +898,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'Nenhum custo cadastrado. Toque em Editar para lançar servidor, '
-                'domínio, lojas, e-mail… (fica salvo só para você).',
+                tr('Nenhum custo cadastrado. Toque em Editar para lançar servidor, '
+                'domínio, lojas, e-mail… (fica salvo só para você).'),
                 style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
               ),
             )
@@ -916,9 +917,9 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
   Future<void> _editarCustos(List<AdminCusto> atuais) async {
     if (AdminPainelGeralData.erroCustos != null) {
       // Não abre o editor com a lista vazia: «Salvar» apagaria os custos reais.
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Os custos atuais não carregaram. Atualize o painel e '
-            'tente de novo antes de editar.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Os custos atuais não carregaram. Atualize o painel e '
+            'tente de novo antes de editar.')),
       ));
       return;
     }
@@ -937,7 +938,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Custos fixos mensais'),
+          title: Text(tr('Custos fixos mensais')),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -953,9 +954,9 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                             flex: 3,
                             child: TextField(
                               controller: linhas[i].$1,
-                              decoration: const InputDecoration(
-                                labelText: 'Custo',
-                                hintText: 'Ex.: Firebase, domínio',
+                              decoration: InputDecoration(
+                                labelText: tr('Custo'),
+                                hintText: tr('Ex.: Firebase, domínio'),
                                 isDense: true,
                               ),
                             ),
@@ -967,14 +968,14 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                               controller: linhas[i].$2,
                               keyboardType: const TextInputType.numberWithOptions(
                                   decimal: true),
-                              decoration: const InputDecoration(
-                                labelText: 'R\$ / mês',
+                              decoration: InputDecoration(
+                                labelText: tr('R\$ / mês'),
                                 isDense: true,
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Remover',
+                            tooltip: tr('Remover'),
                             onPressed: () => setLocal(() => linhas.removeAt(i)),
                             icon: const Icon(Icons.delete_outline_rounded),
                           ),
@@ -987,7 +988,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                       onPressed: () => setLocal(() => linhas.add(
                           (TextEditingController(), TextEditingController()))),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Adicionar custo'),
+                      label: Text(tr('Adicionar custo')),
                     ),
                   ),
                 ],
@@ -997,11 +998,11 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Salvar'),
+              child: Text(tr('Salvar')),
             ),
           ],
         ),
@@ -1022,13 +1023,13 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
       await AdminPainelGeralData.salvarCustos(novos);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Custos salvos.')),
+        SnackBar(content: Text(tr('Custos salvos.'))),
       );
       await _carregar();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao salvar custos: $e')),
+        SnackBar(content: Text(tr('Erro ao salvar custos: {0}', [e]))),
       );
     }
   }
@@ -1047,7 +1048,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Resultado por usuário pagante (12 meses) · ${lista.length}',
+                  tr('Resultado por usuário pagante (12 meses) · {0}', [lista.length]),
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ),
@@ -1055,8 +1056,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Pago no período, líquido após taxas e custo fixo rateado entre '
-            'os ${d.ativos} usuários com acesso.',
+            tr('Pago no período, líquido após taxas e custo fixo rateado entre '
+            'os {0} usuários com acesso.', [d.ativos]),
             style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
           ),
           const SizedBox(height: 8),
@@ -1064,7 +1065,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Nenhum pagamento aprovado vinculado a usuário nos últimos 12 meses.',
+                tr('Nenhum pagamento aprovado vinculado a usuário nos últimos 12 meses.'),
                 style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
               ),
             )
@@ -1081,14 +1082,14 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                   fontSize: 12,
                   color: context.isDarkMode ? context.appTextSecondary : const Color(0xFF334155),
                 ),
-                columns: const [
-                  DataColumn(label: Text('Usuário')),
-                  DataColumn(label: Text('Plano')),
-                  DataColumn(label: Text('Pago'), numeric: true),
-                  DataColumn(label: Text('Líquido'), numeric: true),
-                  DataColumn(label: Text('Custo'), numeric: true),
-                  DataColumn(label: Text('Resultado'), numeric: true),
-                  DataColumn(label: Text('Vence')),
+                columns: [
+                  DataColumn(label: Text(tr('Usuário'))),
+                  DataColumn(label: Text(tr('Plano'))),
+                  DataColumn(label: Text(tr('Pago')), numeric: true),
+                  DataColumn(label: Text(tr('Líquido')), numeric: true),
+                  DataColumn(label: Text(tr('Custo')), numeric: true),
+                  DataColumn(label: Text(tr('Resultado')), numeric: true),
+                  DataColumn(label: Text(tr('Vence'))),
                 ],
                 rows: [
                   for (final u in mostrar)
@@ -1143,8 +1144,8 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                 onPressed: () =>
                     setState(() => _verTodosResultado = !_verTodosResultado),
                 child: Text(_verTodosResultado
-                    ? 'Mostrar só os 10 primeiros'
-                    : 'Ver todos (${lista.length})'),
+                    ? tr('Mostrar só os 10 primeiros')
+                    : tr('Ver todos ({0})', [lista.length])),
               ),
             ),
         ],
@@ -1187,17 +1188,17 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.leaderboard_rounded, color: _vermelho, size: 18),
               SizedBox(width: 8),
-              Text('Mais assistidos',
+              Text(tr('Mais assistidos'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             ],
           ),
           const SizedBox(height: 10),
           if (top.isEmpty)
-            Text('Ainda sem visualizações registradas.',
+            Text(tr('Ainda sem visualizações registradas.'),
                 style: TextStyle(color: AdminUi.apoioOf(context)))
           else
             for (final c in top)
@@ -1218,7 +1219,7 @@ class _AdminPainelGeralTabState extends State<AdminPainelGeralTab> {
                           ),
                         ),
                         Text(
-                          '${c.viewCount} views · ${c.likeCount} curtidas',
+                          tr('{0} views · {1} curtidas', [c.viewCount, c.likeCount]),
                           style: TextStyle(
                               fontSize: 11.5, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                         ),

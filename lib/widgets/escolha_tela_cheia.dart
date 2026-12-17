@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/compartilhar_item_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Uma opção da escolha em tela cheia.
 class EscolhaOpcao<T> {
@@ -81,10 +82,10 @@ Future<bool> confirmarTelaCheia(
         cor: cor,
         destaque: true,
       ),
-      const EscolhaOpcao(
+      EscolhaOpcao(
         valor: false,
-        titulo: 'Cancelar',
-        subtitulo: 'Não mudar nada',
+        titulo: tr('Cancelar'),
+        subtitulo: tr('Não mudar nada'),
         icone: Icons.close_rounded,
         cor: Color(0xFF475569),
       ),

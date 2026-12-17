@@ -32,6 +32,7 @@ import '../widgets/fixed_flow_finance_account_field.dart';
 import '../widgets/fixed_pending_prefs_sheet.dart';
 import '../utils/fixed_flow_schedule.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Espaço extra para o [Scrollable] rolar o campo acima do teclado no sheet.
 const EdgeInsets _kFixedFlowKeyboardScrollPad =
@@ -320,7 +321,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                       foregroundColor: Colors.white,
                       iconTheme: const IconThemeData(color: Colors.white),
                       leading: IconButton(
-                        tooltip: 'Fechar',
+                        tooltip: tr('Fechar'),
                         icon: Icon(Icons.close_rounded),
                         onPressed: () => Navigator.maybePop(ctx, false),
                         style: IconButton.styleFrom(
@@ -334,8 +335,8 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                           Expanded(
                             child: Text(
                               isEdit
-                                  ? 'Editar despesa fixa'
-                                  : 'Nova despesa fixa',
+                                  ? tr('Editar despesa fixa')
+                                  : tr('Nova despesa fixa'),
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
@@ -359,8 +360,8 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               scrollPadding: _kFixedFlowKeyboardScrollPad,
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Descrição',
-                                hintText: 'Ex: Aluguel, Internet',
+                                labelText: tr('Descrição'),
+                                hintText: tr('Ex: Aluguel, Internet'),
                                 prefixIcon: Icon(Icons.description_outlined,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -383,11 +384,11 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (ctx) => AlertDialog(
-                                  title: Text('Nova categoria de despesa'),
+                                  title: Text(tr('Nova categoria de despesa')),
                                   content: FastTextField(
                                     controller: nameCtrl,
-                                    decoration: const InputDecoration(
-                                      hintText: 'Nome da categoria',
+                                    decoration: InputDecoration(
+                                      hintText: tr('Nome da categoria'),
                                       border: OutlineInputBorder(),
                                     ),
                                     autofocus: true,
@@ -398,7 +399,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                     TextButton(
                                         onPressed: () =>
                                             Navigator.pop(ctx, false),
-                                        child: Text('Cancelar')),
+                                        child: Text(tr('Cancelar'))),
                                     FilledButton(
                                       onPressed: () {
                                         if (nameCtrl.text.trim().isEmpty) {
@@ -406,7 +407,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                         }
                                         Navigator.pop(ctx, true);
                                       },
-                                      child: Text('Adicionar'),
+                                      child: Text(tr('Adicionar')),
                                     ),
                                   ],
                                 ),
@@ -431,7 +432,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              'Categoria "$name" adicionada.')));
+                                              tr('Categoria "{0}" adicionada.', [name]))));
                                 }
                               } catch (e) {
                                 if (context.mounted) {
@@ -451,7 +452,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               scrollPadding: _kFixedFlowKeyboardScrollPad,
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Valor (R\$)',
+                                labelText: tr('Valor (R\$)'),
                                 hintText: '0,00',
                                 prefixIcon: Icon(Icons.attach_money_rounded,
                                     color: AppColors.primary
@@ -464,14 +465,14 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             initialValue: dayOfMonth.clamp(1, 31),
                             decoration: _fixedFlowPremiumInputDeco(
                               context,
-                              labelText: 'Dia do mês do lançamento',
+                              labelText: tr('Dia do mês do lançamento'),
                               prefixIcon: Icon(Icons.calendar_today_rounded,
                                   color: AppColors.primary
                                       .withValues(alpha: 0.88)),
                             ),
                             items: List.generate(31, (i) => i + 1)
                                 .map((d) => DropdownMenuItem(
-                                    value: d, child: Text('Dia $d')))
+                                    value: d, child: Text(tr('Dia {0}', [d]))))
                                 .toList(),
                             onChanged: (v) => setModalState(
                                 () => dayOfMonth = v ?? dayOfMonth),
@@ -535,7 +536,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               ),
                               SizedBox(width: 10),
                               Text(
-                                'Tipo de controle',
+                                tr('Tipo de controle'),
                                 style: TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w900,
@@ -560,15 +561,15 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             ),
                             padding: const EdgeInsets.all(5),
                             child: SegmentedButton<String>(
-                              segments: const [
+                              segments: [
                                 ButtonSegment(
                                     value: FixedExpenseService.modePeriod,
-                                    label: Text('Por período'),
+                                    label: Text(tr('Por período')),
                                     icon: Icon(Icons.date_range_rounded,
                                         size: 20)),
                                 ButtonSegment(
                                     value: FixedExpenseService.modeInstallments,
-                                    label: Text('Por parcelas'),
+                                    label: Text(tr('Por parcelas')),
                                     icon: Icon(Icons.receipt_long_rounded,
                                         size: 20)),
                               ],
@@ -615,10 +616,10 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               ],
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Total de parcelas',
-                                hintText: 'Ex.: 12 ou 360',
+                                labelText: tr('Total de parcelas'),
+                                hintText: tr('Ex.: 12 ou 360'),
                                 helperText:
-                                    'Máximo ${AppBusinessRules.maxFixedFlowInstallments} parcelas',
+                                    tr('Máximo {0} parcelas', [AppBusinessRules.maxFixedFlowInstallments]),
                                 prefixIcon: Icon(Icons.numbers_rounded,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -653,9 +654,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               ],
                               decoration: _fixedFlowPremiumInputDeco(
                                 context,
-                                labelText: 'Começar da parcela nº',
+                                labelText: tr('Começar da parcela nº'),
                                 helperText:
-                                    'Ex.: já pagou 3 de 12 — comece da 4ª',
+                                    tr('Ex.: já pagou 3 de 12 — comece da 4ª'),
                                 prefixIcon: Icon(Icons.play_arrow_rounded,
                                     color: AppColors.primary
                                         .withValues(alpha: 0.88)),
@@ -674,8 +675,8 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             tileColor: context.appChipIdleBg,
                             title: Text(mode ==
                                     FixedExpenseService.modeInstallments
-                                ? 'Data da primeira parcela (que você controla)'
-                                : 'Data início'),
+                                ? tr('Data da primeira parcela (que você controla)')
+                                : tr('Data início')),
                             subtitle: Text(
                                 DateFormat('dd/MM/yyyy').format(startDate)),
                             trailing: Icon(Icons.edit_calendar_rounded,
@@ -700,7 +701,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             SizedBox(height: 12),
                             ListTile(
                               tileColor: context.appChipIdleBg,
-                              title: Text('Data fim (opcional)'),
+                              title: Text(tr('Data fim (opcional)')),
                               subtitle: Text(endDate == null
                                   ? 'Sem data fim'
                                   : DateFormat('dd/MM/yyyy').format(endDate!)),
@@ -712,7 +713,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                         icon: Icon(Icons.clear_rounded),
                                         onPressed: () =>
                                             setModalState(() => endDate = null),
-                                        tooltip: 'Remover data fim',
+                                        tooltip: tr('Remover data fim'),
                                       ),
                                     Icon(Icons.edit_calendar_rounded,
                                         color: AppColors.primary
@@ -739,7 +740,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                'Serão geradas ${totalParcelas - parcelaInicial + 1} parcelas (da $parcelaInicialª à $totalParcelasª).',
+                                tr('Serão geradas {0} parcelas (da {1}ª à {2}ª).', [totalParcelas - parcelaInicial + 1, parcelaInicial, totalParcelas]),
                                 style: TextStyle(
                                     fontSize: 13,
                                     color: context.appTextSecondary),
@@ -770,15 +771,15 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                               }
                               if (desc.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Informe a descrição.')));
+                                    SnackBar(
+                                        content: Text(tr('Informe a descrição.'))));
                                 return;
                               }
                               if (amount <= 0) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Informe um valor maior que zero.')));
+                                            tr('Informe um valor maior que zero.'))));
                                 return;
                               }
                               if (mode ==
@@ -787,9 +788,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                       parcelaInicial < 1 ||
                                       parcelaInicial > totalParcelas)) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Por parcelas: informe total de parcelas e parcela inicial válidos.')));
+                                            tr('Por parcelas: informe total de parcelas e parcela inicial válidos.'))));
                                 return;
                               }
                               DateTime? effectiveEnd = endDate;
@@ -835,12 +836,12 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(SnackBar(
                                               content: Text(
-                                                  'Despesa fixa atualizada. $updatedCount parcela(s) futura(s) ajustada(s) para o novo dia.')));
+                                                  tr('Despesa fixa atualizada. {0} parcela(s) futura(s) ajustada(s) para o novo dia.', [updatedCount]))));
                                     } else {
                                       ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
+                                          .showSnackBar(SnackBar(
                                               content: Text(
-                                                  'Despesa fixa atualizada.')));
+                                                  tr('Despesa fixa atualizada.'))));
                                     }
                                   }
                                 } else {
@@ -867,9 +868,9 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                   );
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                           content: Text(
-                                              'Despesa fixa criada. Gerando lançamentos no Financeiro…')),
+                                              tr('Despesa fixa criada. Gerando lançamentos no Financeiro…'))),
                                     );
                                   }
                                 }
@@ -884,7 +885,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              '$created lançamento(s) criado(s) no Financeiro.')),
+                                              tr('{0} lançamento(s) criado(s) no Financeiro.', [created]))),
                                     );
                                   }
                                 } catch (e) {
@@ -993,7 +994,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                 Icon(Icons.add_rounded, color: Colors.white, size: 26),
                 SizedBox(width: 12),
                 Text(
-                  'Nova despesa fixa',
+                  tr('Nova despesa fixa'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -1048,7 +1049,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                 Icon(Icons.check_rounded, color: Colors.white, size: 22),
                 SizedBox(width: 10),
                 Text(
-                  isEdit ? 'Salvar alterações' : 'Criar despesa fixa',
+                  isEdit ? tr('Salvar alterações') : tr('Criar despesa fixa'),
                   style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -1070,15 +1071,15 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
     final escolha = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir despesa fixa?'),
+        title: Text(tr('Excluir despesa fixa?')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${item['description']} não gerará mais lançamentos.'),
             const SizedBox(height: 16),
-            const Text(
-              'Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já pagos permanecem.',
+            Text(
+              tr('Todos os lançamentos pendentes serão removidos do Financeiro, da Agenda e do calendário. Lançamentos já pagos permanecem.'),
               style: TextStyle(fontSize: 13),
             ),
           ],
@@ -1086,16 +1087,16 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'todas'),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Remover também os pagos'),
+            child: Text(tr('Remover também os pagos')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, 'pendentes'),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -1115,8 +1116,8 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
           SnackBar(
             content: Text(
               removed > 0
-                  ? 'Despesa fixa excluída. $removed lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.'
-                  : 'Despesa fixa excluída. Nenhum pendente restante na Agenda.',
+                  ? tr('Despesa fixa excluída. {0} lançamento(s) pendente(s) removido(s) da Agenda e do Financeiro.', [removed])
+                  : tr('Despesa fixa excluída. Nenhum pendente restante na Agenda.'),
             ),
           ),
         );
@@ -1141,7 +1142,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
-          'Despesas fixas Premium',
+          tr('Despesas fixas Premium'),
           style: TextStyle(
               fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 0.2),
         ),
@@ -1149,7 +1150,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
         leading: const NavyBackButton(),
         actions: [
           IconButton(
-            tooltip: 'Exibição nas contas pendentes',
+            tooltip: tr('Exibição nas contas pendentes'),
             icon: Icon(Icons.tune_rounded),
             onPressed: _openPreferencesSheet,
             style: IconButton.styleFrom(foregroundColor: Colors.white),
@@ -1158,7 +1159,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () => Navigator.maybePop(context),
             child:
-                Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
         flexibleSpace: Container(
@@ -1210,7 +1211,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                 padding: EdgeInsets.fromLTRB(
                     24, 0, 24, 120 + MediaQuery.paddingOf(context).bottom),
                 child: Text(
-                  'Nenhuma despesa fixa. Toque em «Nova despesa fixa» para adicionar.',
+                  tr('Nenhuma despesa fixa. Toque em «Nova despesa fixa» para adicionar.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 15,
@@ -1238,7 +1239,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                   child: Text(
-                    'Suas despesas fixas (${items.length})',
+                    tr('Suas despesas fixas ({0})', [items.length]),
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -1334,21 +1335,21 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                                         if (v == 'delete') _delete(e);
                                       },
                                       itemBuilder: (_) => [
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                             value: 'edit',
                                             child: Row(children: [
                                               Icon(Icons.edit_rounded,
                                                   size: 20),
                                               SizedBox(width: 8),
-                                              Text('Editar')
+                                              Text(tr('Editar'))
                                             ])),
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                             value: 'delete',
                                             child: Row(children: [
                                               Icon(Icons.delete_outline_rounded,
                                                   size: 20),
                                               SizedBox(width: 8),
-                                              Text('Excluir')
+                                              Text(tr('Excluir'))
                                             ])),
                                       ],
                                     ),
@@ -1418,7 +1419,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mostrar no calendário',
+                  tr('Mostrar no calendário'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -1426,7 +1427,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
                   ),
                 ),
                 Text(
-                  'Agenda/Escala',
+                  tr('Agenda/Escala'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: context.appTextSecondary,
@@ -1479,7 +1480,7 @@ class _DespesasFixasScreenState extends State<DespesasFixasScreen> {
           width: double.infinity,
           child: Center(
             child: Text(
-              'Cor no calendário',
+              tr('Cor no calendário'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,

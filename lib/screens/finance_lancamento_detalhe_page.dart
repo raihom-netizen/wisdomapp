@@ -8,6 +8,7 @@ import '../utils/finance_transaction_historico.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/finance_pix_sheets.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kVerde = Color(0xFF059669);
 const _kVermelho = Color(0xFFDC2626);
@@ -126,14 +127,14 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
         _salvando = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Observação salva.')),
+        SnackBar(content: Text(tr('Observação salva.'))),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Não consegui salvar agora. Tente de novo.'),
+          content: Text(tr('Não consegui salvar agora. Tente de novo.')),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -150,7 +151,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
       appBar: AppBar(
         leadingWidth: 118,
         leading: const NavyBackButton(),
-        title: const Text('Detalhe do lançamento'),
+        title: Text(tr('Detalhe do lançamento')),
         backgroundColor: cor,
         foregroundColor: Colors.white,
       ),
@@ -187,7 +188,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 icon: const Icon(Icons.qr_code_2_rounded, size: 19),
-                label: const Text('Receber via Pix'),
+                label: Text(tr('Receber via Pix')),
               ),
             ),
           ],
@@ -280,7 +281,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
     ];
 
     return _cartao(
-      titulo: 'O lançamento',
+      titulo: tr('O lançamento'),
       icone: Icons.description_rounded,
       filhos: [
         for (final l in linhas)
@@ -312,12 +313,12 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
   Widget _cardObservacao() {
     final mudou = _obs.text.trim() != _obsSalva.trim();
     return _cartao(
-      titulo: 'Observação',
+      titulo: tr('Observação'),
       icone: Icons.sticky_note_2_rounded,
       filhos: [
         Text(
-          'A descrição diz o QUE foi. Aqui cabe o porquê — o detalhe que você '
-          'vai querer lembrar daqui a seis meses.',
+          tr('A descrição diz o QUE foi. Aqui cabe o porquê — o detalhe que você '
+          'vai querer lembrar daqui a seis meses.'),
           style: TextStyle(fontSize: 12, height: 1.35, color: context.appTextSecondary),
         ),
         const SizedBox(height: 10),
@@ -328,7 +329,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
           maxLength: 500,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            hintText: 'Ex.: compra do mês da casa da minha mãe, ela me devolve',
+            hintText: tr('Ex.: compra do mês da casa da minha mãe, ela me devolve'),
             filled: true,
             fillColor: context.appInputFill,
             border: OutlineInputBorder(
@@ -347,7 +348,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                       width: 16, height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.save_rounded, size: 18),
-              label: const Text('Salvar observação'),
+              label: Text(tr('Salvar observação')),
             ),
           ),
       ],
@@ -356,11 +357,11 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
 
   Widget _cardHistorico(List<FinanceHistoricoItem> itens) {
     return _cartao(
-      titulo: 'Histórico',
+      titulo: tr('Histórico'),
       icone: Icons.history_rounded,
       filhos: [
         if (itens.isEmpty)
-          Text('Sem histórico registrado.',
+          Text(tr('Sem histórico registrado.'),
               style: TextStyle(fontSize: 13, color: context.appTextSecondary))
         else
           for (var i = 0; i < itens.length; i++) _linhaHistorico(itens[i], i == itens.length - 1),

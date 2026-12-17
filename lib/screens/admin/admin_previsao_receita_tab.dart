@@ -8,6 +8,7 @@ import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
 import '../../services/functions_service.dart';
 import 'admin_pagantes_relatorio.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Previsão & planos» com receita REAL (porte do Controle Total,
 /// 02/10/2026). Só conta quem PAGA: pagamento de licença aprovado no Mercado
@@ -58,7 +59,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           final novo = await showDialog<String>(
             context: ctx,
             builder: (d) => AlertDialog(
-              title: const Text('Editar nome'),
+              title: Text(tr('Editar nome')),
               content: TextField(
                 controller: ctrl,
                 autofocus: true,
@@ -66,8 +67,8 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
                 decoration: const InputDecoration(border: OutlineInputBorder()),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Retornar')),
-                FilledButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: const Text('Salvar')),
+                TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Retornar'))),
+                FilledButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: Text(tr('Salvar'))),
               ],
             ),
           );
@@ -186,7 +187,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Previsão & planos',
+            titulo: tr('Previsão & planos'),
             subtitulo: d == null
                 ? (_carregando
                     ? 'Separando quem paga de quem está em teste/cortesia…'
@@ -203,8 +204,8 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
               erro: _erro,
               onTentar: () => _carregar(forcar: true),
               titulo: d == null
-                  ? 'Não foi possível carregar a previsão'
-                  : 'Não deu para atualizar (mostrando o último resultado)',
+                  ? tr('Não foi possível carregar a previsão')
+                  : tr('Não deu para atualizar (mostrando o último resultado)'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Lendo pagamentos e licenças…'),
@@ -223,7 +224,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
       // Relatório de pagantes (porte do Controle Total): Novos · Ativos ·
       // Vencidos · Previsão, por período, com a lista de cada grupo.
       const SizedBox(height: 10),
-      Text('Relatório de pagantes',
+      Text(tr('Relatório de pagantes'),
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
       const SizedBox(height: 8),
       AdminPagantesRelatorio(
@@ -242,14 +243,14 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
             icone: Icons.warning_amber_rounded,
           ),
         ),
-      const AdminSecao(
-        titulo: 'Receita recorrente (Mercado Pago)',
+      AdminSecao(
+        titulo: tr('Receita recorrente (Mercado Pago)'),
         cor: AdminUi.azul,
         icone: Icons.autorenew_rounded,
       ),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'MRR (por mês)',
+          rotulo: tr('MRR (por mês)'),
           valor: _moeda.format(_num(r['mrr'])),
           sub: 'ARR ${_moeda.format(_num(r['arr']))} · ticket '
               '${_moeda.format(_num(r['ticketMedio']))}',
@@ -257,7 +258,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           cor: AdminUi.azul,
         ),
         AdminKpi(
-          rotulo: 'Pagantes ativos',
+          rotulo: tr('Pagantes ativos'),
           valor: '${_int(r['pagantesAtivos'])}',
           sub: '${_int(r['pagantesVencidos'])} vencido(s) sem renovar',
           icone: Icons.verified_rounded,
@@ -266,7 +267,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           onTap: () => setState(() => _filtro = 'pagante_ativo'),
         ),
         AdminKpi(
-          rotulo: 'Previsto no mês',
+          rotulo: tr('Previsto no mês'),
           valor: _moeda.format(_num(r['receitaPrevistaMes'])),
           sub: 'Já entrou ${_moeda.format(_num(r['pagoMesTotal']))} · '
               'a receber ${_moeda.format(_num(r['aReceberMes']))}',
@@ -274,7 +275,7 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           cor: AdminUi.teal,
         ),
         AdminKpi(
-          rotulo: lucro >= 0 ? 'Lucro previsto' : 'Prejuízo previsto',
+          rotulo: lucro >= 0 ? tr('Lucro previsto') : tr('Prejuízo previsto'),
           valor: _moeda.format(lucro),
           sub: 'Custos ${_moeda.format(_num(r['custoMes']))} '
               '(fixos ${_moeda.format(_num(r['custoFixoMes']))} + taxa MP '
@@ -285,14 +286,14 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           cor: lucro >= 0 ? AdminUi.verde : AdminUi.vermelho,
         ),
         AdminKpi(
-          rotulo: 'Renovam em 30 dias',
+          rotulo: tr('Renovam em 30 dias'),
           valor: _moeda.format(_num(r['renovam30'])),
           sub: 'Valor do último pagamento de quem vence',
           icone: Icons.schedule_rounded,
           cor: AdminUi.ambar,
         ),
         AdminKpi(
-          rotulo: 'Pagantes vencidos',
+          rotulo: tr('Pagantes vencidos'),
           valor: '${_int(r['pagantesVencidos'])}',
           sub: 'Já pagaram e não renovaram',
           icone: Icons.history_toggle_off_rounded,
@@ -301,14 +302,14 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           onTap: () => setState(() => _filtro = 'pagante_vencido'),
         ),
       ]),
-      const AdminSecao(
-        titulo: 'Quem não entra na previsão',
+      AdminSecao(
+        titulo: tr('Quem não entra na previsão'),
         cor: AdminUi.cinza,
         icone: Icons.groups_rounded,
       ),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Licença sem pagamento',
+          rotulo: tr('Licença sem pagamento'),
           valor: '${_int(r['licencaSemPagamento'])}',
           sub: 'Teste, cortesia ou convênio · '
               '${_int(r['licencaValida'])} licenças válidas no total',
@@ -316,21 +317,21 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
           cor: AdminUi.roxo,
         ),
         AdminKpi(
-          rotulo: 'Convênio',
+          rotulo: tr('Convênio'),
           valor: '${_int(r['convenio'])}',
           sub: 'Cadastros com parceria',
           icone: Icons.handshake_rounded,
           cor: AdminUi.rosa,
         ),
         AdminKpi(
-          rotulo: 'Grátis',
+          rotulo: tr('Grátis'),
           valor: '${_int(r['free'])}',
           sub: 'de ${_int(r['usuarios'])} cadastros',
           icone: Icons.person_outline_rounded,
           cor: AdminUi.cinza,
         ),
         AdminKpi(
-          rotulo: 'App Store (iOS)',
+          rotulo: tr('App Store (iOS)'),
           valor: '${_int(r['iosAtivos'])} ativos',
           sub: '≈ ${_moeda.format(_num(r['iosMrrEstimado']))}/mês estimado '
               '(${_int(ios['mensais'])} mensal · ${_int(ios['anuais'])} anual) · '
@@ -349,8 +350,8 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
             style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context)),
           ),
         ),
-      const AdminSecao(
-        titulo: 'Por plano',
+      AdminSecao(
+        titulo: tr('Por plano'),
         cor: AdminUi.roxo,
         icone: Icons.workspace_premium_rounded,
       ),
@@ -358,8 +359,8 @@ class _AdminPrevisaoReceitaTabState extends State<AdminPrevisaoReceitaTab> {
         const AdminVazio(texto: 'Nenhum pagamento aprovado ainda.')
       else
         for (final p in planos) _cardPlano(p),
-      const AdminSecao(
-        titulo: 'Pagantes',
+      AdminSecao(
+        titulo: tr('Pagantes'),
         cor: AdminUi.teal,
         icone: Icons.people_alt_rounded,
       ),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Carrega o widget **Pluggy Connect** via CDN numa WebView (token só em memória).
 class PluggyConnectWebViewScreen extends StatefulWidget {
@@ -123,7 +124,7 @@ class _PluggyConnectWebViewScreenState extends State<PluggyConnectWebViewScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Conectar banco'),
+        title: Text(tr('Conectar banco')),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.of(context).pop<Map<String, dynamic>>({'ok': false, 'reason': 'cancelled'}),

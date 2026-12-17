@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/finance_tip_bank_entry.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/admin_financial_tip_utils.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card compacto — só cabeçalho colorido; detalhes via olho ou toque.
 class AdminTipGridCard extends StatelessWidget {
@@ -125,8 +126,8 @@ class AdminTipGridCard extends StatelessWidget {
                                       color: Colors.white.withValues(alpha: 0.22),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: const Text(
-                                      'BÍBLICA',
+                                    child: Text(
+                                      tr('BÍBLICA'),
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 8,
@@ -142,8 +143,8 @@ class AdminTipGridCard extends StatelessWidget {
                                       color: Colors.black.withValues(alpha: 0.25),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: const Text(
-                                      'OFF',
+                                    child: Text(
+                                      tr('OFF'),
                                       style: TextStyle(
                                         color: Colors.white70,
                                         fontSize: 8,
@@ -272,31 +273,31 @@ class _ActionRow extends StatelessWidget {
       children: [
         _MiniBtn(
           icon: Icons.visibility_rounded,
-          tooltip: 'Ver detalhes',
+          tooltip: tr('Ver detalhes'),
           onPressed: onViewDetail,
           highlight: true,
         ),
         _MiniBtn(
           icon: favorita ? Icons.star_rounded : Icons.star_outline_rounded,
-          tooltip: favorita ? 'Remover favorita' : 'Favorita',
+          tooltip: favorita ? tr('Remover favorita') : tr('Favorita'),
           onPressed: onToggleFavorite,
           color: favorita ? const Color(0xFFFFD54F) : Colors.white70,
         ),
         _MiniBtn(
           icon: exibirNoInicio ? Icons.home_rounded : Icons.home_outlined,
-          tooltip: exibirNoInicio ? 'No Início' : 'Marcar Início',
+          tooltip: exibirNoInicio ? tr('No Início') : tr('Marcar Início'),
           onPressed: onToggleHome,
           color: exibirNoInicio ? const Color(0xFF99F6E4) : Colors.white70,
         ),
         const Spacer(),
         _MiniBtn(
           icon: Icons.edit_outlined,
-          tooltip: 'Editar',
+          tooltip: tr('Editar'),
           onPressed: onEdit,
         ),
         _MiniBtn(
           icon: Icons.delete_outline_rounded,
-          tooltip: 'Excluir',
+          tooltip: tr('Excluir'),
           onPressed: onDelete,
           color: const Color(0xFFFCA5A5),
         ),

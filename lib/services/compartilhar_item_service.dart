@@ -7,6 +7,7 @@ import '../constants/date_time_formats.dart';
 import '../theme/app_colors.dart';
 import '../utils/finance_vencimento.dart';
 import '../utils/whatsapp_link.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Compartilhar um item — **sempre com prévia em tela cheia** (padrão
 /// Controle Total, adaptado ao WISDOMAPP).
@@ -210,7 +211,7 @@ class PreviaCompartilharScreen extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: _textoLimpo));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Texto copiado.')),
+        SnackBar(content: Text(tr('Texto copiado.'))),
       );
     }
   }
@@ -307,7 +308,7 @@ class PreviaCompartilharScreen extends StatelessWidget {
             child: Row(
               children: [
                 PreviaBotaoCor(
-                  rotulo: 'Copiar',
+                  rotulo: tr('Copiar'),
                   icone: Icons.copy_rounded,
                   cores: const [Color(0xFF475569), Color(0xFF64748B)],
                   onTap: () => _copiar(context),
@@ -320,7 +321,7 @@ class PreviaCompartilharScreen extends StatelessWidget {
                 ),
                 Builder(
                   builder: (bctx) => PreviaBotaoCor(
-                    rotulo: 'Compartilhar',
+                    rotulo: tr('Compartilhar'),
                     icone: Icons.ios_share_rounded,
                     cores: [cor, Color.lerp(cor, Colors.white, 0.25)!],
                     onTap: () => _sistema(bctx),
@@ -392,7 +393,7 @@ class PreviaCabecalho extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('Retornar',
+                label: Text(tr('Retornar'),
                     style: TextStyle(fontWeight: FontWeight.w800)),
               ),
               const Spacer(),

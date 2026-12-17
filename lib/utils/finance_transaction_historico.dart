@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Histórico de um lançamento: de onde veio, quando nasceu, se foi editado.
 ///
@@ -52,7 +53,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
 
   if (externo.isNotEmpty || source == 'open_finance') {
     return (
-      titulo: 'Veio do banco',
+      titulo: tr('Veio do banco'),
       detalhe: 'Importado pelo Open Finance — você não precisou digitar.',
       icone: Icons.account_balance_rounded,
       cor: _kAzul,
@@ -61,7 +62,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   if (_t(d['vendaId']).isNotEmpty) {
     final quem = _t(d['vendaParceiroNome']);
     return (
-      titulo: 'Nasceu de uma venda',
+      titulo: tr('Nasceu de uma venda'),
       detalhe: quem.isEmpty ? 'Lançado pelo módulo Vendas.' : 'Venda para $quem.',
       icone: Icons.shopping_bag_rounded,
       cor: _kVerde,
@@ -70,7 +71,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   if (_t(d['vehicleId']).isNotEmpty) {
     final v = _t(d['vehicleLabel']);
     return (
-      titulo: 'Nasceu na frota',
+      titulo: tr('Nasceu na frota'),
       detalhe: v.isEmpty ? 'Lançado pelo módulo Veículos.' : 'Veículo $v.',
       icone: Icons.local_shipping_rounded,
       cor: _kAmbar,
@@ -78,7 +79,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   }
   if (_t(d['juridicoProcessoId']).isNotEmpty || _t(d['juridicoDespesaId']).isNotEmpty) {
     return (
-      titulo: 'Nasceu na advocacia',
+      titulo: tr('Nasceu na advocacia'),
       detalhe: 'Despesa ou honorário de processo.',
       icone: Icons.gavel_rounded,
       cor: _kRoxo,
@@ -86,7 +87,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   }
   if (_t(d['scaleId']).isNotEmpty) {
     return (
-      titulo: 'Nasceu na escala',
+      titulo: tr('Nasceu na escala'),
       detalhe: 'Valor do plantão.',
       icone: Icons.local_police_rounded,
       cor: _kAzul,
@@ -94,7 +95,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   }
   if (_t(d['fixedExpenseId']).isNotEmpty || _t(d['fixedIncomeId']).isNotEmpty) {
     return (
-      titulo: 'Conta fixa',
+      titulo: tr('Conta fixa'),
       detalhe: 'Gerado a partir de uma despesa ou receita fixa.',
       icone: Icons.repeat_rounded,
       cor: _kRoxo,
@@ -102,7 +103,7 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   }
   if (source == 'telegram') {
     return (
-      titulo: 'Lançado pelo Telegram',
+      titulo: tr('Lançado pelo Telegram'),
       detalhe: 'Você mandou por texto ou áudio no bot.',
       icone: Icons.send_rounded,
       cor: _kAzul,
@@ -110,14 +111,14 @@ String _t(dynamic v) => (v ?? '').toString().trim();
   }
   if (d['createdByMagic'] == true) {
     return (
-      titulo: 'Lançamento expresso',
+      titulo: tr('Lançamento expresso'),
       detalhe: 'Criado pelo atalho rápido do app.',
       icone: Icons.bolt_rounded,
       cor: _kAmbar,
     );
   }
   return (
-    titulo: 'Você lançou',
+    titulo: tr('Você lançou'),
     detalhe: 'Digitado no app.',
     icone: Icons.edit_rounded,
     cor: _kCinza,
@@ -143,7 +144,7 @@ List<FinanceHistoricoItem> financeHistoricoDoLancamento(Map<String, dynamic> d) 
   if (conciliado != null || d['conciliadoAutomaticamente'] == true) {
     itens.add(FinanceHistoricoItem(
       quando: conciliado,
-      titulo: 'Conferido no banco',
+      titulo: tr('Conferido no banco'),
       detalhe: 'O extrato confirmou este lançamento — nada foi duplicado.',
       icone: Icons.verified_rounded,
       cor: _kVerde,
@@ -153,7 +154,7 @@ List<FinanceHistoricoItem> financeHistoricoDoLancamento(Map<String, dynamic> d) 
   if (_t(d['categoriaOrigem']) == 'manual') {
     itens.add(FinanceHistoricoItem(
       quando: _data(d['updatedAt']),
-      titulo: 'Categoria trocada por você',
+      titulo: tr('Categoria trocada por você'),
       detalhe: 'Vale mais que o palpite do sistema: o histórico passa a usar '
           'a sua escolha nos próximos lançamentos desta mesma pessoa.',
       icone: Icons.touch_app_rounded,
@@ -162,7 +163,7 @@ List<FinanceHistoricoItem> financeHistoricoDoLancamento(Map<String, dynamic> d) 
   } else if (_t(d['categoriaOrigem']) == 'historico') {
     itens.add(FinanceHistoricoItem(
       quando: _data(d['updatedAt']),
-      titulo: 'Categoria como das outras vezes',
+      titulo: tr('Categoria como das outras vezes'),
       detalhe: 'Repetiu o que você já tinha feito com o dinheiro desta mesma '
           'pessoa ou empresa.',
       icone: Icons.history_rounded,
@@ -175,7 +176,7 @@ List<FinanceHistoricoItem> financeHistoricoDoLancamento(Map<String, dynamic> d) 
     final baixa = _t(d['baixaAutomatica']);
     itens.add(FinanceHistoricoItem(
       quando: pago,
-      titulo: _t(d['type']) == 'income' ? 'Recebido' : 'Pago',
+      titulo: _t(d['type']) == 'income' ? tr('Recebido') : tr('Pago'),
       detalhe: switch (baixa) {
         'open_finance' => 'Baixa automática: o crédito apareceu no extrato.',
         'quitacao_automatica' => 'Baixa automática: o Pix do banco casou com esta venda.',
@@ -198,7 +199,7 @@ List<FinanceHistoricoItem> financeHistoricoDoLancamento(Map<String, dynamic> d) 
       _t(d['categoriaOrigem']) != 'manual') {
     itens.add(FinanceHistoricoItem(
       quando: alterado,
-      titulo: 'Editado',
+      titulo: tr('Editado'),
       detalhe: 'Algum campo foi alterado depois de criado.',
       icone: Icons.edit_note_rounded,
       cor: _kAmbar,

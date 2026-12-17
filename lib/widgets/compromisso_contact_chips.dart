@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/compromisso_contact_links.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Chips modernos de localização e WhatsApp nos cartões de compromisso.
 /// Aparece no resumo do dia/mês, painel inicial e central de notificações.
@@ -35,7 +36,7 @@ class CompromissoContactChips extends StatelessWidget {
             _ContactChip(
               icon: Icons.location_on_rounded,
               label: CompromissoContactLinks.locationDisplayLabel(loc),
-              subtitle: 'Localização',
+              subtitle: tr('Localização'),
               gradient: const [Color(0xFF1D4ED8), Color(0xFF38BDF8)],
               onTap: () => CompromissoContactLinks.openLocation(loc),
               compact: compact,

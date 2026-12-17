@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/date_picker_a11y.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Períodos do painel / módulo Audiências e Compromissos.
 class AgendaPeriodKeys {
@@ -259,8 +260,8 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
     final parsed = agendaParseBrDateInput(isStart ? _startCtrl.text : _endCtrl.text);
     if (parsed == null) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(
-          content: Text('Data inválida. Use dd/mm/aaaa (ex.: 15/05/2026).'),
+        SnackBar(
+          content: Text(tr('Data inválida. Use dd/mm/aaaa (ex.: 15/05/2026).')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -439,7 +440,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         return Row(
           children: [
             _periodChip(
-              label: 'Mês',
+              label: tr('Mês'),
               icon: Icons.calendar_month_rounded,
               selected: _period == AgendaPeriodKeys.mesAtual,
               onTap: () => _setPeriod(AgendaPeriodKeys.mesAtual),
@@ -447,7 +448,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
             ),
             const SizedBox(width: 6),
             _periodChip(
-              label: 'Anual',
+              label: tr('Anual'),
               icon: Icons.calendar_view_month_rounded,
               selected: _period == AgendaPeriodKeys.anual,
               onTap: () => _setPeriod(AgendaPeriodKeys.anual),
@@ -455,7 +456,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
             ),
             const SizedBox(width: 6),
             _periodChip(
-              label: 'Período',
+              label: tr('Período'),
               icon: Icons.date_range_rounded,
               selected: showPorPeriodo,
               onTap: () => _setPeriod(AgendaPeriodKeys.porPeriodo),
@@ -496,14 +497,14 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         return Column(
           children: [
             _customDateField(
-              label: 'Início',
+              label: tr('Início'),
               controller: _startCtrl,
               onCalendar: () => _pickDate(isStart: true),
               onSubmitted: () => _applyTypedDate(isStart: true),
             ),
             const SizedBox(height: 8),
             _customDateField(
-              label: 'Fim',
+              label: tr('Fim'),
               controller: _endCtrl,
               onCalendar: () => _pickDate(isStart: false),
               onSubmitted: () => _applyTypedDate(isStart: false),
@@ -516,7 +517,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         children: [
           Expanded(
             child: _customDateField(
-              label: 'Início',
+              label: tr('Início'),
               controller: _startCtrl,
               onCalendar: () => _pickDate(isStart: true),
               onSubmitted: () => _applyTypedDate(isStart: true),
@@ -525,7 +526,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
           const SizedBox(width: 8),
           Expanded(
             child: _customDateField(
-              label: 'Fim',
+              label: tr('Fim'),
               controller: _endCtrl,
               onCalendar: () => _pickDate(isStart: false),
               onSubmitted: () => _applyTypedDate(isStart: false),
@@ -602,7 +603,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         labelStyle: onGrad
             ? TextStyle(color: Colors.white.withValues(alpha: 0.85))
             : null,
-        hintText: 'dd/mm/aaaa',
+        hintText: tr('dd/mm/aaaa'),
         hintStyle: onGrad
             ? TextStyle(color: AppColors.deepBlueDark.withValues(alpha: 0.45))
             : null,
@@ -629,7 +630,7 @@ class _AgendaPeriodFilterBarState extends State<AgendaPeriodFilterBar> {
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         suffixIcon: IconButton(
-          tooltip: 'Escolher no calendário',
+          tooltip: tr('Escolher no calendário'),
           onPressed: onCalendar,
           icon: Icon(
             Icons.calendar_month_rounded,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/compartilhar_item_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais do módulo Objetivos (padrão Controle Total, cores WISDOMAPP):
 /// tela cheia com «Retornar» no topo, rodapé Cancelar/Gravar, botões de ação
@@ -129,7 +130,7 @@ class GoalRodapeAcoes extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: const Text('Cancelar',
+                  child: Text(tr('Cancelar'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800)),
@@ -396,7 +397,7 @@ Future<bool> confirmarExclusaoGoal(
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14)),
                           ),
-                          child: const Text('Cancelar',
+                          child: Text(tr('Cancelar'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontWeight: FontWeight.w800)),

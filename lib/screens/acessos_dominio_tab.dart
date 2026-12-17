@@ -7,6 +7,7 @@ import '../theme/theme_context.dart';
 import '../widgets/module_header_premium.dart';
 import '../widgets/admin/admin_page_shell.dart';
 import '../utils/date_picker_a11y.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Aba Admin: Acessos ao domínio wisdomapp-b9e98.web.app — gráficos diário (por hora), semanal, mensal, anual.
 class AcessosDominioTab extends StatefulWidget {
@@ -61,10 +62,10 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
       ),
       padding: AdminPageShell.listPadding(context, top: 8),
       children: [
-        const ModuleHeaderPremium(
-          title: 'Acessos ao domínio',
+        ModuleHeaderPremium(
+          title: tr('Acessos ao domínio'),
           icon: Icons.analytics_rounded,
-          subtitle: 'Visitas ao site wisdomapp-b9e98.web.app. Diário por hora, semanal, mensal ou anual.',
+          subtitle: tr('Visitas ao site wisdomapp-b9e98.web.app. Diário por hora, semanal, mensal ou anual.'),
         ),
         const SizedBox(height: 20),
         _buildPeriodSelector(),
@@ -92,7 +93,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
                           style: TextStyle(color: Colors.red.shade700, fontSize: 14),
                         ),
                       ),
-                      TextButton(onPressed: _refresh, child: const Text('Tentar novamente')),
+                      TextButton(onPressed: _refresh, child: Text(tr('Tentar novamente'))),
                     ],
                   ),
                 ),
@@ -115,7 +116,7 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Período', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _labelC)),
+            Text(tr('Período'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _labelC)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -239,10 +240,10 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Acessos por hora (horário Brasília)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _titleC)),
+                Text(tr('Acessos por hora (horário Brasília)'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _titleC)),
                 const SizedBox(height: 16),
                 if (values.isEmpty || values.every((v) => v == 0))
-                  SizedBox(height: 180, child: Center(child: Text('Sem dados neste dia', style: TextStyle(color: _mutedC))))
+                  SizedBox(height: 180, child: Center(child: Text(tr('Sem dados neste dia'), style: TextStyle(color: _mutedC))))
                 else
                   SizedBox(
                     height: 220,
@@ -345,10 +346,10 @@ class _AcessosDominioTabState extends State<AcessosDominioTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$periodLabel — acessos por dia', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _titleC)),
+                Text(tr('{0} — acessos por dia', [periodLabel]), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _titleC)),
                 const SizedBox(height: 16),
                 if (days.isEmpty || counts.every((c) => c == 0))
-                  SizedBox(height: 200, child: Center(child: Text('Sem dados no período', style: TextStyle(color: _mutedC))))
+                  SizedBox(height: 200, child: Center(child: Text(tr('Sem dados no período'), style: TextStyle(color: _mutedC))))
                 else
                   SizedBox(
                     height: 240,

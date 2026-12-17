@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Descrição rica dos Cursos (29/11/2026).
 ///
@@ -523,7 +524,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                   _BotaoEmoji(emoji: e, onTap: () => _inserir(e)),
                 _BotaoFerramenta(
                   icone: Icons.add_reaction_outlined,
-                  rotulo: 'Mais',
+                  rotulo: tr('Mais'),
                   cor: const Color(0xFFF59E0B),
                   onTap: _maisEmojis,
                 ),
@@ -539,27 +540,27 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
               children: [
                 _BotaoFerramenta(
                     icone: Icons.format_bold_rounded,
-                    rotulo: 'Negrito',
+                    rotulo: tr('Negrito'),
                     cor: const Color(0xFF2563EB),
                     onTap: () => _envolver('*')),
                 _BotaoFerramenta(
                     icone: Icons.format_italic_rounded,
-                    rotulo: 'Itálico',
+                    rotulo: tr('Itálico'),
                     cor: const Color(0xFF0891B2),
                     onTap: () => _envolver('_')),
                 _BotaoFerramenta(
                     icone: Icons.format_list_bulleted_rounded,
-                    rotulo: 'Lista •',
+                    rotulo: tr('Lista •'),
                     cor: const Color(0xFF7C3AED),
                     onTap: () => _lista('•')),
                 _BotaoFerramenta(
                     icone: Icons.checklist_rounded,
-                    rotulo: 'Lista ✅',
+                    rotulo: tr('Lista ✅'),
                     cor: const Color(0xFF16A34A),
                     onTap: () => _lista('✅')),
                 _BotaoFerramenta(
                     icone: Icons.horizontal_rule_rounded,
-                    rotulo: 'Separador',
+                    rotulo: tr('Separador'),
                     cor: const Color(0xFF64748B),
                     onTap: _separador),
               ],
@@ -616,11 +617,11 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
           else
             _PreviaInstagram(texto: textoParaInstagram(_c.text)),
           if (passou)
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: Text(
-                'Passou de 2.200 caracteres: no app aparece tudo, mas o '
-                'Instagram corta o excesso.',
+                tr('Passou de 2.200 caracteres: no app aparece tudo, mas o '
+                'Instagram corta o excesso.'),
                 style: TextStyle(
                     color: Color(0xFFDC2626),
                     fontWeight: FontWeight.w700,
@@ -638,12 +639,12 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
                   style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFDB2777)),
                   icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                  label: const Text('Formatar para Instagram'),
+                  label: Text(tr('Formatar para Instagram')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _c.text.trim().isEmpty ? null : _copiarInstagram,
                   icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('Copiar para Instagram'),
+                  label: Text(tr('Copiar para Instagram')),
                 ),
               ],
             ),
@@ -751,7 +752,7 @@ class _PreviaApp extends StatelessWidget {
             const SizedBox(height: 6),
           ],
           texto.trim().isEmpty
-              ? const Text('A descrição aparece aqui.',
+              ? Text(tr('A descrição aparece aqui.'),
                   style: TextStyle(fontStyle: FontStyle.italic))
               : DescricaoRicaTexto(texto,
                   style: const TextStyle(fontSize: 13.5, height: 1.45)),

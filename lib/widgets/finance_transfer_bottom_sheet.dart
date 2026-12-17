@@ -24,6 +24,7 @@ import 'brl_amount_text_field.dart';
 import 'finance_bank_brand_thumb.dart';
 import 'finance_premium_ui.dart';
 import '../utils/finance_transaction_datetime.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Dados preenchidos na tela de transferência.
 class FinanceTransferSheetResult {
@@ -180,7 +181,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Comprovante (JPEG, PNG ou PDF)',
+          tr('Comprovante (JPEG, PNG ou PDF)'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: context.appDeepTitle),
         ),
         const SizedBox(height: 8),
@@ -221,7 +222,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                   ),
                   if (_hasReceipt)
                     IconButton(
-                      tooltip: 'Remover comprovante',
+                      tooltip: tr('Remover comprovante'),
                       onPressed: () => setState(() {
                         _hasReceipt = false;
                         _receiptBytes = null;
@@ -306,11 +307,11 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
     if (_submitting) return;
     final value = CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0;
     if (value <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe um valor válido.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Informe um valor válido.'))));
       return;
     }
     if (_fromId == _toId) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Origem e destino devem ser contas diferentes.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Origem e destino devem ser contas diferentes.'))));
       return;
     }
     Navigator.pop(
@@ -337,12 +338,12 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
       resizeToAvoidBottomInset: scaffoldKeyboardResizeToAvoidBottomInset(standaloneFullPageForm: true),
       backgroundColor: context.isDarkMode ? context.appScaffold : const Color(0xFFF1F5F9),
       appBar: financePremiumGradientAppBar(
-        title: 'Transferência',
+        title: tr('Transferência'),
         onBack: () => Navigator.pop(context),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            child: Text(tr('Cancelar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -352,7 +353,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
-              'Saída na origem e entrada no destino — histórico em ambas as contas.',
+              tr('Saída na origem e entrada no destino — histórico em ambas as contas.'),
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.appTextMuted.withValues(alpha: 0.95), height: 1.35),
             ),
           ),
@@ -383,7 +384,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                       children: [
                         Icon(Icons.payments_rounded, color: AppColors.primary, size: 22),
                         const SizedBox(width: 8),
-                        const Text('Valor da transferência', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                        Text(tr('Valor da transferência'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -438,12 +439,12 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
                 _TransferAccountPickerTile(
-                  label: 'Conta de origem (saída)',
+                  label: tr('Conta de origem (saída)'),
                   account: fromAcc,
                   accent: AppColors.financeDespesa,
                   icon: Icons.north_east_rounded,
                   onTap: () => _pickAccount(
-                    title: 'Conta de origem',
+                    title: tr('Conta de origem'),
                     selectedId: _fromId,
                     excludeIds: {_toId},
                     onPicked: (v) => setState(() {
@@ -469,12 +470,12 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                   ),
                 ),
                 _TransferAccountPickerTile(
-                  label: 'Conta de destino (entrada)',
+                  label: tr('Conta de destino (entrada)'),
                   account: toAcc,
                   accent: AppColors.financeReceita,
                   icon: Icons.south_west_rounded,
                   onTap: () => _pickAccount(
-                    title: 'Conta de destino',
+                    title: tr('Conta de destino'),
                     selectedId: _toId,
                     excludeIds: {_fromId},
                     onPicked: (v) => setState(() => _toId = v),
@@ -482,7 +483,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                 ),
                 const SizedBox(height: 14),
                 FinancePremiumFieldTile(
-                  label: 'Data do lançamento',
+                  label: tr('Data do lançamento'),
                   value: DateTimeFormats.dateBR.format(_transferDay),
                   icon: Icons.calendar_month_rounded,
                   accent: AppColors.primary,
@@ -503,8 +504,8 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
                   minLines: 1,
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
-                    labelText: 'Observação (opcional)',
-                    hintText: 'Ex.: resgate, pagamento de cartão',
+                    labelText: tr('Observação (opcional)'),
+                    hintText: tr('Ex.: resgate, pagamento de cartão'),
                     filled: true,
                     fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -524,7 +525,7 @@ class _FinanceTransferPageState extends State<_FinanceTransferPage> {
           icon: _submitting
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.swap_horiz_rounded, size: 22),
-          label: const Text('Transferir', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          label: Text(tr('Transferir'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             backgroundColor: AppColors.primary,
@@ -653,7 +654,7 @@ class _FinanceTransferEdit {
     if (accounts.length < 2) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cadastre ao menos duas contas para editar a transferência.')),
+          SnackBar(content: Text(tr('Cadastre ao menos duas contas para editar a transferência.'))),
         );
       }
       return false;
@@ -760,8 +761,8 @@ class _FinanceTransferEdit {
                             child: const Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 24),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text('Editar transferência', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                          Expanded(
+                            child: Text(tr('Editar transferência'), style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
                           ),
                           IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close_rounded, color: Colors.white)),
                         ],
@@ -786,7 +787,7 @@ class _FinanceTransferEdit {
                                     controller: amountCtrl,
                                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
                                     decoration: InputDecoration(
-                                      labelText: 'Valor',
+                                      labelText: tr('Valor'),
                                       filled: true,
                                       fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
                                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -798,7 +799,7 @@ class _FinanceTransferEdit {
                             const SizedBox(height: 14),
                             DropdownButtonFormField<String>(
                               initialValue: editFromId,
-                              decoration: const InputDecoration(labelText: 'Conta de origem (saída)', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: tr('Conta de origem (saída)'), border: OutlineInputBorder()),
                               items: accounts.where((a) => a.id != editToId).map((a) => DropdownMenuItem(value: a.id, child: Text(a.displayName))).toList(),
                               onChanged: (v) {
                                 if (v == null) return;
@@ -808,7 +809,7 @@ class _FinanceTransferEdit {
                             const SizedBox(height: 10),
                             DropdownButtonFormField<String>(
                               initialValue: editToId,
-                              decoration: const InputDecoration(labelText: 'Conta de destino (entrada)', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: tr('Conta de destino (entrada)'), border: OutlineInputBorder()),
                               items: accounts.where((a) => a.id != editFromId).map((a) => DropdownMenuItem(value: a.id, child: Text(a.displayName))).toList(),
                               onChanged: (v) {
                                 if (v == null) return;
@@ -818,20 +819,20 @@ class _FinanceTransferEdit {
                             const SizedBox(height: 10),
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: const Text('Data'),
+                              title: Text(tr('Data')),
                               subtitle: Text(DateTimeFormats.dateBR.format(transferDay)),
                               trailing: TextButton(
                                 onPressed: () async {
                                   final picked = await showDatePicker(context: context, initialDate: transferDay, firstDate: DateTime(2020), lastDate: DateTime(2100));
                                   if (picked != null) setState(() => transferDay = picked);
                                 },
-                                child: const Text('Alterar'),
+                                child: Text(tr('Alterar')),
                               ),
                             ),
-                            FastTextField(controller: noteCtrl, decoration: const InputDecoration(labelText: 'Observação (opcional)', border: OutlineInputBorder())),
+                            FastTextField(controller: noteCtrl, decoration: InputDecoration(labelText: tr('Observação (opcional)'), border: OutlineInputBorder())),
                             const SizedBox(height: 14),
                             const Divider(),
-                            const Text('Comprovante', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                            Text(tr('Comprovante'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                             const SizedBox(height: 8),
                             if (receiptLink.trim().isNotEmpty && !removeReceipt && newReceiptBytes == null)
                               Row(
@@ -839,7 +840,7 @@ class _FinanceTransferEdit {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       icon: const Icon(Icons.visibility_rounded, size: 18),
-                                      label: const Text('Ver anexo'),
+                                      label: Text(tr('Ver anexo')),
                                       onPressed: () async {
                                         await Navigator.of(context).push(
                                           MaterialPageRoute<void>(
@@ -852,7 +853,7 @@ class _FinanceTransferEdit {
                                   const SizedBox(width: 8),
                                   OutlinedButton.icon(
                                     icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                                    label: const Text('Remover'),
+                                    label: Text(tr('Remover')),
                                     style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                                     onPressed: () => setState(() {
                                       removeReceipt = true;
@@ -870,8 +871,8 @@ class _FinanceTransferEdit {
                               ),
                               label: Text(
                                 (receiptLink.trim().isNotEmpty && !removeReceipt) || newReceiptBytes != null
-                                    ? 'Trocar comprovante'
-                                    : 'Anexar comprovante (PDF, PNG, JPG)',
+                                    ? tr('Trocar comprovante')
+                                    : tr('Anexar comprovante (PDF, PNG, JPG)'),
                               ),
                               onPressed: () async {
                                 final picked = await ReceiptAttachmentUtils.pickValidated(context);
@@ -892,14 +893,14 @@ class _FinanceTransferEdit {
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(ctx).bottom),
                       child: Row(
                         children: [
-                          Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar'))),
+                          Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar')))),
                           const SizedBox(width: 10),
                           Expanded(
                             flex: 2,
                             child: FilledButton(
                               onPressed: () => Navigator.pop(ctx, true),
                               style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                              child: const Text('Salvar', style: TextStyle(fontWeight: FontWeight.w900)),
+                              child: Text(tr('Salvar'), style: TextStyle(fontWeight: FontWeight.w900)),
                             ),
                           ),
                         ],
@@ -973,7 +974,7 @@ class _FinanceTransferEdit {
       }
       if (context.mounted) {
         HapticFeedback.lightImpact();
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Transferência atualizada.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Transferência atualizada.'))));
       }
       unawaited(LogsService().saveLog(modulo: logModulo, acao: 'Editou transferência', detalhes: '$histLine • ${CurrencyFormats.formatBRL(newAmount)}').catchError((_) {}));
       amountCtrl.dispose();

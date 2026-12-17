@@ -8,6 +8,7 @@ import '../services/user_categories_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/uppercase_text_input_formatter.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Linha de chips premium com os 6 compromissos mais comuns. Reutilizada no
 /// "Compromisso expresso" e na "Geração automática (Compromisso particular)".
@@ -237,7 +238,7 @@ class _CommitmentDescriptionPickerScreenState
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
-          title: const Text('Nova descrição',
+          title: Text(tr('Nova descrição'),
               style: TextStyle(fontWeight: FontWeight.w900)),
           content: FastTextField(
             controller: ctrl,
@@ -247,9 +248,9 @@ class _CommitmentDescriptionPickerScreenState
               UpperCaseTextFormatter(),
               LengthLimitingTextInputFormatter(60),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Descrição do compromisso',
-              hintText: 'EX.: REUNIÃO DE CONDOMÍNIO',
+            decoration: InputDecoration(
+              labelText: tr('Descrição do compromisso'),
+              hintText: tr('EX.: REUNIÃO DE CONDOMÍNIO'),
               border: OutlineInputBorder(),
             ),
             onSubmitted: (v) {
@@ -260,7 +261,7 @@ class _CommitmentDescriptionPickerScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () {
@@ -268,7 +269,7 @@ class _CommitmentDescriptionPickerScreenState
                 if (n.isNotEmpty) Navigator.of(dialogCtx).pop(n);
               },
               style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('Adicionar'),
+              child: Text(tr('Adicionar')),
             ),
           ],
         );
@@ -304,13 +305,13 @@ class _CommitmentDescriptionPickerScreenState
             ),
           ),
         ),
-        title: const Text(
-          'Descrição do compromisso',
+        title: Text(
+          tr('Descrição do compromisso'),
           style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -328,7 +329,7 @@ class _CommitmentDescriptionPickerScreenState
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Pesquisar ou digitar nova descrição',
+                    hintText: tr('Pesquisar ou digitar nova descrição'),
                     prefixIcon: const Icon(Icons.search_rounded,
                         color: AppColors.primary),
                     suffixIcon: _searchCtrl.text.isEmpty
@@ -360,8 +361,8 @@ class _CommitmentDescriptionPickerScreenState
                     icon: const Icon(Icons.add_circle_rounded),
                     label: Text(
                       showIncluirNova
-                          ? 'Incluir "${query.toUpperCase()}"'
-                          : 'Incluir nova descrição',
+                          ? tr('Incluir "{0}"', [query.toUpperCase()])
+                          : tr('Incluir nova descrição'),
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
                     style: FilledButton.styleFrom(
@@ -408,14 +409,14 @@ class _CommitmentDescriptionPickerScreenState
                               color: context.appTextPrimary),
                         ),
                         subtitle: it.custom
-                            ? Text('Sua descrição',
+                            ? Text(tr('Sua descrição'),
                                 style: TextStyle(
                                     fontSize: 11.5,
                                     color: context.appTextMuted))
                             : null,
                         trailing: it.custom
                             ? IconButton(
-                                tooltip: 'Remover',
+                                tooltip: tr('Remover'),
                                 icon: Icon(Icons.delete_outline_rounded,
                                     color: context.appTextMuted),
                                 onPressed: () async {
@@ -453,8 +454,8 @@ class _CommitmentDescriptionPickerScreenState
             const SizedBox(height: 12),
             Text(
               query.isEmpty
-                  ? 'Sem descrições disponíveis.'
-                  : 'Nenhuma descrição corresponde a "$query".',
+                  ? tr('Sem descrições disponíveis.')
+                  : tr('Nenhuma descrição corresponde a "{0}".', [query]),
               textAlign: TextAlign.center,
               style: TextStyle(
                   color: context.appTextSecondary,
@@ -465,7 +466,7 @@ class _CommitmentDescriptionPickerScreenState
             FilledButton.icon(
               onPressed: () => _incluirNova(prefilled: query),
               icon: const Icon(Icons.add_circle_rounded),
-              label: const Text('Incluir nova descrição'),
+              label: Text(tr('Incluir nova descrição')),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

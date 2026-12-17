@@ -22,6 +22,7 @@ import '../widgets/divulgacao_public_promo_card.dart';
 import '../widgets/oauth_login_buttons.dart';
 import '../widgets/official_social_top_buttons.dart';
 import '../widgets/wisdomapp_hero_brand.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Página de divulgação (rota `/divulgacao`) — visual alinhado à landing super premium.
 class TelaDivulgacaoPage extends StatefulWidget {
@@ -201,7 +202,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Erro ao entrar com Google: ${AuthService.friendlyGoogleSignInError(e)}'),
+              tr('Erro ao entrar com Google: {0}', [AuthService.friendlyGoogleSignInError(e)])),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 5),
         ),
@@ -233,7 +234,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao entrar com a Apple: ${AuthService.friendlyAppleSignInError(e)}',
+            tr('Erro ao entrar com a Apple: {0}', [AuthService.friendlyAppleSignInError(e)]),
           ),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 5),
@@ -289,16 +290,16 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content:
-                  Text('Login expresso cancelado ou indisponível no momento.')),
+                  Text(tr('Login expresso cancelado ou indisponível no momento.'))),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Não foi possível concluir o login expresso.')),
+          SnackBar(
+              content: Text(tr('Não foi possível concluir o login expresso.'))),
         );
       }
     } finally {
@@ -1006,7 +1007,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
               ),
               const SizedBox(height: 22),
               Semantics(
-                label: 'Entrar na conta ou ver planos',
+                label: tr('Entrar na conta ou ver planos'),
                 container: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1113,7 +1114,7 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
     }
 
     return Semantics(
-      label: 'Como funciona em três passos',
+      label: tr('Como funciona em três passos'),
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

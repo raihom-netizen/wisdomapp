@@ -9,6 +9,7 @@ import '../widgets/module_header_premium.dart';
 import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import '../utils/admin_load_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel Admin: credenciais Pluggy em `app_config/pluggy` (Client ID / Secret, webhook opcional).
 ///
@@ -98,8 +99,8 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
       if (mounted) {
         _clientSecretCtrl.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Configuração Pluggy salva no Firestore (app_config/pluggy).'),
+          SnackBar(
+            content: Text(tr('Configuração Pluggy salva no Firestore (app_config/pluggy).')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -108,7 +109,7 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro ao salvar: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -165,7 +166,7 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
             children: [
               AdminErroCard(
                 erro: snap.error,
-                titulo: 'Não foi possível carregar a configuração da Pluggy',
+                titulo: tr('Não foi possível carregar a configuração da Pluggy'),
                 onTentar: () => setState(() => _docStream = _novaEscuta()),
               ),
             ],
@@ -184,9 +185,9 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
           padding: AdminPageShell.listPadding(context, top: 8),
           children: [
             ModuleHeaderPremium(
-              title: 'Integração Pluggy (Open Finance)',
+              title: tr('Integração Pluggy (Open Finance)'),
               icon: Icons.hub_rounded,
-              subtitle: 'Credenciais do dashboard Pluggy; o app chama a Cloud Function para obter connectToken.',
+              subtitle: tr('Credenciais do dashboard Pluggy; o app chama a Cloud Function para obter connectToken.'),
             ),
             const SizedBox(height: 12),
             Card(
@@ -205,9 +206,9 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Não use o webhook do Mercado Pago para a Pluggy. Crie uma Cloud Function HTTPS dedicada '
+                        tr('Não use o webhook do Mercado Pago para a Pluggy. Crie uma Cloud Function HTTPS dedicada '
                         '(ex.: pluggyWebhook) que valide o evento e responda 2xx em até 5 segundos. '
-                        'A URL opcional abaixo pode ser a mesma para itens criados via connect token.',
+                        'A URL opcional abaixo pode ser a mesma para itens criados via connect token.'),
                         style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.orange.shade900),
                       ),
                     ),
@@ -221,10 +222,10 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => FocusScope.of(context).nextFocus(),
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-              decoration: const InputDecoration(
-                labelText: 'Client ID (Pluggy)',
+              decoration: InputDecoration(
+                labelText: tr('Client ID (Pluggy)'),
                 border: OutlineInputBorder(),
-                helperText: 'UUID exibido em Your Credentials no dashboard Pluggy',
+                helperText: tr('UUID exibido em Your Credentials no dashboard Pluggy'),
               ),
               autocorrect: false,
             ),
@@ -235,11 +236,11 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
               onSubmitted: (_) => FocusScope.of(context).nextFocus(),
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
-                labelText: 'Client Secret',
+                labelText: tr('Client Secret'),
                 border: const OutlineInputBorder(),
                 helperText: (d['clientSecret'] ?? '').toString().trim().isEmpty
-                    ? 'Obrigatório na primeira configuração'
-                    : 'Deixe em branco para manter o secret já salvo; preencha apenas para alterar',
+                    ? tr('Obrigatório na primeira configuração')
+                    : tr('Deixe em branco para manter o secret já salvo; preencha apenas para alterar'),
               ),
               obscureText: true,
               autocorrect: false,
@@ -250,10 +251,10 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => FocusScope.of(context).nextFocus(),
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-              decoration: const InputDecoration(
-                labelText: 'Webhook URL (opcional, por item)',
+              decoration: InputDecoration(
+                labelText: tr('Webhook URL (opcional, por item)'),
                 border: OutlineInputBorder(),
-                helperText: 'HTTPS público; enviado em options.webhookUrl ao criar o connect token',
+                helperText: tr('HTTPS público; enviado em options.webhookUrl ao criar o connect token'),
               ),
               autocorrect: false,
               keyboardType: TextInputType.url,
@@ -263,10 +264,10 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
               controller: _oauthRedirectCtrl,
               textInputAction: TextInputAction.done,
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-              decoration: const InputDecoration(
-                labelText: 'OAuth redirect URI (opcional)',
+              decoration: InputDecoration(
+                labelText: tr('OAuth redirect URI (opcional)'),
                 border: OutlineInputBorder(),
-                helperText: 'URL de retorno após o fluxo no banco (Pluggy)',
+                helperText: tr('URL de retorno após o fluxo no banco (Pluggy)'),
               ),
               autocorrect: false,
               keyboardType: TextInputType.url,
@@ -274,9 +275,9 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('includeSandbox (retorno para o app)'),
-              subtitle: const Text(
-                'O widget web/mobile pode usar este flag; a Pluggy usa credenciais de sandbox no ambiente deles.',
+              title: Text(tr('includeSandbox (retorno para o app)')),
+              subtitle: Text(
+                tr('O widget web/mobile pode usar este flag; a Pluggy usa credenciais de sandbox no ambiente deles.'),
                 style: TextStyle(fontSize: 12),
               ),
               value: _includeSandbox,
@@ -295,7 +296,7 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.save_rounded),
-                    label: Text(_saving ? 'Salvando...' : 'Salvar no Firestore'),
+                    label: Text(_saving ? tr('Salvando...') : tr('Salvar no Firestore')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -309,7 +310,7 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.bolt_rounded),
-                    label: const Text('Testar connect token'),
+                    label: Text(tr('Testar connect token')),
                   ),
                 ),
               ],
@@ -323,13 +324,13 @@ class _AdminPluggyTabState extends State<AdminPluggyTab> {
             ],
             const SizedBox(height: 20),
             Text(
-              'Sincronização agendada: Cloud Function `pluggyScheduledItemsSync` (12:00 e 23:00 America/Sao_Paulo) '
-              'chama PATCH /items. Para desligar: `scheduledItemSyncEnabled: false` no mesmo documento.',
+              tr('Sincronização agendada: Cloud Function `pluggyScheduledItemsSync` (12:00 e 23:00 America/Sao_Paulo) '
+              'chama PATCH /items. Para desligar: `scheduledItemSyncEnabled: false` no mesmo documento.'),
               style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.35),
             ),
             const SizedBox(height: 8),
             Text(
-              'Documento: app_config/pluggy — leitura restrita a administradores.',
+              tr('Documento: app_config/pluggy — leitura restrita a administradores.'),
               style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
             ),
           ],

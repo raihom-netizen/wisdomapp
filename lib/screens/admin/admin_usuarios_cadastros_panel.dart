@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../services/admin_usuarios_painel_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cabeçalho moderno do Admin › Usuários com números do SERVIDOR (porte do
 /// Controle Total, 29/11/2026 — cores WISDOMAPP azul-marinho/dourado):
@@ -86,15 +87,15 @@ class _AdminUsuariosCadastrosPanelState
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Não deu para ler os números do servidor '
-                        '(${snap.error}). A lista abaixo continua funcionando.',
+                        tr('Não deu para ler os números do servidor '
+                        '({0}). A lista abaixo continua funcionando.', [snap.error]),
                         style: TextStyle(
                             fontSize: 12.5, color: context.appTextSecondary),
                       ),
                     ),
                     TextButton(
                         onPressed: widget.onRecarregar,
-                        child: const Text('Tentar de novo')),
+                        child: Text(tr('Tentar de novo'))),
                   ]),
                 ),
               if (p != null) ...[
@@ -107,21 +108,21 @@ class _AdminUsuariosCadastrosPanelState
                       visualDensity: VisualDensity.compact,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                           value: 0,
                           icon: Icon(Icons.groups_rounded, size: 18),
-                          label: Text('Cadastros',
+                          label: Text(tr('Cadastros'),
                               maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ButtonSegment(
                           value: 1,
                           icon: Icon(Icons.person_add_alt_1_rounded, size: 18),
-                          label: Text('Novos',
+                          label: Text(tr('Novos'),
                               maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ButtonSegment(
                           value: 2,
                           icon: Icon(Icons.payments_rounded, size: 18),
-                          label: Text('Lucro',
+                          label: Text(tr('Lucro'),
                               maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ],
                     selected: {_aba},
@@ -201,7 +202,7 @@ class _AdminUsuariosCadastrosPanelState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Usuários',
+                  Text(tr('Usuários'),
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -225,7 +226,7 @@ class _AdminUsuariosCadastrosPanelState
               ),
             ),
             IconButton(
-              tooltip: 'Atualizar números do servidor',
+              tooltip: tr('Atualizar números do servidor'),
               onPressed: widget.onRecarregar,
               icon: carregando
                   ? const SizedBox.square(
@@ -239,16 +240,16 @@ class _AdminUsuariosCadastrosPanelState
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: [
               base('Documentos', '${c.totalDocs}', Icons.storage_rounded,
-                  dica: 'Documentos em users (contagem do servidor)'),
+                  dica: tr('Documentos em users (contagem do servidor)')),
               base('Titulares', '${c.titulares}', Icons.person_rounded,
-                  dica: 'Com e-mail válido e que não são sub-login'),
+                  dica: tr('Com e-mail válido e que não são sub-login')),
               base('Sub-logins', '${c.sublogins}',
                   Icons.supervisor_account_rounded),
               base('Sem e-mail', '${c.fantasmas}', Icons.no_accounts_rounded,
-                  dica: 'Perfis fantasma (não entram na lista)'),
+                  dica: tr('Perfis fantasma (não entram na lista)')),
               base('Removidos', '${c.removidos}', Icons.person_off_rounded),
               base('Equipe', '${c.equipe}', Icons.admin_panel_settings_rounded,
-                  dica: 'Admin / master'),
+                  dica: tr('Admin / master')),
             ]),
             for (final a in p!.avisos)
               Padding(
@@ -375,25 +376,25 @@ class _AdminUsuariosCadastrosPanelState
         _titulo('Novos cadastros', Icons.person_add_alt_1_rounded),
         _grade([
           _pilula(
-              rotulo: 'Hoje',
+              rotulo: tr('Hoje'),
               valor: '${c.novosHoje}',
               icone: Icons.today_rounded,
               cor: const Color(0xFF0EA5E9),
               onTap: () => widget.onFiltro('ultimos_10')),
           _pilula(
-              rotulo: 'Últimos 7 dias',
+              rotulo: tr('Últimos 7 dias'),
               valor: '${c.novos7}',
               icone: Icons.date_range_rounded,
               cor: const Color(0xFF6366F1),
               onTap: () => widget.onFiltro('novos_7')),
           _pilula(
-              rotulo: 'Últimos 30 dias',
+              rotulo: tr('Últimos 30 dias'),
               valor: '${c.novos30}',
               icone: Icons.calendar_month_rounded,
               cor: const Color(0xFF8B5CF6),
               onTap: () => widget.onFiltro('novos_30')),
           _pilula(
-              rotulo: 'No mês',
+              rotulo: tr('No mês'),
               valor: '${c.novosMes}',
               icone: Icons.insights_rounded,
               cor: const Color(0xFF0D9488),
@@ -404,53 +405,53 @@ class _AdminUsuariosCadastrosPanelState
         _titulo('Licença e plano', Icons.verified_rounded),
         _grade([
           _pilula(
-              rotulo: 'Licença ativa',
+              rotulo: tr('Licença ativa'),
               valor: '${c.ativos}',
               icone: Icons.verified_user_rounded,
               cor: const Color(0xFF16A34A),
               onTap: () => widget.onFiltro('ativos')),
           _pilula(
-              rotulo: 'Pagantes ativos',
+              rotulo: tr('Pagantes ativos'),
               valor: '${c.pagantesAtivos}',
               icone: Icons.workspace_premium_rounded,
               cor: const Color(0xFF15803D),
-              dica: '${c.pagantesVencidos} pagante(s) vencido(s)'),
+              dica: tr('{0} pagante(s) vencido(s)', [c.pagantesVencidos])),
           _pilula(
-              rotulo: 'Cortesia',
+              rotulo: tr('Cortesia'),
               valor: '${c.cortesia}',
               icone: Icons.card_giftcard_rounded,
               cor: const Color(0xFFDB2777),
-              dica: 'Premium sem pagamento'),
+              dica: tr('Premium sem pagamento')),
           _pilula(
-              rotulo: 'Free',
+              rotulo: tr('Free'),
               valor: '${c.free}',
               icone: Icons.lock_open_rounded,
               cor: const Color(0xFF64748B),
               onTap: () => widget.onFiltro('free')),
           _pilula(
-              rotulo: 'Convênio',
+              rotulo: tr('Convênio'),
               valor: '${c.convenio}',
               icone: Icons.handshake_rounded,
               cor: const Color(0xFF4F46E5),
               onTap: () => widget.onFiltro('convenio')),
           _pilula(
-              rotulo: 'Vencem em 7 dias',
+              rotulo: tr('Vencem em 7 dias'),
               valor: '${c.vencendo7}',
               icone: Icons.schedule_rounded,
               cor: const Color(0xFFF59E0B),
               onTap: () => widget.onFiltro('vencendo_7')),
           _pilula(
-              rotulo: 'Vencem em 30 dias',
+              rotulo: tr('Vencem em 30 dias'),
               valor: '${c.vencendo30}',
               icone: Icons.event_rounded,
               cor: const Color(0xFFD97706),
               onTap: () => widget.onFiltro('vencendo_30')),
           _pilula(
-              rotulo: 'Vencidos',
+              rotulo: tr('Vencidos'),
               valor: '${c.vencidos}',
               icone: Icons.event_busy_rounded,
               cor: AppColors.error,
-              dica: '${c.semLicenca} sem data de licença',
+              dica: tr('{0} sem data de licença', [c.semLicenca]),
               onTap: () => widget.onFiltro('vencidos')),
         ]),
         const SizedBox(height: 12),
@@ -473,8 +474,8 @@ class _AdminUsuariosCadastrosPanelState
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Text(
-              '${c.semCreatedAt} cadastro(s) antigo(s) sem «createdAt»: a data usada é a '
-              'de criação do documento no servidor.',
+              tr('{0} cadastro(s) antigo(s) sem «createdAt»: a data usada é a '
+              'de criação do documento no servidor.', [c.semCreatedAt]),
               style: TextStyle(fontSize: 11, color: context.appTextMuted),
             ),
           ),
@@ -514,8 +515,8 @@ class _AdminUsuariosCadastrosPanelState
           Expanded(
             child: Text(
               _porMes
-                  ? 'Novos perfis por mês (12 meses) · $total'
-                  : 'Novos perfis por dia (30 dias) · $total',
+                  ? tr('Novos perfis por mês (12 meses) · {0}', [total])
+                  : tr('Novos perfis por dia (30 dias) · {0}', [total]),
               style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w900,
@@ -528,9 +529,9 @@ class _AdminUsuariosCadastrosPanelState
               visualDensity: VisualDensity.compact,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            segments: const [
-              ButtonSegment(value: false, label: Text('Dia')),
-              ButtonSegment(value: true, label: Text('Mês')),
+            segments: [
+              ButtonSegment(value: false, label: Text(tr('Dia'))),
+              ButtonSegment(value: true, label: Text(tr('Mês'))),
             ],
             selected: {_porMes},
             onSelectionChanged: (s) => setState(() => _porMes = s.first),
@@ -547,7 +548,7 @@ class _AdminUsuariosCadastrosPanelState
           child: TextButton.icon(
             onPressed: () => widget.onFiltro('ultimos_10'),
             icon: const Icon(Icons.filter_list_rounded, size: 18),
-            label: const Text('Filtrar a lista: últimos 10'),
+            label: Text(tr('Filtrar a lista: últimos 10')),
           ),
         ),
       ],
@@ -820,7 +821,7 @@ class _AdminUsuariosCadastrosPanelState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Resultado de ${_mesLegivel(f.mes)}',
+                  Text(tr('Resultado de {0}', [_mesLegivel(f.mes)]),
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -836,8 +837,8 @@ class _AdminUsuariosCadastrosPanelState
                   ),
                   Text(
                     f.margem == null
-                        ? '${f.pagamentos} pagamento(s)'
-                        : 'margem ${f.margem!.toStringAsFixed(1)}% · ${f.pagamentos} pagamento(s)',
+                        ? tr('{0} pagamento(s)', [f.pagamentos])
+                        : tr('margem {0}% · {1} pagamento(s)', [f.margem!.toStringAsFixed(1), f.pagamentos]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -854,7 +855,7 @@ class _AdminUsuariosCadastrosPanelState
                     .withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(lucro >= 0 ? 'LUCRO' : 'PREJUÍZO',
+              child: Text(lucro >= 0 ? tr('LUCRO') : tr('PREJUÍZO'),
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -865,31 +866,31 @@ class _AdminUsuariosCadastrosPanelState
         const SizedBox(height: 10),
         _grade([
           _pilula(
-              rotulo: 'Receita bruta',
+              rotulo: tr('Receita bruta'),
               valor: _brl(f.receitaBruta),
               icone: Icons.south_west_rounded,
               cor: _corReceita),
           _pilula(
-              rotulo: 'Líquido recebido',
+              rotulo: tr('Líquido recebido'),
               valor: _brl(f.receitaLiquida),
               icone: Icons.account_balance_wallet_rounded,
               cor: const Color(0xFF16A34A)),
           _pilula(
-              rotulo: 'Taxa Mercado Pago',
+              rotulo: tr('Taxa Mercado Pago'),
               valor: _brl(f.taxaMp),
               icone: Icons.percent_rounded,
               cor: const Color(0xFFF59E0B)),
           _pilula(
-              rotulo: 'Estornos',
+              rotulo: tr('Estornos'),
               valor: _brl(f.estornos),
               icone: Icons.undo_rounded,
               cor: AppColors.error),
         ]),
         const SizedBox(height: 8),
         Text(
-          'Receita: pagamentos aprovados do Mercado Pago no mês (sem saídas). '
+          tr('Receita: pagamentos aprovados do Mercado Pago no mês (sem saídas). '
           'Despesas aqui = taxa do Mercado Pago + estornos. O resultado completo '
-          '(Google Cloud e outras despesas) fica em «Receitas & Despesas».',
+          '(Google Cloud e outras despesas) fica em «Receitas & Despesas».'),
           style: TextStyle(
               fontSize: 10.5, height: 1.35, color: context.appTextMuted),
         ),

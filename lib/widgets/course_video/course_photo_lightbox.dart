@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'course_protected_image.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Galeria ampliada **dentro do módulo** — carrossel moderno + botão Voltar.
 class CoursePhotoLightbox extends StatefulWidget {
@@ -106,8 +107,8 @@ class _CoursePhotoLightboxState extends State<CoursePhotoLightbox> {
                 FilledButton.tonalIcon(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                  label: const Text(
-                    'Voltar',
+                  label: Text(
+                    tr('Voltar'),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   style: FilledButton.styleFrom(
@@ -137,7 +138,7 @@ class _CoursePhotoLightboxState extends State<CoursePhotoLightbox> {
                         ),
                       if (urls.length > 1)
                         Text(
-                          'Foto ${_index + 1} de ${urls.length}',
+                          tr('Foto {0} de {1}', [_index + 1, urls.length]),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.72),
                             fontSize: 12,

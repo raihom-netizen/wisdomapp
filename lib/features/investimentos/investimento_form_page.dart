@@ -13,6 +13,7 @@ import 'investimentos_graficos.dart';
 import 'investimentos_periodos.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class InvestimentoFormPage extends StatefulWidget {
   const InvestimentoFormPage({super.key, required this.uid, required this.uidDoc, this.inicial});
@@ -118,7 +119,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       valorAtualEm: _indexador == 'manual' ? hojeBrasilia() : '',
     );
     if (!_editando && valorInicial <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe o valor aplicado.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Informe o valor aplicado.'))));
       return;
     }
     setState(() => _salvando = true);
@@ -161,13 +162,13 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
     final rendimento = InvPainel(
       icone: iconeDoTipo(_tipo),
       cor: kCorPorTipo[_tipo] ?? AppColors.primary,
-      titulo: 'Tipo e rendimento',
-      subtitulo: 'Como a aplicação rende — é o que entra no cálculo.',
+      titulo: tr('Tipo e rendimento'),
+      subtitulo: tr('Como a aplicação rende — é o que entra no cálculo.'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DropdownButtonFormField<String>(
           initialValue: _tipo,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Tipo'),
+          decoration: InputDecoration(labelText: tr('Tipo')),
           items: [for (final t in kTiposInvestimento) DropdownMenuItem(value: t.id, child: Text(t.rotulo))],
           onChanged: (v) => v == null ? null : _trocarTipo(v),
         ),
@@ -176,12 +177,12 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
           DropdownButtonFormField<String>(
             initialValue: _indexador,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Como rende'),
-            items: const [
-              DropdownMenuItem(value: 'cdi', child: Text('% do CDI (pós-fixado)')),
-              DropdownMenuItem(value: 'pre', child: Text('Prefixado (% ao ano)')),
-              DropdownMenuItem(value: 'ipca', child: Text('IPCA + taxa')),
-              DropdownMenuItem(value: 'selic', child: Text('Selic')),
+            decoration: InputDecoration(labelText: tr('Como rende')),
+            items: [
+              DropdownMenuItem(value: 'cdi', child: Text(tr('% do CDI (pós-fixado)'))),
+              DropdownMenuItem(value: 'pre', child: Text(tr('Prefixado (% ao ano)'))),
+              DropdownMenuItem(value: 'ipca', child: Text(tr('IPCA + taxa'))),
+              DropdownMenuItem(value: 'selic', child: Text(tr('Selic'))),
             ],
             onChanged: (v) => setState(() => _indexador = v ?? _indexador),
           ),
@@ -195,15 +196,15 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
     final bancoValores = InvPainel(
       icone: Icons.account_balance_rounded,
       cor: presetBanco?.color1 ?? AppColors.accent,
-      titulo: 'Banco e valores',
-      subtitulo: 'A carteira separa as aplicações por banco.',
+      titulo: tr('Banco e valores'),
+      subtitulo: tr('A carteira separa as aplicações por banco.'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextField(
           controller: _banco,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            labelText: 'Banco / corretora',
-            hintText: 'Nubank, Inter, XP…',
+            labelText: tr('Banco / corretora'),
+            hintText: tr('Nubank, Inter, XP…'),
             prefixIcon: presetBanco == null
                 ? const Icon(Icons.account_balance_rounded)
                 : Padding(
@@ -227,7 +228,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
         gap,
         TextField(
           controller: _nome,
-          decoration: const InputDecoration(labelText: 'Nome (opcional)', hintText: 'Ex.: Reserva de emergência'),
+          decoration: InputDecoration(labelText: tr('Nome (opcional)'), hintText: tr('Ex.: Reserva de emergência')),
         ),
         gap,
         if (!_editando) ...[
@@ -235,12 +236,12 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             controller: _valor,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: CurrencyFormats.brlInputFormatters,
-            decoration: const InputDecoration(labelText: 'Valor aplicado', prefixText: 'R\$ '),
+            decoration: InputDecoration(labelText: tr('Valor aplicado'), prefixText: 'R\$ '),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.event_rounded, size: 18),
-            label: Text('Data da aplicação: ${dataBr(_dataInicial)}'),
+            label: Text(tr('Data da aplicação: {0}', [dataBr(_dataInicial)])),
             onPressed: () async {
               final r = await escolherData(context, _dataInicial);
               if (r != null) setState(() => _dataInicial = r);
@@ -253,10 +254,10 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             controller: _valorAtual,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: CurrencyFormats.brlInputFormatters,
-            decoration: const InputDecoration(
-              labelText: 'Valor atual (opcional)',
+            decoration: InputDecoration(
+              labelText: tr('Valor atual (opcional)'),
               prefixText: 'R\$ ',
-              helperText: 'Ações, FIIs, fundos e previdência: atualize à mão quando quiser.',
+              helperText: tr('Ações, FIIs, fundos e previdência: atualize à mão quando quiser.'),
             ),
           ),
           gap,
@@ -266,13 +267,13 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             initialValue: _contas.any((c) => c.id == _contaId) ? _contaId : '',
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: _editando ? 'Conta de origem (padrão)' : 'Sai da conta',
+              labelText: _editando ? tr('Conta de origem (padrão)') : tr('Sai da conta'),
               helperText: _editando ? null : 'O dinheiro sai do saldo da conta — não conta como despesa.',
             ),
             items: [
               for (final c in _contas)
                 DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
-              const DropdownMenuItem(value: '', child: Text('Sem conta (só a carteira)')),
+              DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
             ],
             onChanged: (v) => setState(() => _contaId = v ?? ''),
           ),
@@ -282,29 +283,29 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
     final prazos = InvPainel(
       icone: Icons.event_available_rounded,
       cor: const Color(0xFF8B5CF6),
-      titulo: 'Prazo, avisos e meta',
+      titulo: tr('Prazo, avisos e meta'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         OutlinedButton.icon(
           icon: const Icon(Icons.event_available_rounded, size: 18),
-          label: Text(_vencimento.isEmpty ? 'Vencimento (opcional)' : 'Vence em ${dataBr(_vencimento)}'),
+          label: Text(_vencimento.isEmpty ? tr('Vencimento (opcional)') : tr('Vence em {0}', [dataBr(_vencimento)])),
           onPressed: () async {
             final r = await escolherData(context, _vencimento.isEmpty ? hojeBrasilia() : _vencimento);
             if (r != null) setState(() => _vencimento = r);
           },
         ),
         if (_vencimento.isNotEmpty)
-          TextButton(onPressed: () => setState(() => _vencimento = ''), child: const Text('Sem vencimento')),
+          TextButton(onPressed: () => setState(() => _vencimento = ''), child: Text(tr('Sem vencimento'))),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _liquidez,
-          title: const Text('Liquidez diária'),
+          title: Text(tr('Liquidez diária')),
           onChanged: (v) => setState(() => _liquidez = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _avisos,
-          title: const Text('Avisos'),
-          subtitle: Text('Vencimento, IOF zerado, IR menor e «rendeu menos que a poupança»',
+          title: Text(tr('Avisos')),
+          subtitle: Text(tr('Vencimento, IOF zerado, IR menor e «rendeu menos que a poupança»'),
               style: TextStyle(color: context.appTextMuted, fontSize: 12)),
           onChanged: (v) => setState(() => _avisos = v),
         ),
@@ -313,12 +314,12 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
           DropdownButtonFormField<String>(
             initialValue: _metas.containsKey(_metaId) ? _metaId : '',
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Conta para a meta',
-              helperText: 'O valor líquido da aplicação entra no progresso da meta.',
+            decoration: InputDecoration(
+              labelText: tr('Conta para a meta'),
+              helperText: tr('O valor líquido da aplicação entra no progresso da meta.'),
             ),
             items: [
-              const DropdownMenuItem(value: '', child: Text('Nenhuma meta')),
+              DropdownMenuItem(value: '', child: Text(tr('Nenhuma meta'))),
               for (final e in _metas.entries)
                 DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
             ],
@@ -334,11 +335,11 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       icon: _salvando
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : const Icon(Icons.check_rounded),
-      label: Text(_editando ? 'Salvar' : 'Registrar aplicação'),
+      label: Text(_editando ? tr('Salvar') : tr('Registrar aplicação')),
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(_editando ? 'Editar aplicação' : 'Nova aplicação')),
+      appBar: AppBar(title: Text(_editando ? tr('Editar aplicação') : tr('Nova aplicação'))),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final largo = c.maxWidth >= 900;

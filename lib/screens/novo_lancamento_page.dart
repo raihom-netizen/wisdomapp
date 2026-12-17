@@ -48,6 +48,7 @@ import '../services/finance_parceiros_service.dart';
 import '../widgets/finance_parceiro_picker.dart';
 import '../widgets/parcelas_previa.dart';
 import '../utils/receipt_attachment_utils.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class NovoLancamentoPage extends StatefulWidget {
   final String uid;
@@ -429,8 +430,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Copiado.'), duration: Duration(seconds: 1)),
+        SnackBar(
+            content: Text(tr('Copiado.')), duration: Duration(seconds: 1)),
       );
     }
   }
@@ -449,20 +450,20 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     final r = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Vence hoje'),
-        content: const Text(
-          'Este documento vence hoje. Você já pagou ou ainda vai pagar?',
+        title: Text(tr('Vence hoje')),
+        content: Text(
+          tr('Este documento vence hoje. Você já pagou ou ainda vai pagar?'),
         ),
         actions: [
           TextButton.icon(
             onPressed: () => Navigator.pop(ctx, false),
             icon: const Icon(Icons.schedule_rounded, size: 18),
-            label: const Text('Ainda vou pagar'),
+            label: Text(tr('Ainda vou pagar')),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.check_circle_rounded, size: 18),
-            label: const Text('Já paguei'),
+            label: Text(tr('Já paguei')),
           ),
         ],
       ),
@@ -501,7 +502,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Vencimento',
+                    tr('Vencimento'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -523,7 +524,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
             ),
             if (tem)
               IconButton(
-                tooltip: 'Tirar o vencimento',
+                tooltip: tr('Tirar o vencimento'),
                 onPressed: () => setState(() => _dueDate = null),
                 icon: Icon(Icons.close_rounded,
                     color: context.appTextMuted, size: 20),
@@ -587,8 +588,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   ],
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: 'Código de barras / linha digitável',
-                    hintText: 'Digite, cole ou leia o boleto',
+                    labelText: tr('Código de barras / linha digitável'),
+                    hintText: tr('Digite, cole ou leia o boleto'),
                     border: InputBorder.none,
                     labelStyle: TextStyle(
                         color: context.appTextSecondary,
@@ -599,7 +600,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 ),
               ),
               IconButton(
-                tooltip: 'Colar',
+                tooltip: tr('Colar'),
                 icon: const Icon(Icons.content_paste_rounded, size: 19),
                 color: cor,
                 onPressed: () async {
@@ -611,7 +612,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               ),
               IconButton(
-                tooltip: 'Copiar',
+                tooltip: tr('Copiar'),
                 icon: const Icon(Icons.copy_rounded, size: 18),
                 color: cor,
                 onPressed: _codigoBarras.isEmpty
@@ -619,8 +620,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                     : () async {
                         await Clipboard.setData(ClipboardData(text: _codigoBarras));
                         if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text('Código copiado — cole no app do banco.'),
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(tr('Código copiado — cole no app do banco.')),
                           duration: Duration(seconds: 2),
                         ));
                       },
@@ -657,7 +658,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                           _dueDate = v;
                         }
                       }),
-                      child: const Text('Usar valor e vencimento'),
+                      child: Text(tr('Usar valor e vencimento')),
                     ),
                 ],
               ),
@@ -695,15 +696,15 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
             gradient: const LinearGradient(
                 colors: [Color(0xFF4F46E5), Color(0xFF0EA5E9)]),
           ),
-          child: const Row(children: [
+          child: Row(children: [
             Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 24),
             SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Ler boleto ou nota fiscal',
+                Text(tr('Ler boleto ou nota fiscal'),
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5)),
                 SizedBox(height: 2),
-                Text('Câmera, foto ou PDF — preenche valor, vencimento e código',
+                Text(tr('Câmera, foto ou PDF — preenche valor, vencimento e código'),
                     style: TextStyle(color: Colors.white70, fontSize: 11.5)),
               ]),
             ),
@@ -874,7 +875,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       _receiptMime = picked.mime;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Arquivo anexado: ${picked.name}')),
+      SnackBar(content: Text(tr('Arquivo anexado: {0}', [picked.name]))),
     );
   }
 
@@ -886,7 +887,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     final amount = CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0;
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Informe um valor válido.')));
+          SnackBar(content: Text(tr('Informe um valor válido.'))));
       return;
     }
 
@@ -899,8 +900,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     // como «Despesa»/«Receita» genérica. Na edição de um lançamento antigo
     // sem categoria, mantém o comportamento de antes.
     if (categoryFinal.isEmpty && !_isEditing) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Escolha a categoria do lançamento.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Escolha a categoria do lançamento.'))));
       await _openFinanceCategoryPicker();
       return;
     }
@@ -1139,7 +1140,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       if (mounted) {
         HapticFeedback.lightImpact();
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Lançamento atualizado.')));
+            SnackBar(content: Text(tr('Lançamento atualizado.'))));
         Navigator.of(context).pop(true);
       }
     } catch (err) {
@@ -1204,7 +1205,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
             ? ' Semanas da meta atualizadas.'
             : '';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lançamento excluído.$extra')),
+          SnackBar(content: Text(tr('Lançamento excluído.{0}', [extra]))),
         );
         Navigator.of(context).pop(true);
       }
@@ -1239,7 +1240,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       backgroundColor: ModernModuleUI.scaffoldBgOf(context),
       extendBodyBehindAppBar: true,
       appBar: financePremiumGradientAppBar(
-        title: _isEditing ? 'Editar Lançamento' : 'Novo Lançamento',
+        title: _isEditing ? tr('Editar Lançamento') : tr('Novo Lançamento'),
         onBack: () => Navigator.maybePop(context),
         gradientColors: _isIncome
             ? const [
@@ -1257,14 +1258,14 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
         actions: [
           if (_isEditing)
             IconButton(
-              tooltip: 'Excluir lançamento',
+              tooltip: tr('Excluir lançamento'),
               onPressed: _confirmDeleteEditing,
               icon: const Icon(Icons.delete_outline_rounded,
                   color: Colors.white, size: 24),
             ),
           TextButton(
             onPressed: () => Navigator.maybePop(context),
-            child: Text('Cancelar',
+            child: Text(tr('Cancelar'),
                 style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w800)),
           ),
@@ -1440,7 +1441,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                           SizedBox(height: 12),
                         ],
                         _formSection(
-                          title: 'Categoria e descrição',
+                          title: tr('Categoria e descrição'),
                           icon: Icons.category_rounded,
                           color: const Color(0xFF6366F1),
                           child: Column(
@@ -1461,7 +1462,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         ),
                         SizedBox(height: 12),
                         _formSection(
-                          title: 'Conta, data e hora',
+                          title: tr('Conta, data e hora'),
                           icon: Icons.account_balance_wallet_rounded,
                           color: const Color(0xFF0EA5E9),
                           child: Column(
@@ -1486,7 +1487,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         ),
                         SizedBox(height: 12),
                         _formSection(
-                          title: 'Situação e repetição',
+                          title: tr('Situação e repetição'),
                           icon: Icons.flag_circle_rounded,
                           color: const Color(0xFFF59E0B),
                           child: Column(
@@ -1529,7 +1530,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         if (widget.canAttachReceipt) ...[
                           SizedBox(height: 18),
                           Text(
-                            'Comprovante (JPEG, PNG ou PDF)',
+                            tr('Comprovante (JPEG, PNG ou PDF)'),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: context.appDeepTitle,
@@ -1728,7 +1729,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           hintStyle: TextStyle(color: Colors.grey.shade400),
           suffixIcon: (showCopyButton && controller != null)
               ? IconButton(
-                  tooltip: 'Copiar',
+                  tooltip: tr('Copiar'),
                   icon: const Icon(Icons.copy_rounded, size: 18),
                   color: AppColors.primary,
                   onPressed: () => _copyWholeField(controller),
@@ -1746,7 +1747,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Descrição',
+          tr('Descrição'),
           style: TextStyle(
               fontWeight: FontWeight.w700,
               color: context.appTextPrimary,
@@ -1785,7 +1786,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 10, bottom: 8),
                 child: Tooltip(
-                  message: 'Abrir lista de categorias',
+                  message: tr('Abrir lista de categorias'),
                   child: FilledButton.tonal(
                     onPressed: _openFinanceCategoryPicker,
                     style: FilledButton.styleFrom(
@@ -1806,7 +1807,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                       children: [
                         Icon(Icons.list_alt_rounded, size: 20),
                         SizedBox(width: 6),
-                        Text('LISTA',
+                        Text(tr('LISTA'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 12,
@@ -1850,9 +1851,9 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   autocorrect: false,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: 'Detalhe do lançamento',
+                    labelText: tr('Detalhe do lançamento'),
                     hintText:
-                        'Padrão: categoria + mês do lançamento (ex.: Supermercado MAIO/2026). Edite se quiser.',
+                        tr('Padrão: categoria + mês do lançamento (ex.: Supermercado MAIO/2026). Edite se quiser.'),
                     border: InputBorder.none,
                     labelStyle: TextStyle(
                         color: context.appTextSecondary,
@@ -1860,7 +1861,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                     hintStyle: TextStyle(color: Colors.grey.shade400),
                     contentPadding: const EdgeInsets.fromLTRB(8, 14, 14, 14),
                     suffixIcon: IconButton(
-                      tooltip: 'Copiar',
+                      tooltip: tr('Copiar'),
                       icon: const Icon(Icons.copy_rounded, size: 18),
                       color: AppColors.primary,
                       onPressed: () => _copyWholeField(_descCtrl),
@@ -1930,7 +1931,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Categoria',
+          tr('Categoria'),
           style: TextStyle(
               fontWeight: FontWeight.w700,
               color: context.appTextPrimary,
@@ -1989,7 +1990,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         _selectedCategory != '__outra__' &&
                         _selectedCategory != incluirNova)
                       IconButton(
-                        tooltip: 'Limpar categoria',
+                        tooltip: tr('Limpar categoria'),
                         visualDensity: VisualDensity.compact,
                         style: IconButton.styleFrom(
                           foregroundColor: context.isDarkMode
@@ -2047,7 +2048,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              'Data e horário da 1ª parcela — o sistema calcula as demais mantendo a mesma hora. Retroativos e futuros ok.',
+              tr('Data e horário da 1ª parcela — o sistema calcula as demais mantendo a mesma hora. Retroativos e futuros ok.'),
               style: TextStyle(fontSize: 12, color: context.appTextSecondary),
             ),
           )
@@ -2058,13 +2059,13 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Toque para escolher o dia e o horário (retroativo ou futuro).',
+                  tr('Toque para escolher o dia e o horário (retroativo ou futuro).'),
                   style:
                       TextStyle(fontSize: 12, color: context.appTextSecondary),
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'O horário já vem com a hora atual e pode ser ajustado em hora/minuto.',
+                  tr('O horário já vem com a hora atual e pode ser ajustado em hora/minuto.'),
                   style: TextStyle(
                       fontSize: 11, color: context.appTextMuted, height: 1.35),
                 ),
@@ -2279,7 +2280,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  'Status do lançamento',
+                  tr('Status do lançamento'),
                   style: TextStyle(
                       fontSize: 13,
                       color: context.appTextPrimary,
@@ -2332,7 +2333,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                           SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Pendente (automático em parcelado)',
+                              tr('Pendente (automático em parcelado)'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
@@ -2348,7 +2349,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                         children: [
                           _statusPill(
                             value: 'paid',
-                            label: _isIncome ? 'Recebido' : 'Pago',
+                            label: _isIncome ? tr('Recebido') : tr('Pago'),
                             icon: Icons.check_circle_rounded,
                             colors: const [
                               Color(0xFF16A34A),
@@ -2358,7 +2359,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                           SizedBox(width: 6),
                           _statusPill(
                             value: 'pending',
-                            label: 'Pendente',
+                            label: tr('Pendente'),
                             icon: Icons.schedule_rounded,
                             colors: const [
                               Color(0xFFF59E0B),
@@ -2373,7 +2374,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               Padding(
                 padding: const EdgeInsets.only(top: 6, left: 2),
                 child: Text(
-                  'As parcelas aparecem nas listas de pendentes até você confirmar o pagamento/recebimento.',
+                  tr('As parcelas aparecem nas listas de pendentes até você confirmar o pagamento/recebimento.'),
                   style: TextStyle(
                       fontSize: 11,
                       color: context.appTextSecondary,
@@ -2417,7 +2418,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mostrar no calendário',
+                  tr('Mostrar no calendário'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -2425,7 +2426,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   ),
                 ),
                 Text(
-                  'Agenda/Escala',
+                  tr('Agenda/Escala'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: context.appTextSecondary,
@@ -2478,7 +2479,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 size: 18, color: context.appTextSecondary),
             SizedBox(width: 8),
             Text(
-              'Cor no calendário',
+              tr('Cor no calendário'),
               style: TextStyle(
                   fontSize: 13,
                   color: context.appTextPrimary,
@@ -2500,7 +2501,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
               width: double.infinity,
               child: Center(
                 child: Text(
-                  'Toque para escolher a cor',
+                  tr('Toque para escolher a cor'),
                   style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -2522,7 +2523,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     final current = (_calendarColorHex ?? defaultHex);
     final escolhida = await mostrarSeletorDeCores(
       context,
-      titulo: 'Cor no calendário',
+      titulo: tr('Cor no calendário'),
       selecionadaHex: current,
     );
     if (escolhida != null) {
@@ -2544,7 +2545,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                 color: context.appDeepTitle.withValues(alpha: 0.85), size: 22),
             SizedBox(width: 8),
             Text(
-              'À vista ou parcelado',
+              tr('À vista ou parcelado'),
               style: TextStyle(
                   fontSize: 13,
                   color: context.appTextPrimary,
@@ -2554,16 +2555,16 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
         ),
         SizedBox(height: 10),
         SegmentedButton<bool>(
-          segments: const [
+          segments: [
             ButtonSegment<bool>(
               value: false,
-              label: Text('À vista',
+              label: Text(tr('À vista'),
                   style: TextStyle(fontWeight: FontWeight.w800)),
               icon: Icon(Icons.flash_on_rounded, size: 20),
             ),
             ButtonSegment<bool>(
               value: true,
-              label: Text('Parcelado',
+              label: Text(tr('Parcelado'),
                   style: TextStyle(fontWeight: FontWeight.w800)),
               icon: Icon(Icons.calendar_view_month_rounded, size: 20),
             ),
@@ -2648,22 +2649,22 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
           ),
           if (n > 1) ...[
             SizedBox(height: 16),
-            Text('O valor no topo é:',
+            Text(tr('O valor no topo é:'),
                 style: TextStyle(
                     fontSize: 12,
                     color: context.appTextSecondary,
                     fontWeight: FontWeight.w600)),
             SizedBox(height: 8),
             SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment<bool>(
                   value: false,
-                  label: Text('Total a dividir'),
+                  label: Text(tr('Total a dividir')),
                   icon: Icon(Icons.pie_chart_outline_rounded, size: 16),
                 ),
                 ButtonSegment<bool>(
                   value: true,
-                  label: Text('Cada parcela'),
+                  label: Text(tr('Cada parcela')),
                   icon: Icon(Icons.view_week_rounded, size: 16),
                 ),
               ],
@@ -2683,8 +2684,8 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               _installmentValueIsPerParcel
-                  ? 'Cada lançamento usa o valor acima. Serão criados $geradas lançamento(s) (parcelas $start a $n). A data acima é a da parcela $start.'
-                  : 'O total acima é dividido por $n; cada lançamento fica com a quota mensal. Serão criados $geradas lançamento(s) (parcelas $start a $n). A data acima é a da parcela $start.',
+                  ? tr('Cada lançamento usa o valor acima. Serão criados {0} lançamento(s) (parcelas {1} a {2}). A data acima é a da parcela {3}.', [geradas, start, n, start])
+                  : tr('O total acima é dividido por {0}; cada lançamento fica com a quota mensal. Serão criados {1} lançamento(s) (parcelas {2} a {3}). A data acima é a da parcela {4}.', [n, geradas, start, n, start]),
               style: TextStyle(
                   fontSize: 12, color: context.appTextSecondary, height: 1.35),
             ),

@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/l10n/traducoes.dart';
 /// Tema visual unificado por módulo — push local, FCM foreground e paridade com Cloud Functions.
 class NotificationModuleTheme {
   const NotificationModuleTheme({
@@ -52,9 +53,9 @@ class NotificationModuleTheme {
   static NotificationModuleTheme forKind(String? raw) {
     switch (normalizeKind(raw)) {
       case 'audiencia':
-        return const NotificationModuleTheme(
+        return NotificationModuleTheme(
           kind: 'audiencia',
-          label: 'Compromisso',
+          label: tr('Compromisso'),
           emoji: '📅',
           channelId: 'controletotal_audiencia',
           channelName: '📅 Compromissos',
@@ -65,9 +66,9 @@ class NotificationModuleTheme {
           webBannerPath: '/icons/push-banner-compromisso.png',
         );
       case 'compromisso':
-        return const NotificationModuleTheme(
+        return NotificationModuleTheme(
           kind: 'compromisso',
-          label: 'Compromisso',
+          label: tr('Compromisso'),
           emoji: '📅',
           channelId: 'controletotal_compromisso',
           channelName: '📅 Compromissos e Reuniões',
@@ -78,9 +79,9 @@ class NotificationModuleTheme {
           webBannerPath: '/icons/push-banner-compromisso.png',
         );
       case 'financeiro':
-        return const NotificationModuleTheme(
+        return NotificationModuleTheme(
           kind: 'financeiro',
-          label: 'Financeiro',
+          label: tr('Financeiro'),
           emoji: '💰',
           channelId: 'controletotal_financeiro',
           channelName: '💰 Financeiro e Contas a Pagar',
@@ -92,9 +93,9 @@ class NotificationModuleTheme {
           webBannerPath: '/icons/push-banner-financeiro.png',
         );
       case 'folga':
-        return const NotificationModuleTheme(
+        return NotificationModuleTheme(
           kind: 'folga',
-          label: 'Folga',
+          label: tr('Folga'),
           emoji: '🌴',
           channelId: 'controletotal_folga',
           channelName: '🌴 Folgas (Produtividade)',
@@ -105,9 +106,9 @@ class NotificationModuleTheme {
           webBannerPath: '/icons/push-banner-folga.png',
         );
       default:
-        return const NotificationModuleTheme(
+        return NotificationModuleTheme(
           kind: 'escala',
-          label: 'Escala',
+          label: tr('Escala'),
           emoji: '⏰',
           channelId: 'controletotal_escala',
           channelName: '⏰ Escalas e Plantões',

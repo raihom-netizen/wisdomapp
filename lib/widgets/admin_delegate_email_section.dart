@@ -4,6 +4,7 @@ import 'fast_text_field.dart';
 import '../services/delegate_access_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel admin: e-mail autorizado (sub-login) vinculado ao titular da licença.
 class AdminDelegateEmailSection extends StatefulWidget {
@@ -34,28 +35,28 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(initial == null
-            ? 'Cadastrar e-mail autorizado'
-            : 'Editar e-mail autorizado'),
+            ? tr('Cadastrar e-mail autorizado')
+            : tr('Editar e-mail autorizado')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Titular: ${widget.principalEmail.isNotEmpty ? widget.principalEmail : widget.principalUid}',
+              tr('Titular: {0}', [widget.principalEmail.isNotEmpty ? widget.principalEmail : widget.principalUid]),
               style: const TextStyle(fontSize: 12, height: 1.35),
             ),
             const SizedBox(height: 6),
             Text(
-              'Não cria usuário/licença nova. O e-mail entra com login próprio '
-              'e acessa os dados deste titular (escalas, lançamentos, edição).',
+              tr('Não cria usuário/licença nova. O e-mail entra com login próprio '
+              'e acessa os dados deste titular (escalas, lançamentos, edição).'),
               style: TextStyle(fontSize: 12, height: 1.35, color: ctx.isDarkMode ? ctx.appTextSecondary : Colors.black54),
             ),
             const SizedBox(height: 12),
             FastTextField(
               controller: ctrl,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'E-mail autorizado (sub-login)',
+              decoration: InputDecoration(
+                labelText: tr('E-mail autorizado (sub-login)'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -64,20 +65,20 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () {
               final e = ctrl.text.trim();
               if (!DelegateAccessService.isValidEmail(e)) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(content: Text('Informe um e-mail válido.')),
+                  SnackBar(content: Text(tr('Informe um e-mail válido.'))),
                 );
                 return;
               }
               Navigator.pop(ctx, e);
             },
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -102,7 +103,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
     await widget.onAudit?.call('admin_delegate_email_save', saved);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('E-mail autorizado atualizado.')),
+      SnackBar(content: Text(tr('E-mail autorizado atualizado.'))),
     );
   }
 
@@ -110,7 +111,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover e-mail autorizado?'),
+        title: Text(tr('Remover e-mail autorizado?')),
         content: Text(
           '${widget.authorizedEmail ?? ''} deixará de acessar os dados de '
           '${widget.principalEmail.isNotEmpty ? widget.principalEmail : 'este titular'}.',
@@ -118,11 +119,11 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -134,12 +135,12 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
       await widget.onAudit?.call('admin_delegate_email_remove', null);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-mail autorizado removido.')),
+        SnackBar(content: Text(tr('E-mail autorizado removido.'))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red.shade700),
+        SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: Colors.red.shade700),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -169,7 +170,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Sub-login (compartilhamento)',
+                  tr('Sub-login (compartilhamento)'),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
@@ -188,14 +189,14 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
           const SizedBox(height: 6),
           Text(
             hasEmail
-                ? 'E-mail autorizado: $email'
-                : 'Nenhum e-mail autorizado cadastrado.',
+                ? tr('E-mail autorizado: {0}', [email])
+                : tr('Nenhum e-mail autorizado cadastrado.'),
             style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Permissão total sobre escalas, lançamentos e documentos do titular. '
-            'Não cria licença separada.',
+            tr('Permissão total sobre escalas, lançamentos e documentos do titular. '
+            'Não cria licença separada.'),
             style: TextStyle(
               fontSize: 11,
               height: 1.3,
@@ -211,7 +212,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _editEmail(initial: email),
                   icon: const Icon(Icons.edit_rounded, size: 16),
-                  label: const Text('Editar e-mail'),
+                  label: Text(tr('Editar e-mail')),
                   style: OutlinedButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     foregroundColor: AppColors.primary,
@@ -221,7 +222,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
                 FilledButton.tonalIcon(
                   onPressed: _busy ? null : () => _editEmail(),
                   icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('Adicionar e-mail'),
+                  label: Text(tr('Adicionar e-mail')),
                   style: FilledButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                   ),
@@ -231,7 +232,7 @@ class _AdminDelegateEmailSectionState extends State<AdminDelegateEmailSection> {
                   onPressed: _busy ? null : _remove,
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 16, color: Colors.red.shade700),
-                  label: Text('Remover',
+                  label: Text(tr('Remover'),
                       style: TextStyle(color: Colors.red.shade700)),
                   style: OutlinedButton.styleFrom(
                     visualDensity: VisualDensity.compact,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Termo de contratação / responsabilidade na mudança de plano (paywall).
 Future<void> showPlanChangeContractBottomSheet(BuildContext context) {
@@ -36,9 +37,9 @@ Future<void> showPlanChangeContractBottomSheet(BuildContext context) {
                   children: [
                     Icon(Icons.gavel_rounded, color: AppColors.primary, size: 28),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Termo de contratação e responsabilidade',
+                        tr('Termo de contratação e responsabilidade'),
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                       ),
                     ),
@@ -50,36 +51,36 @@ Future<void> showPlanChangeContractBottomSheet(BuildContext context) {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                   children: [
-                    const _TermSection(
-                      title: '1. Aceite',
+                    _TermSection(
+                      title: tr('1. Aceite'),
                       body:
                           'Ao assinar ou renovar um plano pago, você declara ter lido e compreendido este termo, '
                           'bem como os Termos de Uso e a Política de Privacidade do WISDOMAPP disponíveis no app e no site.',
                     ),
-                    const _TermSection(
-                      title: '2. Responsabilidade pela escolha do plano',
+                    _TermSection(
+                      title: tr('2. Responsabilidade pela escolha do plano'),
                       body:
                           'A escolha do plano (mensal, anual, promoções ou upgrades), a forma de pagamento e a confirmação '
                           'da compra são de sua exclusiva responsabilidade. O aplicativo apresenta informações para apoiar '
                           'sua decisão, mas não substitui sua análise do valor, do período de licença e das condições exibidas '
                           'no checkout (Mercado Pago ou outro meio indicado).',
                     ),
-                    const _TermSection(
-                      title: '3. Pagamento e licença',
+                    _TermSection(
+                      title: tr('3. Pagamento e licença'),
                       body:
                           'O processamento do pagamento é realizado por provedor terceiro (ex.: Mercado Pago). A liberação '
                           'ou extensão da licença ocorre após confirmação desse provedor. Atrasos, estornos ou contestações '
                           'seguem as regras do provedor de pagamento e da legislação aplicável.',
                     ),
-                    const _TermSection(
-                      title: '4. Uso consciente',
+                    _TermSection(
+                      title: tr('4. Uso consciente'),
                       body:
                           'Você é responsável por manter seus dados de cadastro corretos, proteger sua conta e revisar '
                           'periódicamente seu plano e vencimento da licença nas Configurações do app.',
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Última atualização: documento orientativo integrado ao fluxo de planos. Em caso de dúvida, use o canal de Suporte no app.',
+                      tr('Última atualização: documento orientativo integrado ao fluxo de planos. Em caso de dúvida, use o canal de Suporte no app.'),
                       style: TextStyle(fontSize: 12, color: context.appTextMuted, height: 1.4, fontStyle: FontStyle.italic),
                     ),
                   ],
@@ -93,7 +94,7 @@ Future<void> showPlanChangeContractBottomSheet(BuildContext context) {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Entendi'),
+                      child: Text(tr('Entendi')),
                     ),
                   ),
                 ),

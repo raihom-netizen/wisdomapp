@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'scale_rates.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um período de vigência da tabela AC4 GO (início em data/hora local).
 class ScaleRatesPeriod {
@@ -129,14 +130,14 @@ abstract final class ScaleRatesPeriodRegistry {
 
   static final ScaleRatesPeriod legacyJun2024 = ScaleRatesPeriod(
     id: 'ac4_jun2024',
-    label: 'ANEXO I — jun/2024',
+    label: tr('ANEXO I — jun/2024'),
     effectiveFrom: DateTime(2024, 6, 1),
     rates: ScaleRates(),
   );
 
   static final ScaleRatesPeriod july2026 = ScaleRatesPeriod(
     id: july2026PeriodId,
-    label: 'ANEXO I — jul/2026',
+    label: tr('ANEXO I — jul/2026'),
     effectiveFrom: DateTime(2026, 7, 1, 0, 0),
     rates: const ScaleRates(
       valueDiurno: [40, 30, 30, 30, 30, 40, 40],

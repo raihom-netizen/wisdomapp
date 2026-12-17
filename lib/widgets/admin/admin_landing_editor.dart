@@ -9,6 +9,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import '../fast_text_field.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Editor do Admin «Landing / Divulgação».
 ///
@@ -302,7 +303,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true), child: Text(ok)),
         ],
@@ -545,8 +546,8 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
       builder: (ctx) => Scaffold(
         appBar: AppBar(
           title: Text(divulgacao
-              ? 'Prévia — /divulgacao'
-              : 'Prévia — página inicial (/)'),
+              ? tr('Prévia — /divulgacao')
+              : tr('Prévia — página inicial (/)')),
         ),
         body: divulgacao
             ? const TelaDivulgacaoPage(preview: true)
@@ -560,7 +561,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Column(
@@ -568,7 +569,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 12),
-              Text('Carregando os textos e preços salvos…'),
+              Text(tr('Carregando os textos e preços salvos…')),
             ],
           ),
         ),
@@ -600,7 +601,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: 'Procurar um texto ou campo…',
+                  hintText: tr('Procurar um texto ou campo…'),
                   isDense: true,
                   filled: true,
                   fillColor: AdminUi.cardOf(context),
@@ -609,7 +610,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
                   suffixIcon: q.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Limpar busca',
+                          tooltip: tr('Limpar busca'),
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => setState(() => _searchCtrl.clear()),
                         ),
@@ -657,7 +658,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Landing / Divulgação',
+                  tr('Landing / Divulgação'),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
@@ -669,10 +670,10 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Todos os textos da página inicial (/), da /divulgacao, da faixa '
+            tr('Todos os textos da página inicial (/), da /divulgacao, da faixa '
             '«Login expresso» e do cartão de promoção. Cada campo já vem com o '
             'texto que está no site. Campo vazio volta ao texto padrão. '
-            'Salvou → o site muda na hora, sem deploy.',
+            'Salvou → o site muda na hora, sem deploy.'),
             style: TextStyle(
                 fontSize: 12.5, height: 1.35, color: AdminUi.apoioOf(context)),
           ),
@@ -684,12 +685,12 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
               OutlinedButton.icon(
                 onPressed: () => _openPreview(false),
                 icon: const Icon(Icons.visibility_rounded, size: 18),
-                label: const Text('Prévia da página inicial'),
+                label: Text(tr('Prévia da página inicial')),
               ),
               OutlinedButton.icon(
                 onPressed: () => _openPreview(true),
                 icon: const Icon(Icons.visibility_outlined, size: 18),
-                label: const Text('Prévia da /divulgacao'),
+                label: Text(tr('Prévia da /divulgacao')),
               ),
             ],
           ),
@@ -741,7 +742,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Preços checkout (Mercado Pago)',
+                  tr('Preços checkout (Mercado Pago)'),
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
@@ -752,10 +753,10 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
           ),
           const SizedBox(height: 6),
           Text(
-            'app_config/mp_checkout_prices — o MESMO valor é cobrado no checkout '
+            tr('app_config/mp_checkout_prices — o MESMO valor é cobrado no checkout '
             '(Cloud Functions), mostrado na página inicial, na /divulgacao, na '
             'escolha de plano e na tela de licença vencida. Premium PRO acompanha '
-            'o Premium. App Store (se houver) continua no App Store Connect.',
+            'o Premium. App Store (se houver) continua no App Store Connect.'),
             style: TextStyle(
                 fontSize: 12, height: 1.35, color: AdminUi.apoioOf(context)),
           ),
@@ -791,12 +792,12 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
               FilledButton.tonalIcon(
                 onPressed: _saving ? null : _savePricesOnly,
                 icon: const Icon(Icons.payments_rounded, size: 18),
-                label: const Text('Salvar preços checkout'),
+                label: Text(tr('Salvar preços checkout')),
               ),
               OutlinedButton.icon(
                 onPressed: _saving ? null : _syncPricesIntoTexts,
                 icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                label: const Text('Sincronizar preços nos textos'),
+                label: Text(tr('Sincronizar preços nos textos')),
               ),
             ],
           ),
@@ -866,9 +867,9 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
             if (s.id == 'config')
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Integração Google Agenda habilitada'),
-                subtitle: const Text(
-                    'Mostra/oculta o botão no topo do módulo Agenda.'),
+                title: Text(tr('Integração Google Agenda habilitada')),
+                subtitle: Text(
+                    tr('Mostra/oculta o botão no topo do módulo Agenda.')),
                 value: _googleAgendaEnabled,
                 onChanged: (v) => setState(() {
                   _googleAgendaEnabled = v;
@@ -880,7 +881,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
               child: TextButton.icon(
                 onPressed: () => _restoreSection(s),
                 icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                label: const Text('Restaurar padrão da seção'),
+                label: Text(tr('Restaurar padrão da seção')),
               ),
             ),
           ],
@@ -993,7 +994,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
           OutlinedButton.icon(
             onPressed: _saving ? null : _syncPricesIntoTexts,
             icon: const Icon(Icons.sync_rounded, size: 18),
-            label: const Text('Sincronizar'),
+            label: Text(tr('Sincronizar')),
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
@@ -1004,7 +1005,7 @@ class _AdminLandingEditorState extends State<AdminLandingEditor> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.save_rounded, size: 18),
-            label: const Text('Salvar'),
+            label: Text(tr('Salvar')),
           ),
         ],
       ),

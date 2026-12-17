@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../services/compartilhar_item_service.dart';
 import 'arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um item da lista em prévia de tela cheia.
 class PreviaListaItem {
@@ -241,7 +242,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                   heroTag: 'previa_lista_topo',
                   backgroundColor: kCompartilharVerde,
                   foregroundColor: Colors.white,
-                  tooltip: 'Subir ao topo',
+                  tooltip: tr('Subir ao topo'),
                   onPressed: () => _scroll.animateTo(0,
                       duration: const Duration(milliseconds: 320),
                       curve: Curves.easeOut),
@@ -276,7 +277,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                           ),
                         if (podeCompartilhar)
                           IconButton(
-                            tooltip: 'Compartilhar a lista',
+                            tooltip: tr('Compartilhar a lista'),
                             onPressed: () => _compartilharTudo(itens),
                             style: IconButton.styleFrom(
                               backgroundColor:
@@ -340,7 +341,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
       onChanged: (v) => setState(() => _busca = v),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Buscar…',
+        hintText: tr('Buscar…'),
         prefixIcon: Icon(Icons.search_rounded, color: dark ? null : cor),
         filled: true,
         fillColor: dark ? const Color(0xFF111827) : Colors.white,

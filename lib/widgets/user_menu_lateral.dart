@@ -50,8 +50,8 @@ class UserMenuLateral extends StatelessWidget {
           Image.asset('assets/images/icon.png', height: isCollapsed ? 32 : 44, width: isCollapsed ? 32 : 44, errorBuilder: (_, __, ___) => Icon(Icons.apps_rounded, color: Colors.white, size: isCollapsed ? 32 : 44)),
           if (!isCollapsed) ...[
             const SizedBox(height: 10),
-            const Text(
-              'WISDOMAPP',
+            Text(
+              tr('WISDOMAPP'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -102,7 +102,7 @@ class UserMenuLateral extends StatelessWidget {
                       accent: const Color(0xFF86EFAC)),
                   _tile(9, Icons.settings_rounded, 'Configurações', isCollapsed,
                       accent: const Color(0xFFCBD5E1),
-                      subtitle: 'Backup, notificações e preferências'),
+                      subtitle: tr('Backup, notificações e preferências')),
                   _homeStartDefaultTile(context, isCollapsed),
                   const SizedBox(height: 24),
                 ],
@@ -134,7 +134,7 @@ class UserMenuLateral extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Gerenciamento de licença',
+                        tr('Gerenciamento de licença'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -174,9 +174,9 @@ class UserMenuLateral extends StatelessWidget {
                   const Icon(Icons.pix_rounded, size: 24, color: AppColors.amber),
                   if (!collapsed) ...[
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Adquirir planos',
+                        tr('Adquirir planos'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -222,8 +222,8 @@ class UserMenuLateral extends StatelessWidget {
                 : labelFull;
             return Tooltip(
               message: collapsed
-                  ? 'Tela inicial ao abrir: $labelFull'
-                  : 'Escolher em qual módulo o app abre ao iniciar',
+                  ? tr('Tela inicial ao abrir: {0}', [labelFull])
+                  : tr('Escolher em qual módulo o app abre ao iniciar'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: () => showHomeStartModulePickerSheet(
@@ -254,7 +254,7 @@ class UserMenuLateral extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Tela inicial padrão',
+                                  tr('Tela inicial padrão'),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.95),
                                     fontWeight: FontWeight.w700,
@@ -264,7 +264,7 @@ class UserMenuLateral extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Abre em: $labelShort',
+                                  tr('Abre em: {0}', [labelShort]),
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontWeight: FontWeight.w500,

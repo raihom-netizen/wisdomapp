@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/google_calendar_auth_helper.dart';
 import '../services/google_calendar_sync_service.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Autorização Google Calendar — Web: redirect OAuth; mobile: sheet in-app.
 class GoogleCalendarConnectSheet extends StatefulWidget {
@@ -168,9 +169,9 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Google Calendar',
+                      tr('Google Calendar'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -198,7 +199,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                   !widget.forceNewCredentials) ...[
                 const SizedBox(height: 10),
                 Text(
-                  'Conta vinculada: ${widget.preferredEmail!.trim()}',
+                  tr('Conta vinculada: {0}', [widget.preferredEmail!.trim()]),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -250,7 +251,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                     ? const SizedBox.shrink()
                     : const Icon(Icons.login_rounded, size: 20),
                 label: Text(
-                  _busy ? 'Conectando…' : 'Autorizar Google Calendar',
+                  _busy ? tr('Conectando…') : tr('Autorizar Google Calendar'),
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -263,7 +264,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
                     : () => Navigator.of(context).pop(
                           GoogleCalendarEnableResult.cancelledByUser(),
                         ),
-                child: const Text('Agora não'),
+                child: Text(tr('Agora não')),
               ),
             ],
           ),

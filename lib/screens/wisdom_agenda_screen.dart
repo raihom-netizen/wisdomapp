@@ -55,6 +55,7 @@ import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/agenda_dia_resumo_card.dart';
 import '../utils/finance_shared_stream.dart';
 import '../utils/home_shell_layout.dart' show homeShellScrollBottomPadding;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum _AgendaMesAba { todos, financeiro, particular }
 
@@ -618,7 +619,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     await _runBulkClear(
       start: start,
       end: end,
-      title: 'Limpar semana',
+      title: tr('Limpar semana'),
       periodLabel: '${fmt.format(start)} — ${fmt.format(end)}',
       accent: const Color(0xFF0EA5E9),
       accent2: const Color(0xFF2563EB),
@@ -631,7 +632,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     await _runBulkClear(
       start: start,
       end: end,
-      title: 'Limpar mês',
+      title: tr('Limpar mês'),
       periodLabel: _focusedMonthTitle(),
       accent: const Color(0xFFF59E0B),
       accent2: const Color(0xFFEA580C),
@@ -653,7 +654,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     await _runBulkClear(
       start: start,
       end: end,
-      title: 'Limpar por período',
+      title: tr('Limpar por período'),
       periodLabel: '${fmt.format(start)} — ${fmt.format(end)}',
       accent: const Color(0xFFA855F7),
       accent2: const Color(0xFF7C3AED),
@@ -911,7 +912,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             children: [
               Expanded(
                 child: _mesAbaChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   icon: Icons.dashboard_rounded,
                   selected: _mesAba == _AgendaMesAba.todos,
                   color: todosColor,
@@ -922,7 +923,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               const SizedBox(width: 4),
               Expanded(
                 child: _mesAbaChip(
-                  label: 'Financeiros',
+                  label: tr('Financeiros'),
                   icon: Icons.payments_outlined,
                   selected: _mesAba == _AgendaMesAba.financeiro,
                   color: financeColor,
@@ -933,7 +934,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               const SizedBox(width: 4),
               Expanded(
                 child: _mesAbaChip(
-                  label: 'Particulares',
+                  label: tr('Particulares'),
                   icon: Icons.event_available_rounded,
                   selected: _mesAba == _AgendaMesAba.particular,
                   color: particularColor,
@@ -947,7 +948,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 4, left: 4),
           child: Text(
-            'Filtra o resumo do dia e o resumo do mês (todos, financeiro ou particular).',
+            tr('Filtra o resumo do dia e o resumo do mês (todos, financeiro ou particular).'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -1061,7 +1062,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const PopScope(
+      builder: (ctx) => PopScope(
         canPop: false,
         child: Center(
           child: Card(
@@ -1072,7 +1073,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 children: [
                   CircularProgressIndicator(),
                   SizedBox(height: 14),
-                  Text('A gerar o PDF…'),
+                  Text(tr('A gerar o PDF…')),
                 ],
               ),
             ),
@@ -1206,8 +1207,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Compromisso atualizado no Google Calendar.'),
+            SnackBar(
+              content: Text(tr('Compromisso atualizado no Google Calendar.')),
             ),
           );
         }
@@ -1362,7 +1363,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Qual lançamento financeiro?',
+                tr('Qual lançamento financeiro?'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 17,
@@ -1532,8 +1533,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'O que deseja editar?',
+              Text(
+                tr('O que deseja editar?'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 17,
@@ -1543,20 +1544,20 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               ListTile(
                 leading:
                     const Icon(Icons.event_rounded, color: AppColors.primary),
-                title: const Text('Compromisso particular'),
+                title: Text(tr('Compromisso particular')),
                 onTap: () => Navigator.pop(ctx, 'compromisso'),
               ),
               if (googleEvents.isNotEmpty)
                 ListTile(
                   leading: const Icon(Icons.event_rounded,
                       color: GoogleCalendarSyncService.googleEventColor),
-                  title: const Text('Evento Google Calendar'),
+                  title: Text(tr('Evento Google Calendar')),
                   onTap: () => Navigator.pop(ctx, 'google'),
                 ),
               ListTile(
                 leading: const Icon(Icons.account_balance_wallet_rounded,
                     color: Color(0xFFF97316)),
-                title: const Text('Receita ou despesa (Financeiro)'),
+                title: Text(tr('Receita ou despesa (Financeiro)')),
                 onTap: () => Navigator.pop(ctx, 'financeiro'),
               ),
             ],
@@ -1600,20 +1601,20 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover evento Google?'),
+        title: Text(tr('Remover evento Google?')),
         content: Text(
-          'Remove "${event.title}" da Agenda neste dia '
-          '(e do Google Calendar, se sincronizado).',
+          tr('Remove "{0}" da Agenda neste dia '
+          '(e do Google Calendar, se sincronizado).', [event.title]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -1626,7 +1627,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Evento "${event.title}" removido.')),
+      SnackBar(content: Text(tr('Evento "{0}" removido.', [event.title]))),
     );
     if (_googleEnabled) unawaited(_refreshGoogleDays());
   }
@@ -1679,15 +1680,15 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'O que deseja remover?',
+              Text(
+                tr('O que deseja remover?'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
               ListTile(
                 leading:
                     const Icon(Icons.event_rounded, color: AppColors.primary),
-                title: const Text('Compromisso particular'),
+                title: Text(tr('Compromisso particular')),
                 onTap: () => Navigator.pop(ctx, 'compromisso'),
               ),
               ListTile(
@@ -1695,7 +1696,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   Icons.event_rounded,
                   color: GoogleCalendarSyncService.googleEventColor,
                 ),
-                title: const Text('Evento Google Calendar'),
+                title: Text(tr('Evento Google Calendar')),
                 onTap: () => Navigator.pop(ctx, 'google'),
               ),
             ],
@@ -1743,7 +1744,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       final total = items.length + googleEvents.length;
       final ok = await confirmarTelaCheia(
         context,
-        titulo: 'Limpar compromissos do dia?',
+        titulo: tr('Limpar compromissos do dia?'),
         icone: Icons.delete_sweep_rounded,
         mensagem: total == 1
             ? 'Remove 1 compromisso da Agenda neste dia (inclui Google Calendar se aplicável). Lançamentos do Financeiro não são alterados nesta etapa.'
@@ -1777,7 +1778,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       final deleteFinance = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Lançamentos do Financeiro'),
+          title: Text(tr('Lançamentos do Financeiro')),
           content: Text(
             financePending.length == 1
                 ? 'Este dia tem 1 conta a pagar/receber no Financeiro. '
@@ -1792,12 +1793,12 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Manter no Financeiro'),
+              child: Text(tr('Manter no Financeiro')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Excluir do Financeiro'),
+              child: Text(tr('Excluir do Financeiro')),
             ),
           ],
         ),
@@ -1833,8 +1834,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         googleEvents.isEmpty &&
         financePending.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lançamentos mantidos no Financeiro.'),
+        SnackBar(
+          content: Text(tr('Lançamentos mantidos no Financeiro.')),
         ),
       );
     }
@@ -1918,21 +1919,21 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamento?'),
+        title: Text(tr('Excluir lançamento?')),
         content: Text(
           desc.isEmpty
-              ? 'Remover este lançamento pendente do Financeiro?'
-              : 'Remover «$desc» do Financeiro?',
+              ? tr('Remover este lançamento pendente do Financeiro?')
+              : tr('Remover «{0}» do Financeiro?', [desc]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -1941,7 +1942,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final n = await _deleteFinancePendingBatch([item]);
     if (!mounted || n <= 0) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Lançamento excluído do Financeiro.')),
+      SnackBar(content: Text(tr('Lançamento excluído do Financeiro.'))),
     );
   }
 
@@ -2098,8 +2099,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       const Spacer(),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text(
-                          'Cancelar',
+                        child: Text(
+                          tr('Cancelar'),
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -2138,7 +2139,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     children: [
                       _menuActionButton(
                         icon: Icons.add_circle_rounded,
-                        label: 'Adicionar compromisso',
+                        label: tr('Adicionar compromisso'),
                         color: const Color(0xFF10B981),
                         iconGradient: const [
                           Color(0xFF10B981),
@@ -2163,8 +2164,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 : googleEvents.isNotEmpty &&
                                         items.isEmpty &&
                                         financePending.isEmpty
-                                    ? 'Editar Google'
-                                    : 'Editar',
+                                    ? tr('Editar Google')
+                                    : tr('Editar'),
                         color: const Color(0xFF0EA5E9),
                         iconGradient: const [
                           Color(0xFF0EA5E9),
@@ -2186,7 +2187,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     const SizedBox(height: 8),
                     _menuActionButton(
                       icon: Icons.delete_outline_rounded,
-                      label: 'Remover compromisso',
+                      label: tr('Remover compromisso'),
                       color: const Color(0xFFE11D48),
                       iconGradient: const [
                         Color(0xFFF43F5E),
@@ -2203,7 +2204,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   const SizedBox(height: 8),
                   _menuActionButton(
                     icon: Icons.delete_sweep_rounded,
-                    label: 'Limpar dia',
+                    label: tr('Limpar dia'),
                     color: const Color(0xFFEF4444),
                     iconGradient: const [
                       Color(0xFFF43F5E),
@@ -2228,7 +2229,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     const SizedBox(height: 14),
                     AgendaModernUI.sectionHeaderOf(
                       ctx,
-                      title: 'Resumo do dia',
+                      title: tr('Resumo do dia'),
                       subtitle: _resumoDiaSubtitle(
                         items,
                         financePending,
@@ -2300,7 +2301,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'Remover',
+                                      tooltip: tr('Remover'),
                                       visualDensity: VisualDensity.compact,
                                       icon: Icon(
                                         Icons.delete_outline_rounded,
@@ -2371,7 +2372,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                             ),
                                           ),
                                           Text(
-                                            '${event.horarioLabel} · Google',
+                                            tr('{0} · Google', [event.horarioLabel]),
                                             style: const TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
@@ -2383,7 +2384,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'Remover',
+                                      tooltip: tr('Remover'),
                                       visualDensity: VisualDensity.compact,
                                       icon: Icon(
                                         Icons.delete_outline_rounded,
@@ -2462,7 +2463,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                             ),
                                           ),
                                           Text(
-                                            '$label · R\$ ${amount.toStringAsFixed(2)} · Financeiro',
+                                            tr('{0} · R\$ {1} · Financeiro', [label, amount.toStringAsFixed(2)]),
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
@@ -2515,7 +2516,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir evento Google?'),
+        title: Text(tr('Excluir evento Google?')),
         content: Text(
           isRecurring
               ? 'Remover «${event.title}»?\n\n'
@@ -2528,12 +2529,12 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -2591,8 +2592,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Selecionar para remover',
+                    Text(
+                      tr('Selecionar para remover'),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 17,
@@ -2651,7 +2652,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 },
                                 title: Text(event.title),
                                 subtitle:
-                                    Text('${event.horarioLabel} · Google'),
+                                    Text(tr('{0} · Google', [event.horarioLabel])),
                                 secondary: const Icon(
                                   Icons.event_rounded,
                                   color: GoogleCalendarSyncService
@@ -2671,7 +2672,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         backgroundColor: Colors.red,
                         minimumSize: const Size(double.infinity, 48),
                       ),
-                      child: const Text('Remover selecionados'),
+                      child: Text(tr('Remover selecionados')),
                     ),
                   ],
                 ),
@@ -2748,8 +2749,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Limpar compromissos',
+              Text(
+                tr('Limpar compromissos'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
@@ -2757,14 +2758,14 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 ListTile(
                   leading:
                       const Icon(Icons.delete_sweep_rounded, color: Colors.red),
-                  title: const Text('Remover todos do dia'),
-                  subtitle: const Text('Compromissos locais e Google Calendar'),
+                  title: Text(tr('Remover todos do dia')),
+                  subtitle: Text(tr('Compromissos locais e Google Calendar')),
                   onTap: () => Navigator.pop(ctx, 'all'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.checklist_rounded,
                       color: AppColors.primary),
-                  title: const Text('Selecionar quais remover'),
+                  title: Text(tr('Selecionar quais remover')),
                   onTap: () => Navigator.pop(ctx, 'select'),
                 ),
               ],
@@ -2772,7 +2773,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 ListTile(
                   leading: const Icon(Icons.account_balance_wallet_rounded,
                       color: Color(0xFFF97316)),
-                  title: const Text('Limpar lançamentos financeiros'),
+                  title: Text(tr('Limpar lançamentos financeiros')),
                   onTap: () => Navigator.pop(ctx, 'finance'),
                 ),
             ],
@@ -2880,8 +2881,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             ),
           ],
         ),
-        child: const Text(
-          'HOJE',
+        child: Text(
+          tr('HOJE'),
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w900,
@@ -3374,8 +3375,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       colors: const [Color(0xFF2563EB), Color(0xFF10B981)],
       onTap: _calendarExtSyncBusy ? null : _onSyncCalendarioTap,
       tooltip: _googleEnabled || _appleEnabled
-          ? 'Sincronizar Google / Apple'
-          : 'Conectar Google Agenda / Apple Calendário',
+          ? tr('Sincronizar Google / Apple')
+          : tr('Conectar Google Agenda / Apple Calendário'),
       child: _calendarExtSyncBusy
           ? SizedBox(
               width: iconSize,
@@ -3397,8 +3398,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           : const [Color(0xFF7C3AED), Color(0xFFA855F7)],
       onTap: _alternarModoSelecao,
       tooltip: _modoSelecao
-          ? 'Sair da seleção'
-          : 'Selecionar vários dias (ou pressione e segure um dia)',
+          ? tr('Sair da seleção')
+          : tr('Selecionar vários dias (ou pressione e segure um dia)'),
       child: rotulo(
         _modoSelecao ? Icons.close_rounded : Icons.checklist_rounded,
         _modoSelecao ? 'Concluir' : 'Selecionar',
@@ -3408,14 +3409,14 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final hojeBtn = chip(
       colors: const [AppColors.deepBlueDark, Color(0xFF0D9488)],
       onTap: _applyTodaySelection,
-      tooltip: 'Ir para hoje',
+      tooltip: tr('Ir para hoje'),
       child: rotulo(Icons.today_rounded, 'Hoje'),
     );
 
     final configBtn = chip(
       colors: const [Color(0xFFEC4899), Color(0xFFF97316)],
       onTap: () => setState(() => _funcoesExpanded = !_funcoesExpanded),
-      tooltip: 'Funções do calendário',
+      tooltip: tr('Funções do calendário'),
       width: h,
       child: Icon(
         Icons.settings_rounded,
@@ -3429,7 +3430,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       onTap: _userDocId.isEmpty
           ? null
           : () => unawaited(AgendaLixeiraPage.abrir(context, _userDocId)),
-      tooltip: 'Lixeira (compromissos excluídos)',
+      tooltip: tr('Lixeira (compromissos excluídos)'),
       width: h,
       child: Icon(
         Icons.delete_outline_rounded,
@@ -3543,9 +3544,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Não foi possível sincronizar agora. Verifique a internet e tente de novo.',
+            tr('Não foi possível sincronizar agora. Verifique a internet e tente de novo.'),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -3605,7 +3606,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Início da semana no calendário',
+                          tr('Início da semana no calendário'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w900,
@@ -3614,7 +3615,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Fechar',
+                        tooltip: tr('Fechar'),
                         onPressed: () => Navigator.pop(sheetContext),
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -3623,8 +3624,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   const SizedBox(height: 16),
                   _calendarWeekStartOption(
                     selected: draft == StartingDayOfWeek.sunday,
-                    title: 'Domingo',
-                    subtitle: 'Padrão — DOM a SAB',
+                    title: tr('Domingo'),
+                    subtitle: tr('Padrão — DOM a SAB'),
                     labels: const [
                       'DOM',
                       'SEG',
@@ -3641,8 +3642,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   const SizedBox(height: 10),
                   _calendarWeekStartOption(
                     selected: draft == StartingDayOfWeek.monday,
-                    title: 'Segunda-feira',
-                    subtitle: 'SEG a DOM',
+                    title: tr('Segunda-feira'),
+                    subtitle: tr('SEG a DOM'),
                     labels: const [
                       'SEG',
                       'TER',
@@ -3660,7 +3661,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   FilledButton.icon(
                     onPressed: () => Navigator.pop(sheetContext, draft),
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text('Aplicar'),
+                    label: Text(tr('Aplicar')),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       backgroundColor: AppColors.primary,
@@ -4042,7 +4043,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Resumo do dia',
+                        tr('Resumo do dia'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w900,
@@ -4064,7 +4065,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Ver o dia em tela cheia',
+                  tooltip: tr('Ver o dia em tela cheia'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => unawaited(_abrirPreviaDia(
                     day,
@@ -4079,7 +4080,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Mais opções do dia',
+                  tooltip: tr('Mais opções do dia'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _mostrarMenuDiaAgenda(
                     context,
@@ -4101,7 +4102,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             if (_mesAba == _AgendaMesAba.financeiro) ...[
               if (incomePending.isEmpty && expensePending.isEmpty)
                 Text(
-                  'Nenhum lançamento financeiro pendente neste dia.',
+                  tr('Nenhum lançamento financeiro pendente neste dia.'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -4120,7 +4121,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             ] else if (_mesAba == _AgendaMesAba.particular) ...[
               if (items.isEmpty && googleOnly.isEmpty)
                 Text(
-                  'Nenhum compromisso particular neste dia.',
+                  tr('Nenhum compromisso particular neste dia.'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -4141,7 +4142,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   incomePending.isEmpty &&
                   expensePending.isEmpty)
                 Text(
-                  'Nenhum compromisso ou lançamento neste dia.',
+                  tr('Nenhum compromisso ou lançamento neste dia.'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -4164,8 +4165,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             FilledButton.icon(
               onPressed: () => _adicionarNaData(day),
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text(
-                'Adicionar compromisso',
+              label: Text(
+                tr('Adicionar compromisso'),
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
               style: FilledButton.styleFrom(
@@ -4219,20 +4220,20 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       acoes: [
         AgendaDiaResumoAcao(
           icon: Icons.share_rounded,
-          tooltip: 'Compartilhar',
+          tooltip: tr('Compartilhar'),
           color: const Color(0xFF22C55E),
           onPressed: () => unawaited(shareCompromisso(context, data)),
         ),
         AgendaDiaResumoAcao(
           icon: Icons.edit_rounded,
-          tooltip: 'Editar',
+          tooltip: tr('Editar'),
           color: const Color(0xFF0EA5E9),
           onPressed: () =>
               unawaited(_openAgendaReminderByDoc(context: context, doc: doc)),
         ),
         AgendaDiaResumoAcao(
           icon: Icons.delete_outline_rounded,
-          tooltip: 'Excluir',
+          tooltip: tr('Excluir'),
           color: const Color(0xFFEF4444),
           onPressed: () => unawaited(_confirmRemoverCompromissoLocal(doc)),
         ),
@@ -4252,14 +4253,14 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       acoes: [
         AgendaDiaResumoAcao(
           icon: Icons.edit_rounded,
-          tooltip: 'Editar (importa do Google)',
+          tooltip: tr('Editar (importa do Google)'),
           color: const Color(0xFF0EA5E9),
           onPressed: () => unawaited(
               _openCompromissoForm(context: context, googleEvent: event)),
         ),
         AgendaDiaResumoAcao(
           icon: Icons.delete_outline_rounded,
-          tooltip: 'Excluir',
+          tooltip: tr('Excluir'),
           color: const Color(0xFFEF4444),
           onPressed: () => unawaited(_confirmRemoverGoogleEvent(event)),
         ),
@@ -4289,13 +4290,13 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       acoes: [
         AgendaDiaResumoAcao(
           icon: Icons.edit_rounded,
-          tooltip: 'Editar',
+          tooltip: tr('Editar'),
           color: const Color(0xFF0EA5E9),
           onPressed: () => unawaited(_editFinancePending(item)),
         ),
         AgendaDiaResumoAcao(
           icon: Icons.delete_outline_rounded,
-          tooltip: 'Excluir',
+          tooltip: tr('Excluir'),
           color: const Color(0xFFEF4444),
           onPressed: () => unawaited(_deleteFinancePending(item)),
         ),
@@ -4345,7 +4346,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Resumo do mês em tela cheia · ${_focusedMonthTitle()}',
+                      tr('Resumo do mês em tela cheia · {0}', [_focusedMonthTitle()]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -4412,7 +4413,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            'Nenhum compromisso financeiro pendente em $tituloMes.',
+            tr('Nenhum compromisso financeiro pendente em {0}.', [tituloMes]),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -4432,7 +4433,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           children: [
             AgendaModernUI.sectionHeaderOf(
               context,
-              title: 'Resumo do mês',
+              title: tr('Resumo do mês'),
               subtitle:
                   'Financeiro · ${monthItems.length} lançamento${monthItems.length == 1 ? '' : 's'} · $tituloMes',
               icon: Icons.payments_outlined,
@@ -4495,7 +4496,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           children: [
             AgendaModernUI.sectionHeaderOf(
               context,
-              title: 'Resumo do mês',
+              title: tr('Resumo do mês'),
               subtitle:
                   'Particular · $total item${total == 1 ? '' : 'ns'} · $tituloMes'
                   '${googleMonth.isNotEmpty ? ' · Google Calendar' : ''}',
@@ -4555,7 +4556,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         docs,
         financeByDay: financeByDay,
       ),
-      label: 'Exportar PDF',
+      label: tr('Exportar PDF'),
       subtitle: _focusedMonthTitle(),
     );
   }
@@ -4768,7 +4769,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        isIncome ? 'Receita pendente' : 'Despesa pendente',
+                        isIncome ? tr('Receita pendente') : tr('Despesa pendente'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -4811,21 +4812,21 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
       children: [
         _mesCardAcao(
           icon: Icons.edit_rounded,
-          label: 'Editar',
+          label: tr('Editar'),
           color: const Color(0xFF0EA5E9),
           onTap: onEditar,
         ),
         const SizedBox(width: 8),
         _mesCardAcao(
           icon: Icons.visibility_rounded,
-          label: 'Detalhes',
+          label: tr('Detalhes'),
           color: const Color(0xFF8B5CF6),
           onTap: onDetalhes,
         ),
         const SizedBox(width: 8),
         _mesCardAcao(
           icon: Icons.delete_outline_rounded,
-          label: 'Excluir',
+          label: tr('Excluir'),
           color: const Color(0xFFEF4444),
           onTap: onExcluir,
         ),
@@ -4939,7 +4940,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Detalhes do compromisso',
+                            tr('Detalhes do compromisso'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w900,
@@ -4991,8 +4992,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   builder: (btnCtx) => OutlinedButton.icon(
                     onPressed: () => unawaited(shareCompromisso(btnCtx, data)),
                     icon: const Icon(Icons.share_rounded, size: 18),
-                    label: const Text(
-                      'Compartilhar',
+                    label: Text(
+                      tr('Compartilhar'),
                       style: TextStyle(fontWeight: FontWeight.w900),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -5013,8 +5014,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                               context: context, doc: doc));
                         },
                         icon: const Icon(Icons.edit_rounded, size: 18),
-                        label: const Text(
-                          'Editar',
+                        label: Text(
+                          tr('Editar'),
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                         style: FilledButton.styleFrom(
@@ -5032,8 +5033,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         },
                         icon:
                             const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const Text(
-                          'Excluir',
+                        label: Text(
+                          tr('Excluir'),
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -5120,7 +5121,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Detalhes do lançamento',
+                            tr('Detalhes do lançamento'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w900,
@@ -5178,8 +5179,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                           unawaited(_editFinancePending(item));
                         },
                         icon: const Icon(Icons.edit_rounded, size: 18),
-                        label: const Text(
-                          'Editar',
+                        label: Text(
+                          tr('Editar'),
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                         style: FilledButton.styleFrom(
@@ -5197,8 +5198,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         },
                         icon:
                             const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const Text(
-                          'Excluir',
+                        label: Text(
+                          tr('Excluir'),
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -5333,8 +5334,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                   color: color.withValues(alpha: 0.35),
                                 ),
                               ),
-                              child: const Text(
-                                'GOOGLE',
+                              child: Text(
+                                tr('GOOGLE'),
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
@@ -5373,7 +5374,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Editar',
+                    tooltip: tr('Editar'),
                     icon: const Icon(Icons.edit_rounded, size: 20),
                     color: color,
                     onPressed: () => _openCompromissoForm(
@@ -5382,7 +5383,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Excluir',
+                    tooltip: tr('Excluir'),
                     icon: const Icon(Icons.delete_outline_rounded, size: 20),
                     color: Colors.red.shade700,
                     onPressed: () => _confirmDeleteGoogleEvent(event),
@@ -5631,7 +5632,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final mes = _focusedMonthTitle();
     return PreviaListaTelaCheia.abrir(
       context,
-      titulo: 'Resumo do mês',
+      titulo: tr('Resumo do mês'),
       subtitulo:
           '$mes · ${itens.length} ${itens.length == 1 ? 'item' : 'itens'}',
       icone: Icons.calendar_month_rounded,
@@ -5657,7 +5658,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     final dia = DateFormat('EEEE, dd/MM/yyyy', 'pt_BR').format(day);
     return PreviaListaTelaCheia.abrir(
       context,
-      titulo: 'Resumo do dia',
+      titulo: tr('Resumo do dia'),
       subtitulo: '${dia[0].toUpperCase()}${dia.substring(1)}',
       icone: Icons.today_rounded,
       cor: const Color(0xFF0F766E),
@@ -5809,7 +5810,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Sair da seleção',
+                tooltip: tr('Sair da seleção'),
                 onPressed: _alternarModoSelecao,
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.white.withValues(alpha: 0.16),
@@ -5866,7 +5867,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ? null
                       : () => unawaited(PreviaListaTelaCheia.abrir(
                             context,
-                            titulo: 'Selecionados',
+                            titulo: tr('Selecionados'),
                             subtitulo: textoDias,
                             icone: Icons.checklist_rounded,
                             cor: const Color(0xFF6D28D9),
@@ -5884,7 +5885,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ? null
                       : () => unawaited(CompartilharItem.abrirPrevia(
                             context,
-                            titulo: 'Agenda — selecionados',
+                            titulo: tr('Agenda — selecionados'),
                             texto: CompartilharItem.deVarios(
                               '🗓️ *Agenda*',
                               itens.map((e) => e.textoCompartilhar).toList(),
@@ -6008,9 +6009,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
           d,
     ];
     if (alvo.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Nenhum compromisso avulso nos dias marcados '
-            '(série anual se edita pelo próprio compromisso).'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Nenhum compromisso avulso nos dias marcados '
+            '(série anual se edita pelo próprio compromisso).')),
       ));
       return;
     }
@@ -6073,7 +6074,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     ];
     final ok = await confirmarTelaCheia(
       context,
-      titulo: 'Limpar dias selecionados?',
+      titulo: tr('Limpar dias selecionados?'),
       icone: Icons.delete_sweep_rounded,
       mensagem: '${docs.length} compromisso${docs.length == 1 ? '' : 's'} em '
           '${_diasSel.length} dia${_diasSel.length == 1 ? '' : 's'}:\n\n'
@@ -6097,7 +6098,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             ? 'Nada foi removido.'
             : '$n compromisso${n == 1 ? '' : 's'} na Lixeira — dá para restaurar por 30 dias.'),
         action: SnackBarAction(
-          label: 'Lixeira',
+          label: tr('Lixeira'),
           onPressed: () =>
               unawaited(AgendaLixeiraPage.abrir(context, _userDocId)),
         ),
@@ -6157,7 +6158,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'FUNÇÕES CALENDÁRIO',
+                  tr('FUNÇÕES CALENDÁRIO'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -6536,14 +6537,14 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               Icon(Icons.cloud_off_rounded,
                   size: 48, color: Colors.grey.shade500),
               const SizedBox(height: 12),
-              const Text(
-                'Não foi possível carregar a agenda.',
+              Text(
+                tr('Não foi possível carregar a agenda.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
               ),
               const SizedBox(height: 8),
               Text(
-                'Toque abaixo para tentar novamente.',
+                tr('Toque abaixo para tentar novamente.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: context.isDarkMode
@@ -6555,7 +6556,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
               FilledButton.icon(
                 onPressed: _retryStream,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Tentar novamente'),
+                label: Text(tr('Tentar novamente')),
               ),
             ],
           ),
@@ -6616,7 +6617,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                             Expanded(
                               child: _miniCountChip(
                                 icon: Icons.event_available_rounded,
-                                label: 'Particulares',
+                                label: tr('Particulares'),
                                 value: particularCount,
                                 onTap: () => _abrirPreviaMes(docs, financeByDay,
                                     filtro: 'Particular'),
@@ -6627,7 +6628,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                             Expanded(
                               child: _miniCountChip(
                                 icon: Icons.payments_outlined,
-                                label: 'Financeiro',
+                                label: tr('Financeiro'),
                                 value: financeCount,
                                 onTap: () => _abrirPreviaMes(docs, financeByDay,
                                     filtro: 'Financeiro'),
@@ -6638,7 +6639,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                             Expanded(
                               child: _miniCountChip(
                                 icon: Icons.dashboard_rounded,
-                                label: 'Total',
+                                label: tr('Total'),
                                 value: totalCount,
                                 onTap: () =>
                                     _abrirPreviaMes(docs, financeByDay),
@@ -6667,9 +6668,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                 onPressed: _openCalendarWeekStartSettings,
                                 icon: const Icon(Icons.view_week_rounded,
                                     size: 18),
-                                label: const FittedBox(
+                                label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Início da semana',
+                                  child: Text(tr('Início da semana'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w800)),
                                 ),
@@ -6689,9 +6690,9 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                                         context, _userDocId)),
                                 icon: const Icon(Icons.delete_outline_rounded,
                                     size: 18),
-                                label: const FittedBox(
+                                label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Lixeira',
+                                  child: Text(tr('Lixeira'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w800)),
                                 ),
@@ -6781,7 +6782,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Toque novamente no mesmo dia para incluir ou editar compromisso.',
+                                tr('Toque novamente no mesmo dia para incluir ou editar compromisso.'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
@@ -6813,7 +6814,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                         docs,
                         financeByDay: financeByDay,
                       ),
-                      label: 'Exportar PDF',
+                      label: tr('Exportar PDF'),
                       subtitle:
                           'Agenda · ${DateFormat('MMMM yyyy', 'pt_BR').format(_focusedDay)}',
                       compact: true,
@@ -6830,7 +6831,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                   const SizedBox(height: 8),
                   if (_googleEnabled)
                     Text(
-                      'Calendário Google ativo — compromissos locais sincronizam automaticamente.',
+                      tr('Calendário Google ativo — compromissos locais sincronizam automaticamente.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/course_comments_service.dart';
 import '../course/course_yt_palette.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 String courseCommentWhen(DateTime? at) {
   if (at == null) return 'agora';
@@ -106,17 +107,17 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir comentário?'),
-        content: const Text('O comentário some para todos os alunos.'),
+        title: Text(tr('Excluir comentário?')),
+        content: Text(tr('O comentário some para todos os alunos.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Voltar'),
+            child: Text(tr('Voltar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: CourseYt.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -153,8 +154,8 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                   Expanded(
                     child: Text(
                       snap.hasData
-                          ? 'Comentários · ${list.length}'
-                          : 'Comentários',
+                          ? tr('Comentários · {0}', [list.length])
+                          : tr('Comentários'),
                       style: TextStyle(
                         color: fg,
                         fontWeight: FontWeight.w900,
@@ -208,7 +209,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    'Seja o primeiro a comentar esta aula.',
+                    tr('Seja o primeiro a comentar esta aula.'),
                     style: TextStyle(
                       color: CourseYt.textSecondary(context),
                       fontSize: 12.5,
@@ -229,8 +230,8 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                       style: TextButton.styleFrom(foregroundColor: CourseYt.red),
                       onPressed: () => setState(() => _showAll = !_showAll),
                       child: Text(_showAll
-                          ? 'Mostrar menos'
-                          : 'Ver todos os ${list.length} comentários'),
+                          ? tr('Mostrar menos')
+                          : tr('Ver todos os {0} comentários', [list.length])),
                     ),
                   ),
               ],
@@ -256,7 +257,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
             decoration: InputDecoration(
               counterText: '',
               isDense: true,
-              hintText: 'Adicione um comentário…',
+              hintText: tr('Adicione um comentário…'),
               hintStyle: TextStyle(color: CourseYt.textMuted(context)),
               filled: true,
               fillColor: CourseYt.surfaceAlt(context),
@@ -272,7 +273,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
         ),
         const SizedBox(width: 6),
         IconButton.filled(
-          tooltip: 'Enviar',
+          tooltip: tr('Enviar'),
           style: IconButton.styleFrom(
             backgroundColor: CourseYt.red,
             foregroundColor: Colors.white,
@@ -361,7 +362,7 @@ class _CommentTile extends StatelessWidget {
           ),
           if (mine)
             IconButton(
-              tooltip: 'Excluir meu comentário',
+              tooltip: tr('Excluir meu comentário'),
               visualDensity: VisualDensity.compact,
               onPressed: onDelete,
               icon: Icon(Icons.delete_outline_rounded,

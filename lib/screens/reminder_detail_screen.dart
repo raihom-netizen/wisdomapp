@@ -7,6 +7,7 @@ import '../utils/premium_upgrade.dart';
 import '../models/user_profile.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// True se o anexo for imagem (PNG/JPEG) para exibir preview.
 bool _isImageOficio(String url, String fileName) {
@@ -57,16 +58,16 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover anexo?'),
-        content: const Text(
-          'O ofício de comparecimento será desvinculado deste compromisso. O compromisso continua no sistema.',
+        title: Text(tr('Remover anexo?')),
+        content: Text(
+          tr('O ofício de comparecimento será desvinculado deste compromisso. O compromisso continua no sistema.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.orange),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover anexo'),
+            child: Text(tr('Remover anexo')),
           ),
         ],
       ),
@@ -86,7 +87,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
         _removingAnexo = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Anexo removido.')),
+        SnackBar(content: Text(tr('Anexo removido.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -129,10 +130,10 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
         ),
-        title: const Text(
-          'Detalhes do compromisso',
+        title: Text(
+          tr('Detalhes do compromisso'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         backgroundColor: AppColors.deepBlueDark,
@@ -181,13 +182,13 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                   ),
                   if (!isAudiencia && title.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('Título', style: labelStyle),
+                    Text(tr('Título'), style: labelStyle),
                     const SizedBox(height: 4),
                     Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                   if (date != null || timeStr.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('Data e horário', style: labelStyle),
+                    Text(tr('Data e horário'), style: labelStyle),
                     const SizedBox(height: 4),
                     Text(
                       [
@@ -199,38 +200,38 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                   ],
                   if (!isAudiencia && notes.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('Observações', style: labelStyle),
+                    Text(tr('Observações'), style: labelStyle),
                     const SizedBox(height: 4),
                     Text(notes, style: bodyStyle),
                   ],
                   if (isAudiencia) ...[
                     if (numeroSei.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Número SEI', style: labelStyle),
+                      Text(tr('Número SEI'), style: labelStyle),
                       const SizedBox(height: 4),
                       Text(numeroSei, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (numeroOcorrencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Nº Ocorrência', style: labelStyle),
+                      Text(tr('Nº Ocorrência'), style: labelStyle),
                       const SizedBox(height: 4),
                       Text(numeroOcorrencia, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (resumoRelato.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Resumo relato', style: labelStyle),
+                      Text(tr('Resumo relato'), style: labelStyle),
                       const SizedBox(height: 4),
                       Text(resumoRelato, style: bodyStyle),
                     ],
                     if (localAudiencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Local', style: labelStyle),
+                      Text(tr('Local'), style: labelStyle),
                       const SizedBox(height: 4),
                       Text(localAudiencia, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ],
                     if (isAudiencia && linkSalaAudiencia.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Link da sala', style: labelStyle),
+                      Text(tr('Link da sala'), style: labelStyle),
                       const SizedBox(height: 6),
                       FilledButton.icon(
                         onPressed: () async {
@@ -239,13 +240,13 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                           } catch (_) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Não foi possível abrir o link da sala.')),
+                                SnackBar(content: Text(tr('Não foi possível abrir o link da sala.'))),
                               );
                             }
                           }
                         },
                         icon: const Icon(Icons.video_call_rounded, size: 20),
-                        label: const Text('Acessar sala virtual'),
+                        label: Text(tr('Acessar sala virtual')),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -259,7 +260,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                           } catch (_) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Não foi possível abrir o link da sala.')),
+                                SnackBar(content: Text(tr('Não foi possível abrir o link da sala.'))),
                               );
                             }
                           }
@@ -287,7 +288,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                     ],
                     if (isAudiencia && oficioUrl.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text('Ofício de comparecimento', style: labelStyle),
+                      Text(tr('Ofício de comparecimento'), style: labelStyle),
                       const SizedBox(height: 6),
                       _buildOficioPreview(context, oficioUrl, oficioFileName),
                       const SizedBox(height: 10),
@@ -306,7 +307,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                               );
                             },
                             icon: const Icon(Icons.visibility_rounded, size: 18),
-                            label: Text(oficioFileName.isEmpty ? 'Ver anexo' : 'Ver anexo · $oficioFileName'),
+                            label: Text(oficioFileName.isEmpty ? tr('Ver anexo') : tr('Ver anexo · {0}', [oficioFileName])),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
@@ -321,7 +322,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
                                 : const Icon(Icons.link_off_rounded, size: 18),
-                            label: Text(_removingAnexo ? 'Removendo…' : 'Remover anexo'),
+                            label: Text(_removingAnexo ? tr('Removendo…') : tr('Remover anexo')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.orange.shade800,
                               side: BorderSide(color: Colors.orange.shade700),

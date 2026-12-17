@@ -10,6 +10,7 @@ import '../theme/theme_context.dart';
 import '../utils/admin_load_guard.dart';
 import 'admin_scale_rates_period_editor_page.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel Admin — histórico de períodos AC4 GO, agendamento e sincronização Firestore.
 class AdminScaleRatesPeriodsPanel extends StatefulWidget {
@@ -47,7 +48,7 @@ class _AdminScaleRatesPeriodsPanelState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Recálculo concluído: $updated plantão(ões) em $users usuário(s).',
+              tr('Recálculo concluído: {0} plantão(ões) em {1} usuário(s).', [updated, users]),
             ),
           ),
         );
@@ -55,13 +56,13 @@ class _AdminScaleRatesPeriodsPanelState
     } on FirebaseFunctionsException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro no recálculo: ${e.message}')),
+          SnackBar(content: Text(tr('Erro no recálculo: {0}', [e.message]))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro no recálculo: $e')),
+          SnackBar(content: Text(tr('Erro no recálculo: {0}', [e]))),
         );
       }
     } finally {
@@ -76,9 +77,9 @@ class _AdminScaleRatesPeriodsPanelState
       await _recalcAllUsers(force: true, silent: true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Histórico sincronizado e plantões recalculados para todos os usuários.',
+              tr('Histórico sincronizado e plantões recalculados para todos os usuários.'),
             ),
           ),
         );
@@ -86,7 +87,7 @@ class _AdminScaleRatesPeriodsPanelState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao sincronizar: $e')),
+          SnackBar(content: Text(tr('Erro ao sincronizar: {0}', [e]))),
         );
       }
     } finally {
@@ -127,7 +128,7 @@ class _AdminScaleRatesPeriodsPanelState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e')),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e]))),
         );
       }
     }
@@ -190,8 +191,8 @@ class _AdminScaleRatesPeriodsPanelState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Linha do tempo — 2 tabelas',
+          Text(
+            tr('Linha do tempo — 2 tabelas'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
           ),
           const SizedBox(height: 12),
@@ -278,12 +279,12 @@ class _AdminScaleRatesPeriodsPanelState
                   child: ListTile(
                     leading: Icon(Icons.cloud_off_rounded,
                         color: Colors.orange.shade700),
-                    title: const Text(
-                        'Mostrando os períodos padrão do app — o Firestore não respondeu'),
+                    title: Text(
+                        tr('Mostrando os períodos padrão do app — o Firestore não respondeu')),
                     subtitle: Text(AdminLoadGuard.mensagem(snap.error)),
                     trailing: TextButton(
                       onPressed: () => setState(() => _tentativa++),
-                      child: const Text('Tentar de novo'),
+                      child: Text(tr('Tentar de novo')),
                     ),
                   ),
                 ),
@@ -339,9 +340,9 @@ class _AdminScaleRatesPeriodsPanelState
                             color: Colors.white, size: 26),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Banco de Horas GO — Tabelas por período',
+                          tr('Banco de Horas GO — Tabelas por período'),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -353,8 +354,8 @@ class _AdminScaleRatesPeriodsPanelState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Mantenha 2 períodos: tabela atual + reajuste agendado. '
-                    'Cálculos retroativos respeitam cada data/hora do serviço.',
+                    tr('Mantenha 2 períodos: tabela atual + reajuste agendado. '
+                    'Cálculos retroativos respeitam cada data/hora do serviço.'),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -384,7 +385,7 @@ class _AdminScaleRatesPeriodsPanelState
                   if (scheduled.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
-                      '${scheduled.length} reajuste(s) agendado(s)',
+                      tr('{0} reajuste(s) agendado(s)', [scheduled.length]),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -401,7 +402,7 @@ class _AdminScaleRatesPeriodsPanelState
                         FilledButton.icon(
                           onPressed: () => _openPeriodEditor(isLegacySeed: true),
                           icon: const Icon(Icons.foundation_rounded),
-                          label: const Text('Criar período base'),
+                          label: Text(tr('Criar período base')),
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: widget.brandBlue,
@@ -410,7 +411,7 @@ class _AdminScaleRatesPeriodsPanelState
                       FilledButton.icon(
                         onPressed: () => _openPeriodEditor(),
                         icon: const Icon(Icons.add_rounded),
-                        label: Text(hasJuly ? 'Novo reajuste' : 'Agendar reajuste'),
+                        label: Text(hasJuly ? tr('Novo reajuste') : tr('Agendar reajuste')),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.logoOrange,
                           foregroundColor: Colors.white,
@@ -428,7 +429,7 @@ class _AdminScaleRatesPeriodsPanelState
                                 ),
                               )
                             : const Icon(Icons.cloud_sync_rounded),
-                        label: const Text('Sincronizar'),
+                        label: Text(tr('Sincronizar')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white70),
@@ -447,7 +448,7 @@ class _AdminScaleRatesPeriodsPanelState
                                 ),
                               )
                             : const Icon(Icons.autorenew_rounded),
-                        label: const Text('Recalcular todos'),
+                        label: Text(tr('Recalcular todos')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white70),
@@ -548,8 +549,8 @@ class _AdminScaleRatesPeriodsPanelState
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Seg: diurno ${CurrencyFormats.formatBRL(p.rates.diurnoForWeekday(1))} '
-                                '• noturno ${CurrencyFormats.formatBRL(p.rates.noturnoForWeekday(1))}',
+                                tr('Seg: diurno {0} '
+                                '• noturno {1}', [CurrencyFormats.formatBRL(p.rates.diurnoForWeekday(1)), CurrencyFormats.formatBRL(p.rates.noturnoForWeekday(1))]),
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   color: Theme.of(context)
@@ -577,7 +578,7 @@ class _AdminScaleRatesPeriodsPanelState
                                   onPressed: () =>
                                       _openPeriodEditor(existing: p),
                                   icon: const Icon(Icons.edit_rounded, size: 18),
-                                  label: const Text('Editar'),
+                                  label: Text(tr('Editar')),
                                 ),
                               ),
                             ],

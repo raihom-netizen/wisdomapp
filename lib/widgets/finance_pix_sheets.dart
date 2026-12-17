@@ -21,6 +21,7 @@ import 'brl_amount_text_field.dart';
 import 'finance_bank_brand_thumb.dart';
 import 'pix_seletor.dart';
 import '../utils/whatsapp_link.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kPixVerde = Color(0xFF0D9488);
 const _kPixVerde2 = Color(0xFF14B8A6);
@@ -92,8 +93,8 @@ Future<bool> confirmarRecebimentoPadrao(
       uid: uid,
       result: r,
     );
-    messenger?.showSnackBar(const SnackBar(
-      content: Text('Recebimento confirmado.'),
+    messenger?.showSnackBar(SnackBar(
+      content: Text(tr('Recebimento confirmado.')),
       behavior: SnackBarBehavior.floating,
     ));
     return true;
@@ -312,7 +313,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         backgroundColor: _kPixVerde,
-        title: Text(receber ? 'Receber Pix' : 'Cobrar com Pix',
+        title: Text(receber ? tr('Receber Pix') : tr('Cobrar com Pix'),
             style: const TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: const DecoratedBox(
           decoration: BoxDecoration(
@@ -321,7 +322,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Meu Pix (chaves)',
+            tooltip: tr('Meu Pix (chaves)'),
             onPressed: () async {
               await abrirMeuPix(context, widget.uid);
               await _carregar();
@@ -336,8 +337,8 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
           children: [
             _Cabecalho(
               icone: receber ? Icons.call_received_rounded : Icons.qr_code_2_rounded,
-              titulo: receber ? 'Receber esta receita por Pix' : 'Gerar Pix',
-              subtitulo: 'QR Code e copia e cola gerados no aparelho, com a sua chave',
+              titulo: receber ? tr('Receber esta receita por Pix') : tr('Gerar Pix'),
+              subtitulo: tr('QR Code e copia e cola gerados no aparelho, com a sua chave'),
             ),
             const SizedBox(height: 14),
             if (_carregando)
@@ -347,14 +348,14 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
               )
             else if (g == null) ...[
               _Secao(
-                titulo: 'Cobrança',
+                titulo: tr('Cobrança'),
                 icone: Icons.payments_rounded,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   BrlAmountTextField(
                     controller: _valor,
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
-                    decoration: const InputDecoration(
-                      labelText: 'Valor',
+                    decoration: InputDecoration(
+                      labelText: tr('Valor'),
                       prefixText: 'R\$ ',
                       border: OutlineInputBorder(),
                     ),
@@ -363,9 +364,9 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                   TextField(
                     controller: _descricao,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Referente a (opcional)',
-                      hintText: 'Ex.: aluguel de outubro',
+                    decoration: InputDecoration(
+                      labelText: tr('Referente a (opcional)'),
+                      hintText: tr('Ex.: aluguel de outubro'),
                       prefixIcon: Icon(Icons.notes_rounded),
                       border: OutlineInputBorder(),
                     ),
@@ -373,14 +374,14 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                 ]),
               ),
               _Secao(
-                titulo: 'Recebe em',
+                titulo: tr('Recebe em'),
                 icone: Icons.account_balance_rounded,
                 child: _pixSel != null
                     ? PixEscolhidoFaixa(opcao: _pixSel!, total: _opcoes.length, onTrocar: _trocarPix)
                     : OutlinedButton.icon(
                         onPressed: _trocarPix,
                         icon: const Icon(Icons.key_rounded),
-                        label: const Text('Escolher / cadastrar chave Pix'),
+                        label: Text(tr('Escolher / cadastrar chave Pix')),
                       ),
               ),
               FilledButton.icon(
@@ -391,7 +392,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                 ),
                 onPressed: _gerar,
                 icon: const Icon(Icons.bolt_rounded),
-                label: const Text('Gerar Pix', style: TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(tr('Gerar Pix'), style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
             if (_erro.isNotEmpty)
@@ -425,12 +426,12 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                       ? const SizedBox(
                           width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.task_alt_rounded),
-                  label: const Text('Confirmar recebimento', style: TextStyle(fontWeight: FontWeight.w900)),
+                  label: Text(tr('Confirmar recebimento'), style: TextStyle(fontWeight: FontWeight.w900)),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 10),
                   child: Text(
-                    'Quando o Pix cair na sua conta, confirme aqui: a receita sai dos pendentes e entra no saldo.',
+                    tr('Quando o Pix cair na sua conta, confirme aqui: a receita sai dos pendentes e entra no saldo.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: context.appTextSecondary),
                   ),
@@ -443,7 +444,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                 ),
                 onPressed: _whatsApp,
                 icon: const Icon(Icons.chat_rounded),
-                label: const Text('Enviar pelo WhatsApp', style: TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(tr('Enviar pelo WhatsApp'), style: TextStyle(fontWeight: FontWeight.w800)),
               ),
               const SizedBox(height: 8),
               FilledButton.icon(
@@ -453,7 +454,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                 ),
                 onPressed: _telegram,
                 icon: const Icon(Icons.send_rounded),
-                label: const Text('Enviar pelo Telegram', style: TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(tr('Enviar pelo Telegram'), style: TextStyle(fontWeight: FontWeight.w800)),
               ),
               const SizedBox(height: 8),
               Row(children: [
@@ -461,7 +462,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _copiar(g.codigo, 'Pix copia e cola copiado.'),
                     icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copia e cola'),
+                    label: Text(tr('Copia e cola')),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -469,12 +470,12 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _copiar(g.info.chave, 'Chave Pix copiada.'),
                     icon: const Icon(Icons.key_rounded, size: 18),
-                    label: const Text('Chave'),
+                    label: Text(tr('Chave')),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  tooltip: 'Compartilhar',
+                  tooltip: tr('Compartilhar'),
                   onPressed: () => Share.share(_mensagem(), subject: 'Pagamento Pix'),
                   icon: const Icon(Icons.share_rounded),
                 ),
@@ -483,7 +484,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
               TextButton.icon(
                 onPressed: _novaCobranca,
                 icon: Icon(_valorFixo ? Icons.edit_rounded : Icons.add_rounded),
-                label: Text(_valorFixo ? 'Alterar valor ou descrição' : 'Nova cobrança'),
+                label: Text(_valorFixo ? tr('Alterar valor ou descrição') : tr('Nova cobrança')),
               ),
             ],
           ],
@@ -594,7 +595,7 @@ class _CartaoCobranca extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Recebe em ${info.contaNome} · ${info.tipoChave} ${info.chave}',
+          tr('Recebe em {0} · {1} {2}', [info.contaNome, info.tipoChave, info.chave]),
           textAlign: TextAlign.center,
           style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
         ),
@@ -673,7 +674,7 @@ class _AvisoSemChave extends StatelessWidget {
               color: context.isDarkMode ? const Color(0xFFFDBA74) : const Color(0xFFC2410C)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Nenhuma chave Pix cadastrada',
+            child: Text(tr('Nenhuma chave Pix cadastrada'),
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     color: context.isDarkMode ? const Color(0xFFFDBA74) : const Color(0xFF9A3412))),
@@ -681,8 +682,8 @@ class _AvisoSemChave extends StatelessWidget {
         ]),
         const SizedBox(height: 6),
         Text(
-          'A chave fica no cadastro do banco (Bancos e cartões). Cadastre uma — CPF, CNPJ, celular, '
-          'e-mail ou aleatória — e o Pix sai com ela.',
+          tr('A chave fica no cadastro do banco (Bancos e cartões). Cadastre uma — CPF, CNPJ, celular, '
+          'e-mail ou aleatória — e o Pix sai com ela.'),
           style: TextStyle(
               fontSize: 12.5,
               color: context.isDarkMode ? const Color(0xFFFED7AA) : const Color(0xFF7C2D12),
@@ -693,7 +694,7 @@ class _AvisoSemChave extends StatelessWidget {
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEA580C)),
           onPressed: onCadastrar,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Cadastrar chave Pix'),
+          label: Text(tr('Cadastrar chave Pix')),
         ),
       ]),
     );
@@ -777,7 +778,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         backgroundColor: _kPixVerde,
-        title: const Text('Meu Pix', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('Meu Pix'), style: TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [Color(0xFF065F46), _kPixVerde, _kPixVerde2]),
@@ -793,7 +794,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
                 child: TextButton.icon(
                   onPressed: _recarregar,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Não consegui carregar os bancos. Tentar de novo'),
+                  label: Text(tr('Não consegui carregar os bancos. Tentar de novo')),
                 ),
               );
             }
@@ -806,23 +807,23 @@ class _MeuPixPageState extends State<_MeuPixPage> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
               children: [
-                const _Cabecalho(
+                _Cabecalho(
                   icone: Icons.key_rounded,
-                  titulo: 'Meu Pix',
-                  subtitulo: 'As chaves ficam no cadastro de cada banco e vão nas cobranças',
+                  titulo: tr('Meu Pix'),
+                  subtitulo: tr('As chaves ficam no cadastro de cada banco e vão nas cobranças'),
                 ),
                 const SizedBox(height: 12),
                 _Secao(
-                  titulo: 'Cidade do recebedor',
+                  titulo: tr('Cidade do recebedor'),
                   icone: Icons.location_city_rounded,
                   child: Row(children: [
                     Expanded(
                       child: TextField(
                         controller: _cidade,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Cidade (vai no código Pix)',
-                          hintText: 'Ex.: Goiânia',
+                        decoration: InputDecoration(
+                          labelText: tr('Cidade (vai no código Pix)'),
+                          hintText: tr('Ex.: Goiânia'),
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -832,7 +833,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: _kPixVerde),
                       onPressed: _salvarCidade,
-                      child: const Text('Salvar'),
+                      child: Text(tr('Salvar')),
                     ),
                   ]),
                 ),
@@ -843,7 +844,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
                       Icon(Icons.account_balance_rounded, size: 46, color: context.appTextMuted),
                       const SizedBox(height: 10),
                       Text(
-                        'Você ainda não tem banco cadastrado.\nCadastre um aqui mesmo para receber por Pix.',
+                        tr('Você ainda não tem banco cadastrado.\nCadastre um aqui mesmo para receber por Pix.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: context.appTextSecondary),
                       ),
@@ -869,7 +870,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Novo banco', style: TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(tr('Novo banco'), style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -880,7 +881,7 @@ class _MeuPixPageState extends State<_MeuPixPage> {
                     abrirCobrarPix(nav.context, widget.uid);
                   },
                   icon: const Icon(Icons.qr_code_2_rounded),
-                  label: const Text('Gerar Pix', style: TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(tr('Gerar Pix'), style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ],
             );
@@ -962,7 +963,7 @@ class _LinhaBancoPix extends StatelessWidget {
                 ]),
                 const SizedBox(height: 4),
                 if (!temChave)
-                  Text('Sem chave Pix — toque para cadastrar',
+                  Text(tr('Sem chave Pix — toque para cadastrar'),
                       style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant))
                 else
                   for (final k in chaves)
@@ -971,15 +972,15 @@ class _LinhaBancoPix extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
                 if (temChave && titular.isNotEmpty)
-                  Text('Titular: $titular',
+                  Text(tr('Titular: {0}', [titular]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ]),
             ),
-            IconButton(tooltip: 'Editar banco', onPressed: onEditar, icon: const Icon(Icons.edit_rounded)),
+            IconButton(tooltip: tr('Editar banco'), onPressed: onEditar, icon: const Icon(Icons.edit_rounded)),
             PopupMenuButton<String>(
-              tooltip: 'Mais opções',
+              tooltip: tr('Mais opções'),
               onSelected: (v) async {
                 switch (v) {
                   case 'principal':
@@ -993,21 +994,21 @@ class _LinhaBancoPix extends StatelessWidget {
                 PopupMenuItem(
                   value: 'principal',
                   enabled: onPrincipal != null,
-                  child: const ListTile(
+                  child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.star_rounded),
-                    title: Text('Definir como Pix padrão'),
+                    title: Text(tr('Definir como Pix padrão')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'copiar',
                   enabled: temChave,
-                  child: const ListTile(
+                  child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.copy_rounded),
-                    title: Text('Copiar chave'),
+                    title: Text(tr('Copiar chave')),
                   ),
                 ),
               ],

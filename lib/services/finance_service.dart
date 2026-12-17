@@ -10,6 +10,7 @@ import '../utils/firestore_user_doc_id.dart';
 import 'goal_deposit_service.dart';
 import 'logs_service.dart';
 import 'smart_category_hints_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Serviço financeiro para lançamentos especiais (ex.: colagem de SMS).
 ///
@@ -85,8 +86,8 @@ abstract final class FinanceService {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível desfazer. Tente no Financeiro.'),
+          SnackBar(
+            content: Text(tr('Não foi possível desfazer. Tente no Financeiro.')),
             backgroundColor: Color(0xFFB00020),
           ),
         );
@@ -137,8 +138,8 @@ abstract final class FinanceService {
     if (type == 'expense' && financeAccountId.trim().isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Despesa exige conta bancária/cartão selecionada.'),
+          SnackBar(
+            content: Text(tr('Despesa exige conta bancária/cartão selecionada.')),
             backgroundColor: Color(0xFFB00020),
           ),
         );
@@ -205,9 +206,9 @@ abstract final class FinanceService {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content:
-                Text('Não foi possível salvar o lançamento. Tente novamente.'),
+                Text(tr('Não foi possível salvar o lançamento. Tente novamente.')),
             backgroundColor: Color(0xFFB00020),
           ),
         );

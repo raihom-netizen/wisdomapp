@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Grupo informativo (Open Finance / agregadores — cobertura típica no Brasil).
 class OpenFinanceCoverageGroup {
@@ -105,8 +106,8 @@ class OpenFinanceCoverageScreen extends StatelessWidget {
             stretch: true,
             foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
-              title: const Text(
-                'Open Finance no Brasil',
+              title: Text(
+                tr('Open Finance no Brasil'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, shadows: [
                   Shadow(color: Colors.black26, blurRadius: 8),
                 ]),
@@ -126,7 +127,7 @@ class OpenFinanceCoverageScreen extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.bottomLeft,
                       child: Text(
-                        'Mais de 90% das contas ativas costumam ter opção de conexão via agregadores certificados — a lista efetiva depende do provedor (Pluggy, Belvo, etc.).',
+                        tr('Mais de 90% das contas ativas costumam ter opção de conexão via agregadores certificados — a lista efetiva depende do provedor (Pluggy, Belvo, etc.).'),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.92),
                           fontSize: 13,
@@ -188,15 +189,15 @@ class _PopularStrip extends StatelessWidget {
               children: [
                 Icon(Icons.local_fire_department_rounded, color: Colors.orange.shade700, size: 22),
                 const SizedBox(width: 8),
-                const Text(
-                  'Mais populares',
+                Text(
+                  tr('Mais populares'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
-              'Aparecem primeiro também na busca de conexão do app.',
+              tr('Aparecem primeiro também na busca de conexão do app.'),
               style: TextStyle(fontSize: 12, color: context.appTextMuted, height: 1.3),
             ),
             const SizedBox(height: 12),
@@ -245,7 +246,7 @@ class _InfoProCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'O que o app pode mostrar (referência)',
+                    tr('O que o app pode mostrar (referência)'),
                     style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
@@ -260,7 +261,7 @@ class _InfoProCard extends StatelessWidget {
             _InfoProCardBullet('Cartão de crédito — fatura, limite e parcelas (conforme instituição e agregador).'),
             const SizedBox(height: 8),
             Text(
-              'Você autoriza só o necessário no ambiente seguro do banco; o app não armazena senha de acesso.',
+              tr('Você autoriza só o necessário no ambiente seguro do banco; o app não armazena senha de acesso.'),
               style: TextStyle(
                   fontSize: 12,
                   color: context.isDarkMode ? Colors.green.shade200 : Colors.green.shade900,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
 import 'pwa_install.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card "Toque para instalar": Android/Chrome = 1 toque (prompt nativo); iPhone = modal com 3 passos.
 /// Some quando já estiver instalado (standalone).
@@ -76,13 +77,13 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Instalar app',
+                      tr('Instalar app'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -91,7 +92,7 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Abre como um app pelo ícone na tela inicial — mais rápido no dia a dia. Android/Chrome: um toque; iPhone: passo a passo no Safari.',
+                      tr('Abre como um app pelo ícone na tela inicial — mais rápido no dia a dia. Android/Chrome: um toque; iPhone: passo a passo no Safari.'),
                       style: TextStyle(
                           color: Colors.white70, fontSize: 12, height: 1.25),
                     ),
@@ -106,8 +107,8 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  'Instalar',
+                child: Text(
+                  tr('Instalar'),
                   style: TextStyle(
                     color: Color(0xFF0B3B6F),
                     fontWeight: FontWeight.w800,
@@ -149,8 +150,8 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 6),
-                const Text(
-                  'Instalar no iPhone',
+                Text(
+                  tr('Instalar no iPhone'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
@@ -162,7 +163,7 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
                 _step('3', 'Confirme em "Adicionar".', dark: dark),
                 const SizedBox(height: 10),
                 Text(
-                  'No iPhone o Safari não permite instalação com 1 clique.',
+                  tr('No iPhone o Safari não permite instalação com 1 clique.'),
                   style: TextStyle(
                       fontSize: 12,
                       color: dark ? sheetCtx.appTextSecondary : Colors.black54),
@@ -223,9 +224,9 @@ class _InstallPwaCardState extends State<InstallPwaCard> {
     if (!PwaInstall.canPrompt) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-                'Instalação ainda não disponível. Aguarde e tente novamente.'),
+                tr('Instalação ainda não disponível. Aguarde e tente novamente.')),
           ),
         );
       }

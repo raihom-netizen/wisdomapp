@@ -8,6 +8,7 @@ import '../services/notification_audio_player.dart';
 import '../services/notification_sound_catalog.dart';
 import '../theme/theme_context.dart';
 import 'modern_module_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cartão «Despertar» dos formulários de compromisso, audiência, escala/plantão
 /// e plantão recorrente: interruptor + «Som» × «Só vibrar» + toque com prévia.
@@ -139,7 +140,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Despertar',
+                        tr('Despertar'),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,
@@ -189,7 +190,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
                           children: [
                             Expanded(
                               child: _chipModo(
-                                rotulo: 'Som',
+                                rotulo: tr('Som'),
                                 icone: Icons.music_note_rounded,
                                 marcado: !_v.soVibrar,
                                 onTap: () => _set(
@@ -199,7 +200,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: _chipModo(
-                                rotulo: 'Só vibrar',
+                                rotulo: tr('Só vibrar'),
                                 icone: Icons.vibration_rounded,
                                 marcado: _v.soVibrar,
                                 onTap: () {
@@ -296,7 +297,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
           ValueListenableBuilder<String?>(
             valueListenable: _player.tocando,
             builder: (_, tocando, __) => IconButton(
-              tooltip: 'Ouvir',
+              tooltip: tr('Ouvir'),
               onPressed: _ouvir,
               icon: Icon(
                 tocando == _idDaPrevia
@@ -321,7 +322,7 @@ class _DespertarItemCardState extends State<DespertarItemCard> {
           TextButton.icon(
             onPressed: _escolherToque,
             icon: const Icon(Icons.queue_music_rounded, size: 18),
-            label: const Text('Trocar'),
+            label: Text(tr('Trocar')),
             style: TextButton.styleFrom(foregroundColor: context.appNeon),
           ),
         ],
@@ -451,7 +452,7 @@ class _ListaDeToquesDespertar extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-              child: Text('Toque do despertar',
+              child: Text(tr('Toque do despertar'),
                   style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 17,
@@ -461,13 +462,13 @@ class _ListaDeToquesDespertar extends StatelessWidget {
             linha(
               id: '',
               previa: kDespertarSomPadrao,
-              titulo: 'Padrão do despertador',
+              titulo: tr('Padrão do despertador'),
               sub: 'O toque longo do módulo, ou «Despertar crescente».',
             ),
             linha(
               id: 'proprio',
               previa: '',
-              titulo: 'Meu toque (MP3 do módulo)',
+              titulo: tr('Meu toque (MP3 do módulo)'),
               sub: 'O áudio próprio escolhido em Despertador e sons para o '
                   'módulo. Sem ele, toca o som padrão do celular.',
             ),

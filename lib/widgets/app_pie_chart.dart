@@ -5,6 +5,7 @@ import '../constants/app_strings.dart';
 import '../constants/currency_formats.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Gráfico de pizza genérico (metas, admin, etc.) — visual alinhado ao financeiro.
 class AppPieChart extends StatelessWidget {
@@ -194,7 +195,7 @@ class AppPieChart extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          'Sem dados para exibir',
+          tr('Sem dados para exibir'),
           style: TextStyle(
             fontWeight: FontWeight.w700,
             color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,

@@ -7,6 +7,7 @@ import '../../widgets/admin/admin_notificacoes_diag_sheet.dart';
 import '../../widgets/admin/admin_notificacoes_teste_lote.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin — **Notificações** (porte do Controle Total, 02/10/2026): busca um
 /// usuário → abre o diagnóstico de push dele (aparelhos, preferências, fila,
@@ -89,7 +90,7 @@ class _AdminNotificacoesTabState extends State<AdminNotificacoesTab> {
             padding: pad.copyWith(bottom: pad.bottom + 32),
             children: [
               AdminHero(
-                titulo: 'Notificações',
+                titulo: tr('Notificações'),
                 subtitulo: 'Diagnóstico de push por usuário'
                     '${widget.podeTestar ? ' e teste de envio (master)' : ''}',
                 icone: Icons.notifications_active_rounded,
@@ -111,9 +112,9 @@ class _AdminNotificacoesTabState extends State<AdminNotificacoesTab> {
                       backgroundColor: AdminUi.roxo,
                       child: Icon(Icons.groups_rounded, color: Colors.white),
                     ),
-                    title: Text('Teste de push em lote',
+                    title: Text(tr('Teste de push em lote'),
                         style: TextStyle(fontWeight: FontWeight.w900, color: AdminUi.tintaOf(context))),
-                    subtitle: Text('Escolha alguns usuários (máx. 20) e envie um push de verdade',
+                    subtitle: Text(tr('Escolha alguns usuários (máx. 20) e envie um push de verdade'),
                         style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 12)),
                     trailing: const Icon(Icons.chevron_right_rounded, color: AdminUi.roxo),
                     onTap: () => abrirTesteNotificacaoEmLote(context),
@@ -124,12 +125,12 @@ class _AdminNotificacoesTabState extends State<AdminNotificacoesTab> {
                 AdminErroCard(
                   erro: mensagemErroNotificacoes(snap.error, 'ctAdminNotificacoesUsuarios'),
                   onTentar: _recarregar,
-                  titulo: 'Não foi possível carregar os usuários',
+                  titulo: tr('Não foi possível carregar os usuários'),
                 )
               else if (carregando)
                 const AdminCarregando(texto: 'Lendo usuários e aparelhos…')
               else ...[
-                AdminSecao(titulo: 'Aparelhos registrados', cor: AdminUi.azul, icone: Icons.devices_rounded),
+                AdminSecao(titulo: tr('Aparelhos registrados'), cor: AdminUi.azul, icone: Icons.devices_rounded),
                 AdminKpiGrid(children: [
                   for (final f in <(String, String, IconData, Color, int)>[
                     ('todos', 'Usuários', Icons.people_alt_rounded, AdminUi.azul, todos.length),
@@ -156,7 +157,7 @@ class _AdminNotificacoesTabState extends State<AdminNotificacoesTab> {
                     ),
                 ]),
                 AdminSecao(
-                  titulo: 'Buscar usuário (${visiveis.length})',
+                  titulo: tr('Buscar usuário ({0})', [visiveis.length]),
                   cor: AdminUi.roxo,
                   icone: Icons.person_search_rounded,
                 ),
@@ -173,7 +174,7 @@ class _AdminNotificacoesTabState extends State<AdminNotificacoesTab> {
                   if (visiveis.length > 60)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('Mostrando 60 de ${visiveis.length}. Refine a busca.',
+                      child: Text(tr('Mostrando 60 de {0}. Refine a busca.', [visiveis.length]),
                           style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
                     ),
                 ],

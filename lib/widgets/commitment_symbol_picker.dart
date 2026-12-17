@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/commitment_symbols.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado do seletor: [symbol] nulo = voltar ao automático (pelo título).
 class CommitmentSymbolPick {
@@ -257,7 +258,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
                 size: 40, color: context.appTextMuted),
             const SizedBox(height: 8),
             Text(
-              'Nada encontrado para «${_busca.text.trim()}».',
+              tr('Nada encontrado para «{0}».', [_busca.text.trim()]),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontWeight: FontWeight.w700, color: context.appTextMuted),
@@ -352,7 +353,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Voltar',
+                  tooltip: tr('Voltar'),
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.arrow_back_rounded),
                   color: context.appTextPrimary,
@@ -369,7 +370,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Emoji ou ícone',
+                    tr('Emoji ou ícone'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -387,7 +388,7 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
                           ? Icons.auto_awesome_rounded
                           : Icons.backspace_outlined,
                       size: 18),
-                  label: Text(widget.atual == null ? 'Automático' : 'Remover'),
+                  label: Text(widget.atual == null ? tr('Automático') : tr('Remover')),
                 ),
               ],
             ),
@@ -401,12 +402,12 @@ class _CommitmentSymbolSheetState extends State<_CommitmentSymbolSheet> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Buscar: aniversário, médico, igreja, viagem…',
+                hintText: tr('Buscar: aniversário, médico, igreja, viagem…'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _termo.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Limpar busca',
+                        tooltip: tr('Limpar busca'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           _busca.clear();

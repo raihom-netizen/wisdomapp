@@ -4,6 +4,7 @@ import '../theme/theme_context.dart';
 import '../models/finance_account.dart';
 import '../theme/app_colors.dart';
 import 'finance_bank_brand_thumb.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Confirma a exclusão de banco/cartão.
 ///
@@ -126,7 +127,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Remover banco',
+                    Text(tr('Remover banco'),
                         style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 12.5)),
                     const SizedBox(height: 2),
                     Text(nome,
@@ -171,7 +172,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
                         ),
                         Expanded(
                           child: Text(
-                            'Estou ciente de que esta operação não tem reversão',
+                            tr('Estou ciente de que esta operação não tem reversão'),
                             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: context.appTextPrimary),
                           ),
                         ),
@@ -194,7 +195,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+                    label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -211,7 +212,7 @@ class _ExcluirContaDialogState extends State<_ExcluirContaDialog> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: const Icon(Icons.delete_rounded),
-                    label: const Text('Excluir', style: TextStyle(fontWeight: FontWeight.w900)),
+                    label: Text(tr('Excluir'), style: TextStyle(fontWeight: FontWeight.w900)),
                   ),
                 ),
               ]),

@@ -70,6 +70,7 @@ import 'utils/webview_platform_register.dart';
 import 'utils/connectivity_offline.dart';
 import 'utils/browser_online_stub.dart'
     if (dart.library.html) 'utils/browser_online_web.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Garante [FirebaseApp] default uma única vez e aplica settings do Firestore antes de qualquer leitura.
 /// Idempotente: evita crash `duplicate-app` em hot restart / cenários raros.
@@ -406,8 +407,8 @@ class _FirebaseInitErrorApp extends StatelessWidget {
                   size: 48,
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Não foi possível iniciar o app (Firebase).',
+                Text(
+                  tr('Não foi possível iniciar o app (Firebase).'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -684,7 +685,7 @@ class _ControleTotalAppState extends State<ControleTotalApp>
       navigatorKey: NotificationNavigator.navigatorKey,
       scaffoldMessengerKey: _scaffoldMessengerKey,
       // Alinhar ao CFBundleDisplayName (Info.plist) — App Store exige nome semelhante ao do ícone.
-      title: 'WISDOMAPP',
+      title: tr('WISDOMAPP'),
       navigatorObservers: [if (kIsWeb) _WebRouteTitleObserver()],
       debugShowCheckedModeBanner: false,
       theme: theme,
@@ -862,21 +863,21 @@ class _AuthLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (offlineHint) {
-      return const WisdomappBrandedLoading(
-        message: 'Sem internet — a restaurar sessão neste aparelho…',
+      return WisdomappBrandedLoading(
+        message: tr('Sem internet — a restaurar sessão neste aparelho…'),
         submessage:
             'Financeiro, Escalas e Agenda gravam localmente e sincronizam quando voltar a rede.',
       );
     }
     if (delegateLinkHint) {
-      return const WisdomappBrandedLoading(
-        message: 'Preparando acesso…',
+      return WisdomappBrandedLoading(
+        message: tr('Preparando acesso…'),
         submessage:
             'Se você foi autorizado por outro titular, vamos vincular aos dados da licença principal.',
       );
     }
     return WisdomappBrandedLoading(
-      message: restoreHint ? 'Abrindo sua conta…' : 'Abrindo…',
+      message: restoreHint ? tr('Abrindo sua conta…') : tr('Abrindo…'),
     );
   }
 }

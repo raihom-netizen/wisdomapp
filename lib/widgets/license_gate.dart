@@ -8,6 +8,7 @@ import '../services/delegate_access_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../screens/license_expired_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Guarda de rota: bloqueio total **somente** se `isPastGracePeriod` (venceu + passaram os 3 dias de carência).
 /// Quem está em carência ou com licença válida não é redirecionado. Pagamento/checkout em outras rotas pode ser fechado sem travar o app.
@@ -207,15 +208,15 @@ class _PerfilCarregandoState extends State<PerfilCarregando> {
                   const SizedBox(height: 12),
                   Text(
                     widget.erro
-                        ? 'Não foi possível abrir seus dados agora.'
-                        : 'Está demorando mais que o normal para abrir.',
+                        ? tr('Não foi possível abrir seus dados agora.')
+                        : tr('Está demorando mais que o normal para abrir.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Verifique a internet e toque em «Tentar de novo».',
+                  Text(
+                    tr('Verifique a internet e toque em «Tentar de novo».'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -229,7 +230,7 @@ class _PerfilCarregandoState extends State<PerfilCarregando> {
                       widget.onTentarDeNovo();
                     },
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Tentar de novo'),
+                    label: Text(tr('Tentar de novo')),
                   ),
                 ],
               ],

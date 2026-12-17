@@ -7,6 +7,7 @@ import '../../constants/app_brand.dart';
 import '../../constants/currency_formats.dart';
 import 'admin_ui_kit.dart';
 import '../../utils/whatsapp_link.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Divisão automática REAL do Mercado Pago (marketplace por OAuth) — 29/11/2026.
 ///
@@ -140,15 +141,15 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Link de autorização do sócio'),
+          title: Text(tr('Link de autorização do sócio')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Envie para ${AppBrand.idealizerName}. Ele precisa abrir no celular/navegador '
-                  'logado na conta Mercado Pago DELE (não na sua).',
+                  tr('Envie para {0}. Ele precisa abrir no celular/navegador '
+                  'logado na conta Mercado Pago DELE (não na sua).', [AppBrand.idealizerName]),
                   style: const TextStyle(height: 1.35),
                 ),
                 const SizedBox(height: 12),
@@ -159,7 +160,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
           actions: [
             TextButton.icon(
               icon: const Icon(Icons.copy_rounded),
-              label: const Text('Copiar'),
+              label: Text(tr('Copiar')),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: url));
                 if (ctx.mounted) Navigator.pop(ctx);
@@ -175,7 +176,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
             ),
             TextButton.icon(
               icon: const Icon(Icons.ios_share_rounded),
-              label: const Text('Compartilhar'),
+              label: Text(tr('Compartilhar')),
               onPressed: () => Share.share(texto),
             ),
           ],
@@ -193,17 +194,17 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Desconectar o sócio?'),
-        content: const Text(
-          'Os próximos pagamentos caem só na sua conta e a divisão terá de ser feita à mão. '
-          'Para voltar, gere um novo link de autorização.',
+        title: Text(tr('Desconectar o sócio?')),
+        content: Text(
+          tr('Os próximos pagamentos caem só na sua conta e a divisão terá de ser feita à mão. '
+          'Para voltar, gere um novo link de autorização.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AdminUi.vermelho),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Desconectar'),
+            child: Text(tr('Desconectar')),
           ),
         ],
       ),
@@ -250,34 +251,34 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminHero(
-          titulo: 'Divisão automática 50/50',
-          subtitulo: 'Cada pagamento já cai dividido: metade líquida para '
-              '${AppBrand.developerName} e metade para ${AppBrand.idealizerName}.',
+          titulo: tr('Divisão automática 50/50'),
+          subtitulo: tr('Cada pagamento já cai dividido: metade líquida para '
+              '{0} e metade para {1}.', [AppBrand.developerName, AppBrand.idealizerName]),
           icone: Icons.call_split_rounded,
           cores: const [Color(0xFF064E3B), Color(0xFF0D9488), Color(0xFF7C3AED)],
           onAtualizar: reload,
         ),
         const SizedBox(height: 12),
         _statusCard(connected, partner, ownerAppReady),
-        AdminSecao(titulo: 'Percentuais e taxas estimadas', cor: AdminUi.azul, icone: Icons.percent_rounded),
+        AdminSecao(titulo: tr('Percentuais e taxas estimadas'), cor: AdminUi.azul, icone: Icons.percent_rounded),
         _configCard(),
-        AdminSecao(titulo: 'Redirect URL (cadastrar no painel do MP)', cor: AdminUi.ambar, icone: Icons.link_rounded),
+        AdminSecao(titulo: tr('Redirect URL (cadastrar no painel do MP)'), cor: AdminUi.ambar, icone: Icons.link_rounded),
         _redirectCard(redirectUri),
         if (alerts.isNotEmpty) ...[
-          AdminSecao(titulo: 'Alertas', cor: AdminUi.vermelho, icone: Icons.warning_amber_rounded),
+          AdminSecao(titulo: tr('Alertas'), cor: AdminUi.vermelho, icone: Icons.warning_amber_rounded),
           for (final a in alerts) _alertTile(a),
         ],
-        AdminSecao(titulo: 'Resumo por pagamento', cor: _roxo, icone: Icons.receipt_long_rounded),
+        AdminSecao(titulo: tr('Resumo por pagamento'), cor: _roxo, icone: Icons.receipt_long_rounded),
         AdminKpiGrid(maxColunas: 4, children: [
           AdminKpi(
-            rotulo: 'Bruto (aprovados)',
+            rotulo: tr('Bruto (aprovados)'),
             valor: CurrencyFormats.formatBRL(totals['gross'] as num?),
             icone: Icons.payments_rounded,
             cor: AdminUi.azul,
             sub: '${totals['count'] ?? 0} pagamento(s)',
           ),
           AdminKpi(
-            rotulo: 'Tarifa MP',
+            rotulo: tr('Tarifa MP'),
             valor: CurrencyFormats.formatBRL(totals['mpFee'] as num?),
             icone: Icons.receipt_rounded,
             cor: AdminUi.ambar,
@@ -334,7 +335,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                connected ? 'Sócio conectado' : 'Sócio não conectado',
+                connected ? tr('Sócio conectado') : tr('Sócio não conectado'),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: cor),
               ),
@@ -354,14 +355,14 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
           ),
           if (!ownerAppReady) ...[
             const SizedBox(height: 8),
-            const Text(
-              '⚠️ Falta o Client ID / Client Secret da aplicação de Raihom (cartão acima). Sem eles não dá para gerar o link.',
+            Text(
+              tr('⚠️ Falta o Client ID / Client Secret da aplicação de Raihom (cartão acima). Sem eles não dá para gerar o link.'),
               style: TextStyle(fontSize: 12.5, color: AdminUi.vermelho, fontWeight: FontWeight.w700),
             ),
           ],
           if (lastError.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Último erro: $lastError',
+            Text(tr('Último erro: {0}', [lastError]),
                 style: const TextStyle(fontSize: 12, color: AdminUi.vermelho)),
           ],
           const SizedBox(height: 12),
@@ -380,7 +381,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
               OutlinedButton.icon(
                 onPressed: _desconectar,
                 icon: const Icon(Icons.link_off_rounded, color: AdminUi.vermelho),
-                label: const Text('Desconectar'),
+                label: Text(tr('Desconectar')),
               ),
           ]),
         ],
@@ -416,9 +417,9 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
             contentPadding: EdgeInsets.zero,
             value: _enabled,
             onChanged: (v) => setState(() => _enabled = v),
-            title: const Text('Dividir automaticamente', style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: const Text(
-              'Liga a divisão REAL no Mercado Pago (cartão e PIX). O bloco «Divisão interna» acima é só referência de valores.',
+            title: Text(tr('Dividir automaticamente'), style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(
+              tr('Liga a divisão REAL no Mercado Pago (cartão e PIX). O bloco «Divisão interna» acima é só referência de valores.'),
               style: TextStyle(fontSize: 12),
             ),
           ),
@@ -426,7 +427,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
           _campo('% do líquido para ${AppBrand.developerName}', _ownerPct),
           const SizedBox(height: 6),
           Text(
-            'O resto vai para ${AppBrand.idealizerName}. 50 = meio a meio do valor que sobra depois da tarifa do MP.',
+            tr('O resto vai para {0}. 50 = meio a meio do valor que sobra depois da tarifa do MP.', [AppBrand.idealizerName]),
             style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context)),
           ),
           const SizedBox(height: 12),
@@ -449,8 +450,8 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
             ]);
           }),
           Text(
-            'Estimativa usada na hora de cobrar (a parte do dono é fixada antes do pagamento). '
-            'A tarifa REAL vem do Mercado Pago e aparece no resumo; a diferença vira «acerto».',
+            tr('Estimativa usada na hora de cobrar (a parte do dono é fixada antes do pagamento). '
+            'A tarifa REAL vem do Mercado Pago e aparece no resumo; a diferença vira «acerto».'),
             style: TextStyle(fontSize: 11.5, height: 1.3, color: AdminUi.apoioOf(context)),
           ),
           const SizedBox(height: 12),
@@ -459,7 +460,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             decoration: InputDecoration(
-              labelText: 'E-mail do usuário do sócio no WisdomApp',
+              labelText: tr('E-mail do usuário do sócio no WisdomApp'),
               hintText: 'e-mail com que ${AppBrand.idealizerName.split(' ').first} entra no app',
               prefixIcon: const Icon(Icons.person_rounded),
               isDense: true,
@@ -468,9 +469,9 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Com este e-mail cada venda aprovada entra sozinha no Financeiro dele (conta «Mercado Pago», '
+            tr('Com este e-mail cada venda aprovada entra sozinha no Financeiro dele (conta «Mercado Pago», '
             'valor líquido dele) e ele recebe o aviso «💰 Nova venda». Ele também pode autorizar a divisão '
-            'pelo próprio app. Vazio = não lança para o sócio (fica um alerta).',
+            'pelo próprio app. Vazio = não lança para o sócio (fica um alerta).'),
             style: TextStyle(fontSize: 11.5, height: 1.3, color: AdminUi.apoioOf(context)),
           ),
           const SizedBox(height: 12),
@@ -481,7 +482,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
               icon: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.save_rounded),
-              label: const Text('Salvar divisão'),
+              label: Text(tr('Salvar divisão')),
             ),
           ),
         ],
@@ -502,7 +503,7 @@ class AdminMpSplitCardState extends State<AdminMpSplitCard> {
           child: SelectableText(redirectUri, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
         ),
         IconButton(
-          tooltip: 'Copiar',
+          tooltip: tr('Copiar'),
           icon: const Icon(Icons.copy_rounded),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: redirectUri));

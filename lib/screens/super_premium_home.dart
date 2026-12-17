@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class SuperAdminHome extends StatefulWidget {
   const SuperAdminHome({super.key});
@@ -24,9 +25,9 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
         'updatedAt': FieldValue.serverTimestamp(),
         'status': 'active',
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('✅ Configurações de Backup atualizadas!')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('✅ Configurações de Backup atualizadas!'))));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('❌ Erro: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro: {0}', [e]))));
     } finally {
       setState(() => _isSaving = false);
     }
@@ -40,9 +41,9 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
         ),
-        title: const Text('INFRAESTRUTURA DE DADOS'),
+        title: Text(tr('INFRAESTRUTURA DE DADOS')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -70,11 +71,11 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
     children: [
       const Icon(Icons.cloud_sync, color: Colors.blueAccent, size: 40),
       const SizedBox(width: 15),
-      const Column(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('GOOGLE DRIVE BACKUP', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          Text('Status: Conectado ao ID Raiz', style: TextStyle(color: Colors.greenAccent, fontSize: 12)),
+          Text(tr('GOOGLE DRIVE BACKUP'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          Text(tr('Status: Conectado ao ID Raiz'), style: TextStyle(color: Colors.greenAccent, fontSize: 12)),
         ],
       ),
     ],
@@ -105,7 +106,7 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
     child: ElevatedButton.icon(
       onPressed: _isSaving ? null : _salvarConfiguracoesDrive,
       icon: const Icon(Icons.save, color: Colors.white),
-      label: const Text('SALVAR CONFIGURAÇÕES', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+      label: Text(tr('SALVAR CONFIGURAÇÕES'), style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.blueAccent,
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -117,13 +118,13 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
   Widget _statusStorage() => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(color: const Color(0xFF1D1E33), borderRadius: BorderRadius.circular(20)),
-    child: const Column(
+    child: Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('ARMAZENAMENTO', style: TextStyle(color: Colors.white70, fontSize: 12)),
-            Text('1.2 GB / 15 GB', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            Text(tr('ARMAZENAMENTO'), style: TextStyle(color: Colors.white70, fontSize: 12)),
+            Text(tr('1.2 GB / 15 GB'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           ],
         ),
         SizedBox(height: 10),

@@ -10,6 +10,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import '../../widgets/fast_text_field.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel Mercado Pago dual (Raihom + Johnathan), split interno e preços.
 class AdminMercadoPagoTab extends StatefulWidget {
@@ -276,20 +277,20 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Limpar pagamentos MP'),
-        content: const Text(
-          'Remove todos os registros de mp_payments (legado de outros projetos / testes). '
-          'Credenciais Raihom + Johnathan permanecem. A partir de agora só entram pagamentos da integração wisdomapp.',
+        title: Text(tr('Limpar pagamentos MP')),
+        content: Text(
+          tr('Remove todos os registros de mp_payments (legado de outros projetos / testes). '
+          'Credenciais Raihom + Johnathan permanecem. A partir de agora só entram pagamentos da integração wisdomapp.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: const Text('Limpar banco'),
+            child: Text(tr('Limpar banco')),
           ),
         ],
       ),
@@ -330,7 +331,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
           _heroHeader(),
           AdminErroCard(
             erro: _loadError,
-            titulo: 'Não foi possível carregar a configuração do Mercado Pago',
+            titulo: tr('Não foi possível carregar a configuração do Mercado Pago'),
             onTentar: reload,
           ),
         ],
@@ -356,7 +357,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
             return _tabCtrl.index == 0
                 ? _credentialsForm(
                     title: AppBrand.developerName,
-                    subtitle: 'Conta principal — checkout e webhook',
+                    subtitle: tr('Conta principal — checkout e webhook'),
                     accent: _ownerAccent,
                     configured: _ownerConfigured,
                     publicKey: _ownerPublicKey,
@@ -371,7 +372,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                   )
                 : _credentialsForm(
                     title: AppBrand.idealizerName,
-                    subtitle: 'Recebedor interno — split automático',
+                    subtitle: tr('Recebedor interno — split automático'),
                     accent: _partnerAccent,
                     configured: _partnerConfigured,
                     publicKey: _partnerPublicKey,
@@ -429,8 +430,8 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Mercado Pago',
+                Text(
+                  tr('Mercado Pago'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -440,8 +441,8 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Checkout único para o usuário · split interno '
-                  '${AppBrand.developerName} + ${AppBrand.idealizerName}',
+                  tr('Checkout único para o usuário · split interno '
+                  '{0} + {1}', [AppBrand.developerName, AppBrand.idealizerName]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 12.5,
@@ -452,7 +453,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
             ),
           ),
           IconButton(
-            tooltip: 'Recarregar do banco',
+            tooltip: tr('Recarregar do banco'),
             onPressed: reload,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           ),
@@ -499,7 +500,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
         if (_splitEnabled)
           Chip(
             avatar: Icon(Icons.call_split_rounded, size: 16, color: widget.brandTeal),
-            label: const Text('Split ativo', style: TextStyle(fontSize: 12)),
+            label: Text(tr('Split ativo'), style: TextStyle(fontSize: 12)),
             backgroundColor: widget.brandTeal.withValues(alpha: 0.12),
           ),
       ],
@@ -530,7 +531,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
           ),
           const SizedBox(width: 6),
           Text(
-            ok ? '$label · OK' : '$label · pendente',
+            ok ? tr('{0} · OK', [label]) : tr('{0} · pendente', [label]),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -654,9 +655,9 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                   border: Border.all(color: Colors.orange.shade200),
                 ),
                 child: Text(
-                  'Preencha Public Key, Access Token e Collector ID de '
-                  '${AppBrand.idealizerName}. Suas credenciais (${AppBrand.developerName}) '
-                  'já estão gravadas no banco.',
+                  tr('Preencha Public Key, Access Token e Collector ID de '
+                  '{0}. Suas credenciais ({1}) '
+                  'já estão gravadas no banco.', [AppBrand.idealizerName, AppBrand.developerName]),
                   style: TextStyle(fontSize: 11.5, color: context.isDarkMode ? Colors.orange.shade100 : Colors.orange.shade900, height: 1.35),
                 ),
               ),
@@ -748,29 +749,29 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Divisão interna (invisível ao usuário)',
+          Text(
+            tr('Divisão interna (invisível ao usuário)'),
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
           ),
           const SizedBox(height: 6),
           Text(
-            'Ex.: licença ${CurrencyFormats.formatBRL(49.90)} → '
-            '${AppBrand.developerName} ${CurrencyFormats.formatBRL(14.90)} + '
-            '${AppBrand.idealizerName} ${CurrencyFormats.formatBRL(35.00)}. '
-            'Taxas MP são descontadas depois.',
+            tr('Ex.: licença {0} → '
+            '{1} {2} + '
+            '{3} {4}. '
+            'Taxas MP são descontadas depois.', [CurrencyFormats.formatBRL(49.90), AppBrand.developerName, CurrencyFormats.formatBRL(14.90), AppBrand.idealizerName, CurrencyFormats.formatBRL(35.00)]),
             style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800, height: 1.35),
           ),
           const SizedBox(height: 12),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Split automático ativo'),
+            title: Text(tr('Split automático ativo')),
             value: _splitEnabled,
             onChanged: (v) => setState(() => _splitEnabled = v),
           ),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: true, label: Text('Valor fixo (R\$)')),
-              ButtonSegment(value: false, label: Text('Percentual (%)')),
+            segments: [
+              ButtonSegment(value: true, label: Text(tr('Valor fixo (R\$)'))),
+              ButtonSegment(value: false, label: Text(tr('Percentual (%)'))),
             ],
             selected: {_splitModeFixed},
             onSelectionChanged: (s) => setState(() => _splitModeFixed = s.first),
@@ -814,7 +815,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Sincronizar preços no site e apps ao salvar'),
+            title: Text(tr('Sincronizar preços no site e apps ao salvar')),
             value: _syncLanding,
             onChanged: (v) => setState(() => _syncLanding = v),
           ),
@@ -890,7 +891,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.save_rounded),
-          label: Text(_saving ? 'Salvando…' : 'Salvar configuração'),
+          label: Text(_saving ? tr('Salvando…') : tr('Salvar configuração')),
           style: FilledButton.styleFrom(
             backgroundColor: widget.brandTeal,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -905,7 +906,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.sync_rounded),
-          label: Text(_syncingAll ? 'Sincronizando…' : 'Sync pagamentos (24h)'),
+          label: Text(_syncingAll ? tr('Sincronizando…') : tr('Sync pagamentos (24h)')),
           style: FilledButton.styleFrom(
             backgroundColor: widget.brandBlue,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -922,7 +923,7 @@ class AdminMercadoPagoTabState extends State<AdminMercadoPagoTab>
                 )
               : Icon(Icons.delete_sweep_rounded, color: Colors.red.shade700),
           label: Text(
-            _purgingPayments ? 'Limpando…' : 'Limpar pagamentos (legado)',
+            _purgingPayments ? tr('Limpando…') : tr('Limpar pagamentos (legado)'),
             style: TextStyle(
               color: Colors.red.shade700,
               fontWeight: FontWeight.w800,

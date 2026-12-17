@@ -7,6 +7,7 @@ import '../services/user_display_name_service.dart';
 import '../widgets/user_display_name_edit_sheet.dart';
 import 'raio_intencao.dart' show raioDataCurta;
 import 'raio_modelo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raio ⚡ cuidando da CONTA (29/11/2026, igual ao Controle Total):
 /// - «alterar meu nome» / «mudar meu nome para Fulano» → prévia → grava pelo
@@ -102,13 +103,13 @@ const _ambar = Color(0xFFD97706);
 const _vermelho = Color(0xFFDC2626);
 const _cinza = Color(0xFF64748B);
 
-RaioCard _cancelado() => RaioCard.texto('Tudo bem, não mudei nada. 👍', titulo: 'Cancelado', emoji: '✋', cor: _cinza);
+RaioCard _cancelado() => RaioCard.texto('Tudo bem, não mudei nada. 👍', titulo: tr('Cancelado'), emoji: '✋', cor: _cinza);
 
 /// Executa o pedido (prévia em tela cheia → confirmar → grava) e devolve o
 /// cartão colorido do resultado para o chat.
 Future<RaioCard> raioExecutarConta(BuildContext context, RaioContaPedido p, {UserProfile? profile}) async {
   final user = FirebaseAuth.instance.currentUser;
-  if (user == null) return RaioCard.texto('Entre na sua conta primeiro.', titulo: 'Conta', emoji: '🔒', cor: _cinza);
+  if (user == null) return RaioCard.texto('Entre na sua conta primeiro.', titulo: tr('Conta'), emoji: '🔒', cor: _cinza);
   switch (p.acao) {
     case RaioContaAcao.senha:
       return _senha(context, profile);
@@ -120,7 +121,7 @@ Future<RaioCard> raioExecutarConta(BuildContext context, RaioContaPedido p, {Use
       if (!DelegateAccessService.canManageDelegateSharing()) {
         return RaioCard.texto(
           'Só o titular da licença cuida de quem tem acesso. Você entrou como pessoa autorizada (sub-login) — peça ao titular.',
-          titulo: 'Compartilhar conta',
+          titulo: tr('Compartilhar conta'),
           emoji: '🔒',
           cor: _ambar,
         );
@@ -132,7 +133,7 @@ Future<RaioCard> raioExecutarConta(BuildContext context, RaioContaPedido p, {Use
         invites = await DelegateAccessService.loadInvites(principalUid, rethrowErrors: true);
       } catch (_) {
         return RaioCard.texto('Não consegui ler quem tem acesso agora 😕. Confira a internet e tente de novo.',
-            titulo: 'Compartilhar conta', emoji: '⚠️', cor: _vermelho);
+            titulo: tr('Compartilhar conta'), emoji: '⚠️', cor: _vermelho);
       }
       if (!context.mounted) return _cancelado();
       if (p.acao == RaioContaAcao.listarAcessos) return _cardAcessos(invites);
@@ -147,7 +148,7 @@ Future<RaioCard> _senha(BuildContext context, UserProfile? profile) async {
   if (profile == null) {
     return RaioCard.texto(
       'Abra Configurações › «Meu nome e criar/alterar senha». Por segurança eu nunca peço nem mostro senha aqui no chat.',
-      titulo: 'Criar ou alterar senha',
+      titulo: tr('Criar ou alterar senha'),
       emoji: '🔐',
       cor: _azul,
     );
@@ -156,7 +157,7 @@ Future<RaioCard> _senha(BuildContext context, UserProfile? profile) async {
   final temSenha = FirebaseAuth.instance.currentUser?.providerData.any((x) => x.providerId == 'password') == true;
   return RaioCard(
     tipo: 'conta',
-    titulo: 'Senha',
+    titulo: tr('Senha'),
     emoji: '🔐',
     cor: temSenha ? _verde : _azul,
     linhas: [
@@ -179,11 +180,11 @@ Future<RaioCard> _senha(BuildContext context, UserProfile? profile) async {
 Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? profile) async {
   if (DelegateAccessService.isActingAsDelegate) {
     return RaioCard.texto('O nome exibido é o do titular da licença — só ele pode trocar.',
-        titulo: 'Meu nome', emoji: '🔒', cor: _ambar);
+        titulo: tr('Meu nome'), emoji: '🔒', cor: _ambar);
   }
   if (profile == null) {
     return RaioCard.texto('Abra Configurações › «Meu nome e criar/alterar senha» para trocar o nome.',
-        titulo: 'Meu nome', emoji: '✏️', cor: _azul);
+        titulo: tr('Meu nome'), emoji: '✏️', cor: _azul);
   }
   final atual = profile.name.trim();
   final partes = p.nomeNovo.split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
@@ -191,28 +192,28 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
   final last = TextEditingController(text: partes.length > 1 ? partes.sublist(1).join(' ') : '');
   final ok = await _abrirTela(
     context,
-    titulo: 'Alterar meu nome',
-    subtitulo: 'Como o app vai te chamar',
+    titulo: tr('Alterar meu nome'),
+    subtitulo: tr('Como o app vai te chamar'),
     cor: const Color(0xFF2563EB),
     rotuloConfirmar: 'Salvar nome',
     iconeConfirmar: Icons.check_rounded,
     podeConfirmar: () => UserProfile.composeDisplayNameParts(first.text, last.text).trim().isNotEmpty,
     corpo: (setLocal) => [
       _bloco(cor: _cinza, filhos: [
-        const Text('Nome atual', style: TextStyle(fontSize: 12, color: _cinza, fontWeight: FontWeight.w700)),
+        Text(tr('Nome atual'), style: TextStyle(fontSize: 12, color: _cinza, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(atual.isEmpty ? '(sem nome)' : atual,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
       ]),
       _bloco(cor: _verde, filhos: [
-        const Text('Nome novo', style: TextStyle(fontSize: 12, color: _verde, fontWeight: FontWeight.w700)),
+        Text(tr('Nome novo'), style: TextStyle(fontSize: 12, color: _verde, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         TextField(
           controller: first,
           maxLength: UserDisplayNameService.maxPartLength,
           textCapitalization: TextCapitalization.words,
           onChanged: (_) => setLocal(),
-          decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder(), counterText: ''),
+          decoration: InputDecoration(labelText: tr('Nome'), border: OutlineInputBorder(), counterText: ''),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -220,7 +221,7 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
           maxLength: UserDisplayNameService.maxPartLength,
           textCapitalization: TextCapitalization.words,
           onChanged: (_) => setLocal(),
-          decoration: const InputDecoration(labelText: 'Sobrenome (opcional)', border: OutlineInputBorder(), counterText: ''),
+          decoration: InputDecoration(labelText: tr('Sobrenome (opcional)'), border: OutlineInputBorder(), counterText: ''),
         ),
         const SizedBox(height: 10),
         Text('Vai aparecer: ${UserProfile.composeDisplayNameParts(first.text, last.text).trim().isEmpty ? '—' : UserProfile.composeDisplayNameParts(first.text, last.text)}',
@@ -243,7 +244,7 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
   } catch (e) {
     return RaioCard.texto(
       e is ArgumentError ? '${e.message ?? 'Preencha nome ou sobrenome.'}' : 'Não foi possível salvar. Tente novamente.',
-      titulo: 'Nome não salvo',
+      titulo: tr('Nome não salvo'),
       emoji: '⚠️',
       cor: _vermelho,
     );
@@ -251,7 +252,7 @@ Future<RaioCard> _nome(BuildContext context, RaioContaPedido p, UserProfile? pro
   final novo = UserProfile.composeDisplayNameParts(fn, ln);
   return RaioCard(
     tipo: 'feito',
-    titulo: 'Nome atualizado',
+    titulo: tr('Nome atualizado'),
     emoji: '✏️',
     cor: _verde,
     linhas: [
@@ -320,27 +321,27 @@ Future<RaioCard> _compartilhar(
   String? erro;
   final ok = await _abrirTela(
     context,
-    titulo: 'Compartilhar minha conta',
-    subtitulo: '${invites.length} de $max pessoas autorizadas',
+    titulo: tr('Compartilhar minha conta'),
+    subtitulo: tr('{0} de {1} pessoas autorizadas', [invites.length, max]),
     cor: const Color(0xFF7C3AED),
     rotuloConfirmar: 'Autorizar acesso',
     iconeConfirmar: Icons.person_add_alt_1_rounded,
     podeConfirmar: () => invites.length < max && DelegateAccessService.isValidEmail(ctrl.text.trim()),
     corpo: (setLocal) => [
       _bloco(cor: _ambar, filhos: [
-        const Row(children: [
+        Row(children: [
           Icon(Icons.warning_amber_rounded, color: _ambar, size: 20),
           SizedBox(width: 8),
-          Expanded(child: Text('Acesso TOTAL à sua conta', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF92400E)))),
+          Expanded(child: Text(tr('Acesso TOTAL à sua conta'), style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF92400E)))),
         ]),
         const SizedBox(height: 6),
         const Text(_textoAcessoTotal, style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF334155))),
       ]),
       _bloco(cor: const Color(0xFF7C3AED), filhos: [
-        Text('Já autorizados: ${invites.length} de $max',
+        Text(tr('Já autorizados: {0} de {1}', [invites.length, max]),
             style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF5B21B6))),
         const SizedBox(height: 6),
-        if (invites.isEmpty) const Text('Ninguém ainda.', style: TextStyle(color: _cinza)),
+        if (invites.isEmpty) Text(tr('Ninguém ainda.'), style: TextStyle(color: _cinza)),
         for (final i in invites)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -351,14 +352,14 @@ Future<RaioCard> _compartilhar(
             ]),
           ),
         if (invites.length >= max)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text('Você já tem $max pessoas autorizadas. Remova uma para adicionar outra.',
+            child: Text(tr('Você já tem {0} pessoas autorizadas. Remova uma para adicionar outra.', [max]),
                 style: TextStyle(color: _vermelho, fontWeight: FontWeight.w700)),
           ),
       ]),
       _bloco(cor: _verde, filhos: [
-        const Text('E-mail da pessoa', style: TextStyle(fontSize: 12, color: _verde, fontWeight: FontWeight.w700)),
+        Text(tr('E-mail da pessoa'), style: TextStyle(fontSize: 12, color: _verde, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         TextField(
           controller: ctrl,
@@ -368,7 +369,7 @@ Future<RaioCard> _compartilhar(
           decoration: const InputDecoration(hintText: 'fulano@email.com', border: OutlineInputBorder()),
         ),
         const SizedBox(height: 6),
-        const Text('Não cria licença nova. O autorizado entra com Google ou Apple usando o e-mail cadastrado.',
+        Text(tr('Não cria licença nova. O autorizado entra com Google ou Apple usando o e-mail cadastrado.'),
             style: TextStyle(fontSize: 12, color: _cinza, height: 1.35)),
       ]),
     ],
@@ -386,7 +387,7 @@ Future<RaioCard> _compartilhar(
     erro = 'Não foi possível salvar: $e';
   }
   if (erro != null) {
-    return RaioCard.texto(erro, titulo: 'Acesso não autorizado', emoji: '⚠️', cor: _vermelho);
+    return RaioCard.texto(erro, titulo: tr('Acesso não autorizado'), emoji: '⚠️', cor: _vermelho);
   }
   List<DelegateInvite> agora;
   try {
@@ -396,13 +397,13 @@ Future<RaioCard> _compartilhar(
   }
   return _cardAcessos(
     agora,
-    titulo: 'Acesso autorizado ✅',
-    dica: '✅ Pessoa autorizada. Ela entra no app com Google ou Apple usando $email e já vê os seus dados.',
+    titulo: tr('Acesso autorizado ✅'),
+    dica: tr('✅ Pessoa autorizada. Ela entra no app com Google ou Apple usando {0} e já vê os seus dados.', [email]),
   );
 }
 
 Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String principalUid, List<DelegateInvite> invites) async {
-  if (invites.isEmpty) return _cardAcessos(invites, titulo: 'Ninguém para remover');
+  if (invites.isEmpty) return _cardAcessos(invites, titulo: tr('Ninguém para remover'));
   final b = raioSemAcento(p.email.isNotEmpty ? p.email : p.busca);
   String? sel;
   if (b.isNotEmpty) {
@@ -412,15 +413,15 @@ Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String princi
   if (sel == null && invites.length == 1) sel = invites.first.email;
   final ok = await _abrirTela(
     context,
-    titulo: 'Remover acesso',
-    subtitulo: 'A pessoa deixa de ver seus dados na hora',
+    titulo: tr('Remover acesso'),
+    subtitulo: tr('A pessoa deixa de ver seus dados na hora'),
     cor: _vermelho,
     rotuloConfirmar: 'Remover acesso',
     iconeConfirmar: Icons.person_remove_alt_1_rounded,
     podeConfirmar: () => sel != null,
     corpo: (setLocal) => [
       _bloco(cor: _vermelho, filhos: [
-        const Text('Escolha quem perde o acesso', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF991B1B))),
+        Text(tr('Escolha quem perde o acesso'), style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF991B1B))),
         const SizedBox(height: 6),
         RadioGroup<String>(
           groupValue: sel,
@@ -439,8 +440,8 @@ Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String princi
           ]),
         ),
       ]),
-      _bloco(cor: _cinza, filhos: const [
-        Text('Os dados continuam seus. Para devolver o acesso depois, é só autorizar o e-mail de novo.',
+      _bloco(cor: _cinza, filhos: [
+        Text(tr('Os dados continuam seus. Para devolver o acesso depois, é só autorizar o e-mail de novo.'),
             style: TextStyle(fontSize: 12.5, color: _cinza, height: 1.35)),
       ]),
     ],
@@ -453,14 +454,14 @@ Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String princi
   } catch (e) {
     erro = 'Não foi possível remover: $e';
   }
-  if (erro != null) return RaioCard.texto(erro, titulo: 'Não removi', emoji: '⚠️', cor: _vermelho);
+  if (erro != null) return RaioCard.texto(erro, titulo: tr('Não removi'), emoji: '⚠️', cor: _vermelho);
   List<DelegateInvite> agora;
   try {
     agora = await DelegateAccessService.loadInvites(principalUid);
   } catch (_) {
     agora = invites.where((i) => i.email != alvo).toList();
   }
-  return _cardAcessos(agora, titulo: 'Acesso removido', dica: '✅ $alvo foi removido do compartilhamento.');
+  return _cardAcessos(agora, titulo: tr('Acesso removido'), dica: tr('✅ {0} foi removido do compartilhamento.', [alvo]));
 }
 
 // ── tela cheia (prévia) ─────────────────────────────────────────────────────
@@ -510,7 +511,7 @@ Future<bool> _abrirTela(
                       onPressed: () => Navigator.of(ctx).pop(false),
                       style: TextButton.styleFrom(foregroundColor: Colors.white),
                       icon: const Icon(Icons.arrow_back_rounded),
-                      label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -551,7 +552,7 @@ Future<bool> _abrirTela(
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(ctx).pop(false),
                       style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                      child: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+                      child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),
                   const SizedBox(width: 10),

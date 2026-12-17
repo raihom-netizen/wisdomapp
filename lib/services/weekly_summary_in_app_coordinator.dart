@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/weekly_summary_ui_data.dart';
 import 'in_app_floating_message_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Segunda-feira 00:00 (local) da semana que contém [d].
 DateTime mondayOfWeek(DateTime d) {
@@ -68,7 +69,7 @@ class WeeklySummaryInAppCoordinator {
         InAppFloatingPayload(
           id: id,
           kind: InAppFloatingKind.weeklySummary,
-          title: 'Resumo semanal',
+          title: tr('Resumo semanal'),
           body: structured.bannerTeaser,
           weeklyStructured: structured,
           bannerActionLabel: 'OK',

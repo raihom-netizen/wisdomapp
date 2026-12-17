@@ -28,6 +28,7 @@ import '../widgets/finance_transaction_sort_bar.dart';
 import 'finance_fatura_atual_botao.dart';
 import 'finance/mp_extrato_card.dart';
 import 'acoes_card.dart' show confirmarExclusaoPadrao;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exporta PDF com os mesmos lançamentos visíveis no sheet (período + status + conta).
 typedef FinanceAccountCategoryExportPdf = Future<void> Function(
@@ -267,7 +268,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
             child: TextButton.icon(
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-              label: const Text('Voltar',
+              label: Text(tr('Voltar'),
                   style: TextStyle(
                       color: Colors.white, fontWeight: FontWeight.w800)),
             ),
@@ -282,7 +283,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Atualizar',
+              tooltip: tr('Atualizar'),
               onPressed: _periodLoading ? null : () => unawaited(_reloadPeriodDocs()),
             ),
           ],
@@ -368,7 +369,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           FilledButton.icon(
             onPressed: _periodLoading ? null : () => unawaited(_reloadPeriodDocs()),
             icon: const Icon(Icons.refresh_rounded, size: 20),
-            label: const Text('Tentar de novo'),
+            label: Text(tr('Tentar de novo')),
           ),
         ],
       ),
@@ -533,7 +534,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                               widget.onApplyAccountFilter(widget.account!.id);
                             },
                             icon: const Icon(Icons.filter_alt_rounded, size: 20),
-                            label: const Text('Filtrar lista só desta conta'),
+                            label: Text(tr('Filtrar lista só desta conta')),
                             style: FilledButton.styleFrom(
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
@@ -554,7 +555,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'Visão consolidada: todas as contas e lançamentos sem vínculo. Toque num banco no carrossel para abrir só aquela conta.',
+                                    tr('Visão consolidada: todas as contas e lançamentos sem vínculo. Toque num banco no carrossel para abrir só aquela conta.'),
                                     style: TextStyle(
                                         fontSize: 12.5,
                                         height: 1.35,
@@ -571,7 +572,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                               ? () => widget.onExportPdf(context, raw)
                               : () => mostrarAvisoSeLicencaInativa(context, widget.profile),
                           icon: const Icon(Icons.picture_as_pdf_rounded, size: 22),
-                          label: const Text('Exportar PDF'),
+                          label: Text(tr('Exportar PDF')),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
@@ -702,7 +703,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Prévia dos lançamentos',
+          tr('Prévia dos lançamentos'),
           style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 14,
@@ -772,7 +773,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Lançamentos',
+            tr('Lançamentos'),
             style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 15,
@@ -824,7 +825,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
     // Confirmação ÚNICA (a função de exclusão em lote não pergunta de novo).
     final ok = await confirmarExclusaoPadrao(
       context,
-      titulo: 'Excluir $n lançamento(s)?',
+      titulo: tr('Excluir {0} lançamento(s)?', [n]),
       mensagem: 'Esta ação não pode ser desfeita.',
     );
     if (!ok || !mounted) return;
@@ -852,7 +853,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           border: Border.all(color: context.appChipIdleBorder),
         ),
         child: Text(
-          'Nenhum lançamento nesta aba para o período e filtros atuais.',
+          tr('Nenhum lançamento nesta aba para o período e filtros atuais.'),
           style: TextStyle(
               fontSize: 13,
               color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600,
@@ -874,7 +875,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
             children: [
               Expanded(
                 child: Text(
-                  'Toque para editar · use Selecionar para excluir em lote',
+                  tr('Toque para editar · use Selecionar para excluir em lote'),
                   style: TextStyle(
                       fontSize: 11.5,
                       height: 1.35,
@@ -887,7 +888,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                   _gridSelectionMode ? Icons.close_rounded : Icons.checklist_rounded,
                   size: 20,
                 ),
-                label: Text(_gridSelectionMode ? 'Fechar' : 'Selecionar'),
+                label: Text(_gridSelectionMode ? tr('Fechar') : tr('Selecionar')),
               ),
             ],
           ),
@@ -899,12 +900,12 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                 OutlinedButton.icon(
                   onPressed: () => _selectAllGrid(docs),
                   icon: const Icon(Icons.select_all_rounded, size: 18),
-                  label: const Text('Todos'),
+                  label: Text(tr('Todos')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _gridSelectedIds.isEmpty ? null : () => setState(() => _gridSelectedIds.clear()),
                   icon: const Icon(Icons.deselect_rounded, size: 18),
-                  label: const Text('Nenhum'),
+                  label: Text(tr('Nenhum')),
                 ),
                 if (_gridSelectedIds.isNotEmpty)
                   OutlinedButton.icon(
@@ -922,7 +923,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                           )
                         : Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
                     label: Text(
-                      'Excluir (${_gridSelectedIds.length})',
+                      tr('Excluir ({0})', [_gridSelectedIds.length]),
                       style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -976,7 +977,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
         child: FilledButton.tonalIcon(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded, size: 22),
-          label: const Text('Voltar'),
+          label: Text(tr('Voltar')),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
@@ -1043,12 +1044,12 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Todas as contas',
+                      Text(
+                        tr('Todas as contas'),
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, height: 1.2),
                       ),
                       Text(
-                        'Consolidado no período · receitas, despesas e saldo líquido',
+                        tr('Consolidado no período · receitas, despesas e saldo líquido'),
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -1057,7 +1058,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
-                  tooltip: 'Fechar',
+                  tooltip: tr('Fechar'),
                 ),
               ],
             ),
@@ -1079,8 +1080,8 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Saldo de abertura',
+                    Text(
+                      tr('Saldo de abertura'),
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                     Text(
@@ -1115,7 +1116,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Saldo líquido no período', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text(tr('Saldo líquido no período'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                   Text(
                     CurrencyFormats.formatBRL(net),
                     style: TextStyle(
@@ -1141,7 +1142,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Saldo acumulado', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                    Text(tr('Saldo acumulado'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                     Text(
                       CurrencyFormats.formatBRL(saldoAcumulado),
                       style: TextStyle(
@@ -1211,7 +1212,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close_rounded, color: Colors.white),
-                tooltip: 'Fechar',
+                tooltip: tr('Fechar'),
               ),
             ],
           ),
@@ -1233,8 +1234,8 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Saldo de abertura',
+                  Text(
+                    tr('Saldo de abertura'),
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
                   ),
                   Text(
@@ -1273,7 +1274,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Saldo no período', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                Text(tr('Saldo no período'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                 Text(
                   CurrencyFormats.formatBRL(net),
                   style: TextStyle(
@@ -1299,7 +1300,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Saldo acumulado', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                  Text(tr('Saldo acumulado'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                   Text(
                     CurrencyFormats.formatBRL(saldoAcumulado),
                     style: TextStyle(
@@ -1479,7 +1480,7 @@ class _CategoryPanel extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      type == 'expense' ? 'Despesas por categoria' : 'Receitas por categoria',
+                      type == 'expense' ? tr('Despesas por categoria') : tr('Receitas por categoria'),
                       style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -1490,7 +1491,7 @@ class _CategoryPanel extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Gráfico por categoria — role para ver e editar os lançamentos abaixo.',
+                tr('Gráfico por categoria — role para ver e editar os lançamentos abaixo.'),
                 style: TextStyle(
                     fontSize: 12,
                     color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600,
@@ -1509,7 +1510,7 @@ class _CategoryPanel extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      type == 'expense' ? 'Total despesas' : 'Total receitas',
+                      type == 'expense' ? tr('Total despesas') : tr('Total receitas'),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: accent),
                     ),
                     FittedBox(

@@ -10,6 +10,7 @@ import '../../services/cursos_acessos_relatorio.dart';
 import '../../services/cursos_acessos_service.dart';
 import 'course_yt_palette.dart';
 import '../arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Aba «Acessos» do módulo Cursos (29/11/2026): quem está assistindo,
 /// reproduções e tempo por dia, por curso/vídeo, progresso médio e a lista
@@ -111,7 +112,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     messenger.showSnackBar(
-      const SnackBar(content: Text('Gerando o PDF…'), duration: Duration(seconds: 2)),
+      SnackBar(content: Text(tr('Gerando o PDF…')), duration: Duration(seconds: 2)),
     );
     try {
       final bytes = await CursosAcessosRelatorio.pdf(d);
@@ -121,14 +122,14 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
         builder: (_) => ReportPreviewScreen(bytes: bytes, filename: nome),
       ));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Erro ao gerar o PDF: $e')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('Erro ao gerar o PDF: {0}', [e]))));
     }
   }
 
   Future<void> _abrirTexto(CursosAcessosDados d) {
     return CompartilharItem.abrirPrevia(
       context,
-      titulo: 'Acessos dos Cursos',
+      titulo: tr('Acessos dos Cursos'),
       subtitulo: d.periodoRotulo,
       texto: CursosAcessosRelatorio.texto(d),
       icone: Icons.insights_rounded,
@@ -166,7 +167,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
-                  'Leitura parcial (muitos registros): números aproximados.',
+                  tr('Leitura parcial (muitos registros): números aproximados.'),
                   style: TextStyle(color: CourseYt.textMuted(context), fontSize: 12),
                 ),
               ),
@@ -211,7 +212,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
           const Icon(Icons.cloud_off_rounded, size: 40, color: _kVermelho),
           const SizedBox(height: 8),
           Text(
-            'Não foi possível carregar os acessos.\n$_erro',
+            tr('Não foi possível carregar os acessos.\n{0}', [_erro]),
             textAlign: TextAlign.center,
             style: TextStyle(color: CourseYt.textSecondary(context)),
           ),
@@ -219,7 +220,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
           FilledButton.icon(
             onPressed: () => _carregar(forcar: true),
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Tentar novamente'),
+            label: Text(tr('Tentar novamente')),
           ),
         ],
       ),
@@ -247,7 +248,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
         botao('Atualizar', Icons.refresh_rounded, _kAzul,
             _carregando ? () {} : () => _carregar(forcar: true)),
         Text(
-          'Atualizado ${_quando(d.geradoEm.millisecondsSinceEpoch)}',
+          tr('Atualizado {0}', [_quando(d.geradoEm.millisecondsSinceEpoch)]),
           style: TextStyle(fontSize: 12, color: CourseYt.textMuted(context)),
         ),
       ],
@@ -307,15 +308,15 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     final cor = _graficoTempo ? _kRoxo : _kVermelho;
     final passo = serie.length <= 8 ? 1 : (serie.length / 6).ceil();
     return _Cartao(
-      titulo: semanal ? 'Por semana' : 'Por dia',
+      titulo: semanal ? tr('Por semana') : tr('Por dia'),
       icone: Icons.show_chart_rounded,
       cor: cor,
       acao: SegmentedButton<bool>(
         showSelectedIcon: false,
         style: const ButtonStyle(visualDensity: VisualDensity.compact),
-        segments: const [
-          ButtonSegment(value: false, label: Text('Reprod.')),
-          ButtonSegment(value: true, label: Text('Minutos')),
+        segments: [
+          ButtonSegment(value: false, label: Text(tr('Reprod.'))),
+          ButtonSegment(value: true, label: Text(tr('Minutos'))),
         ],
         selected: {_graficoTempo},
         onSelectionChanged: (s) => setState(() => _graficoTempo = s.first),
@@ -323,7 +324,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
       child: serie.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(18),
-              child: Text('Sem atividade no período.',
+              child: Text(tr('Sem atividade no período.'),
                   style: TextStyle(color: CourseYt.textMuted(context))),
             )
           : RepaintBoundary(
@@ -433,19 +434,19 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
     final top = d.cursos.take(6).toList();
     final maxA = top.fold<int>(1, (a, c) => c.alunos > a ? c.alunos : a);
     return _Cartao(
-      titulo: 'Cursos mais assistidos',
+      titulo: tr('Cursos mais assistidos'),
       icone: Icons.school_rounded,
       cor: _kVermelho,
       acao: d.cursos.length > top.length
           ? TextButton(
               onPressed: () => _abrirCursos(d),
-              child: Text('Ver todos (${d.cursos.length})'),
+              child: Text(tr('Ver todos ({0})', [d.cursos.length])),
             )
           : null,
       child: top.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(18),
-              child: Text('Nenhum curso assistido no período.',
+              child: Text(tr('Nenhum curso assistido no período.'),
                   style: TextStyle(color: CourseYt.textMuted(context))),
             )
           : Column(
@@ -464,19 +465,19 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
   Widget _alunos(CursosAcessosDados d) {
     final top = d.usuarios.take(8).toList();
     return _Cartao(
-      titulo: 'Quem está assistindo',
+      titulo: tr('Quem está assistindo'),
       icone: Icons.people_alt_rounded,
       cor: _kAzul,
       acao: d.usuarios.isEmpty
           ? null
           : TextButton(
               onPressed: () => _abrirAlunos(d, 'Alunos'),
-              child: Text('Ver todos (${d.usuarios.length})'),
+              child: Text(tr('Ver todos ({0})', [d.usuarios.length])),
             ),
       child: top.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(18),
-              child: Text('Ninguém assistiu no período.',
+              child: Text(tr('Ninguém assistiu no período.'),
                   style: TextStyle(color: CourseYt.textMuted(context))),
             )
           : Column(
@@ -570,7 +571,7 @@ class _EsqueletoPainel extends StatelessWidget {
           const SizedBox(height: 6),
           Center(
             child: Text(
-              'Carregando os acessos…',
+              tr('Carregando os acessos…'),
               style: TextStyle(color: CourseYt.textMuted(context), fontSize: 12),
             ),
           ),
@@ -783,7 +784,7 @@ class _LinhaCurso extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${c.alunos} aluno(s)',
+                  tr('{0} aluno(s)', [c.alunos]),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
@@ -798,8 +799,8 @@ class _LinhaCurso extends StatelessWidget {
             _Barra(fracao: fracaoBarra, cor: _kVermelho),
             const SizedBox(height: 4),
             Text(
-              '${c.reproducoesPeriodo} reprod. · ${formatarTempoAcesso(c.tempoPeriodoSeg)} · '
-              'progresso ${_pct(c.progressoMedio)} · ${c.concluidos} concluído(s)',
+              tr('{0} reprod. · {1} · '
+              'progresso {2} · {3} concluído(s)', [c.reproducoesPeriodo, formatarTempoAcesso(c.tempoPeriodoSeg), _pct(c.progressoMedio), c.concluidos]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.5, color: CourseYt.textMuted(context)),
@@ -874,7 +875,7 @@ class _LinhaAluno extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${u.cursos.length} curso(s) · ${formatarTempoAcesso(u.tempoSeg)} · ${_quando(u.ultimoAcessoMs)}',
+                    tr('{0} curso(s) · {1} · {2}', [u.cursos.length, formatarTempoAcesso(u.tempoSeg), _quando(u.ultimoAcessoMs)]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: CourseYt.textMuted(context)),
@@ -972,7 +973,7 @@ class _PaginaPreviaState extends State<_PaginaPrevia> {
               child: FloatingActionButton.small(
                 backgroundColor: _kVerde,
                 foregroundColor: Colors.white,
-                tooltip: 'Subir ao topo',
+                tooltip: tr('Subir ao topo'),
                 onPressed: () => _scroll.animateTo(0,
                     duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
                 child: const Icon(Icons.keyboard_arrow_up_rounded),
@@ -1042,7 +1043,7 @@ class _AlunosPageState extends State<_AlunosPage> {
     };
     return _PaginaPrevia(
       titulo: widget.titulo,
-      subtitulo: '${lista.length} aluno(s) · ${widget.dados.periodoRotulo}',
+      subtitulo: tr('{0} aluno(s) · {1}', [lista.length, widget.dados.periodoRotulo]),
       icone: Icons.people_alt_rounded,
       cor: _kAzul,
       topoFixo: Padding(
@@ -1057,7 +1058,7 @@ class _AlunosPageState extends State<_AlunosPage> {
                 filled: true,
                 fillColor: CourseYt.card(context),
                 prefixIcon: const Icon(Icons.search_rounded),
-                hintText: 'Buscar aluno…',
+                hintText: tr('Buscar aluno…'),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(999),
                 ),
@@ -1094,7 +1095,7 @@ class _AlunosPageState extends State<_AlunosPage> {
           Padding(
             padding: const EdgeInsets.all(30),
             child: Center(
-              child: Text('Nenhum aluno.',
+              child: Text(tr('Nenhum aluno.'),
                   style: TextStyle(color: CourseYt.textMuted(context))),
             ),
           ),
@@ -1132,7 +1133,7 @@ class _AlunoDetalhePage extends StatelessWidget {
       icone: Icons.person_rounded,
       cor: _kRoxo,
       trailing: IconButton(
-        tooltip: 'Compartilhar',
+        tooltip: tr('Compartilhar'),
         icon: const Icon(Icons.share_rounded, color: Colors.white),
         onPressed: () => CompartilharItem.abrirPrevia(
           context,
@@ -1297,8 +1298,8 @@ class _CursosPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxA = dados.cursos.fold<int>(1, (a, c) => c.alunos > a ? c.alunos : a);
     return _PaginaPrevia(
-      titulo: 'Cursos',
-      subtitulo: '${dados.cursos.length} conteúdo(s) · ${dados.periodoRotulo}',
+      titulo: tr('Cursos'),
+      subtitulo: tr('{0} conteúdo(s) · {1}', [dados.cursos.length, dados.periodoRotulo]),
       icone: Icons.school_rounded,
       cor: _kVermelho,
       filhos: [
@@ -1357,7 +1358,7 @@ class _CursoDetalhePage extends StatelessWidget {
         const SizedBox(height: 14),
         if (c.aulas.isNotEmpty)
           _Cartao(
-            titulo: 'Vídeos (aulas)',
+            titulo: tr('Vídeos (aulas)'),
             icone: Icons.video_library_rounded,
             cor: _kRoxo,
             child: Column(
@@ -1383,7 +1384,7 @@ class _CursoDetalhePage extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${a.alunos} assistiram · ${a.concluidos} concluíram',
+                              tr('{0} assistiram · {1} concluíram', [a.alunos, a.concluidos]),
                               style: TextStyle(
                                   fontSize: 12, color: CourseYt.textMuted(context)),
                             ),
@@ -1399,11 +1400,11 @@ class _CursoDetalhePage extends StatelessWidget {
           ),
         const SizedBox(height: 14),
         _Cartao(
-          titulo: 'Alunos deste curso',
+          titulo: tr('Alunos deste curso'),
           icone: Icons.people_alt_rounded,
           cor: _kAzul,
           child: alunos.isEmpty
-              ? Text('Ninguém no período.',
+              ? Text(tr('Ninguém no período.'),
                   style: TextStyle(color: CourseYt.textMuted(context)))
               : Column(
                   children: [

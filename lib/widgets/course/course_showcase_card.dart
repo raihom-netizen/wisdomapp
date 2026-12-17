@@ -5,6 +5,7 @@ import '../../utils/course_lessons.dart';
 import '../course_media_preview.dart';
 import 'course_yt_palette.dart';
 import 'curso_capa_automatica.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kRed = CourseYt.red;
 const _kGreen = Color(0xFF22C55E);
@@ -111,14 +112,14 @@ class CourseShowcaseCard extends StatelessWidget {
                       left: 8,
                       top: 8,
                       child: info.completed
-                          ? const _Seal(
-                              label: 'CONCLUÍDO',
+                          ? _Seal(
+                              label: tr('CONCLUÍDO'),
                               color: _kGreen,
                               icon: Icons.verified_rounded,
                             )
                           : (info.isNew
-                              ? const _Seal(
-                                  label: 'NOVO',
+                              ? _Seal(
+                                  label: tr('NOVO'),
                                   color: _kRed,
                                   icon: Icons.fiber_new_rounded,
                                 )
@@ -298,7 +299,7 @@ class CourseContinueCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Continuar · ${(info.fraction * 100).round()}%',
+                        tr('Continuar · {0}%', [(info.fraction * 100).round()]),
                         style: TextStyle(
                           color: CourseYt.progressText(context),
                           fontWeight: FontWeight.w700,

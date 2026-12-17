@@ -10,6 +10,7 @@ import '../theme/theme_context.dart';
 import '../utils/finance_transactions_realtime.dart';
 import 'categorias_rosca_moderna.dart';
 import 'periodo_campos.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Período do painel de categorias.
 enum PainelPeriodo { mes, tresMeses, ano, personalizado }
@@ -204,7 +205,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
         Row(children: [
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Anterior',
+            tooltip: tr('Anterior'),
             onPressed: () => _andar(-1),
             icon: const Icon(Icons.chevron_left_rounded),
           ),
@@ -215,7 +216,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Próximo',
+            tooltip: tr('Próximo'),
             onPressed: () => _andar(1),
             icon: const Icon(Icons.chevron_right_rounded),
           ),
@@ -233,7 +234,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
         final todos = _todos;
         final carregando = !snap.hasData && !snap.hasError;
         return CategoriasRoscaModerna(
-          titulo: widget.receitas ? 'Receitas' : 'Despesas',
+          titulo: widget.receitas ? tr('Receitas') : tr('Despesas'),
           cabecalho: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _seletor(context),
             if (carregando) const LinearProgressIndicator(minHeight: 2),
@@ -468,7 +469,7 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
       if (maior <= 0)
         Padding(
           padding: const EdgeInsets.all(24),
-          child: Center(child: Text('Sem lançamentos no período.', style: TextStyle(color: context.appTextMuted))),
+          child: Center(child: Text(tr('Sem lançamentos no período.'), style: TextStyle(color: context.appTextMuted))),
         )
       else
         LayoutBuilder(builder: (context, c) {

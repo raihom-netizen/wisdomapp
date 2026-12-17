@@ -9,6 +9,7 @@ import '../utils/fixas_resumo.dart';
 import 'categorias_painel.dart' show ComparativoPeriodo;
 import 'categorias_rosca_moderna.dart';
 import 'periodo_campos.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 Color _clarear(Color c, double t) => Color.lerp(c, Colors.white, t)!;
 Color _escurecer(Color c, double t) => Color.lerp(c, Colors.black, t)!;
@@ -370,7 +371,7 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
                   style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w700),
                 ),
               ),
-              Text('$qtd lanç.', style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.75))),
+              Text(tr('{0} lanç.', [qtd]), style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.75))),
             ]),
             const SizedBox(height: 4),
             FittedBox(
@@ -474,12 +475,12 @@ class _FixasVisaoGeralState extends State<FixasVisaoGeral> {
               child: const Icon(Icons.donut_large_rounded, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
-            Text('Por categoria',
+            Text(tr('Por categoria'),
                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
           ]),
           const SizedBox(height: 10),
           CategoriasRoscaModerna(
-            titulo: widget.receita ? 'Receitas' : 'Despesas',
+            titulo: widget.receita ? tr('Receitas') : tr('Despesas'),
             fatias: fatias,
             mesAMes: linhas.isEmpty
                 ? null

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../services/serie_exclusao_service.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Escolha feita na prévia da lixeira.
 class SerieExclusaoEscolha {
@@ -227,7 +228,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
             onPressed: () => Navigator.of(context).pop(),
             icon: Icon(Icons.arrow_back_rounded, color: cor, size: 20),
             label: Text(
-              'Retornar',
+              tr('Retornar'),
               style: TextStyle(
                 color: cor,
                 fontWeight: FontWeight.w800,
@@ -348,8 +349,8 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text(
-                'Cancelar',
+              child: Text(
+                tr('Cancelar'),
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
@@ -424,7 +425,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Conferindo a série…',
+                tr('Conferindo a série…'),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: context.appTextSecondary,
@@ -450,7 +451,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Remover este ${widget.textos.singular}?',
+                tr('Remover este {0}?', [widget.textos.singular]),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -464,7 +465,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
             ],
           ),
         ),
-        _rodape(context, rotulo: 'Remover', onConfirmar: _confirmar),
+        _rodape(context, rotulo: tr('Remover'), onConfirmar: _confirmar),
       ],
     );
   }
@@ -501,7 +502,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Remover da série',
+                        tr('Remover da série'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
@@ -516,7 +517,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'O que você quer remover?',
+                        tr('O que você quer remover?'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w900,
@@ -559,7 +560,7 @@ class _SerieExclusaoPreviewState extends State<SerieExclusaoPreview> {
         ),
         _rodape(
           context,
-          rotulo: 'Confirmar remoção ($n)',
+          rotulo: tr('Confirmar remoção ({0})', [n]),
           onConfirmar: n > 0 ? _confirmar : null,
         ),
       ],

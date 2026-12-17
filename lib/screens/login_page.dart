@@ -3,6 +3,7 @@ import '../widgets/fast_text_field.dart';
 import '../widgets/premium_button.dart';
 import '../widgets/premium_text_field.dart';
 import '../services/auth_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /* * VERSÃO: 1.1.1
  * PROJETO: CONTROLE TOTAL
@@ -36,19 +37,19 @@ class _LoginPageState extends State<LoginPage> {
       barrierDismissible: false,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('Recuperar senha'),
+          title: Text(tr('Recuperar senha')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Informe seu CPF ou e-mail cadastrado. Enviaremos um link para redefinir sua senha.'),
+                Text(tr('Informe seu CPF ou e-mail cadastrado. Enviaremos um link para redefinir sua senha.')),
                 const SizedBox(height: 16),
                 FastTextField(
                   controller: ctrl,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'CPF ou E-mail',
+                  decoration: InputDecoration(
+                    labelText: tr('CPF ou E-mail'),
                     border: OutlineInputBorder(),
                   ),
                   autofocus: true,
@@ -57,12 +58,12 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('Cancelar'))),
             FilledButton(
               onPressed: () async {
                 final v = ctrl.text.trim();
                 if (v.isEmpty) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Informe CPF ou e-mail.')));
+                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Informe CPF ou e-mail.'))));
                   return;
                 }
                 try {
@@ -76,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
                   );
                 }
               },
-              child: const Text('Enviar link'),
+              child: Text(tr('Enviar link')),
             ),
           ],
         );
@@ -85,7 +86,7 @@ class _LoginPageState extends State<LoginPage> {
     ctrl.dispose();
     if (sent == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enviamos um e-mail para redefinir sua senha. Verifique sua caixa de entrada.')),
+        SnackBar(content: Text(tr('Enviamos um e-mail para redefinir sua senha. Verifique sua caixa de entrada.'))),
       );
     }
   }

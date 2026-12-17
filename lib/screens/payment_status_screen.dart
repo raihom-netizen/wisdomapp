@@ -13,6 +13,7 @@ import '../services/functions_service.dart';
 import '../utils/navigator_safe_pop.dart';
 import '../widgets/checkout_embed_web.dart';
 import 'planos/planos_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Checkout em tela cheia, dentro do app (padrão Controle Total):
 /// - **PIX**: QR code + copia e cola aqui; a tela confirma sozinha quando o
@@ -149,16 +150,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (r['status'] == 'approved' || r['activated'] == true) {
         _confirmado();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('Ainda não chegou a confirmação do banco. Assim que chegar, esta tela avisa sozinha.'),
+          content: Text(tr('Ainda não chegou a confirmação do banco. Assim que chegar, esta tela avisa sozinha.')),
         ));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('Não consegui conferir agora. A confirmação chega sozinha em instantes.'),
+          content: Text(tr('Não consegui conferir agora. A confirmação chega sozinha em instantes.')),
         ));
       }
     } finally {
@@ -352,7 +353,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _telaPago() {
     return _base(
-      titulo: 'Pagamento confirmado',
+      titulo: tr('Pagamento confirmado'),
       cores: const [Color(0xFF15803D), Color(0xFF059669)],
       corpo: Center(
         child: SingleChildScrollView(
@@ -362,11 +363,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _icone(Icons.check_rounded, const [Color(0xFF22C55E), Color(0xFF059669)], tam: 96),
               const SizedBox(height: 22),
-              const Text('Pagamento confirmado!',
+              Text(tr('Pagamento confirmado!'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              const Text('Seu WISDOMAPP Premium está ativo (ou é liberado em instantes). Obrigado!',
+              Text(tr('Seu WISDOMAPP Premium está ativo (ou é liberado em instantes). Obrigado!'),
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.35)),
               const SizedBox(height: 26),
               _botao(
@@ -384,7 +385,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _telaCartao() {
     return _base(
-      titulo: 'Pagamento com cartão',
+      titulo: tr('Pagamento com cartão'),
       cores: WisdomPlanoCores.cartao,
       corpo: Stack(
         children: [
@@ -407,7 +408,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _telaCartaoPendente() {
     return _base(
-      titulo: 'Pagamento em análise',
+      titulo: tr('Pagamento em análise'),
       corpo: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -416,12 +417,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _icone(Icons.hourglass_top_rounded, WisdomPlanoCores.ouro),
               const SizedBox(height: 18),
-              const Text('Pagamento em análise',
+              Text(tr('Pagamento em análise'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              const Text(
-                'O Mercado Pago está analisando o pagamento. Assim que for aprovado, esta tela avisa sozinha e o plano é liberado.',
+              Text(
+                tr('O Mercado Pago está analisando o pagamento. Assim que for aprovado, esta tela avisa sozinha e o plano é liberado.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
               ),
@@ -445,7 +446,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       } catch (_) {}
     }
     return _base(
-      titulo: 'Pagar com PIX',
+      titulo: tr('Pagar com PIX'),
       cores: const [WisdomPlanoCores.navy, Color(0xFF0D9488)],
       corpo: Center(
         child: SingleChildScrollView(
@@ -504,8 +505,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                         ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Abra o app do seu banco, escolha PIX › Ler QR code, ou copie o código abaixo (copia e cola).',
+                      Text(
+                        tr('Abra o app do seu banco, escolha PIX › Ler QR code, ou copie o código abaixo (copia e cola).'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
                       ),
@@ -537,9 +538,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: _pixCode ?? ''));
                     FocusManager.instance.primaryFocus?.unfocus();
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('Código PIX copiado. Cole no app do seu banco.'),
+                      content: Text(tr('Código PIX copiado. Cole no app do seu banco.')),
                     ));
                   },
                 ),
@@ -562,7 +563,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Aguardando a confirmação do banco — esta tela avisa sozinha.',
+                        tr('Aguardando a confirmação do banco — esta tela avisa sozinha.'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12.5),
@@ -598,8 +599,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35)),
                 if (cartao) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'Se o banco recusar, use PIX ou tente outro cartão.',
+                  Text(
+                    tr('Se o banco recusar, use PIX ou tente outro cartão.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white54, fontSize: 13),
                   ),
@@ -646,14 +647,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_pixCode != null) return _telaPix();
     if (_error != null) return _telaErro();
     return _base(
-      titulo: _metodo == 'cartao' ? 'Pagamento com cartão' : 'Pagar com PIX',
-      corpo: const Center(
+      titulo: _metodo == 'cartao' ? tr('Pagamento com cartão') : tr('Pagar com PIX'),
+      corpo: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(color: WisdomPlanoCores.gold),
             SizedBox(height: 16),
-            Text('Gerando pagamento seguro…', style: TextStyle(color: Colors.white70)),
+            Text(tr('Gerando pagamento seguro…'), style: TextStyle(color: Colors.white70)),
           ],
         ),
       ),

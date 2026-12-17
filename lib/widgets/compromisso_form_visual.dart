@@ -4,6 +4,7 @@ import '../constants/commitment_symbols.dart';
 import '../theme/app_colors.dart';
 import '../theme/gemini_theme.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais do formulário de **Compromisso particular** (tela cheia
 /// [CompromissoFormPage] e sheet «Personalizar datas»). Só aparência: nenhum
@@ -273,7 +274,7 @@ class CompromissoHeroPreview extends StatelessWidget {
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        'Prévia no calendário',
+                        tr('Prévia no calendário'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -438,7 +439,7 @@ class CompromissoSaveFooter extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 shape: RoundedRectangleBorder(borderRadius: radius),
               ),
-              child: const FittedBox(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -446,7 +447,7 @@ class CompromissoSaveFooter extends StatelessWidget {
                     Icon(Icons.close_rounded, size: 20),
                     SizedBox(width: 6),
                     Text(
-                      'Cancelar',
+                      tr('Cancelar'),
                       style:
                           TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                     ),

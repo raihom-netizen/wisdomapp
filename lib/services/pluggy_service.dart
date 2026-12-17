@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../screens/pluggy_connect_webview_screen.dart';
 import '../utils/pluggy_web_open.dart';
 import 'functions_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Integração **Pluggy** no app.
 ///
@@ -80,9 +81,9 @@ class PluggyService {
             },
             child: AlertDialog(
               title: Text(titulo ?? 'Conexão bancária (navegador)'),
-              content: const Text(
-                'Abriremos uma janela segura do Pluggy. Conclua a ligação ao banco nessa janela. '
-                'Se a janela for bloqueada, permita popups para este site na barra de endereço e tente de novo.',
+              content: Text(
+                tr('Abriremos uma janela segura do Pluggy. Conclua a ligação ao banco nessa janela. '
+                'Se a janela for bloqueada, permita popups para este site na barra de endereço e tente de novo.'),
               ),
               actions: [
                 TextButton(
@@ -90,7 +91,7 @@ class PluggyService {
                     if (!c.isCompleted) c.complete(null);
                     Navigator.of(dctx).pop();
                   },
-                  child: const Text('Cancelar'),
+                  child: Text(tr('Cancelar')),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -107,15 +108,15 @@ class PluggyService {
                       Navigator.of(dctx).pop();
                     } else if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'A janela foi bloqueada. Permita popups para este site e tente de novo.',
+                            tr('A janela foi bloqueada. Permita popups para este site e tente de novo.'),
                           ),
                         ),
                       );
                     }
                   },
-                  child: const Text('Abrir janela'),
+                  child: Text(tr('Abrir janela')),
                 ),
               ],
             ),

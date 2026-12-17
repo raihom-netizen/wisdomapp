@@ -632,7 +632,7 @@ abstract final class ModernModuleUI {
           IconButton(
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             icon: Icon(Icons.arrow_back_rounded, color: Colors.white),
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
             style: IconButton.styleFrom(
               minimumSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

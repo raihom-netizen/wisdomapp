@@ -24,6 +24,7 @@ import '../widgets/goal_deposit_ui.dart';
 import '../widgets/goal_lancamentos_charts.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/registrar_deposito_dialog.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um depósito da meta (documento de `goals/{id}/contributions`) já lido.
 class GoalDepositEntry {
@@ -269,7 +270,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
@@ -283,7 +284,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
 
   Future<void> _excluir(GoalDepositEntry e) async {
     final ok = await _confirmar(
-      titulo: 'Excluir depósito?',
+      titulo: tr('Excluir depósito?'),
       texto:
           '${CurrencyFormats.formatBRL(e.amount)} de ${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)}.\n\n'
           'O valor será descontado da meta e removido do Financeiro, se vinculado.',
@@ -308,7 +309,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     final soma = alvo.fold<double>(0, (a, b) => a + b.amount);
     final n = alvo.length;
     final ok = await _confirmar(
-      titulo: n == 1 ? 'Excluir 1 depósito?' : 'Excluir $n depósitos?',
+      titulo: n == 1 ? tr('Excluir 1 depósito?') : tr('Excluir {0} depósitos?', [n]),
       texto: 'Somam ${CurrencyFormats.formatBRL(soma)}.\n\n'
           'Os valores serão descontados da meta e os lançamentos vinculados '
           'serão removidos do Financeiro.',
@@ -545,7 +546,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                       backgroundColor: GoalDepositUi.green,
                       foregroundColor: Colors.white,
                       icon: const Icon(Icons.savings_rounded),
-                      label: const Text('Depositar',
+                      label: Text(tr('Depositar'),
                           style: TextStyle(fontWeight: FontWeight.w900)),
                     ),
               body: Column(
@@ -636,7 +637,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     if (entries.isEmpty) {
       return _VazioIlustrado(
         visual: visual,
-        titulo: 'Nenhum depósito ainda',
+        titulo: tr('Nenhum depósito ainda'),
         texto: 'Cada depósito aparece aqui para editar ou excluir, '
             'e alimenta os gráficos da meta.',
         onDepositar: _ocupado ? null : _depositar,
@@ -708,12 +709,12 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           isDense: true,
-          hintText: 'Buscar valor, data, conta, semana…',
+          hintText: tr('Buscar valor, data, conta, semana…'),
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
           suffixIcon: _busca.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Limpar busca',
+                  tooltip: tr('Limpar busca'),
                   icon: const Icon(Icons.close_rounded, size: 18),
                   onPressed: () => setState(_busca.clear),
                 ),
@@ -741,7 +742,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       if (_temFiltro)
         ActionChip(
           avatar: const Icon(Icons.filter_alt_off_rounded, size: 16),
-          label: const Text('Limpar'),
+          label: Text(tr('Limpar')),
           onPressed: _limparFiltros,
           visualDensity: VisualDensity.compact,
         ),
@@ -786,15 +787,15 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             ? 'Sem conta'
             : _contaNome(_conta, contas);
     return PopupMenuButton<String>(
-      tooltip: 'Filtrar por conta',
+      tooltip: tr('Filtrar por conta'),
       initialValue: _conta,
       onSelected: (v) => setState(() => _conta = v),
       itemBuilder: (_) => [
-        const PopupMenuItem(value: _kContaTodas, child: Text('Todas as contas')),
+        PopupMenuItem(value: _kContaTodas, child: Text(tr('Todas as contas'))),
         for (final id in usadas.where((id) => id.isNotEmpty))
           PopupMenuItem(value: id, child: Text(_contaNome(id, contas))),
         if (usadas.contains(''))
-          const PopupMenuItem(value: _kSemConta, child: Text('Sem conta')),
+          PopupMenuItem(value: _kSemConta, child: Text(tr('Sem conta'))),
       ],
       child: _FiltroChip(
         label: label,
@@ -808,7 +809,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
 
   Widget _menuOrdem(BuildContext context, GoalObjectiveVisual visual) {
     return PopupMenuButton<_Ordem>(
-      tooltip: 'Ordenar',
+      tooltip: tr('Ordenar'),
       initialValue: _ordem,
       onSelected: (v) => setState(() => _ordem = v),
       itemBuilder: (_) => [
@@ -844,7 +845,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             ? null
             : () => setState(() => _selecionando = true),
         icon: const Icon(Icons.checklist_rounded, size: 18),
-        label: const Text('Selecionar'),
+        label: Text(tr('Selecionar')),
       ),
     ]);
   }
@@ -866,7 +867,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       ),
       child: Row(children: [
         IconButton(
-          tooltip: 'Cancelar seleção',
+          tooltip: tr('Cancelar seleção'),
           onPressed: _sairSelecao,
           icon: const Icon(Icons.close_rounded),
         ),
@@ -895,7 +896,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
           ),
         ),
         IconButton(
-          tooltip: todos ? 'Desmarcar todos' : 'Selecionar todos',
+          tooltip: todos ? tr('Desmarcar todos') : tr('Selecionar todos'),
           onPressed: () => setState(() {
             if (todos) {
               _selecionados.clear();
@@ -917,7 +918,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
               ? null
               : () => _excluirSelecionados(filtrados),
           icon: const Icon(Icons.delete_outline_rounded, size: 18),
-          label: const Text('Excluir'),
+          label: Text(tr('Excluir')),
         ),
       ]),
     );
@@ -931,7 +932,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             Icon(Icons.search_off_rounded,
                 size: 48, color: context.appTextMuted),
             const SizedBox(height: 10),
-            Text('Nada encontrado com esses filtros',
+            Text(tr('Nada encontrado com esses filtros'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
@@ -940,7 +941,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             OutlinedButton.icon(
               onPressed: _limparFiltros,
               icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
-              label: const Text('Limpar filtros'),
+              label: Text(tr('Limpar filtros')),
             ),
           ],
         ),
@@ -1282,17 +1283,17 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             Expanded(
                 flex: 2,
                 child: cabOrdenavel('DATA', _Ordem.dataDesc, _Ordem.dataAsc)),
-            Expanded(flex: 2, child: Text('SEMANA', style: estiloCab)),
-            Expanded(flex: 3, child: Text('CONTA', style: estiloCab)),
+            Expanded(flex: 2, child: Text(tr('SEMANA'), style: estiloCab)),
+            Expanded(flex: 3, child: Text(tr('CONTA'), style: estiloCab)),
             Expanded(
                 flex: 2,
                 child: cabOrdenavel('VALOR', _Ordem.valorDesc, _Ordem.valorAsc,
                     align: TextAlign.end)),
             const SizedBox(width: 20),
-            Expanded(flex: 3, child: Text('OBSERVAÇÃO', style: estiloCab)),
+            Expanded(flex: 3, child: Text(tr('OBSERVAÇÃO'), style: estiloCab)),
             SizedBox(
                 width: 96,
-                child: Text('AÇÕES',
+                child: Text(tr('AÇÕES'),
                     textAlign: TextAlign.center, style: estiloCab)),
           ]),
         ),
@@ -1323,7 +1324,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       return _VazioIlustrado(
         visual: visual,
         icon: Icons.insights_rounded,
-        titulo: 'Sem dados para os gráficos',
+        titulo: tr('Sem dados para os gráficos'),
         texto: 'Faça o primeiro depósito e acompanhe a evolução da meta aqui.',
         onDepositar: _ocupado ? null : _depositar,
       );
@@ -1344,7 +1345,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     final evolucao = GoalChartPanel(
       icon: Icons.show_chart_rounded,
       color: cor,
-      title: 'Evolução acumulada × alvo',
+      title: tr('Evolução acumulada × alvo'),
       subtitle: externalTotal > 0
           ? 'Depósitos ao longo do tempo · vinculado de '
               '${CurrencyFormats.formatBRL(externalTotal)} soma no progresso'
@@ -1352,11 +1353,11 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       legend: [
         GoalChartLegend(
             color: cor,
-            label: 'Depositado',
+            label: tr('Depositado'),
             value: CurrencyFormats.formatBRL(deposited)),
         GoalChartLegend(
             color: context.appTextSecondary,
-            label: 'Alvo',
+            label: tr('Alvo'),
             value: CurrencyFormats.formatBRL(target),
             dashed: true),
       ],
@@ -1370,16 +1371,16 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     final porMes = GoalChartPanel(
       icon: Icons.bar_chart_rounded,
       color: GoalDepositUi.green,
-      title: 'Depósitos por mês',
+      title: tr('Depósitos por mês'),
       subtitle: meses.length >= 12 ? 'Últimos 12 meses' : null,
       legend: [
         GoalChartLegend(
             color: GoalDepositUi.green,
-            label: 'Média/mês',
+            label: tr('Média/mês'),
             value: CurrencyFormats.formatBRL(mediaMes)),
         GoalChartLegend(
             color: GoalDepositUi.greenDark,
-            label: 'Depósitos',
+            label: tr('Depósitos'),
             value: '${entries.length}'),
       ],
       child: GoalDepositosPorMesChart(
@@ -1390,17 +1391,17 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         : GoalChartPanel(
             icon: Icons.calendar_view_week_rounded,
             color: cor,
-            title: '52 semanas · pagas × pendentes',
-            subtitle: 'Valor de cada semana do plano · semana atual: $currentWeek',
+            title: tr('52 semanas · pagas × pendentes'),
+            subtitle: tr('Valor de cada semana do plano · semana atual: {0}', [currentWeek]),
             legend: [
-              GoalChartLegend(color: cor, label: 'Pagas', value: '$pagas'),
+              GoalChartLegend(color: cor, label: tr('Pagas'), value: '$pagas'),
               GoalChartLegend(
                   color: Goal52SemanasChart.corPendente,
-                  label: 'Pendentes',
+                  label: tr('Pendentes'),
                   value: '$pendentes'),
-              const GoalChartLegend(
+              GoalChartLegend(
                   color: Goal52SemanasChart.corSemanaAtual,
-                  label: 'Semana atual'),
+                  label: tr('Semana atual')),
             ],
             child: Goal52SemanasChart(
               schedule: schedule,
@@ -1577,7 +1578,7 @@ class _Header extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
                       icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                      label: const Text('Retornar',
+                      label: Text(tr('Retornar'),
                           style: TextStyle(
                               fontWeight: FontWeight.w800, fontSize: 14)),
                     ),
@@ -1626,8 +1627,8 @@ class _Header extends StatelessWidget {
                           ),
                           Text(
                             is52
-                                ? 'Lançamentos · semana $currentWeek de 52 · meta ${CurrencyFormats.formatBRL(target)}'
-                                : 'Lançamentos · meta ${CurrencyFormats.formatBRL(target)}',
+                                ? tr('Lançamentos · semana {0} de 52 · meta {1}', [currentWeek, CurrencyFormats.formatBRL(target)])
+                                : tr('Lançamentos · meta {0}', [CurrencyFormats.formatBRL(target)]),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1684,14 +1685,14 @@ class _Header extends StatelessWidget {
                   dividerColor: Colors.transparent,
                   labelStyle: const TextStyle(
                       fontWeight: FontWeight.w900, fontSize: 13.5),
-                  tabs: const [
+                  tabs: [
                     Tab(
                       height: 42,
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.list_alt_rounded, size: 18),
                         SizedBox(width: 6),
                         Flexible(
-                          child: Text('Lançamentos',
+                          child: Text(tr('Lançamentos'),
                               maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ]),
@@ -1702,7 +1703,7 @@ class _Header extends StatelessWidget {
                         Icon(Icons.insights_rounded, size: 18),
                         SizedBox(width: 6),
                         Flexible(
-                          child: Text('Gráficos',
+                          child: Text(tr('Gráficos'),
                               maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ]),
@@ -1849,7 +1850,7 @@ class _VazioIlustrado extends StatelessWidget {
                     width: 240,
                     child: GoalDepositUi.depositPrimaryButton(
                       onPressed: onDepositar,
-                      label: 'Depositar',
+                      label: tr('Depositar'),
                       icon: Icons.savings_rounded,
                     ),
                   ),

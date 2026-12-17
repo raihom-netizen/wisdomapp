@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_business_rules.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado do sheet de preferências de pendentes (despesas/receitas fixas).
 class FixedPendingPrefsResult {
@@ -177,8 +178,8 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                         const SizedBox(height: 2),
                         Text(
                           widget.isExpense
-                              ? 'Despesas fixas'
-                              : 'Receitas fixas',
+                              ? tr('Despesas fixas')
+                              : tr('Receitas fixas'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -219,7 +220,7 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Exibir período',
+                tr('Exibir período'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
@@ -282,8 +283,8 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                       Expanded(
                         child: Text(
                           _showInPending
-                              ? 'Selecionado: ${_labelForMonths(_monthsAhead)}'
-                              : 'Fixas ocultas nas pendentes',
+                              ? tr('Selecionado: {0}', [_labelForMonths(_monthsAhead)])
+                              : tr('Fixas ocultas nas pendentes'),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
@@ -311,8 +312,8 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
-                        'Cancelar',
+                      child: Text(
+                        tr('Cancelar'),
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -344,8 +345,8 @@ class _FixedPendingPrefsSheetState extends State<_FixedPendingPrefsSheet> {
                           ),
                         ),
                         icon: const Icon(Icons.check_rounded),
-                        label: const Text(
-                          'Salvar',
+                        label: Text(
+                          tr('Salvar'),
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                       ),

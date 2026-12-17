@@ -8,6 +8,7 @@ import '../utils/vendas_parcelamento.dart';
 import '../widgets/botoes_baixa_rapida.dart';
 import '../widgets/rotulo_botao_uma_linha.dart';
 import '../widgets/vendas_parcelamento_painel.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// ➗ «Dividir em parcelas» de um lançamento já feito (dono, 09/12/2026).
 /// Origem: Controle Total (b581b87b), sem o caminho da venda.
@@ -19,8 +20,8 @@ Future<bool> abrirDividirLancamento(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   if (!FinanceDividirLancamentoService.aceita(dados)) {
-    messenger.showSnackBar(const SnackBar(
-      content: Text('Só dá para dividir lançamento pendente, sem recorrência e que não seja transferência.'),
+    messenger.showSnackBar(SnackBar(
+      content: Text(tr('Só dá para dividir lançamento pendente, sem recorrência e que não seja transferência.')),
     ));
     return false;
   }
@@ -78,7 +79,7 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
       if (!mounted) return;
       setState(() => _gravando = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(e is StateError ? e.message : 'Não consegui dividir agora. Tente de novo.'),
+        content: Text(e is StateError ? e.message : tr('Não consegui dividir agora. Tente de novo.')),
         backgroundColor: const Color(0xFFDC2626),
       ));
     }
@@ -99,7 +100,7 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
         leading: TextButton.icon(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          label: const Text('Retornar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          label: Text(tr('Retornar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ),
         title: const RotuloBotaoUmaLinha('➗ Dividir em parcelas', style: TextStyle(fontWeight: FontWeight.w900)),
         bottom: const PreferredSize(
@@ -132,7 +133,7 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
                   ignoring: _gravando || n < 2,
                   child: BotaoBaixaModerno(
                     key: const ValueKey('dividir.confirmar'),
-                    rotulo: n < 2 ? 'Escolha 2x ou mais' : 'Dividir em ${n}x',
+                    rotulo: n < 2 ? tr('Escolha 2x ou mais') : tr('Dividir em {0}x', [n]),
                     icone: Icons.call_split_rounded,
                     cores: const [Color(0xFF16A34A), Color(0xFF15803D)],
                     onTap: _dividir,
@@ -166,7 +167,7 @@ class _FinanceDividirLancamentoPageState extends State<FinanceDividirLancamentoP
           ]),
         ),
         const SizedBox(height: 8),
-        const Text('Este lançamento vira a parcela 1; as outras entram pendentes, com o mesmo cliente/fornecedor e banco.',
+        Text(tr('Este lançamento vira a parcela 1; as outras entram pendentes, com o mesmo cliente/fornecedor e banco.'),
             style: TextStyle(fontSize: 12.5, color: Color(0xFF475569))),
         const SizedBox(height: 8),
         Material(

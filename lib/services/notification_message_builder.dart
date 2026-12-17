@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
 import 'notification_module_theme.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 
 
@@ -630,8 +631,8 @@ class NotificationMessageBuilder {
     return (
 
       title: titleDetail.isEmpty
-          ? '${leadTitlePrefix(leadMin)} — Financeiro'
-          : '${leadTitlePrefix(leadMin)} — Financeiro: $titleDetail',
+          ? tr('{0} — Financeiro', [leadTitlePrefix(leadMin)])
+          : tr('{0} — Financeiro: {1}', [leadTitlePrefix(leadMin), titleDetail]),
 
       body: '$greet 👋\n\n'
 
@@ -676,8 +677,8 @@ class NotificationMessageBuilder {
     return (
 
       title: titleDetail.isEmpty
-          ? '${leadTitlePrefix(leadMin)} — Financeiro'
-          : '${leadTitlePrefix(leadMin)} — Financeiro: $titleDetail',
+          ? tr('{0} — Financeiro', [leadTitlePrefix(leadMin)])
+          : tr('{0} — Financeiro: {1}', [leadTitlePrefix(leadMin), titleDetail]),
 
       body: '$greet 👋\n\n'
 

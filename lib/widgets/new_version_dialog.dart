@@ -8,6 +8,7 @@ import '../services/version_check_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/app_update_launcher.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Diálogo de nova versão (não bloqueante) — igual Controle Total.
 ///
@@ -94,7 +95,7 @@ class NewVersionDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Nova versão disponível',
+                  tr('Nova versão disponível'),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -104,7 +105,7 @@ class NewVersionDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'A versão $version já está no ar com melhorias e correções para o ${AppBrand.displayName}.',
+                  tr('A versão {0} já está no ar com melhorias e correções para o {1}.', [version, AppBrand.displayName]),
                   style: TextStyle(
                     fontSize: 15,
                     color: context.appTextSecondary,
@@ -122,7 +123,7 @@ class NewVersionDialog extends StatelessWidget {
                       color: const Color(0xFFFFB300).withValues(alpha: 0.5),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.info_outline_rounded,
@@ -132,7 +133,7 @@ class NewVersionDialog extends StatelessWidget {
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'A atualização não é obrigatória, mas sem ela você pode ficar sem as novas melhorias e correções de segurança.',
+                          tr('A atualização não é obrigatória, mas sem ela você pode ficar sem as novas melhorias e correções de segurança.'),
                           style: TextStyle(
                             fontSize: 13,
                             color: Color(0xFF795548),
@@ -147,8 +148,8 @@ class NewVersionDialog extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     isIos
-                        ? 'Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão.'
-                        : 'Toque em "Atualizar agora" para abrir a Play Store e baixar a nova versão.',
+                        ? tr('Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão.')
+                        : tr('Toque em "Atualizar agora" para abrir a Play Store e baixar a nova versão.'),
                     style: TextStyle(
                       fontSize: 13,
                       color: context.appTextSecondary.withValues(alpha: 0.9),
@@ -175,8 +176,8 @@ class NewVersionDialog extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Text(
-                          'Mais tarde',
+                        child: Text(
+                          tr('Mais tarde'),
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -187,7 +188,7 @@ class NewVersionDialog extends StatelessWidget {
                         onPressed: () => _openUpdate(context),
                         icon: const Icon(Icons.refresh_rounded, size: 20),
                         label: Text(
-                            kIsWeb ? 'Recarregar agora' : 'Atualizar agora'),
+                            kIsWeb ? tr('Recarregar agora') : tr('Atualizar agora')),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,

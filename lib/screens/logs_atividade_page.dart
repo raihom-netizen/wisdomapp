@@ -7,6 +7,7 @@ import '../theme/theme_context.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Logs de atividade do painel (`activity_logs`) — padrão Controle Total.
 ///
@@ -39,10 +40,10 @@ class LogsAtividadePage extends StatelessWidget {
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: 'Voltar',
+                tooltip: tr('Voltar'),
               )
             : null,
-        title: const Text('Auditoria do Sistema'),
+        title: Text(tr('Auditoria do Sistema')),
         elevation: 0,
       ),
       body: SafeArea(child: body),
@@ -203,10 +204,10 @@ class _LogsBodyState extends State<_LogsBody> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Logs de atividade',
+            titulo: tr('Logs de atividade'),
             subtitulo: widget.isMaster
-                ? 'Auditoria de tudo o que a equipe fez no painel.'
-                : 'Ações recentes da equipe no painel.',
+                ? tr('Auditoria de tudo o que a equipe fez no painel.')
+                : tr('Ações recentes da equipe no painel.'),
             icone: Icons.history_rounded,
             cores: const [Color(0xFF0F172A), Color(0xFF334155), Color(0xFF64748B)],
             carregando: _carregando,
@@ -215,28 +216,28 @@ class _LogsBodyState extends State<_LogsBody> {
           const SizedBox(height: 12),
           AdminKpiGrid(children: [
             AdminKpi(
-              rotulo: 'Carregados',
+              rotulo: tr('Carregados'),
               valor: '${_docs.length}${_fim ? '' : '+'}',
               sub: _rotuloPeriodo(_periodo),
               icone: Icons.list_alt_rounded,
               cor: AdminUi.cinza,
             ),
             AdminKpi(
-              rotulo: 'Hoje',
+              rotulo: tr('Hoje'),
               valor: '$nHoje',
               sub: 'Ações desde 00:00',
               icone: Icons.today_rounded,
               cor: AdminUi.azul,
             ),
             AdminKpi(
-              rotulo: 'Quem mais agiu',
+              rotulo: tr('Quem mais agiu'),
               valor: topAdmin == null ? '—' : '${topAdmin.value}',
               sub: topAdmin?.key ?? 'Sem registros',
               icone: Icons.person_search_rounded,
               cor: AdminUi.roxo,
             ),
             AdminKpi(
-              rotulo: 'Após filtros',
+              rotulo: tr('Após filtros'),
               valor: '${visiveis.length}',
               sub: _modulo == null ? 'Todos os módulos' : 'Módulo $_modulo',
               icone: Icons.filter_alt_rounded,
@@ -278,7 +279,7 @@ class _LogsBodyState extends State<_LogsBody> {
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: FilterChip(
-                    label: const Text('Todos os módulos'),
+                    label: Text(tr('Todos os módulos')),
                     selected: _modulo == null,
                     onSelected: (_) {
                       if (_modulo == null) return;
@@ -307,8 +308,8 @@ class _LogsBodyState extends State<_LogsBody> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Filtro por módulo feito no aparelho (falta publicar o índice '
-                'activity_logs modulo+timestamp). Use «Carregar mais» para ver mais.',
+                tr('Filtro por módulo feito no aparelho (falta publicar o índice '
+                'activity_logs modulo+timestamp). Use «Carregar mais» para ver mais.'),
                 style: TextStyle(fontSize: 11.5, color: Colors.orange.shade800),
               ),
             ),
@@ -353,13 +354,13 @@ class _LogsBodyState extends State<_LogsBody> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.expand_more_rounded),
-                  label: Text(_carregando ? 'Carregando…' : 'Carregar mais $_pagina'),
+                  label: Text(_carregando ? tr('Carregando…') : tr('Carregar mais {0}', [_pagina])),
                 ),
               )
             else if (_docs.isNotEmpty)
               Center(
                 child: Text(
-                  'Fim dos logs deste período.',
+                  tr('Fim dos logs deste período.'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
               ),

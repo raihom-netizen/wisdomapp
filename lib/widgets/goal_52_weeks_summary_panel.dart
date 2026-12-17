@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/currency_formats.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resumo colorido do Projeto 52 semanas (preview, painel Início, módulo Objetivo).
 class Goal52WeeksSummaryPanel extends StatelessWidget {
@@ -57,7 +58,7 @@ class Goal52WeeksSummaryPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Projeto 52 semanas',
+                  tr('Projeto 52 semanas'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.92),
                     fontWeight: FontWeight.w800,
@@ -72,7 +73,7 @@ class Goal52WeeksSummaryPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${percent.toStringAsFixed(1)}% concluído',
+                  tr('{0}% concluído', [percent.toStringAsFixed(1)]),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -98,33 +99,33 @@ class Goal52WeeksSummaryPanel extends StatelessWidget {
             runSpacing: 8,
             children: [
               _metricChip(
-                label: 'Meta total',
+                label: tr('Meta total'),
                 value: CurrencyFormats.formatBRL(target),
                 compact: compact,
               ),
               _metricChip(
-                label: 'Depositado',
+                label: tr('Depositado'),
                 value: CurrencyFormats.formatBRL(deposited),
                 compact: compact,
               ),
               _metricChip(
-                label: 'Falta guardar',
+                label: tr('Falta guardar'),
                 value: CurrencyFormats.formatBRL(remainingValue),
                 compact: compact,
               ),
               _metricChip(
-                label: 'Semanas ok',
+                label: tr('Semanas ok'),
                 value: '$paidWeeks / 52',
                 compact: compact,
               ),
               _metricChip(
-                label: 'Semanas restantes',
+                label: tr('Semanas restantes'),
                 value: '$remainingWeeks',
                 compact: compact,
               ),
               if (currentWeek > 0)
                 _metricChip(
-                  label: 'Semana atual',
+                  label: tr('Semana atual'),
                   value: '$currentWeek',
                   compact: compact,
                 ),

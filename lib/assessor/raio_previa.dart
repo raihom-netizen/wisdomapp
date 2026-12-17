@@ -7,6 +7,7 @@ import '../utils/fifty_two_weeks_plan.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import 'raio_acoes.dart';
 import 'raio_intencao.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum RaioPreviaEstado { pendente, gravando, cancelado }
 
@@ -134,7 +135,7 @@ class RaioPreviaCartao extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onVerLista,
               icon: const Icon(Icons.list_alt_rounded),
-              label: Text('Ver os ${i.alvos.length} em tela cheia'),
+              label: Text(tr('Ver os {0} em tela cheia', [i.alvos.length])),
             ),
           ));
         }
@@ -244,7 +245,7 @@ class RaioPreviaCartao extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(999)),
-                  child: const Text('PRÉVIA', style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
+                  child: Text(tr('PRÉVIA'), style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
                 ),
               ]),
               if (topoValor) ...[
@@ -284,10 +285,10 @@ class RaioPreviaCartao extends StatelessWidget {
                 border: Border(top: BorderSide(color: cor.withValues(alpha: 0.18))),
               ),
               child: gravando
-                  ? const Row(children: [
+                  ? Row(children: [
                       SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)),
                       SizedBox(width: 10),
-                      Flexible(child: Text('Gravando…', style: TextStyle(fontWeight: FontWeight.w700))),
+                      Flexible(child: Text(tr('Gravando…'), style: TextStyle(fontWeight: FontWeight.w700))),
                     ])
                   : Wrap(spacing: 8, runSpacing: 8, children: [
                       FilledButton.icon(
@@ -308,7 +309,7 @@ class RaioPreviaCartao extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           icon: const Icon(Icons.edit_rounded),
-                          label: const Text('Editar', style: TextStyle(fontWeight: FontWeight.w800)),
+                          label: Text(tr('Editar'), style: TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       OutlinedButton.icon(
                         onPressed: onCancelar,
@@ -318,7 +319,7 @@ class RaioPreviaCartao extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         icon: const Icon(Icons.close_rounded),
-                        label: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+                        label: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
                       ),
                     ]),
             ),
@@ -404,7 +405,7 @@ class RaioPreviaCartao extends StatelessWidget {
           ),
           const Icon(Icons.palette_rounded, size: 18, color: Color(0xFF7C3AED)),
           const SizedBox(width: 4),
-          const Text('Paleta', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: Color(0xFF7C3AED))),
+          Text(tr('Paleta'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: Color(0xFF7C3AED))),
         ]),
       ),
     );
@@ -430,7 +431,7 @@ class RaioPreviaCartao extends StatelessWidget {
   Widget _escolherAlvo(BuildContext context, RaioIntencao i) {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Text('Achei ${i.alvos.length} — mostrei o mais próximo. Toque em «Editar» para escolher outro.',
+      child: Text(tr('Achei {0} — mostrei o mais próximo. Toque em «Editar» para escolher outro.', [i.alvos.length]),
           style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
     );
   }
@@ -458,7 +459,7 @@ class _TopoTelaCheia extends StatelessWidget {
               onPressed: () => Navigator.of(context).maybePop(),
               style: TextButton.styleFrom(foregroundColor: Colors.white),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -515,7 +516,7 @@ class _RaioPaletaPageState extends State<_RaioPaletaPage> {
       backgroundColor: const Color(0xFFF1F5FB),
       body: Column(children: [
         _TopoTelaCheia(
-          titulo: 'Cor no calendário',
+          titulo: tr('Cor no calendário'),
           subtitulo: widget.titulo.isEmpty ? 'Toque numa cor da paleta da Agenda' : widget.titulo,
           cor: _sel == null ? _azulRaio : cor,
         ),
@@ -565,7 +566,7 @@ class _RaioPaletaPageState extends State<_RaioPaletaPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Usar esta cor', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                label: Text(tr('Usar esta cor'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
               ),
             ),
           ),
@@ -586,8 +587,8 @@ Future<bool> abrirRaioListaLimpar(BuildContext context, RaioIntencao i) async {
         backgroundColor: const Color(0xFFF1F5FB),
         body: Column(children: [
           _TopoTelaCheia(
-            titulo: 'Limpar a agenda ${i.periodoRotulo}',
-            subtitulo: '${docs.length} compromisso(s) vão para a Lixeira (30 dias)',
+            titulo: tr('Limpar a agenda {0}', [i.periodoRotulo]),
+            subtitulo: tr('{0} compromisso(s) vão para a Lixeira (30 dias)', [docs.length]),
             cor: const Color(0xFFDC2626),
           ),
           Expanded(
@@ -636,7 +637,7 @@ Future<bool> abrirRaioListaLimpar(BuildContext context, RaioIntencao i) async {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(ctx).pop(false),
                     style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                    child: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+                    child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -651,7 +652,7 @@ Future<bool> abrirRaioListaLimpar(BuildContext context, RaioIntencao i) async {
                     icon: const Icon(Icons.delete_sweep_rounded),
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Mandar ${docs.length} para a Lixeira', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      child: Text(tr('Mandar {0} para a Lixeira', [docs.length]), style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),
                 ),
@@ -872,9 +873,9 @@ class _EditarSheetState extends State<_EditarSheet> {
     }
     if (_mostraFinanceiro && i.acao == RaioAcao.lancamento) {
       campos.add(SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.south_east_rounded)),
-          ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.north_east_rounded)),
+        segments: [
+          ButtonSegment(value: false, label: Text(tr('Despesa')), icon: Icon(Icons.south_east_rounded)),
+          ButtonSegment(value: true, label: Text(tr('Receita')), icon: Icon(Icons.north_east_rounded)),
         ],
         selected: {_receita},
         onSelectionChanged: (s) => setState(() {
@@ -908,7 +909,7 @@ class _EditarSheetState extends State<_EditarSheet> {
           onChanged: (v) => setState(() => _cat = v),
         ));
       } else if (_receita != i.receita) {
-        campos.add(const Text('A categoria será escolhida na prévia.', style: TextStyle(color: Color(0xFF64748B))));
+        campos.add(Text(tr('A categoria será escolhida na prévia.'), style: TextStyle(color: Color(0xFF64748B))));
       }
     }
     if (_mostraFinanceiro || i.acao == RaioAcao.depositoMeta || i.acao == RaioAcao.semanas52) {
@@ -921,7 +922,7 @@ class _EditarSheetState extends State<_EditarSheet> {
           for (final c in contas)
             DropdownMenuItem(value: c.id, child: Text(c.displayName, maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (!i.contas.any((c) => c.isVaultProduct))
-            const DropdownMenuItem(value: RaioAcoesService.contaCofre, child: Text('Dinheiro (Cofre pessoal)')),
+            DropdownMenuItem(value: RaioAcoesService.contaCofre, child: Text(tr('Dinheiro (Cofre pessoal)'))),
         ],
         onChanged: (v) => setState(() => _conta = v),
       ));
@@ -944,13 +945,13 @@ class _EditarSheetState extends State<_EditarSheet> {
         contentPadding: EdgeInsets.zero,
         value: _fixa,
         onChanged: (v) => setState(() => _fixa = v),
-        title: Text(_receita ? 'Receita fixa (todo mês)' : 'Despesa fixa (todo mês)'),
+        title: Text(_receita ? tr('Receita fixa (todo mês)') : tr('Despesa fixa (todo mês)')),
       ));
       if (_fixa) {
         campos.add(DropdownButtonFormField<int>(
           initialValue: _dia,
           decoration: dec('Dia do mês', Icons.calendar_month_rounded),
-          items: [for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text('Dia $d'))],
+          items: [for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(tr('Dia {0}', [d])))],
           onChanged: (v) => setState(() => _dia = v ?? _dia),
         ));
       }
@@ -960,7 +961,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         contentPadding: EdgeInsets.zero,
         value: _pendente,
         onChanged: (v) => setState(() => _pendente = v),
-        title: Text(_receita ? 'Ainda vou receber (pendente)' : 'Ainda vou pagar (pendente)'),
+        title: Text(_receita ? tr('Ainda vou receber (pendente)') : tr('Ainda vou pagar (pendente)')),
       ));
     }
     if (_mostraData || _mostraHora) {
@@ -973,7 +974,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         ],
       ]));
       if (i.acao == RaioAcao.compromisso && i.datas.length > 1) {
-        campos.add(Text('Série com ${i.datas.length} datas — trocar o dia grava só um compromisso.',
+        campos.add(Text(tr('Série com {0} datas — trocar o dia grava só um compromisso.', [i.datas.length]),
             style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))));
       }
     }
@@ -982,7 +983,7 @@ class _EditarSheetState extends State<_EditarSheet> {
         contentPadding: EdgeInsets.zero,
         value: _anual,
         onChanged: (v) => setState(() => _anual = v),
-        title: const Text('Repetir todo ano (aniversário, casamento…)'),
+        title: Text(tr('Repetir todo ano (aniversário, casamento…)')),
       ));
     }
     if (_mostraCor) {
@@ -990,7 +991,7 @@ class _EditarSheetState extends State<_EditarSheet> {
       campos.add(ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(backgroundColor: c),
-        title: const Text('Cor no calendário'),
+        title: Text(tr('Cor no calendário')),
         trailing: const Icon(Icons.palette_rounded),
         onTap: () async {
           final hex = await abrirRaioPaleta(context, selecionada: _cor);
@@ -1010,8 +1011,8 @@ class _EditarSheetState extends State<_EditarSheet> {
           Row(children: [
             Text(raioEmojiPrevia(i), style: const TextStyle(fontSize: 22)),
             const SizedBox(width: 8),
-            const Expanded(
-              child: Text('Editar antes de gravar',
+            Expanded(
+              child: Text(tr('Editar antes de gravar'),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
             ),
             IconButton(onPressed: () => Navigator.of(context).pop(false), icon: const Icon(Icons.close_rounded)),
@@ -1027,7 +1028,7 @@ class _EditarSheetState extends State<_EditarSheet> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             icon: const Icon(Icons.check_rounded),
-            label: const Text('Aplicar na prévia', style: TextStyle(fontWeight: FontWeight.w800)),
+            label: Text(tr('Aplicar na prévia'), style: TextStyle(fontWeight: FontWeight.w800)),
           ),
         ]),
       ),

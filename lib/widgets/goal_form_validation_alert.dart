@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/currency_formats.dart';
 import 'form_validation_alert.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Verifica nome, valor e conta/banco. Exibe alerta colorido se faltar algo.
 /// Retorna `true` quando o formulário pode ser gravado.
@@ -35,8 +36,8 @@ List<FormMissingField> collectGoalFormMissingFields({
 
   if (title.trim().isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Nome do objetivo',
+      FormMissingField(
+        label: tr('Nome do objetivo'),
         hint: 'Informe como você quer chamar esta meta',
         icon: Icons.flag_rounded,
         colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
@@ -47,8 +48,8 @@ List<FormMissingField> collectGoalFormMissingFields({
   final target = CurrencyFormats.parseBRLInput(targetText) ?? 0;
   if (target <= 0) {
     missing.add(
-      const FormMissingField(
-        label: 'Valor alvo',
+      FormMissingField(
+        label: tr('Valor alvo'),
         hint: 'Informe quanto você quer juntar (ex.: 50.000,00)',
         icon: Icons.payments_rounded,
         colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
@@ -59,8 +60,8 @@ List<FormMissingField> collectGoalFormMissingFields({
   final account = (financeAccountId ?? '').trim();
   if (account.isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Conta / banco',
+      FormMissingField(
+        label: tr('Conta / banco'),
         hint: 'Selecione onde o dinheiro será guardado',
         icon: Icons.account_balance_rounded,
         colors: [Color(0xFF0EA5E9), Color(0xFF2563EB)],

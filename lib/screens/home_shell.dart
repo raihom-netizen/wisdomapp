@@ -278,7 +278,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Olá, $name',
+          tr('Olá, {0}', [name]),
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w800,
@@ -308,7 +308,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         if (isDelegate && sessionEmail.isNotEmpty) ...[
           SizedBox(height: isCompact ? 1 : 2),
           Text(
-            'Autorizado: $sessionEmail',
+            tr('Autorizado: {0}', [sessionEmail]),
             style: TextStyle(
               fontSize: smallFontSize - 0.5,
               fontWeight: FontWeight.w600,
@@ -723,7 +723,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         rolou: rolou,
         // Sem balão de saudação (dono, 10/12/2026 — o texto atrapalhava a tela).
         child: Tooltip(
-          message: 'Raio ⚡ Assessor Digital',
+          message: tr('Raio ⚡ Assessor Digital'),
           child: GestureDetector(
             onTap: () => _abrirRaio(profile),
             // Pisca com selo de não lidas quando o Raio tem mensagem nova.
@@ -1200,7 +1200,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '$count serviço(s) confirmado(s) automaticamente após o horário de término.',
+              tr('{0} serviço(s) confirmado(s) automaticamente após o horário de término.', [count]),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -1246,9 +1246,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Future.delayed(const Duration(milliseconds: 800), () {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'WISDOMAPP — aberto como app. Use pelo ícone na tela inicial.',
+              tr('WISDOMAPP — aberto como app. Use pelo ícone na tela inicial.'),
             ),
             duration: Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
@@ -1319,9 +1319,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       margin: margemAviso,
       showCloseIcon: true,
       dismissDirection: DismissDirection.horizontal,
-      content: const Text('Hora do seu backup automático.'),
+      content: Text(tr('Hora do seu backup automático.')),
       action: SnackBarAction(
-        label: 'Fazer agora',
+        label: tr('Fazer agora'),
         onPressed: () {
           fez = true;
           if (!mounted) return;
@@ -1392,7 +1392,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         if (ownerEmail.isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
-            'Titular: $ownerEmail',
+            tr('Titular: {0}', [ownerEmail]),
             style: smallStyle,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
@@ -1401,7 +1401,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ],
         if (sessionEmail.isNotEmpty)
           Text(
-            'Autorizado: $sessionEmail',
+            tr('Autorizado: {0}', [sessionEmail]),
             style: smallStyle.copyWith(
               color: Colors.white.withValues(alpha: 0.75),
             ),
@@ -1534,15 +1534,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               showDialog<void>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Bem-vindo ao WISDOMAPP!'),
-                  content: const Text(
-                    'Nos primeiros ${UserProfile.newUserTrialDays} dias você tem acesso livre total: pelo celular, computador ou notebook (wisdomapp-b9e98.web.app). Sabedoria financeira com princípios bíblicos. Qualquer dúvida, use Configurações → Suporte.',
+                  title: Text(tr('Bem-vindo ao WISDOMAPP!')),
+                  content: Text(
+                    tr('Nos primeiros {0} dias você tem acesso livre total: pelo celular, computador ou notebook (wisdomapp-b9e98.web.app). Sabedoria financeira com princípios bíblicos. Qualquer dúvida, use Configurações → Suporte.', [UserProfile.newUserTrialDays]),
                     style: TextStyle(height: 1.4),
                   ),
                   actions: [
                     FilledButton(
                       onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Entendi'),
+                      child: Text(tr('Entendi')),
                     ),
                   ],
                 ),
@@ -1565,7 +1565,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           final titularEmail =
               (DelegateAccessService.principalEmail ?? profile.email).trim();
           return Scaffold(
-            appBar: AppBar(title: const Text('WISDOMAPP')),
+            appBar: AppBar(title: Text(tr('WISDOMAPP'))),
             body: SafeArea(
               top: false,
               bottom: true,
@@ -1632,8 +1632,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               icon: const Icon(Icons.upgrade_rounded, size: 22),
                               label: Text(
                                 profile.isLicenseExpired
-                                    ? 'Renovar licença'
-                                    : 'Ver planos',
+                                    ? tr('Renovar licença')
+                                    : tr('Ver planos'),
                               ),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
@@ -1658,7 +1658,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               Icons.switch_account_rounded,
                               size: 20,
                             ),
-                            label: const Text('Trocar de conta'),
+                            label: Text(tr('Trocar de conta')),
                             style: TextButton.styleFrom(
                               minimumSize: const Size(0, 48),
                             ),
@@ -1827,7 +1827,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                               .isActingAsDelegate)
                                             Semantics(
                                               label:
-                                                  'Adquirir plano Premium com PIX ou cartão',
+                                                  tr('Adquirir plano Premium com PIX ou cartão'),
                                               child: IconButton(
                                                 style: IconButton.styleFrom(
                                                   minimumSize: const Size(
@@ -1844,7 +1844,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                                   color: Colors.white,
                                                 ),
                                                 tooltip:
-                                                    'Adquirir plano Premium',
+                                                    tr('Adquirir plano Premium'),
                                                 onPressed: () => IosPaymentsGate
                                                     .pushEscolhaPlano(
                                                   context,
@@ -1876,7 +1876,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                             icone: Icons
                                                 .power_settings_new_rounded,
                                             cores: BotaoTopoColorido.sair,
-                                            dica: 'Sair',
+                                            dica: tr('Sair'),
                                             tamanho: 34,
                                             onTap: () => AccountSwitchFlow
                                                 .confirmAndOpenLogin(
@@ -2029,8 +2029,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                                 size: 18,
                                                 color: Colors.white,
                                               ),
-                                              label: const Text(
-                                                'Planos',
+                                              label: Text(
+                                                tr('Planos'),
                                                 style: TextStyle(
                                                   color: Colors.white,
                                                   fontWeight: FontWeight.w700,
@@ -2231,9 +2231,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'WISDOMAPP',
+                              tr('WISDOMAPP'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -2337,15 +2337,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           size: 24,
                           color: AppColors.amber,
                         ),
-                        title: const Text(
-                          'Completar meus dados',
+                        title: Text(
+                          tr('Completar meus dados'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
                         ),
-                        subtitle: const Text(
-                          'CPF e outros dados (opcional)',
+                        subtitle: Text(
+                          tr('CPF e outros dados (opcional)'),
                           style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         onTap: () {
@@ -2378,15 +2378,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           size: 24,
                           color: AppColors.amber,
                         ),
-                        title: const Text(
-                          'Adquirir plano Premium',
+                        title: Text(
+                          tr('Adquirir plano Premium'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        subtitle: const Text(
-                          'PIX ou cartão',
+                        subtitle: Text(
+                          tr('PIX ou cartão'),
                           style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         onTap: () {
@@ -2406,15 +2406,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         color: _idx == 9 ? AppColors.amber : Colors.white70,
                       ),
                       title: Text(
-                        'Configurações',
+                        tr('Configurações'),
                         style: TextStyle(
                           color: _idx == 9 ? AppColors.amber : Colors.white,
                           fontWeight:
                               _idx == 9 ? FontWeight.w700 : FontWeight.w600,
                         ),
                       ),
-                      subtitle: const Text(
-                        'Backup, notificações e preferências',
+                      subtitle: Text(
+                        tr('Backup, notificações e preferências'),
                         style: TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                       selected: _idx == 9,
@@ -2517,12 +2517,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 /// Botão Voltar (ícone + texto) — wrapper fullscreen acionado pelo menu lateral.
 Widget _buildVoltarButtonFullscreen(BuildContext context) {
   return Semantics(
-    label: 'Voltar',
+    label: tr('Voltar'),
     button: true,
     child: InkWell(
       onTap: () => Navigator.of(context).pop(),
       borderRadius: BorderRadius.circular(8),
-      child: const Padding(
+      child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2530,7 +2530,7 @@ Widget _buildVoltarButtonFullscreen(BuildContext context) {
             Icon(Icons.arrow_back_rounded, size: 24, color: Colors.white),
             SizedBox(width: 6),
             Text(
-              'Voltar',
+              tr('Voltar'),
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w500,
@@ -2616,7 +2616,7 @@ class _PaymentSuccessBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Licença $planLabel ativada com sucesso.',
+                    tr('Licença {0} ativada com sucesso.', [planLabel]),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -2626,7 +2626,7 @@ class _PaymentSuccessBanner extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Vencimento da licença: $venc.',
+                    tr('Vencimento da licença: {0}.', [venc]),
                     style: TextStyle(
                         fontSize: 12,
                         color: context.isDarkMode
@@ -2669,7 +2669,7 @@ class _GracePeriodBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.',
+                tr('Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -2692,8 +2692,8 @@ class _GracePeriodBanner extends StatelessWidget {
                   minimumSize: const Size(48, 44),
                   backgroundColor: AppColors.primary,
                 ),
-                child: const Text(
-                  'Renovar',
+                child: Text(
+                  tr('Renovar'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -2723,8 +2723,8 @@ class _ReadOnlyBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 isLicenseExpired
-                    ? 'Licença vencida. Você pode visualizar, mas não lançar receitas, despesas, escalas, ocorrências nem emitir relatórios. Renove para continuar.'
-                    : 'Modo somente visualização. Assine o plano Premium para lançar e emitir relatórios.',
+                    ? tr('Licença vencida. Você pode visualizar, mas não lançar receitas, despesas, escalas, ocorrências nem emitir relatórios. Renove para continuar.')
+                    : tr('Modo somente visualização. Assine o plano Premium para lançar e emitir relatórios.'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -2748,7 +2748,7 @@ class _ReadOnlyBanner extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                 ),
                 child: Text(
-                  isLicenseExpired ? 'Renovar' : 'Assinar',
+                  isLicenseExpired ? tr('Renovar') : tr('Assinar'),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -2838,7 +2838,7 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Não fique sem usar seu WISDOMAPP. Renove sua licença.',
+                      tr('Não fique sem usar seu WISDOMAPP. Renove sua licença.'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -2858,8 +2858,8 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                       onPressed: () {
                         IosPaymentsGate.pushEscolhaPlano(context);
                       },
-                      child: const Text(
-                        'Escolher outro plano',
+                      child: Text(
+                        tr('Escolher outro plano'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
@@ -2879,8 +2879,8 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                         minimumSize: const Size(48, 44),
                         backgroundColor: AppColors.primary,
                       ),
-                      child: const Text(
-                        'Renovar (PIX ou Cartão)',
+                      child: Text(
+                        tr('Renovar (PIX ou Cartão)'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -2995,9 +2995,9 @@ class _OfflineBannerState extends State<_OfflineBanner> {
             children: [
               const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 22),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Você está offline. Verifique a conexão.',
+                  tr('Você está offline. Verifique a conexão.'),
                   style: TextStyle(color: Colors.white, fontSize: 13),
                 ),
               ),
@@ -3041,10 +3041,10 @@ class _BotaoSairPilula extends StatelessWidget {
   Widget build(BuildContext context) {
     const cores = BotaoTopoColorido.sair;
     return Tooltip(
-      message: 'Sair da conta',
+      message: tr('Sair da conta'),
       child: Semantics(
         button: true,
-        label: 'Sair da conta',
+        label: tr('Sair da conta'),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -3068,14 +3068,14 @@ class _BotaoSairPilula extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.power_settings_new_rounded,
                       color: Colors.white, size: 18),
                   SizedBox(width: 6),
                   Text(
-                    'Sair',
+                    tr('Sair'),
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,

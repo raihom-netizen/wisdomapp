@@ -18,6 +18,7 @@ import '../utils/finance_transactions_realtime.dart';
 import '../utils/finance_fora_dos_totais.dart';
 import '../widgets/finance_premium_ui.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Full screen: distribuição de **despesas** por categoria (gráfico pizza + lista estilo fintech).
 ///
@@ -195,8 +196,8 @@ class _FinanceCategoriesFullscreenPageState
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Despesas por categoria',
+            Text(
+              tr('Despesas por categoria'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -267,7 +268,7 @@ class _FinanceCategoriesFullscreenPageState
                                 size: 64, color: Colors.grey.shade400),
                             SizedBox(height: 16),
                             Text(
-                              'Sem despesas no período',
+                              tr('Sem despesas no período'),
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -275,7 +276,7 @@ class _FinanceCategoriesFullscreenPageState
                             ),
                             SizedBox(height: 8),
                             Text(
-                              'Ajuste filtros na tela Financeiro ou escolha outro período.',
+                              tr('Ajuste filtros na tela Financeiro ou escolha outro período.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   fontSize: 13,
@@ -379,7 +380,7 @@ class _FinanceCategoriesFullscreenPageState
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Distribuição',
+                                            tr('Distribuição'),
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w800,
@@ -425,7 +426,7 @@ class _FinanceCategoriesFullscreenPageState
                           child: Padding(
                             padding: const EdgeInsets.only(left: 4, bottom: 6),
                             child: Text(
-                              'Categorias',
+                              tr('Categorias'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
@@ -460,9 +461,9 @@ class _FinanceCategoriesFullscreenPageState
                                         : () {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                   content: Text(
-                                                      'Recurso disponível com licença ativa.')),
+                                                      tr('Recurso disponível com licença ativa.'))),
                                             );
                                           },
                                     child: Ink(

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/pwa_install_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// URL da imagem ou GIF que mostra onde tocar no Safari (Compartilhar → Adicionar à Tela de Início).
 /// Coloque o arquivo em web/assets/images/ para o servidor servir. Ex.: ios-adicionar-tela-inicio.png ou .gif
@@ -56,7 +57,7 @@ class PwaInstallIosSheet extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Instalar no iPhone',
+                    tr('Instalar no iPhone'),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.appTextPrimary),
                   ),
                 ),
@@ -86,7 +87,7 @@ class PwaInstallIosSheet extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Instale o app (Adicionar à Tela de Início) primeiro, senão a notificação não chega.',
+                              tr('Instale o app (Adicionar à Tela de Início) primeiro, senão a notificação não chega.'),
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.appTextPrimary, height: 1.35),
                             ),
                           ),
@@ -95,7 +96,7 @@ class PwaInstallIosSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Toque no Safari onde indicado na imagem abaixo:',
+                      tr('Toque no Safari onde indicado na imagem abaixo:'),
                       style: TextStyle(
                           fontSize: 14,
                           color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
@@ -105,7 +106,7 @@ class PwaInstallIosSheet extends StatelessWidget {
                     _IosInstallImage(urlPng: _iosInstallImageUrl, urlGif: _iosInstallImageUrlGif),
                     const SizedBox(height: 20),
                     Text(
-                      'Se não aparecer a imagem:',
+                      tr('Se não aparecer a imagem:'),
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -131,7 +132,7 @@ class PwaInstallIosSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Entendi'),
+                child: Text(tr('Entendi')),
               ),
             ),
           ],
@@ -207,8 +208,8 @@ Future<void> handlePwaInstallTap(BuildContext context) async {
     await triggerPwaInstall();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Toque em "Instalar" no diálogo para adicionar à tela inicial.'),
+        SnackBar(
+          content: Text(tr('Toque em "Instalar" no diálogo para adicionar à tela inicial.')),
           duration: Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
         ),
@@ -224,11 +225,11 @@ Future<void> handlePwaInstallTap(BuildContext context) async {
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.add_to_home_screen_rounded, color: AppColors.primary),
           SizedBox(width: 10),
-          Text('Instalar na tela inicial'),
+          Text(tr('Instalar na tela inicial')),
         ],
       ),
       content: SingleChildScrollView(
@@ -237,30 +238,30 @@ Future<void> handlePwaInstallTap(BuildContext context) async {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Neste navegador a instalação é manual. Siga os passos abaixo:',
+              tr('Neste navegador a instalação é manual. Siga os passos abaixo:'),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: ctx.isDarkMode ? ctx.appTextSecondary : Colors.grey.shade700),
             ),
             const SizedBox(height: 14),
-            Text('iPhone (Safari):',
+            Text(tr('iPhone (Safari):'),
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: ctx.isDarkMode ? ctx.appTextPrimary : Colors.grey.shade800)),
             const SizedBox(height: 6),
-            const Text(
-              'Toque no ícone Compartilhar (quadrado com seta para cima) na barra do Safari e depois em "Adicionar à Tela de Início".',
+            Text(
+              tr('Toque no ícone Compartilhar (quadrado com seta para cima) na barra do Safari e depois em "Adicionar à Tela de Início".'),
               style: TextStyle(fontSize: 14, height: 1.4),
             ),
             const SizedBox(height: 16),
-            Text('Chrome:',
+            Text(tr('Chrome:'),
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: ctx.isDarkMode ? ctx.appTextPrimary : Colors.grey.shade800)),
             const SizedBox(height: 6),
-            const Text(
-              'Toque no menu (⋮) do Chrome e selecione "Instalar app" ou "Adicionar à tela inicial".',
+            Text(
+              tr('Toque no menu (⋮) do Chrome e selecione "Instalar app" ou "Adicionar à tela inicial".'),
               style: TextStyle(fontSize: 14, height: 1.4),
             ),
           ],
@@ -269,7 +270,7 @@ Future<void> handlePwaInstallTap(BuildContext context) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Entendi'),
+          child: Text(tr('Entendi')),
         ),
       ],
     ),

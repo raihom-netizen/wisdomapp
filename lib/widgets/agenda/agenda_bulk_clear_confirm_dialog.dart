@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Confirmação moderna e colorida para limpeza em massa na Agenda.
 Future<bool> showAgendaBulkClearConfirm(
@@ -14,7 +15,7 @@ Future<bool> showAgendaBulkClearConfirm(
 }) async {
   if (count <= 0) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nenhum compromisso particular neste período.')),
+      SnackBar(content: Text(tr('Nenhum compromisso particular neste período.'))),
     );
     return false;
   }
@@ -83,7 +84,7 @@ Future<bool> showAgendaBulkClearConfirm(
               child: Column(
                 children: [
                   Text(
-                    'Deseja realmente limpar',
+                    tr('Deseja realmente limpar'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
@@ -113,8 +114,8 @@ Future<bool> showAgendaBulkClearConfirm(
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Esta ação remove da Agenda e do calendário vinculado. '
-                    'Lançamentos do Financeiro não são alterados.',
+                    tr('Esta ação remove da Agenda e do calendário vinculado. '
+                    'Lançamentos do Financeiro não são alterados.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -141,8 +142,8 @@ Future<bool> showAgendaBulkClearConfirm(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Não',
+                      child: Text(
+                        tr('Não'),
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -158,8 +159,8 @@ Future<bool> showAgendaBulkClearConfirm(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Sim, limpar',
+                      child: Text(
+                        tr('Sim, limpar'),
                         style: TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),

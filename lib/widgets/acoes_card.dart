@@ -364,7 +364,7 @@ Future<bool> confirmarExclusaoPadrao(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: AppColors.error),
@@ -393,7 +393,7 @@ void mostrarDesfazerExclusao(
       content: Text(tr(mensagem)),
       action: onDesfazer == null
           ? null
-          : SnackBarAction(label: 'Desfazer', onPressed: onDesfazer),
+          : SnackBarAction(label: tr('Desfazer'), onPressed: onDesfazer),
     ),
   );
 }

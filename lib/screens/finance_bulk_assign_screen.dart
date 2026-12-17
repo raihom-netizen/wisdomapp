@@ -20,6 +20,7 @@ import '../utils/premium_upgrade.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum _PeriodPreset { last30, last90, last365, custom }
 
@@ -287,18 +288,18 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         icon: Icon(Icons.swap_horiz_rounded, color: AppColors.primary, size: 40),
-        title: const Text('Confirmar transferência', textAlign: TextAlign.center),
+        title: Text(tr('Confirmar transferência'), textAlign: TextAlign.center),
         content: Text(
-          'Mover $count lançamento(s) de «${_accountLabel(accounts, src)}» '
-          'para «${_accountLabel(accounts, dest)}» no período selecionado?',
+          tr('Mover {0} lançamento(s) de «{1}» '
+          'para «{2}» no período selecionado?', [count, _accountLabel(accounts, src), _accountLabel(accounts, dest)]),
           textAlign: TextAlign.center,
           style: const TextStyle(height: 1.4, fontWeight: FontWeight.w600),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Não')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Não'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sim, transferir'),
+            child: Text(tr('Sim, transferir')),
           ),
         ],
       ),
@@ -314,7 +315,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
     final dest = _destAccountId?.trim();
     if (dest == null || dest.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Escolha o banco de destino.')),
+        SnackBar(content: Text(tr('Escolha o banco de destino.'))),
       );
       return;
     }
@@ -322,13 +323,13 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
       final src = _sourceAccountId?.trim();
       if (src == null || src.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Escolha o banco de origem.')),
+          SnackBar(content: Text(tr('Escolha o banco de origem.'))),
         );
         return;
       }
       if (src == dest) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Origem e destino devem ser bancos diferentes.')),
+          SnackBar(content: Text(tr('Origem e destino devem ser bancos diferentes.'))),
         );
         return;
       }
@@ -337,7 +338,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
     final targets = _filteredList().where((d) => _checkedIds.contains(d.id)).toList();
     if (targets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Marque ao menos um lançamento na lista.')),
+        SnackBar(content: Text(tr('Marque ao menos um lançamento na lista.'))),
       );
       return;
     }
@@ -378,7 +379,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -443,13 +444,13 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 28),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Migrar lançamentos',
+                  tr('Migrar lançamentos'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -462,8 +463,8 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
           const SizedBox(height: 8),
           Text(
             _modo == _MigracaoModo.semConta
-                ? 'Vincule receitas e despesas sem banco a uma conta de destino.'
-                : 'Transfira lançamentos de um banco/cartão para outro — por período, tipo e seleção.',
+                ? tr('Vincule receitas e despesas sem banco a uma conta de destino.')
+                : tr('Transfira lançamentos de um banco/cartão para outro — por período, tipo e seleção.'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
               fontSize: 13,
@@ -478,15 +479,15 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
 
   Widget _buildModoSelector() {
     return SegmentedButton<_MigracaoModo>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: _MigracaoModo.semConta,
-          label: Text('Sem banco'),
+          label: Text(tr('Sem banco')),
           icon: Icon(Icons.link_off_rounded, size: 18),
         ),
         ButtonSegment(
           value: _MigracaoModo.transferirBanco,
-          label: Text('Entre bancos'),
+          label: Text(tr('Entre bancos')),
           icon: Icon(Icons.swap_horiz_rounded, size: 18),
         ),
       ],
@@ -600,8 +601,8 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
             Expanded(
               child: Text(
                 _modo == _MigracaoModo.semConta
-                    ? 'Nenhum lançamento sem banco neste período ($periodo).'
-                    : 'Nenhum lançamento do banco de origem neste período/filtro.',
+                    ? tr('Nenhum lançamento sem banco neste período ({0}).', [periodo])
+                    : tr('Nenhum lançamento do banco de origem neste período/filtro.'),
                 style: TextStyle(
                     fontSize: 13,
                     height: 1.35,
@@ -638,7 +639,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$n lançamento(s) encontrado(s)',
+            tr('{0} lançamento(s) encontrado(s)', [n]),
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 16,
@@ -655,16 +656,16 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       : Colors.grey.shade800)),
           const SizedBox(height: 10),
           Text(
-            '• ${st.nInc} receita(s) · ${CurrencyFormats.formatBRL(st.sumInc)}',
+            tr('• {0} receita(s) · {1}', [st.nInc, CurrencyFormats.formatBRL(st.sumInc)]),
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.financeReceita),
           ),
           Text(
-            '• ${st.nExp} despesa(s) · ${CurrencyFormats.formatBRL(st.sumExp)}',
+            tr('• {0} despesa(s) · {1}', [st.nExp, CurrencyFormats.formatBRL(st.sumExp)]),
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.financeDespesa),
           ),
           const SizedBox(height: 8),
           Text(
-            'Todos já vêm marcados — desmarque os que não quiser mover.',
+            tr('Todos já vêm marcados — desmarque os que não quiser mover.'),
             style: TextStyle(
                 fontSize: 12,
                 color: context.isDarkMode
@@ -788,7 +789,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
           : const Color(0xFFF4FBF6),
       resizeToAvoidBottomInset: scaffoldKeyboardResizeToAvoidBottomInset(),
       appBar: AppBar(
-        title: const Text('Migrar lançamentos', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(tr('Migrar lançamentos'), style: TextStyle(fontWeight: FontWeight.w800)),
         elevation: 0,
         backgroundColor: kAppNavyBar,
         foregroundColor: Colors.white,
@@ -797,7 +798,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
         leading: const NavyBackButton(),
         actions: [
           IconButton(
-            tooltip: 'Atualizar lista',
+            tooltip: tr('Atualizar lista'),
             onPressed: _loadingList ? null : _reloadList,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -821,39 +822,39 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       const SizedBox(height: 14),
                       _buildResumoCard(),
                       const SizedBox(height: 16),
-                      Text('Tipo de lançamento', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
+                      Text(tr('Tipo de lançamento'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
                       const SizedBox(height: 8),
                       _buildTipoFilter(),
                       const SizedBox(height: 16),
-                      Text('Período', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
+                      Text(tr('Período'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           ChoiceChip(
-                            label: const Text('30 dias'),
+                            label: Text(tr('30 dias')),
                             selected: _preset == _PeriodPreset.last30,
                             onSelected: (v) {
                               if (v) _applyPresetDates(_PeriodPreset.last30);
                             },
                           ),
                           ChoiceChip(
-                            label: const Text('90 dias'),
+                            label: Text(tr('90 dias')),
                             selected: _preset == _PeriodPreset.last90,
                             onSelected: (v) {
                               if (v) _applyPresetDates(_PeriodPreset.last90);
                             },
                           ),
                           ChoiceChip(
-                            label: const Text('365 dias'),
+                            label: Text(tr('365 dias')),
                             selected: _preset == _PeriodPreset.last365,
                             onSelected: (v) {
                               if (v) _applyPresetDates(_PeriodPreset.last365);
                             },
                           ),
                           ChoiceChip(
-                            label: const Text('Personalizado'),
+                            label: Text(tr('Personalizado')),
                             selected: _preset == _PeriodPreset.custom,
                             onSelected: (v) {
                               if (v) setState(() => _preset = _PeriodPreset.custom);
@@ -880,7 +881,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                                   }
                                 },
                                 icon: const Icon(Icons.event_rounded, size: 18),
-                                label: Text('De ${DateTimeFormats.dateBR.format(_from)}'),
+                                label: Text(tr('De {0}', [DateTimeFormats.dateBR.format(_from)])),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -900,7 +901,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                                   }
                                 },
                                 icon: const Icon(Icons.event_available_rounded, size: 18),
-                                label: Text('Até ${DateTimeFormats.dateBR.format(_to)}'),
+                                label: Text(tr('Até {0}', [DateTimeFormats.dateBR.format(_to)])),
                               ),
                             ),
                           ],
@@ -914,10 +915,10 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       ],
                       const SizedBox(height: 18),
                       if (_modo == _MigracaoModo.transferirBanco) ...[
-                        Text('Banco de origem', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
+                        Text(tr('Banco de origem'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
                         const SizedBox(height: 8),
                         accounts.isEmpty
-                            ? const Text('Cadastre contas em Bancos e cartões.')
+                            ? Text(tr('Cadastre contas em Bancos e cartões.'))
                             : _accountDropdown(
                                 accounts: accounts,
                                 value: _sourceAccountId,
@@ -930,10 +931,10 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                               ),
                         const SizedBox(height: 16),
                       ],
-                      Text('Banco de destino', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
+                      Text(tr('Banco de destino'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: context.isDarkMode ? AppColors.accent : AppColors.primary)),
                       const SizedBox(height: 8),
                       accounts.isEmpty
-                          ? const Text('Cadastre ao menos uma conta em Bancos e cartões.')
+                          ? Text(tr('Cadastre ao menos uma conta em Bancos e cartões.'))
                           : _accountDropdown(
                               accounts: accounts,
                               value: _destAccountId,
@@ -945,7 +946,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       FastTextField(
                         controller: _filterCtrl,
                         decoration: InputDecoration(
-                          hintText: 'Buscar descrição, categoria, valor…',
+                          hintText: tr('Buscar descrição, categoria, valor…'),
                           prefixIcon: const Icon(Icons.search_rounded),
                           filled: true,
                           fillColor: context.isDarkMode
@@ -960,12 +961,12 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                           TextButton.icon(
                             onPressed: filtered.isEmpty ? null : _selectAllFiltered,
                             icon: const Icon(Icons.checklist_rounded, size: 20),
-                            label: const Text('Marcar todos'),
+                            label: Text(tr('Marcar todos')),
                           ),
                           TextButton.icon(
                             onPressed: filtered.isEmpty ? null : _deselectFiltered,
                             icon: const Icon(Icons.deselect_rounded, size: 20),
-                            label: const Text('Desmarcar'),
+                            label: Text(tr('Desmarcar')),
                           ),
                         ],
                       ),
@@ -981,7 +982,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                         )
                       else ...[
                         Text(
-                          '${filtered.length} na lista • $nSel selecionado(s)',
+                          tr('{0} na lista • {1} selecionado(s)', [filtered.length, nSel]),
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -995,8 +996,8 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 20),
                             child: Text(
                               _modo == _MigracaoModo.transferirBanco && (_sourceAccountId == null || _sourceAccountId!.isEmpty)
-                                  ? 'Selecione o banco de origem para listar os lançamentos.'
-                                  : 'Nenhum lançamento neste filtro. Amplie o período ou mude o tipo.',
+                                  ? tr('Selecione o banco de origem para listar os lançamentos.')
+                                  : tr('Nenhum lançamento neste filtro. Amplie o período ou mude o tipo.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color: context.isDarkMode
@@ -1025,8 +1026,8 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                       _loadingApply
                           ? 'Aplicando…'
                           : _modo == _MigracaoModo.semConta
-                              ? 'Vincular selecionados ao destino'
-                              : 'Transferir selecionados para destino',
+                              ? tr('Vincular selecionados ao destino')
+                              : tr('Transferir selecionados para destino'),
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: _modo == _MigracaoModo.semConta ? AppColors.primary : const Color(0xFF7C3AED),

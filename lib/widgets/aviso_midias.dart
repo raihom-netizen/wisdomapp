@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../assessor/raio_videos_catalogo.dart' show RaioPrintMidia, RaioVideoMidia;
 import '../assessor/raio_videos_ui.dart' show abrirRaioPrints, abrirRaioVideoPlayer;
 import 'logos_app_raio.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// 📣 Mídias da DIVULGAÇÃO (dono, 13/12/2026: «divulgar novidades com links,
 /// imagens e vídeos») — igual Controle Total. Visualizador e player = os do
@@ -48,7 +49,7 @@ class BotaoVerMidias extends StatelessWidget {
       key: const ValueKey('aviso.midias'),
       onPressed: () => AvisoMidiasTela.abrir(context, midias),
       icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
-      label: Text('Ver novidades (${midias.length})', style: const TextStyle(fontWeight: FontWeight.w800)),
+      label: Text(tr('Ver novidades ({0})', [midias.length]), style: const TextStyle(fontWeight: FontWeight.w800)),
       style: FilledButton.styleFrom(
         backgroundColor: claro ? Colors.white : const Color(0xFF7C3AED),
         foregroundColor: claro ? const Color(0xFF0A2540) : Colors.white,
@@ -90,13 +91,13 @@ class AvisoMidiasTela extends StatelessWidget {
                   key: const ValueKey('midias.retornar'),
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                  label: const Text('Retornar',
+                  label: Text(tr('Retornar'),
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
                 ),
                 const Spacer(),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 16),
-                  child: Text('📣 NOVIDADES',
+                  child: Text(tr('📣 NOVIDADES'),
                       style: TextStyle(color: Color(0xFFF0CF84), fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 12.5)),
                 ),
               ]),
@@ -148,10 +149,10 @@ class AvisoMidiasTela extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 16),
                   SizedBox(width: 4),
-                  Text('Ampliar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                  Text(tr('Ampliar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
                 ]),
               ),
             ),
@@ -200,7 +201,7 @@ class AvisoMidiasTela extends StatelessWidget {
               bottom: 12,
               child: Row(children: [
                 Expanded(
-                  child: Text(m.rotulo.isNotEmpty ? m.rotulo : 'Assistir vídeo',
+                  child: Text(m.rotulo.isNotEmpty ? m.rotulo : tr('Assistir vídeo'),
                       maxLines: 2,
                       style: const TextStyle(
                           color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14, fontFamilyFallback: ['Emoji'])),
@@ -209,10 +210,10 @@ class AvisoMidiasTela extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(20)),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.fullscreen_rounded, color: Colors.white, size: 16),
                     SizedBox(width: 4),
-                    Text('Tela cheia', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                    Text(tr('Tela cheia'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
                   ]),
                 ),
               ]),

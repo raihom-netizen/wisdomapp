@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String _kOnboardingTourDone = 'onboarding_tour_done';
 
@@ -158,7 +159,7 @@ class _OnboardingTourState extends State<OnboardingTour> {
                               children: [
                                 TextButton(
                                   onPressed: _skip,
-                                  child: const Text('Pular'),
+                                  child: Text(tr('Pular')),
                                 ),
                                 const SizedBox(width: 12),
                                 FilledButton(
@@ -167,7 +168,7 @@ class _OnboardingTourState extends State<OnboardingTour> {
                                     backgroundColor: AppColors.primary,
                                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                                   ),
-                                  child: Text(_step < _steps.length - 1 ? 'Próximo' : 'Concluir'),
+                                  child: Text(_step < _steps.length - 1 ? tr('Próximo') : tr('Concluir')),
                                 ),
                               ],
                             ),

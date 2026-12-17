@@ -11,6 +11,7 @@ import '../utils/fifty_two_weeks_plan.dart';
 import 'goal_deposit_ui.dart';
 import 'goal_finance_account_field.dart';
 import 'goal_ui_moderno.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Edição moderna de depósito (paridade com lançamento financeiro).
 Future<bool> showGoalDepositEditSheet({
@@ -120,7 +121,7 @@ Future<bool> showGoalDepositEditSheet({
           }
 
           return GoalTelaCheia(
-            titulo: 'Editar depósito',
+            titulo: tr('Editar depósito'),
             subtitulo: goalTitle,
             icone: Icons.savings_rounded,
             cor: GoalDepositUi.green,
@@ -136,7 +137,7 @@ Future<bool> showGoalDepositEditSheet({
             GoalDepositAmountField(
               controller: amountCtrl,
               focusNode: focusNode,
-              label: 'Valor do depósito',
+              label: tr('Valor do depósito'),
               onChanged: (_) => recalcWeeks(setState),
             ),
             if (is52 && previewWeeks.isNotEmpty) ...[
@@ -172,7 +173,7 @@ Future<bool> showGoalDepositEditSheet({
             if (accountBalance != null) ...[
               const SizedBox(height: 8),
               Text(
-                'Saldo atual: ${CurrencyFormats.formatBRL(accountBalance!)}',
+                tr('Saldo atual: {0}', [CurrencyFormats.formatBRL(accountBalance!)]),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -197,7 +198,7 @@ Future<bool> showGoalDepositEditSheet({
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Data do depósito',
+                          tr('Data do depósito'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -227,7 +228,7 @@ Future<bool> showGoalDepositEditSheet({
                       );
                       if (picked != null) setState(() => date = picked);
                     },
-                    child: const Text('Alterar'),
+                    child: Text(tr('Alterar')),
                   ),
                 ],
               ),

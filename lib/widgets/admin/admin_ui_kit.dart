@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais comuns do Painel Admin (padrão Controle Total): cabeçalho com
 /// gradiente, KPIs coloridos, seção, busca, estados de carregando / erro /
@@ -126,7 +127,7 @@ class AdminHero extends StatelessWidget {
           ...acoes,
           if (onAtualizar != null)
             IconButton(
-              tooltip: 'Atualizar',
+              tooltip: tr('Atualizar'),
               onPressed: carregando ? null : onAtualizar,
               icon: carregando
                   ? const SizedBox(
@@ -353,7 +354,7 @@ class AdminBusca extends StatelessWidget {
         suffixIcon: controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Limpar',
+                tooltip: tr('Limpar'),
                 icon: const Icon(Icons.close_rounded, size: 18),
                 onPressed: () {
                   controller.clear();
@@ -461,7 +462,7 @@ class AdminErroCard extends StatelessWidget {
           FilledButton.icon(
             onPressed: onTentar,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Tentar de novo'),
+            label: Text(tr('Tentar de novo')),
           ),
         ],
       ),

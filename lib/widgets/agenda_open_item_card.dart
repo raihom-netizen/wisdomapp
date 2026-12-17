@@ -10,6 +10,7 @@ import '../theme/theme_context.dart';
 import '../utils/anexo_viewer_helper.dart';
 import '../utils/url_launcher_helper.dart';
 import '../screens/reminder_detail_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cartão premium para lista «em aberto» (Início / Agenda): edição, exclusão, link e anexo (audiência).
 class AgendaOpenItemCard extends StatelessWidget {
@@ -255,8 +256,8 @@ class AgendaOpenItemCard extends StatelessWidget {
                                         const SizedBox(width: 4),
                                         Text(
                                           instanceYear != null
-                                              ? 'Anual · $instanceYear'
-                                              : 'Repete todo ano',
+                                              ? tr('Anual · {0}', [instanceYear])
+                                              : tr('Repete todo ano'),
                                           style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w800,
@@ -292,8 +293,8 @@ class AgendaOpenItemCard extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      'Observações',
+                                    Text(
+                                      tr('Observações'),
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w800,
@@ -334,7 +335,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                       ),
                       if (!selectionMode)
                       IconButton(
-                        tooltip: 'Excluir',
+                        tooltip: tr('Excluir'),
                         icon: Icon(Icons.delete_outline_rounded,
                             color: Colors.red.shade700),
                         constraints: const BoxConstraints(
@@ -353,7 +354,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                       FilledButton.tonalIcon(
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit_rounded, size: 16),
-                        label: const Text('Editar',
+                        label: Text(tr('Editar'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w800, fontSize: 12)),
                         style: FilledButton.styleFrom(
@@ -384,7 +385,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                           );
                         },
                         icon: const Icon(Icons.visibility_rounded, size: 16),
-                        label: const Text('Detalhes',
+                        label: Text(tr('Detalhes'),
                             style: TextStyle(fontSize: 12)),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 40),
@@ -408,9 +409,9 @@ class AgendaOpenItemCard extends StatelessWidget {
                             } catch (_) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                        'Não foi possível abrir o link da sala.'),
+                                        tr('Não foi possível abrir o link da sala.')),
                                   ),
                                 );
                               }
@@ -418,7 +419,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                           },
                           icon:
                               const Icon(Icons.video_call_rounded, size: 18),
-                          label: const Text('Link da sala'),
+                          label: Text(tr('Link da sala')),
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFF0D9488),
                             foregroundColor: Colors.white,
@@ -444,7 +445,7 @@ class AgendaOpenItemCard extends StatelessWidget {
                           },
                           icon:
                               const Icon(Icons.attach_file_rounded, size: 18),
-                          label: const Text('Anexo'),
+                          label: Text(tr('Anexo')),
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFF1A237E),
                             foregroundColor: Colors.white,

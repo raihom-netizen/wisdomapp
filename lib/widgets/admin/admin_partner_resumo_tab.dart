@@ -10,6 +10,7 @@ import '../../widgets/skeleton_loader.dart';
 import '../../theme/theme_context.dart';
 import 'admin_alert_center.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 typedef AdminPartnerNavigate = void Function(AdminMenuItem item);
 typedef AdminPartnerAlertNavigate = void Function(String alertId);
@@ -127,8 +128,8 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                   if (stats.falhas.isNotEmpty) ...[
                     AdminErroCard(
                       erro: stats.falhas.join('\n'),
-                      titulo: 'Parte do resumo não carregou '
-                          '(números abaixo podem estar incompletos)',
+                      titulo: tr('Parte do resumo não carregou '
+                          '(números abaixo podem estar incompletos)'),
                       onTentar: _reload,
                     ),
                     const SizedBox(height: 12),
@@ -139,16 +140,16 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                       items: [
                         AdminAlertItem(
                           id: 'licencas_vencidas',
-                          title: 'Licenças vencidas',
-                          subtitle: 'Toque para ver usuários',
+                          title: tr('Licenças vencidas'),
+                          subtitle: tr('Toque para ver usuários'),
                           icon: Icons.event_busy_rounded,
                           color: const Color(0xFFEF4444),
                           count: stats.licensesExpired,
                         ),
                         AdminAlertItem(
                           id: 'licencas_vencendo_7',
-                          title: 'Vencem em 7 dias',
-                          subtitle: 'Toque para ver usuários',
+                          title: tr('Vencem em 7 dias'),
+                          subtitle: tr('Toque para ver usuários'),
                           icon: Icons.schedule_rounded,
                           color: const Color(0xFFF97316),
                           count: stats.licensesExpiring7d,
@@ -159,7 +160,7 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                     const SizedBox(height: 16),
                   ],
                   Text(
-                    'Sua parte · ${AppBrand.idealizerName}',
+                    tr('Sua parte · {0}', [AppBrand.idealizerName]),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -172,7 +173,7 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                     runSpacing: 12,
                     children: [
                       _PartnerMetricCard(
-                        label: 'Recebido bruto',
+                        label: tr('Recebido bruto'),
                         value: fmt.format(stats.partnerGross),
                         color: const Color(0xFF10B981),
                         icon: Icons.payments_rounded,
@@ -180,7 +181,7 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                             widget.onNavigate(AdminMenuItem.mercadopago),
                       ),
                       _PartnerMetricCard(
-                        label: 'Recebido líquido',
+                        label: tr('Recebido líquido'),
                         value: fmt.format(stats.partnerNet),
                         subValue:
                             'PIX ${fmt.format(stats.partnerPixNet)} · Cartão ${fmt.format(stats.partnerCardNet)}',
@@ -190,35 +191,35 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
                             widget.onNavigate(AdminMenuItem.mercadopago),
                       ),
                       _PartnerMetricCard(
-                        label: 'Usuários',
+                        label: tr('Usuários'),
                         value: '${stats.totalUsers}',
                         color: widget.brandBlue,
                         icon: Icons.people_rounded,
                         onTap: () => widget.onNavigate(AdminMenuItem.usuarios),
                       ),
                       _PartnerMetricCard(
-                        label: 'Premium',
+                        label: tr('Premium'),
                         value: '${stats.totalPremiums}',
                         color: widget.brandTeal,
                         icon: Icons.star_rounded,
                         onTap: () => widget.onNavigate(AdminMenuItem.usuarios),
                       ),
                       _PartnerMetricCard(
-                        label: 'Lic. vencidas',
+                        label: tr('Lic. vencidas'),
                         value: '${stats.licensesExpired}',
                         color: const Color(0xFFEA580C),
                         icon: Icons.event_busy_rounded,
                         onTap: () => widget.onNavigate(AdminMenuItem.usuarios),
                       ),
                       _PartnerMetricCard(
-                        label: 'Vencem em 7d',
+                        label: tr('Vencem em 7d'),
                         value: '${stats.licensesExpiring7d}',
                         color: const Color(0xFFF59E0B),
                         icon: Icons.timer_rounded,
                         onTap: () => widget.onNavigate(AdminMenuItem.usuarios),
                       ),
                       _PartnerMetricCard(
-                        label: 'Acessos: domínio',
+                        label: tr('Acessos: domínio'),
                         value: 'Ver gráficos',
                         color: const Color(0xFF8B5CF6),
                         icon: Icons.analytics_rounded,
@@ -270,7 +271,7 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
           FilledButton.icon(
             onPressed: _reload,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Tentar novamente'),
+            label: Text(tr('Tentar novamente')),
           ),
         ],
       ),
@@ -283,7 +284,7 @@ class _AdminPartnerResumoTabState extends State<AdminPartnerResumoTab> {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('Período:',
+        Text(tr('Período:'),
             style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
@@ -349,7 +350,7 @@ class _PartnerHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Painel ${AppBrand.idealizerName}',
+                  tr('Painel {0}', [AppBrand.idealizerName]),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -358,7 +359,7 @@ class _PartnerHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Visualização · usuários · recebimentos · domínio',
+                  tr('Visualização · usuários · recebimentos · domínio'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 12.5,
@@ -443,7 +444,7 @@ class _PartnerMetricCard extends StatelessWidget {
                   children: [
                     Icon(Icons.touch_app_rounded, size: 13, color: color),
                     const SizedBox(width: 4),
-                    Text('Abrir',
+                    Text(tr('Abrir'),
                         style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -517,9 +518,9 @@ class _PartnerForecastPanelState extends State<_PartnerForecastPanel> {
                   Icon(Icons.insights_rounded,
                       color: Colors.indigo.shade700, size: 22),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Previsão vs recebido (sua parte)',
+                      tr('Previsão vs recebido (sua parte)'),
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     ),
@@ -528,7 +529,7 @@ class _PartnerForecastPanelState extends State<_PartnerForecastPanel> {
               ),
               const SizedBox(height: 4),
               Text(
-                '$totalPremiums premium(s) × ${fmt.format(monthly)} × ${partnerSharePercent.toStringAsFixed(0)}%',
+                tr('{0} premium(s) × {1} × {2}%', [totalPremiums, fmt.format(monthly), partnerSharePercent.toStringAsFixed(0)]),
                 style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
               ),
               const SizedBox(height: 12),
@@ -632,9 +633,9 @@ class _PartnerRevenueChart extends StatelessWidget {
                 children: [
                   Icon(Icons.show_chart_rounded, color: color),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Recebimentos no período (bruto · sua parte)',
+                      tr('Recebimentos no período (bruto · sua parte)'),
                       style:
                           TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                     ),

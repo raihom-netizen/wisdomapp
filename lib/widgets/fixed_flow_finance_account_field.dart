@@ -5,6 +5,7 @@ import '../services/finance_accounts_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'finance_bank_brand_thumb.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Seletor de banco/caixa para despesas e receitas fixas (cadastro Financeiro).
 class FixedFlowFinanceAccountField extends StatefulWidget {
@@ -59,7 +60,7 @@ class _FixedFlowFinanceAccountFieldState extends State<FixedFlowFinanceAccountFi
         );
         final deco = decorationBuilder?.call(context, prefixIcon: prefix) ??
             InputDecoration(
-              labelText: 'Banco ou caixa',
+              labelText: tr('Banco ou caixa'),
               filled: true,
               fillColor: context.appInputFill,
               isDense: true,
@@ -72,12 +73,12 @@ class _FixedFlowFinanceAccountFieldState extends State<FixedFlowFinanceAccountFi
         if (accounts.isEmpty) {
           return InputDecorator(
             decoration: deco.copyWith(
-              labelText: 'Banco ou caixa',
+              labelText: tr('Banco ou caixa'),
               helperText:
-                  'Cadastre bancos em Financeiro → Bancos e cartões.',
+                  tr('Cadastre bancos em Financeiro → Bancos e cartões.'),
             ),
             child: Text(
-              'Nenhuma conta cadastrada',
+              tr('Nenhuma conta cadastrada'),
               style: TextStyle(
                 color: context.appTextSecondary,
                 fontSize: 14,
@@ -92,13 +93,13 @@ class _FixedFlowFinanceAccountFieldState extends State<FixedFlowFinanceAccountFi
           isExpanded: true,
           initialValue: value,
           decoration: deco.copyWith(
-            labelText: 'Banco ou caixa',
-            helperText: 'Padrão do cadastro de bancos, se definido.',
+            labelText: tr('Banco ou caixa'),
+            helperText: tr('Padrão do cadastro de bancos, se definido.'),
           ),
           items: [
-            const DropdownMenuItem<String?>(
+            DropdownMenuItem<String?>(
               value: null,
-              child: Text('Sem conta vinculada'),
+              child: Text(tr('Sem conta vinculada')),
             ),
             ...accounts.map((a) {
               return DropdownMenuItem<String?>(

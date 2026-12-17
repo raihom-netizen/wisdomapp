@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Pós-pagamento: confirmação simples (sem Open Finance / PRO).
 class PremiumSuccessPage extends StatelessWidget {
@@ -16,7 +17,7 @@ class PremiumSuccessPage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.white,
-        title: const Text('Pagamento'),
+        title: Text(tr('Pagamento')),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -60,8 +61,8 @@ class PremiumSuccessPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Text(
-                  'Licença ativa',
+                Text(
+                  tr('Licença ativa'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26,
@@ -78,8 +79,8 @@ class PremiumSuccessPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
-                  child: const Text(
-                    'Obrigado! Seu acesso ao plano continuará após a confirmação do pagamento no Mercado Pago.',
+                  child: Text(
+                    tr('Obrigado! Seu acesso ao plano continuará após a confirmação do pagamento no Mercado Pago.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
@@ -106,8 +107,8 @@ class PremiumSuccessPage extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text(
-                      'Voltar',
+                    label: Text(
+                      tr('Voltar'),
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                     style: FilledButton.styleFrom(

@@ -22,6 +22,7 @@ import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/finance_delete_account_dialog.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../services/compartilhar_item_service.dart' show PreviaCabecalho;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Aviso de lançamentos presos a bancos já excluídos, com limpeza confirmada.
 ///
@@ -43,7 +44,7 @@ class FinanceAccountsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: ModernModuleUI.scaffoldBgOf(context),
       appBar: AppBar(
-        title: Text('Bancos e cartões', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(tr('Bancos e cartões'), style: TextStyle(fontWeight: FontWeight.w800)),
         elevation: 0,
         backgroundColor: kAppNavyBar,
         foregroundColor: Colors.white,
@@ -53,7 +54,7 @@ class FinanceAccountsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.maybePop(context),
-            child: Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+            child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
           ),
         ],
       ),
@@ -97,9 +98,9 @@ class FinanceAccountsScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Escolha o tipo, a instituição, a cor do card no Financeiro e um apelido. '
+                            tr('Escolha o tipo, a instituição, a cor do card no Financeiro e um apelido. '
                             'A prévia mostra como ficará na faixa de contas. Toque no card para editar; '
-                            'arraste ≡ para reordenar.',
+                            'arraste ≡ para reordenar.'),
                             style: TextStyle(
                               fontSize: 13.5,
                               height: 1.35,
@@ -118,7 +119,7 @@ class FinanceAccountsScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Row(
                     children: [
-                      Text('Suas contas (${list.length})',
+                      Text(tr('Suas contas ({0})', [list.length]),
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 16,
@@ -127,7 +128,7 @@ class FinanceAccountsScreen extends StatelessWidget {
                                   : AppColors.primary)),
                       const Spacer(),
                       if (list.isNotEmpty && profile.hasActiveLicense)
-                        Text('arraste ≡ para reordenar',
+                        Text(tr('arraste ≡ para reordenar'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -156,7 +157,7 @@ class FinanceAccountsScreen extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.all(20),
                               child: Text(
-                                'Nenhuma conta cadastrada. Toque no botão + para adicionar.',
+                                tr('Nenhuma conta cadastrada. Toque no botão + para adicionar.'),
                                 style: TextStyle(
                                   color: context.appTextSecondary,
                                   height: 1.35,
@@ -227,14 +228,14 @@ class FinanceAccountsScreen extends StatelessWidget {
           ? FloatingActionButton.extended(
               onPressed: () => _AccountEditorSheet.open(context, uid: uid, account: null),
               icon: Icon(Icons.add_rounded),
-              label: Text('Adicionar'),
+              label: Text(tr('Adicionar')),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             )
           : FloatingActionButton.extended(
               onPressed: () => mostrarAvisoSeLicencaInativa(context, profile),
               icon: Icon(Icons.lock_outline_rounded),
-              label: Text('Assine para cadastrar'),
+              label: Text(tr('Assine para cadastrar')),
             ),
     );
   }
@@ -422,20 +423,20 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
     final mover = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Mudar as pendentes de banco?'),
+        title: Text(tr('Mudar as pendentes de banco?')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Você tem $quantos lançamento(s) pendente(s) em ${nome(deId)}. '
-              'Quer que passem a sair de ${nome(paraId)}?',
+              tr('Você tem {0} lançamento(s) pendente(s) em {1}. '
+              'Quer que passem a sair de {2}?', [quantos, nome(deId), nome(paraId)]),
               style: const TextStyle(fontSize: 14, height: 1.35),
             ),
             const SizedBox(height: 10),
             Text(
-              'Os já pagos não mudam — para mover valor entre bancos, use '
-              'Transferência.',
+              tr('Os já pagos não mudam — para mover valor entre bancos, use '
+              'Transferência.'),
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.3,
@@ -447,11 +448,11 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Manter como está'),
+            child: Text(tr('Manter como está')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Mover $quantos'),
+            child: Text(tr('Mover {0}', [quantos])),
           ),
         ],
       ),
@@ -559,7 +560,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -582,8 +583,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           readOnly: ligada,
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
-            labelText: 'Nome ou razão social do titular (opcional)',
-            hintText: 'Ex.: Maria da Silva, ou Padaria Pão Quente Ltda',
+            labelText: tr('Nome ou razão social do titular (opcional)'),
+            hintText: tr('Ex.: Maria da Silva, ou Padaria Pão Quente Ltda'),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             filled: true,
             fillColor: ctx.appInputFill,
@@ -599,8 +600,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
             LengthLimitingTextInputFormatter(14),
           ],
           decoration: InputDecoration(
-            labelText: 'CPF ou CNPJ do titular (opcional)',
-            hintText: 'Só números',
+            labelText: tr('CPF ou CNPJ do titular (opcional)'),
+            hintText: tr('Só números'),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             filled: true,
             fillColor: ctx.appInputFill,
@@ -624,7 +625,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     controller: _agenciaCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Agência',
+                      labelText: tr('Agência'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                       filled: true,
                       fillColor: ctx.appInputFill,
@@ -637,7 +638,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   child: FastTextField(
                     controller: _contaCtrl,
                     decoration: InputDecoration(
-                      labelText: 'Conta (com dígito)',
+                      labelText: tr('Conta (com dígito)'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                       filled: true,
                       fillColor: ctx.appInputFill,
@@ -654,8 +655,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     controller: _operacaoCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Operação (opcional)',
-                      hintText: 'Ex.: 013 (Caixa)',
+                      labelText: tr('Operação (opcional)'),
+                      hintText: tr('Ex.: 013 (Caixa)'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                       filled: true,
                       fillColor: ctx.appInputFill,
@@ -670,8 +671,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
             FastTextField(
               controller: _numeroCartaoCtrl,
               decoration: InputDecoration(
-                labelText: 'Número do cartão (opcional)',
-                hintText: 'Ex.: **** **** **** 1234',
+                labelText: tr('Número do cartão (opcional)'),
+                hintText: tr('Ex.: **** **** **** 1234'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 filled: true,
                 fillColor: ctx.appInputFill,
@@ -717,9 +718,9 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Meu Pix',
+                Text(tr('Meu Pix'),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: ctx.appTextPrimary)),
-                Text('Para receber: gera o QR Code e o copia e cola no Financeiro (Gerar Pix / Receber Pix).',
+                Text(tr('Para receber: gera o QR Code e o copia e cola no Financeiro (Gerar Pix / Receber Pix).'),
                     style: TextStyle(fontSize: 12, color: ctx.appTextSecondary)),
               ]),
             ),
@@ -733,8 +734,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 keyboardType: TextInputType.emailAddress,
                 onSubmitted: (_) => setState(() => _adicionarChavePix()),
                 decoration: InputDecoration(
-                  labelText: _chavesPix.isEmpty ? 'Minha chave PIX (para receber)' : 'Adicionar outra chave',
-                  hintText: 'CPF, CNPJ, celular, e-mail ou aleatória',
+                  labelText: _chavesPix.isEmpty ? tr('Minha chave PIX (para receber)') : tr('Adicionar outra chave'),
+                  hintText: tr('CPF, CNPJ, celular, e-mail ou aleatória'),
                   errorText: _erroPix,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                   filled: true,
@@ -750,7 +751,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               ),
               onPressed: () => setState(() => _adicionarChavePix()),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Adicionar'),
+              label: Text(tr('Adicionar')),
             ),
           ]),
           if (_chavesPix.isNotEmpty) ...[
@@ -763,11 +764,11 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 value: _pixPadraoApp,
                 activeThumbColor: verde,
                 onChanged: (v) => setState(() => _pixPadraoApp = v),
-                title: const Text('Pix padrão do app', style: TextStyle(fontWeight: FontWeight.w900)),
+                title: Text(tr('Pix padrão do app'), style: TextStyle(fontWeight: FontWeight.w900)),
                 subtitle: Text(
                   _pixPadraoApp
-                      ? 'Sai sozinho nas cobranças: ${FinancePixService.tipoDaChave(_chavePadraoConta)} $_chavePadraoConta'
-                      : 'Ligue para este banco e a chave com ★ saírem sozinhas nas cobranças do Financeiro.',
+                      ? tr('Sai sozinho nas cobranças: {0} {1}', [FinancePixService.tipoDaChave(_chavePadraoConta), _chavePadraoConta])
+                      : tr('Ligue para este banco e a chave com ★ saírem sozinhas nas cobranças do Financeiro.'),
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -823,17 +824,17 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),
             if (padrao)
-              Text('Padrão deste banco', style: TextStyle(fontSize: 11, color: verde, fontWeight: FontWeight.w700)),
+              Text(tr('Padrão deste banco'), style: TextStyle(fontSize: 11, color: verde, fontWeight: FontWeight.w700)),
           ]),
         ),
         IconButton(
-          tooltip: padrao ? 'Chave padrão deste banco' : 'Tornar padrão deste banco',
+          tooltip: padrao ? tr('Chave padrão deste banco') : tr('Tornar padrão deste banco'),
           icon: Icon(padrao ? Icons.star_rounded : Icons.star_border_rounded,
               color: padrao ? const Color(0xFFF59E0B) : ctx.appTextMuted),
           onPressed: () => setState(() => _chavePadraoConta = k),
         ),
         IconButton(
-          tooltip: 'Remover chave',
+          tooltip: tr('Remover chave'),
           icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
           onPressed: () => setState(() {
             _chavesPix.remove(k);
@@ -866,9 +867,9 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Melhor dia de compra',
+              Text(tr('Melhor dia de compra'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: ctx.appTextPrimary)),
-              Text('Comprando a partir deste dia a compra cai na próxima fatura (mais prazo).',
+              Text(tr('Comprando a partir deste dia a compra cai na próxima fatura (mais prazo).'),
                   style: TextStyle(fontSize: 12, color: ctx.appTextSecondary)),
             ]),
           ),
@@ -882,7 +883,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
               decoration: InputDecoration(
-                labelText: 'Dia',
+                labelText: tr('Dia'),
                 hintText: sugestao?.toString() ?? '1–31',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 filled: true,
@@ -897,7 +898,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 style: OutlinedButton.styleFrom(foregroundColor: ambar, side: const BorderSide(color: ambar)),
                 onPressed: () => setState(() => _melhorDiaCtrl.text = '$sugestao'),
                 icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                label: Text('Usar dia $sugestao (após o fechamento)', overflow: TextOverflow.ellipsis),
+                label: Text(tr('Usar dia {0} (após o fechamento)', [sugestao]), overflow: TextOverflow.ellipsis),
               ),
             ),
         ]),
@@ -913,7 +914,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
         value: _trackCardDueDay,
         onChanged: (v) => setState(() => _trackCardDueDay = v),
         activeThumbColor: AppColors.primary,
-        title: Text('Vencimento da fatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+        title: Text(tr('Vencimento da fatura'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
         subtitle: _trackCardDueDay
             ? Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -923,7 +924,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   children: [
                     for (final dia in [5, 10, 15, 20, 25])
                       ChoiceChip(
-                        label: Text('Dia $dia'),
+                        label: Text(tr('Dia {0}', [dia])),
                         selected: _cardDueDay == dia,
                         onSelected: (_) => setState(() {
                           _cardDueDay = dia;
@@ -941,7 +942,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                           if (n != null && n >= 1 && n <= 31) setState(() => _cardDueDay = n);
                         },
                         decoration: InputDecoration(
-                          labelText: 'Outro dia',
+                          labelText: tr('Outro dia'),
                           isDense: true,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
@@ -950,7 +951,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   ],
                 ),
               )
-            : Text('Ative para eu lembrar quando a fatura vence.', style: TextStyle(fontSize: 12.5)),
+            : Text(tr('Ative para eu lembrar quando a fatura vence.'), style: TextStyle(fontSize: 12.5)),
         secondary: Icon(Icons.event_available_rounded, color: AppColors.primary.withValues(alpha: 0.9)),
       ),
     );
@@ -1027,7 +1028,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
               SizedBox(width: 10),
@@ -1044,7 +1045,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   ),
                   icon: Icon(_isEdit ? Icons.save_rounded : Icons.add_rounded),
                   label: Text(
-                    _isEdit ? 'Gravar alterações' : 'Gravar',
+                    _isEdit ? tr('Gravar alterações') : tr('Gravar'),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                 ),
@@ -1059,10 +1060,10 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           // Cabeçalho em degradê azul-marinho/dourado com «Retornar» no topo
           // (padrão das prévias em tela cheia).
           PreviaCabecalho(
-            titulo: _isEdit ? 'Editar conta' : 'Cadastrar banco',
+            titulo: _isEdit ? tr('Editar conta') : tr('Cadastrar banco'),
             subtitulo: _isEdit
-                ? 'Atualize os dados, o Pix e a cor do card.'
-                : 'Banco ou cartão com logo, Pix e dados da conta.',
+                ? tr('Atualize os dados, o Pix e a cor do card.')
+                : tr('Banco ou cartão com logo, Pix e dados da conta.'),
             icone: Icons.account_balance_rounded,
             cor: AppColors.deepBlue,
             topo: MediaQuery.paddingOf(ctx).top,
@@ -1103,12 +1104,12 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               SizedBox(height: 8),
               Wrap(spacing: 8, children: [
                 ChoiceChip(
-                  label: const Text('Conta corrente'),
+                  label: Text(tr('Conta corrente')),
                   selected: _productType == FinanceAccount.kChecking,
                   onSelected: (_) => setState(() => _productType = FinanceAccount.kChecking),
                 ),
                 ChoiceChip(
-                  label: const Text('Poupança'),
+                  label: Text(tr('Poupança')),
                   selected: _productType == FinanceAccount.kSavings,
                   onSelected: (_) => setState(() => _productType = FinanceAccount.kSavings),
                 ),
@@ -1140,8 +1141,8 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Nome curto (opcional)',
-                hintText: 'Ex.: Nubank tudo, Conta mãe',
+                labelText: tr('Nome curto (opcional)'),
+                hintText: tr('Ex.: Nubank tudo, Conta mãe'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 filled: true,
                 fillColor: context.appInputFill,
@@ -1162,11 +1163,11 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 onChanged: (v) => setState(() => _defaultParaLancamentos = v),
                 activeThumbColor: AppColors.primary,
                 title: Text(
-                  'Conta principal nos lançamentos',
+                  tr('Conta principal nos lançamentos'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
                 subtitle: Text(
-                  'Novas despesas e receitas abrem já com esta conta selecionada.',
+                  tr('Novas despesas e receitas abrem já com esta conta selecionada.'),
                   style: TextStyle(fontSize: 13, height: 1.3),
                 ),
                 secondary: Icon(Icons.star_rounded, color: AppColors.primary.withValues(alpha: 0.9)),
@@ -1202,7 +1203,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Prévia no Financeiro',
+          tr('Prévia no Financeiro'),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
@@ -1330,7 +1331,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Cor do card',
+                  tr('Cor do card'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15,
@@ -1342,7 +1343,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
           ),
           SizedBox(height: 4),
           Text(
-            'Como aparece na faixa de contas do Financeiro (corrente, poupança, cartão ou conta + cartão).',
+            tr('Como aparece na faixa de contas do Financeiro (corrente, poupança, cartão ou conta + cartão).'),
             style: TextStyle(fontSize: 12, height: 1.35, color: context.appTextMuted),
           ),
           SizedBox(height: 12),
@@ -1515,7 +1516,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      hasSelection ? 'Toque para trocar de banco' : 'Toque para escolher o banco',
+                      hasSelection ? tr('Toque para trocar de banco') : tr('Toque para escolher o banco'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1617,7 +1618,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Fechamento da fatura',
+                              tr('Fechamento da fatura'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
@@ -1627,7 +1628,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Registre o mesmo dia do app do banco e compare com as datas do WISDOMAPP.',
+                              tr('Registre o mesmo dia do app do banco e compare com as datas do WISDOMAPP.'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.35,
@@ -1657,7 +1658,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     inactiveThumbColor: Colors.white54,
                     inactiveTrackColor: Colors.white24,
                     title: Text(
-                      'Definir dia de fechamento',
+                      tr('Definir dia de fechamento'),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
@@ -1665,7 +1666,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                       ),
                     ),
                     subtitle: Text(
-                      'Opcional — ajuda a alinhar lembretes com o ciclo real do cartão.',
+                      tr('Opcional — ajuda a alinhar lembretes com o ciclo real do cartão.'),
                       style: TextStyle(
                         fontSize: 11.5,
                         height: 1.3,
@@ -1677,7 +1678,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                   if (_trackStatementClosing) ...[
                     SizedBox(height: 4),
                     Text(
-                      'Dia do mês',
+                      tr('Dia do mês'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -1756,7 +1757,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Próximo fechamento (referência)',
+                                    tr('Próximo fechamento (referência)'),
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w800,
@@ -1931,7 +1932,7 @@ class _AccountTile extends StatelessWidget {
         if (canEdit) ...[
           const SizedBox(width: 4),
           AcaoCard.editar(
-            dica: 'Editar conta',
+            dica: tr('Editar conta'),
             tamanho: 34,
             onPressed: () => _AccountEditorSheet.open(context, uid: uid, account: account),
           ),
@@ -1941,10 +1942,10 @@ class _AccountTile extends StatelessWidget {
             onPressed: account.isVaultProduct
                 ? () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'O Cofre pessoal é reserva separada e não pode ser excluído. '
-                          'Você pode renomeá-lo na edição.',
+                          tr('O Cofre pessoal é reserva separada e não pode ser excluído. '
+                          'Você pode renomeá-lo na edição.'),
                         ),
                       ),
                     );
@@ -2023,8 +2024,8 @@ class _AccountTile extends StatelessWidget {
                                           colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.82)]),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
-                                    child: const Text(
-                                      'Padrão',
+                                    child: Text(
+                                      tr('Padrão'),
                                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white),
                                     ),
                                   ),
@@ -2094,8 +2095,8 @@ Future<bool> excluirContaFinanceiraComConfirmacao(BuildContext context,
     {required String uid, required FinanceAccount account}) async {
   if (account.isVaultProduct) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('O Cofre pessoal é reserva separada e não pode ser excluído. Você pode renomeá-lo na edição.'),
+      SnackBar(
+        content: Text(tr('O Cofre pessoal é reserva separada e não pode ser excluído. Você pode renomeá-lo na edição.')),
       ),
     );
     return false;
@@ -2116,7 +2117,7 @@ Future<bool> excluirContaFinanceiraComConfirmacao(BuildContext context,
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(removed > 0 ? 'Banco excluído e $removed lançamento(s) removido(s).' : 'Banco excluído.'),
+          content: Text(removed > 0 ? tr('Banco excluído e {0} lançamento(s) removido(s).', [removed]) : tr('Banco excluído.')),
         ),
       );
     }
@@ -2124,7 +2125,7 @@ Future<bool> excluirContaFinanceiraComConfirmacao(BuildContext context,
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+        SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
       );
     }
     return false;
@@ -2189,7 +2190,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
               ? null
               : financeBankPresetCustom(financePresetCustomId(nome, cartao: cartao));
           return AlertDialog(
-            title: const Text('Novo banco ou cartão'),
+            title: Text(tr('Novo banco ou cartão')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2200,24 +2201,24 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                   textCapitalization: TextCapitalization.words,
                   maxLength: 28,
                   onChanged: (_) => setLocal(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Nome',
-                    hintText: 'Ex.: Cartão do Posto, Banco da Firma',
+                  decoration: InputDecoration(
+                    labelText: tr('Nome'),
+                    hintText: tr('Ex.: Cartão do Posto, Banco da Firma'),
                     counterText: '',
                   ),
                 ),
                 const SizedBox(height: 10),
                 SegmentedButton<bool>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: true,
                       icon: Icon(Icons.credit_card_rounded, size: 18),
-                      label: Text('Cartão'),
+                      label: Text(tr('Cartão')),
                     ),
                     ButtonSegment(
                       value: false,
                       icon: Icon(Icons.account_balance_rounded, size: 18),
-                      label: Text('Banco'),
+                      label: Text(tr('Banco')),
                     ),
                   ],
                   selected: {cartao},
@@ -2247,7 +2248,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                     ),
                   ]),
                   const SizedBox(height: 6),
-                  Text('A cor sai do nome — este cartão vai ter sempre a mesma.',
+                  Text(tr('A cor sai do nome — este cartão vai ter sempre a mesma.'),
                       style: TextStyle(fontSize: 11.5, color: ctx.appTextSecondary)),
                 ],
               ],
@@ -2255,11 +2256,11 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               FilledButton(
                 onPressed: previa == null ? null : () => Navigator.pop(ctx, previa),
-                child: const Text('Usar este'),
+                child: Text(tr('Usar este')),
               ),
             ],
           );
@@ -2350,7 +2351,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
         leadingWidth: 118,
         leading: const NavyBackButton(),
         title: Text(
-          'Selecionar instituição',
+          tr('Selecionar instituição'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
       ),
@@ -2366,12 +2367,12 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                 textInputAction: TextInputAction.search,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: 'Pesquisar banco (ex.: Nubank, Itaú, Caixa)',
+                  hintText: tr('Pesquisar banco (ex.: Nubank, Itaú, Caixa)'),
                   prefixIcon: Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Limpar',
+                          tooltip: tr('Limpar'),
                           icon: Icon(Icons.clear_rounded),
                           onPressed: () {
                             _searchCtrl.clear();
@@ -2430,12 +2431,12 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Cadastrar outro banco ou cartão',
+                            Text(tr('Cadastrar outro banco ou cartão'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 14.5,
                                     color: AppColors.primary)),
-                            Text('Não está na lista? Crie com o nome que você usa.',
+                            Text(tr('Não está na lista? Crie com o nome que você usa.'),
                                 style: TextStyle(
                                     fontSize: 12, color: context.appTextSecondary)),
                           ],
@@ -2477,7 +2478,7 @@ class _BankPickerScreenState extends State<_BankPickerScreen> {
                                 color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade400),
                             SizedBox(height: 12),
                             Text(
-                              'Não encontramos esse banco.\nToque em «Cadastrar outro banco ou cartão» acima.',
+                              tr('Não encontramos esse banco.\nToque em «Cadastrar outro banco ou cartão» acima.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 14, color: context.appTextSecondary),
                             ),

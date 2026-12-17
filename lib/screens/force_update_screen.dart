@@ -9,6 +9,7 @@ import '../utils/url_launcher_helper.dart';
 import '../services/version_check_service.dart';
 import '../constants/app_strings.dart';
 import '../constants/app_version.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela bloqueante quando há atualização obrigatória (forceUpdate).
 /// Web: não bloqueia mais a sessão (banner flutuante). Mobile: abre loja/TestFlight.
@@ -85,7 +86,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Atualização obrigatória',
+                  tr('Atualização obrigatória'),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -95,7 +96,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Uma nova versão ($version) está disponível. Atualize o app para continuar usando o WISDOMAPP.',
+                  tr('Uma nova versão ({0}) está disponível. Atualize o app para continuar usando o WISDOMAPP.', [version]),
                   style: TextStyle(
                     fontSize: 16,
                     color: context.appTextSecondary,
@@ -107,8 +108,8 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                   const SizedBox(height: 8),
                   Text(
                     defaultTargetPlatform == TargetPlatform.iOS
-                        ? 'Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão beta (link público).'
-                        : 'Toque em "Atualizar agora" para abrir a Google Play Store e instalar a versão mais recente.',
+                        ? tr('Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão beta (link público).')
+                        : tr('Toque em "Atualizar agora" para abrir a Google Play Store e instalar a versão mais recente.'),
                     style: TextStyle(
                       fontSize: 14,
                       color: context.appTextSecondary.withValues(alpha: 0.9),
@@ -121,8 +122,8 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                   const SizedBox(height: 20),
                   Text(
                     _secondsLeft > 0
-                        ? 'Recarregando automaticamente em $_secondsLeft segundo(s)...'
-                        : 'Recarregando...',
+                        ? tr('Recarregando automaticamente em {0} segundo(s)...', [_secondsLeft])
+                        : tr('Recarregando...'),
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.primary,
@@ -147,7 +148,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                             ),
                           )
                         : const Icon(Icons.open_in_new_rounded, size: 24),
-                    label: Text(kIsWeb ? 'Recarregar agora' : 'Atualizar agora'),
+                    label: Text(kIsWeb ? tr('Recarregar agora') : tr('Atualizar agora')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -176,7 +177,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                               mode: LaunchMode.externalApplication,
                             );
                           },
-                    child: const Text('Abrir em nova aba (evita cache)'),
+                    child: Text(tr('Abrir em nova aba (evita cache)')),
                   ),
                 ],
               ],
@@ -217,8 +218,8 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
           SnackBar(
             content: Text(
               defaultTargetPlatform == TargetPlatform.iOS
-                  ? 'Não foi possível abrir o TestFlight.'
-                  : 'Não foi possível abrir a Play Store. Verifique sua conexão.',
+                  ? tr('Não foi possível abrir o TestFlight.')
+                  : tr('Não foi possível abrir a Play Store. Verifique sua conexão.'),
             ),
           ),
         );

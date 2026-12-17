@@ -23,6 +23,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../utils/premium_upgrade.dart';
 import '../widgets/brl_amount_text_field.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum SmartInputBatchGroupMode {
   lista,
@@ -410,25 +411,25 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
       builder: (ctx) {
         final ctrl = TextEditingController();
         return AlertDialog(
-          title: const Text('Nova categoria'),
+          title: Text(tr('Nova categoria')),
           content: FastTextField(
             controller: ctrl,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Nome'),
+            decoration: InputDecoration(labelText: tr('Nome')),
             onSubmitted: (_) {
               final t = ctrl.text.trim();
               if (t.isNotEmpty) Navigator.of(ctx).pop(t);
             },
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
             FilledButton(
               onPressed: () {
                 final t = ctrl.text.trim();
                 if (t.isNotEmpty) Navigator.of(ctx).pop(t);
               },
-              child: const Text('Criar'),
+              child: Text(tr('Criar')),
             ),
           ],
         );
@@ -440,7 +441,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível guardar a categoria.'), backgroundColor: Color(0xFFB00020)),
+          SnackBar(content: Text(tr('Não foi possível guardar a categoria.')), backgroundColor: Color(0xFFB00020)),
         );
       }
       return;
@@ -523,16 +524,16 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Comprovante para os ${txIds.length} lançamentos?', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(tr('Comprovante para os {0} lançamentos?', [txIds.length]), style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              const Text('O mesmo ficheiro será associado a cada lançamento (opcional).', style: TextStyle(fontSize: 13)),
+              Text(tr('O mesmo ficheiro será associado a cada lançamento (opcional).'), style: TextStyle(fontSize: 13)),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, true),
                 icon: const Icon(Icons.attach_file_rounded),
-                label: const Text('Escolher ficheiro'),
+                label: Text(tr('Escolher ficheiro')),
               ),
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Agora não'))),
             ],
           ),
         ),
@@ -547,7 +548,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
     if (bytes == null || bytes.isEmpty) return;
     if (bytes.lengthInBytes > maxBytes) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ficheiro demasiado grande (máx. 5 MB).')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Ficheiro demasiado grande (máx. 5 MB).'))));
       }
       return;
     }
@@ -564,7 +565,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(okCount == txIds.length ? 'Comprovante associado a todos.' : 'Comprovante enviado para $okCount de ${txIds.length}.')),
+        SnackBar(content: Text(okCount == txIds.length ? tr('Comprovante associado a todos.') : tr('Comprovante enviado para {0} de {1}.', [okCount, txIds.length]))),
       );
     }
   }
@@ -576,7 +577,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
     }
     final selected = _rows.where((r) => r.selected).toList();
     if (selected.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marque pelo menos um lançamento.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Marque pelo menos um lançamento.'))));
       return;
     }
 
@@ -586,26 +587,26 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
       final desc = row.descCtrl.text.trim();
       if (amount == null || amount <= 0 || desc.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Linha ${i + 1}: valor ou descrição inválidos.'), backgroundColor: const Color(0xFFB00020)),
+          SnackBar(content: Text(tr('Linha {0}: valor ou descrição inválidos.', [i + 1])), backgroundColor: const Color(0xFFB00020)),
         );
         return;
       }
       if (desc.length < 3) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Linha ${i + 1}: histórico deve ter pelo menos 3 caracteres.'), backgroundColor: const Color(0xFFB00020)),
+          SnackBar(content: Text(tr('Linha {0}: histórico deve ter pelo menos 3 caracteres.', [i + 1])), backgroundColor: const Color(0xFFB00020)),
         );
         return;
       }
       if (row.category.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Linha ${i + 1}: escolha uma categoria.'), backgroundColor: const Color(0xFFB00020)),
+          SnackBar(content: Text(tr('Linha {0}: escolha uma categoria.', [i + 1])), backgroundColor: const Color(0xFFB00020)),
         );
         return;
       }
       final aid = (row.financeAccountId ?? '').trim();
       if (!row.isIncome && (aid.isEmpty || !widget.accounts.any((a) => a.id == aid))) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Linha ${i + 1}: selecione a conta para despesa.'), backgroundColor: const Color(0xFFB00020)),
+          SnackBar(content: Text(tr('Linha {0}: selecione a conta para despesa.', [i + 1])), backgroundColor: const Color(0xFFB00020)),
         );
         return;
       }
@@ -722,7 +723,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               if (row.possibleDuplicate)
                 Chip(
                   avatar: Icon(Icons.copy_all_rounded, size: 14, color: Colors.orange.shade900),
-                  label: const Text('Possível duplicado', style: TextStyle(fontSize: 12)),
+                  label: Text(tr('Possível duplicado'), style: TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -731,7 +732,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               if (row.accountMatchesSuggestedPreset && (row.suggestedPresetId ?? '').isNotEmpty)
                 Chip(
                   avatar: Icon(Icons.verified_rounded, size: 14, color: scheme.primary),
-                  label: Text('Conta = sugestão (${row.suggestedPresetId})', style: const TextStyle(fontSize: 12)),
+                  label: Text(tr('Conta = sugestão ({0})', [row.suggestedPresetId]), style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -740,7 +741,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                 Chip(
                   avatar: Icon(Icons.rule_folder_outlined, size: 14, color: _confidenceColor(row)),
                   label: Text(
-                    'Revisar: confiança ${_confidenceScore(row)}% (${_confidenceLabel(row)})',
+                    tr('Revisar: confiança {0}% ({1})', [_confidenceScore(row), _confidenceLabel(row)]),
                     style: const TextStyle(fontSize: 12),
                   ),
                   visualDensity: VisualDensity.compact,
@@ -777,9 +778,9 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
             ),
             SegmentedButton<bool>(
               style: _kCompactSegmentStyle,
-              segments: const [
-                ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.north_east_rounded, size: 13)),
-                ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.south_west_rounded, size: 13)),
+              segments: [
+                ButtonSegment(value: false, label: Text(tr('Despesa')), icon: Icon(Icons.north_east_rounded, size: 13)),
+                ButtonSegment(value: true, label: Text(tr('Receita')), icon: Icon(Icons.south_west_rounded, size: 13)),
               ],
               selected: {row.isIncome},
               showSelectedIcon: false,
@@ -807,9 +808,9 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
             ),
             SegmentedButton<String>(
               style: _kCompactSegmentStyle,
-              segments: const [
-                ButtonSegment(value: 'paid', label: Text('Pago')),
-                ButtonSegment(value: 'pending', label: Text('Pendente')),
+              segments: [
+                ButtonSegment(value: 'paid', label: Text(tr('Pago'))),
+                ButtonSegment(value: 'pending', label: Text(tr('Pendente'))),
               ],
               selected: {row.settlement},
               showSelectedIcon: false,
@@ -829,7 +830,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
             Expanded(
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: 'Categoria',
+                  labelText: tr('Categoria'),
                   isDense: true,
                   filled: true,
                   fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
@@ -841,7 +842,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                     isExpanded: true,
                     isDense: true,
                     value: safeCat,
-                    hint: const Text('Sem categoria'),
+                    hint: Text(tr('Sem categoria')),
                     selectedItemBuilder: (ctx) => [
                       for (final c in sortedCats)
                         financeCategoryDropdownMenuRow(c, isIncome: row.isIncome, isIncluirNovaOption: false),
@@ -868,7 +869,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               ),
             ),
             IconButton.filledTonal(
-              tooltip: 'Nova categoria',
+              tooltip: tr('Nova categoria'),
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               padding: EdgeInsets.zero,
               onPressed: () => _addCategory(row),
@@ -879,7 +880,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
         const SizedBox(height: 6),
         InputDecorator(
           decoration: InputDecoration(
-            labelText: 'Conta',
+            labelText: tr('Conta'),
             isDense: true,
             filled: true,
             fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.25),
@@ -891,12 +892,12 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               isExpanded: true,
               isDense: true,
               value: accountVal,
-              hint: Text(row.isIncome ? 'Sem conta' : 'Conta'),
+              hint: Text(row.isIncome ? tr('Sem conta') : tr('Conta')),
               items: [
                 if (row.isIncome)
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Saldo geral (sem conta)', style: TextStyle(fontSize: 13)),
+                    child: Text(tr('Saldo geral (sem conta)'), style: TextStyle(fontSize: 13)),
                   ),
                 ...accounts.map(
                   (a) => DropdownMenuItem<String?>(
@@ -992,9 +993,9 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                             smartQuotesType: SmartQuotesType.disabled,
                             spellCheckConfiguration: SpellCheckConfiguration.disabled(),
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               isDense: true,
-                              hintText: 'Histórico',
+                              hintText: tr('Histórico'),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -1032,14 +1033,14 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remover',
+                      tooltip: tr('Remover'),
                       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                       onPressed: () => _removeRow(row),
                       icon: Icon(Icons.delete_outline_rounded, size: 20, color: scheme.error.withValues(alpha: 0.85)),
                     ),
                     IconButton(
-                      tooltip: row.listUiExpanded ? 'Recolher' : 'Editar detalhes',
+                      tooltip: row.listUiExpanded ? tr('Recolher') : tr('Editar detalhes'),
                       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                       onPressed: () => setState(() => row.listUiExpanded = !row.listUiExpanded),
@@ -1117,7 +1118,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Instituição sugerida: ${widget.importPresetIdHint}',
+                        tr('Instituição sugerida: {0}', [widget.importPresetIdHint]),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: scheme.onSurface),
                       ),
                     ),
@@ -1140,8 +1141,8 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               avatar: const Icon(Icons.filter_alt_rounded, size: 16),
               label: Text(
                 _onlyUncategorized
-                    ? 'Somente sem categoria ($uncategorizedTotal)'
-                    : 'Filtrar: sem categoria ($uncategorizedTotal)',
+                    ? tr('Somente sem categoria ({0})', [uncategorizedTotal])
+                    : tr('Filtrar: sem categoria ({0})', [uncategorizedTotal]),
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
               visualDensity: VisualDensity.compact,
@@ -1149,12 +1150,12 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
           ),
           SegmentedButton<SmartInputBatchGroupMode>(
             style: _kCompactSegmentStyle,
-            segments: const [
-              ButtonSegment(value: SmartInputBatchGroupMode.lista, label: Text('Lista'), icon: Icon(Icons.view_list_rounded, size: 15)),
-              ButtonSegment(value: SmartInputBatchGroupMode.porData, label: Text('Data'), icon: Icon(Icons.calendar_month_rounded, size: 15)),
+            segments: [
+              ButtonSegment(value: SmartInputBatchGroupMode.lista, label: Text(tr('Lista')), icon: Icon(Icons.view_list_rounded, size: 15)),
+              ButtonSegment(value: SmartInputBatchGroupMode.porData, label: Text(tr('Data')), icon: Icon(Icons.calendar_month_rounded, size: 15)),
               ButtonSegment(
                 value: SmartInputBatchGroupMode.porCategoria,
-                label: Text('Categoria'),
+                label: Text(tr('Categoria')),
                 icon: Icon(Icons.category_rounded, size: 15),
               ),
             ],
@@ -1169,7 +1170,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text('Ao gravar', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: scheme.onSurfaceVariant)),
+                child: Text(tr('Ao gravar'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: scheme.onSurfaceVariant)),
               ),
               TextButton(
                 onPressed: _saving
@@ -1187,7 +1188,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Marcar todos', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                child: Text(tr('Marcar todos'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
               ),
               TextButton(
                 onPressed: _saving
@@ -1205,7 +1206,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Marcar sem cat.', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                child: Text(tr('Marcar sem cat.'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
               ),
               TextButton(
                 onPressed: _saving
@@ -1223,15 +1224,15 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Desmarcar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                child: Text(tr('Desmarcar'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
               ),
             ],
           ),
           SegmentedButton<SmartBatchPersistMode>(
             style: _kCompactSegmentStyle,
-            segments: const [
-              ButtonSegment(value: SmartBatchPersistMode.umPorLinha, label: Text('1 doc / linha')),
-              ButtonSegment(value: SmartBatchPersistMode.agruparIguais, label: Text('Agrupar iguais')),
+            segments: [
+              ButtonSegment(value: SmartBatchPersistMode.umPorLinha, label: Text(tr('1 doc / linha'))),
+              ButtonSegment(value: SmartBatchPersistMode.agruparIguais, label: Text(tr('Agrupar iguais'))),
             ],
             selected: {_persistMode},
             onSelectionChanged: (s) {
@@ -1242,7 +1243,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Lista compacta: ícone à direita para mostrar categoria, conta e tipo.',
+              tr('Lista compacta: ícone à direita para mostrar categoria, conta e tipo.'),
               style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600, height: 1.25),
             ),
           ),
@@ -1267,11 +1268,11 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
           onPressed: () => _leaveScreen(),
           icon: const Icon(Icons.arrow_back_rounded, size: 24),
         ),
-        title: const Text('Pré-visualização em massa'),
+        title: Text(tr('Pré-visualização em massa')),
         centerTitle: true,
         titleTextStyle: const TextStyle(
           color: Colors.white,
@@ -1282,7 +1283,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
         actions: [
           TextButton(
             onPressed: () => _leaveScreen(),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+            child: Text(tr('Cancelar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
           ),
         ],
         flexibleSpace: Container(
@@ -1301,7 +1302,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text('Nenhum lançamento válido.', style: TextStyle(color: scheme.onSurfaceVariant)),
+                    child: Text(tr('Nenhum lançamento válido.'), style: TextStyle(color: scheme.onSurfaceVariant)),
                   ),
                 )
               : Column(
@@ -1343,8 +1344,8 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                               : const Icon(Icons.save_rounded),
                           label: Text(
                             _saving
-                                ? 'A gravar…'
-                                : 'Gravar ${_previewDocumentCount()} documento(s) ($_selectedCount linha(s))',
+                                ? tr('A gravar…')
+                                : tr('Gravar {0} documento(s) ({1} linha(s))', [_previewDocumentCount(), _selectedCount]),
                           ),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1404,11 +1405,11 @@ class _SummaryBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('Resumo', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: scheme.primary)),
+              Text(tr('Resumo'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: scheme.primary)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '$listedCount list. · ${CurrencyFormats.formatBRL(listedTotal)}  ·  $selectedCount sel. · ${CurrencyFormats.formatBRL(selectedTotal)}',
+                  tr('{0} list. · {1}  ·  {2} sel. · {3}', [listedCount, CurrencyFormats.formatBRL(listedTotal), selectedCount, CurrencyFormats.formatBRL(selectedTotal)]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: scheme.onSurface),
@@ -1419,7 +1420,7 @@ class _SummaryBar extends StatelessWidget {
           if (selectedCount > 0) ...[
             const SizedBox(height: 4),
             Text(
-              'Desp. ${CurrencyFormats.formatBRL(selectedExpense)} · Rec. ${CurrencyFormats.formatBRL(selectedIncome)} · Pend. ${CurrencyFormats.formatBRL(selectedPendingTotal)}',
+              tr('Desp. {0} · Rec. {1} · Pend. {2}', [CurrencyFormats.formatBRL(selectedExpense), CurrencyFormats.formatBRL(selectedIncome), CurrencyFormats.formatBRL(selectedPendingTotal)]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: scheme.onSurfaceVariant),
@@ -1429,7 +1430,7 @@ class _SummaryBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '$duplicateHints possível duplicado — confira.',
+                tr('{0} possível duplicado — confira.', [duplicateHints]),
                 style: TextStyle(color: context.isDarkMode ? Colors.orange.shade300 : Colors.orange.shade900, fontWeight: FontWeight.w700, fontSize: 11),
               ),
             ),
@@ -1437,7 +1438,7 @@ class _SummaryBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '$suspiciousCount linha(s) com baixa confiança — revise antes de gravar.',
+                tr('{0} linha(s) com baixa confiança — revise antes de gravar.', [suspiciousCount]),
                 style: TextStyle(color: context.isDarkMode ? Colors.red.shade300 : Colors.red.shade800, fontWeight: FontWeight.w700, fontSize: 11),
               ),
             ),
@@ -1445,7 +1446,7 @@ class _SummaryBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '$uncategorizedCount sem categoria — corrija antes de gravar.',
+                tr('{0} sem categoria — corrija antes de gravar.', [uncategorizedCount]),
                 style: TextStyle(color: context.isDarkMode ? Colors.orange.shade300 : Colors.orange.shade800, fontWeight: FontWeight.w700, fontSize: 11),
               ),
             ),

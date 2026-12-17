@@ -15,6 +15,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import 'investimentos_calculo.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum ModoRetirada { percentual, tudo, valor }
 
@@ -193,7 +194,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(widget.inicial != null ? 'Salvar a retirada?' : 'Confirmar a retirada?'),
+        title: Text(widget.inicial != null ? tr('Salvar a retirada?') : tr('Confirmar a retirada?')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(widget.inv.nomeExibicao, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -207,18 +208,18 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
               LinhaResumoRetirada('Rendimento extra do banco', '+${brl(p.extraBanco)}', cor: kCorFica),
             if (obs.isNotEmpty) LinhaResumoRetirada('Observação', obs),
             if (p.zera)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('A aplicação fica zerada.', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(tr('A aplicação fica zerada.'), style: TextStyle(fontWeight: FontWeight.w700)),
               ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Voltar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Voltar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: kCorRetirada, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirmar retirada'),
+            child: Text(tr('Confirmar retirada')),
           ),
         ],
       ),
@@ -241,7 +242,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
         ),
         const SizedBox(width: 10),
@@ -256,7 +257,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             ),
             onPressed: p.valida ? _confirmar : null,
             icon: const Icon(Icons.check_rounded),
-            label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Confirmar retirada')),
+            label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Confirmar retirada'))),
           ),
         ),
       ]),
@@ -272,10 +273,10 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
           const SizedBox(height: 14),
           SegmentedButton<ModoRetirada>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: ModoRetirada.percentual, label: Text('Percentual')),
-              ButtonSegment(value: ModoRetirada.tudo, label: Text('Tudo')),
-              ButtonSegment(value: ModoRetirada.valor, label: Text('Valor')),
+            segments: [
+              ButtonSegment(value: ModoRetirada.percentual, label: Text(tr('Percentual'))),
+              ButtonSegment(value: ModoRetirada.tudo, label: Text(tr('Tudo'))),
+              ButtonSegment(value: ModoRetirada.valor, label: Text(tr('Valor'))),
             ],
             selected: {_modo},
             onSelectionChanged: (s) => setState(() => _modo = s.first),
@@ -304,14 +305,14 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             DropdownButtonFormField<String>(
               initialValue: _contaId,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Entra na conta',
-                helperText: 'Volta para o saldo da conta — não conta como receita.',
+              decoration: InputDecoration(
+                labelText: tr('Entra na conta'),
+                helperText: tr('Volta para o saldo da conta — não conta como receita.'),
               ),
               items: [
                 for (final c in widget.contas)
                   DropdownMenuItem(value: c.id, child: Text(c.displayName, overflow: TextOverflow.ellipsis)),
-                const DropdownMenuItem(value: '', child: Text('Sem conta (só a carteira)')),
+                DropdownMenuItem(value: '', child: Text(tr('Sem conta (só a carteira)'))),
               ],
               onChanged: (v) => setState(() => _contaId = v ?? ''),
             ),
@@ -322,7 +323,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             maxLines: 2,
             minLines: 1,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Observação (opcional)'),
+            decoration: InputDecoration(labelText: tr('Observação (opcional)')),
           ),
         ]),
         ),
@@ -347,7 +348,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.inicial != null ? 'Editar retirada' : 'Retirada (resgate)',
+          Text(widget.inicial != null ? tr('Editar retirada') : tr('Retirada (resgate)'),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: context.appDeepTitle)),
           Text(widget.inv.nomeExibicao,
               maxLines: 1,
@@ -379,7 +380,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             key: const ValueKey('pct_livre'),
             controller: _pctCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Outro percentual', suffixText: '%'),
+            decoration: InputDecoration(labelText: tr('Outro percentual'), suffixText: '%'),
             onChanged: (_) => setState(() => _pctChip = null),
           ),
         ]);
@@ -394,7 +395,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
             const Icon(Icons.all_inclusive_rounded, color: kCorRetirada),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('Retira o valor total da aplicação: ${brl(p.saldo)}.',
+              child: Text(tr('Retira o valor total da aplicação: {0}.', [brl(p.saldo)]),
                   style: TextStyle(fontWeight: FontWeight.w700, color: context.appTextPrimary)),
             ),
           ]),
@@ -407,7 +408,7 @@ class _FolhaRetiradaState extends State<FolhaRetirada> {
           inputFormatters: CurrencyFormats.brlInputFormatters,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
           decoration: InputDecoration(
-            labelText: 'Valor que caiu na conta (líquido)',
+            labelText: tr('Valor que caiu na conta (líquido)'),
             prefixText: 'R\$ ',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             focusedBorder: OutlineInputBorder(
@@ -494,7 +495,7 @@ class PreviaRetiradaCard extends StatelessWidget {
           const Icon(Icons.savings_rounded, color: kCorFica, size: 22),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Fica na aplicação',
+            child: Text(tr('Fica na aplicação'),
                 style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
           ),
           Flexible(
@@ -532,10 +533,10 @@ class PreviaRetiradaCard extends StatelessWidget {
         const SizedBox(height: 6),
         Row(children: [
           Expanded(
-            child: Text('Retirada ${_fmtPct(p.proporcao * 100)}%',
+            child: Text(tr('Retirada {0}%', [_fmtPct(p.proporcao * 100)]),
                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kCorRetirada)),
           ),
-          Text('Fica ${_fmtPct((1 - p.proporcao) * 100)}%',
+          Text(tr('Fica {0}%', [_fmtPct((1 - p.proporcao) * 100)]),
               style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kCorFica)),
         ]),
         if (p.excede) ...[

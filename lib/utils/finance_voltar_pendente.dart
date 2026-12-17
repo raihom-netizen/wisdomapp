@@ -8,6 +8,7 @@ import 'date_picker_a11y.dart';
 import 'finance_line_opening.dart';
 import 'firestore_offline_ext.dart';
 import 'firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// ↩️ Lançamento PAGO volta a ficar EM ABERTO (padrão Controle Total,
 /// 09/12/2026, origem `utils/finance_voltar_pendente.dart`, d9a0c701): um
@@ -39,21 +40,21 @@ Future<DateTime?> voltarLancamentoParaPendente(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
         decoration: BoxDecoration(color: Theme.of(ctx).colorScheme.surface, borderRadius: BorderRadius.circular(24)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('↩️ Voltar para pendente?', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          Text(tr('↩️ Voltar para pendente?'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
           Text('$nome · ${CurrencyFormats.formatBRL(valor)}',
               maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF475569))),
           const SizedBox(height: 4),
           Text(
             receita
-                ? 'Volta para «a receber» e sai do saldo do banco até você receber de novo.'
-                : 'Volta para «a pagar» e sai do saldo do banco até você pagar de novo.',
+                ? tr('Volta para «a receber» e sai do saldo do banco até você receber de novo.')
+                : tr('Volta para «a pagar» e sai do saldo do banco até você pagar de novo.'),
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 16),
           BotaoBaixaModerno(
             key: const ValueKey('pendente.manter'),
-            rotulo: 'Manter vencimento · ${dd(atual)}',
+            rotulo: tr('Manter vencimento · {0}', [dd(atual)]),
             icone: Icons.event_available_rounded,
             cores: const [Color(0xFFF59E0B), Color(0xFFD97706)],
             onTap: () => Navigator.pop(ctx, atual),
@@ -64,7 +65,7 @@ Future<DateTime?> voltarLancamentoParaPendente(
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-            child: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
           ),
         ]),
       ),
@@ -91,8 +92,8 @@ Future<DateTime?> voltarLancamentoParaPendente(
     ));
     return escolha;
   } catch (e) {
-    messenger.showSnackBar(const SnackBar(
-      content: Text('Não consegui voltar para pendente agora. Tente de novo.'),
+    messenger.showSnackBar(SnackBar(
+      content: Text(tr('Não consegui voltar para pendente agora. Tente de novo.')),
       backgroundColor: Color(0xFFDC2626),
     ));
     return null;
@@ -150,13 +151,13 @@ class _NovoVencimentoState extends State<_NovoVencimento> {
         onChanged: (_) => setState(() {}),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         decoration: InputDecoration(
-          labelText: 'Ou digite o novo vencimento',
-          hintText: 'dd/mm/aaaa',
+          labelText: tr('Ou digite o novo vencimento'),
+          hintText: tr('dd/mm/aaaa'),
           errorText: digitou && d == null ? 'Data inválida' : null,
           prefixIcon: const Icon(Icons.edit_calendar_rounded, color: Color(0xFF7C3AED)),
           suffixIcon: IconButton(
             key: const ValueKey('pendente.calendario'),
-            tooltip: 'Abrir calendário',
+            tooltip: tr('Abrir calendário'),
             icon: const Icon(Icons.calendar_month_rounded, color: Color(0xFF7C3AED)),
             onPressed: _calendario,
           ),
@@ -171,8 +172,8 @@ class _NovoVencimentoState extends State<_NovoVencimento> {
           child: BotaoBaixaModerno(
             key: const ValueKey('pendente.alterar'),
             rotulo: d == null
-                ? 'Alterar vencimento'
-                : 'Alterar para ${_ctrl.text}',
+                ? tr('Alterar vencimento')
+                : tr('Alterar para {0}', [_ctrl.text]),
             icone: Icons.event_repeat_rounded,
             cores: const [Color(0xFF7C3AED), Color(0xFF6D28D9)],
             onTap: () => widget.onConfirmar(

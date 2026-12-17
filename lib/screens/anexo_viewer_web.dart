@@ -3,6 +3,7 @@ import 'dart:html' as html;
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 bool _pathLooksLikeImage(String s) {
   final d = s.toLowerCase();
@@ -122,7 +123,7 @@ class _RegisteredHtmlImageState extends State<_RegisteredHtmlImage> {
   Widget build(BuildContext context) {
     if (_failed) {
       return _WebPreviewError(
-        message: 'Não foi possível carregar a imagem do comprovante.',
+        message: tr('Não foi possível carregar a imagem do comprovante.'),
         url: widget.url,
       );
     }
@@ -158,8 +159,8 @@ Widget buildAnexoWebViewer(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Text(
                   isImage
-                      ? 'Visualização do comprovante — use «Abrir em nova aba» se não carregar.'
-                      : 'Visualização do PDF — use «Abrir em nova aba» se não carregar.',
+                      ? tr('Visualização do comprovante — use «Abrir em nova aba» se não carregar.')
+                      : tr('Visualização do PDF — use «Abrir em nova aba» se não carregar.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
                 ),
@@ -235,7 +236,7 @@ class _DirectEmbedPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.trim().isEmpty) {
-      return const _WebPreviewError(message: 'Link do comprovante indisponível.');
+      return _WebPreviewError(message: tr('Link do comprovante indisponível.'));
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),

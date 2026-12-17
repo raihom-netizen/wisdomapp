@@ -23,6 +23,7 @@ import '../widgets/course/curso_capa_automatica.dart';
 import '../widgets/course/cursos_acessos_painel.dart';
 import '../widgets/course/cursos_gerenciamento_aba.dart';
 import 'course_detail_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Filtros da vitrine de cursos.
 enum _CourseFilter { todos, andamento, concluidos, novos, curtidos }
@@ -338,7 +339,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
             docs: cursos,
             syncing: syncing,
             accent: CourseYt.red,
-            label: 'Cursos',
+            label: tr('Cursos'),
           )
         else
           ..._sectionItems(
@@ -346,7 +347,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
             docs: dicas,
             syncing: syncing,
             accent: CourseYt.red,
-            label: 'Dicas',
+            label: tr('Dicas'),
           ),
       ] else if (!_feedMode) ...[
         const SizedBox(height: 12),
@@ -493,7 +494,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
           onPressed: () => setState(() => _limite += _kPagina),
           icon: const Icon(Icons.expand_more_rounded),
           label: Text(
-            'Carregar mais ($restantes)',
+            tr('Carregar mais ({0})', [restantes]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -520,7 +521,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
             size: 48, color: CourseYt.textMuted(context)),
         const SizedBox(height: 12),
         Text(
-          'Não foi possível carregar os vídeos.',
+          tr('Não foi possível carregar os vídeos.'),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontWeight: FontWeight.w800,
@@ -532,7 +533,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
         FilledButton.icon(
           onPressed: _retryLoad,
           icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Tentar novamente'),
+          label: Text(tr('Tentar novamente')),
           style: FilledButton.styleFrom(
             backgroundColor: CourseYt.red,
           ),
@@ -697,7 +698,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
 
   Widget _viewToggle() {
     return Tooltip(
-      message: _feedMode ? 'Ver vitrine de cursos' : 'Ver como feed (player na lista)',
+      message: _feedMode ? tr('Ver vitrine de cursos') : tr('Ver como feed (player na lista)'),
       child: IconButton(
         onPressed: () => setState(() => _feedMode = !_feedMode),
         icon: Icon(
@@ -811,7 +812,7 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                     isDense: true,
                     filled: true,
                     fillColor: CourseYt.card(context),
-                    hintText: 'Buscar curso…',
+                    hintText: tr('Buscar curso…'),
                     hintStyle:
                         TextStyle(color: CourseYt.textMuted(context)),
                     prefixIcon: Icon(Icons.search_rounded,
@@ -1223,7 +1224,7 @@ class _YouTubeTabSelector extends StatelessWidget {
         children: [
           Expanded(
             child: _YTPill(
-              label: 'Cursos',
+              label: tr('Cursos'),
               icon: Icons.school_rounded,
               count: cursosCount,
               selected: index == 0,
@@ -1234,7 +1235,7 @@ class _YouTubeTabSelector extends StatelessWidget {
           const SizedBox(width: 4),
           Expanded(
             child: _YTPill(
-              label: 'Dicas',
+              label: tr('Dicas'),
               icon: Icons.lightbulb_rounded,
               count: dicasCount,
               selected: index == 1,
@@ -1420,7 +1421,7 @@ class _FeaturedVideoHighlight extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          videoId != null ? 'YouTube' : 'MP4',
+                          videoId != null ? tr('YouTube') : tr('MP4'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1633,7 +1634,7 @@ class _ModernVideoCard extends StatelessWidget {
                       ],
                       const SizedBox(height: 4),
                       Text(
-                        type == 'dica' ? 'Dica Wisdom' : 'Wisdom Cursos',
+                        type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos'),
                         style: TextStyle(
                           color: CourseYt.textMuted(context),
                           fontSize: 11,

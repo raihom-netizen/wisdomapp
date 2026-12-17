@@ -8,6 +8,7 @@ import '../constants/admin_partner_config.dart';
 import '../models/user_profile.dart';
 import '../theme/theme_context.dart';
 import '../utils/admin_load_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Protege rotas admin. Com [trustedProfile] (sessão já carregada no app),
 /// abre o painel na hora — sem tela branca aguardando Firestore.
@@ -64,8 +65,8 @@ class _AdminGuardState extends State<AdminGuard> {
                   Icon(Icons.login_rounded,
                       size: 56, color: context.appDeepTitle),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Faça login para acessar o painel admin.',
+                  Text(
+                    tr('Faça login para acessar o painel admin.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
@@ -74,7 +75,7 @@ class _AdminGuardState extends State<AdminGuard> {
                     onPressed: () => Navigator.of(context)
                         .pushNamedAndRemoveUntil('/admin', (r) => false),
                     icon: const Icon(Icons.admin_panel_settings_rounded),
-                    label: const Text('Entrar no Admin'),
+                    label: Text(tr('Entrar no Admin')),
                   ),
                 ],
               ),
@@ -116,15 +117,15 @@ class _AdminGuardState extends State<AdminGuard> {
                           size: 48, color: Colors.orange),
                       const SizedBox(height: 16),
                       Text(
-                        'Não foi possível verificar o acesso.\n'
-                        '${AdminLoadGuard.mensagem(snapshot.error)}',
+                        tr('Não foi possível verificar o acesso.\n'
+                        '{0}', [AdminLoadGuard.mensagem(snapshot.error)]),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         onPressed: () => setState(() => _profileFuture = null),
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Tentar de novo'),
+                        label: Text(tr('Tentar de novo')),
                       ),
                     ],
                   ),
@@ -167,19 +168,19 @@ Widget _restrictedAccess(BuildContext context) {
             const Icon(Icons.lock_person_rounded,
                 size: 80, color: Colors.redAccent),
             const SizedBox(height: 24),
-            const Text(
-              'ACESSO RESTRITO',
+            Text(
+              tr('ACESSO RESTRITO'),
               style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5),
             ),
             const SizedBox(height: 8),
-            const Text('Esta área é exclusiva para administradores.'),
+            Text(tr('Esta área é exclusiva para administradores.')),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('VOLTAR'),
+              child: Text(tr('VOLTAR')),
             ),
           ],
         ),

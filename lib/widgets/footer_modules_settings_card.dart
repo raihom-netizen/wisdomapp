@@ -127,13 +127,13 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.settings_backup_restore_rounded),
-        title: const Text('Restaurar padrão WISDOMAPP?'),
-        content: const Text(
-          'O rodapé volta para a ordem original do app e todos os atalhos ficam marcados de novo.',
+        title: Text(tr('Restaurar padrão WISDOMAPP?')),
+        content: Text(
+          tr('O rodapé volta para a ordem original do app e todos os atalhos ficam marcados de novo.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Restaurar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Restaurar'))),
         ],
       ),
     );
@@ -274,7 +274,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Atalhos do rodapé',
+                        tr('Atalhos do rodapé'),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15.5,
@@ -283,7 +283,7 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _carregando ? 'Carregando…' : '$_visiveis de $_totalLista aparecendo na barra',
+                        _carregando ? tr('Carregando…') : tr('{0} de {1} aparecendo na barra', [_visiveis, _totalLista]),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -312,9 +312,9 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Arraste para mudar a ordem do rodapé: segure a alça ⋮⋮ (ou a linha) e solte na posição '
+                      tr('Arraste para mudar a ordem do rodapé: segure a alça ⋮⋮ (ou a linha) e solte na posição '
                       'desejada. Use a chave para mostrar ou esconder o atalho. Início é fixo. '
-                      'Nada é apagado: o módulo continua no menu ☰.',
+                      'Nada é apagado: o módulo continua no menu ☰.'),
                       style: TextStyle(fontSize: 12, height: 1.35, color: ModernModuleUI.onSurface(context)),
                     ),
                   ),
@@ -352,8 +352,8 @@ class _FooterModulesSettingsCardState extends State<FooterModulesSettingsCard> {
               icon: const Icon(Icons.settings_backup_restore_rounded, size: 20),
               label: Text(
                 _ordemPadrao && _ocultos.isEmpty
-                    ? 'Padrão WISDOMAPP (em uso)'
-                    : 'Restaurar padrão WISDOMAPP',
+                    ? tr('Padrão WISDOMAPP (em uso)')
+                    : tr('Restaurar padrão WISDOMAPP'),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),

@@ -15,6 +15,7 @@ import 'agenda_scale_mirror_service.dart';
 import 'apple_calendar_sync_service.dart';
 import 'google_calendar_sync_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Salvar / editar / excluir compromissos particulares (módulo Agenda WISDOMAPP).
 class CompromissoReminderService {
@@ -428,7 +429,7 @@ class CompromissoReminderService {
       final confirm = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Limpar dia?'),
+          title: Text(tr('Limpar dia?')),
           content: Text(
             'Remover todos os compromissos particulares do dia '
             '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}?',
@@ -436,12 +437,12 @@ class CompromissoReminderService {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Limpar'),
+              child: Text(tr('Limpar')),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import '../theme/theme_context.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import '../widgets/fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel Admin: templates globais de push/e-mail (`app_config/notification_templates`).
 class AdminNotificationTemplatesSection extends StatefulWidget {
@@ -111,14 +112,14 @@ class _AdminNotificationTemplatesSectionState
       }, SetOptions(merge: true)), oQue: 'a gravação dos templates');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Templates de notificação salvos.')),
+          SnackBar(content: Text(tr('Templates de notificação salvos.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro ao salvar: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -139,7 +140,7 @@ class _AdminNotificationTemplatesSectionState
     if (_loadError != null) {
       return AdminErroCard(
         erro: _loadError,
-        titulo: 'Não foi possível carregar os templates de notificação',
+        titulo: tr('Não foi possível carregar os templates de notificação'),
         onTentar: _load,
       );
     }
@@ -160,7 +161,7 @@ class _AdminNotificationTemplatesSectionState
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Templates premium (push e e-mail)',
+                    tr('Templates premium (push e e-mail)'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -172,14 +173,14 @@ class _AdminNotificationTemplatesSectionState
             ),
             const SizedBox(height: 8),
             Text(
-              'Firestore: app_config/notification_templates — cores, rodapé, resumo diário (20h) e banners rich push.',
+              tr('Firestore: app_config/notification_templates — cores, rodapé, resumo diário (20h) e banners rich push.'),
               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
             ),
             const SizedBox(height: 16),
             FastTextField(
               controller: _brandCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nome da marca nos e-mails',
+              decoration: InputDecoration(
+                labelText: tr('Nome da marca nos e-mails'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -187,9 +188,9 @@ class _AdminNotificationTemplatesSectionState
             FastTextField(
               controller: _footerCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Rodapé do e-mail',
-                hintText: '© WISDOMAPP — …',
+              decoration: InputDecoration(
+                labelText: tr('Rodapé do e-mail'),
+                hintText: tr('© WISDOMAPP — …'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -197,58 +198,58 @@ class _AdminNotificationTemplatesSectionState
             FastTextField(
               controller: _introCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Texto introdutório (opcional)',
+              decoration: InputDecoration(
+                labelText: tr('Texto introdutório (opcional)'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
-            Text('Cores por tipo', style: TextStyle(fontWeight: FontWeight.w700, color: widget.brandBlue)),
+            Text(tr('Cores por tipo'), style: TextStyle(fontWeight: FontWeight.w700, color: widget.brandBlue)),
             const SizedBox(height: 8),
             FastTextField(
               controller: _accentAudCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Compromisso legado (#hex)',
+              decoration: InputDecoration(
+                labelText: tr('Compromisso legado (#hex)'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
             FastTextField(
               controller: _accentCompCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Compromisso (#hex)',
+              decoration: InputDecoration(
+                labelText: tr('Compromisso (#hex)'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
             FastTextField(
               controller: _accentEscCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Escala (#hex)',
+              decoration: InputDecoration(
+                labelText: tr('Escala (#hex)'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Rich push (imagem grande no aviso)'),
-              subtitle: const Text(
-                  'Padrão Controle Total: sem imagem grande — só o ícone do WisdomApp. '
-                  'A imagem grande só sai com «richPushBigImage: true» no documento.'),
+              title: Text(tr('Rich push (imagem grande no aviso)')),
+              subtitle: Text(
+                  tr('Padrão Controle Total: sem imagem grande — só o ícone do WisdomApp. '
+                  'A imagem grande só sai com «richPushBigImage: true» no documento.')),
               value: _richPush,
               onChanged: (v) => setState(() => _richPush = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Resumo diário por e-mail (amanhã)'),
-              subtitle: Text('Envio automático às $_digestHour:00 (Brasília)'),
+              title: Text(tr('Resumo diário por e-mail (amanhã)')),
+              subtitle: Text(tr('Envio automático às {0}:00 (Brasília)', [_digestHour])),
               value: _digestEnabled,
               onChanged: (v) => setState(() => _digestEnabled = v),
             ),
             if (_digestEnabled)
               Row(
                 children: [
-                  const Text('Hora do resumo:'),
+                  Text(tr('Hora do resumo:')),
                   const SizedBox(width: 12),
                   DropdownButton<int>(
                     value: _digestHour.clamp(0, 23),
@@ -264,7 +265,7 @@ class _AdminNotificationTemplatesSectionState
               ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Push no resumo diário'),
+              title: Text(tr('Push no resumo diário')),
               value: _digestPush,
               onChanged: _digestEnabled
                   ? (v) => setState(() => _digestPush = v)
@@ -283,7 +284,7 @@ class _AdminNotificationTemplatesSectionState
                       ),
                     )
                   : const Icon(Icons.save_rounded),
-              label: const Text('Salvar templates'),
+              label: Text(tr('Salvar templates')),
               style: FilledButton.styleFrom(
                 backgroundColor: widget.brandBlue,
                 foregroundColor: Colors.white,

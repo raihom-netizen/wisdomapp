@@ -6,6 +6,7 @@ import '../services/call_block_service.dart';
 import '../theme/theme_context.dart';
 import '../widgets/modern_module_ui.dart';
 import 'call_block_config_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Relatório das chamadas recusadas pelo «Bloquear chamadas de
 /// desconhecidos»: resumo de hoje, do mês e do ano, gráfico do período,
@@ -128,7 +129,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
     if (!mounted) return;
     setState(() => _todos = const []);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Registros apagados e contador zerado.')),
+      SnackBar(content: Text(tr('Registros apagados e contador zerado.'))),
     );
   }
 
@@ -139,7 +140,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
       backgroundColor: context.appScaffold,
       appBar: AppBar(
         foregroundColor: Colors.white,
-        title: const Text('Chamadas bloqueadas', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('Chamadas bloqueadas'), style: TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(colors: _grad, begin: Alignment.topLeft, end: Alignment.bottomRight),
@@ -147,7 +148,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Permitidos, bloqueados e silenciar',
+            tooltip: tr('Permitidos, bloqueados e silenciar'),
             onPressed: () async {
               await CallBlockConfigPage.abrir(context);
               if (mounted) _carregar();
@@ -155,12 +156,12 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
             icon: const Icon(Icons.tune_rounded),
           ),
           IconButton(
-            tooltip: 'Atualizar',
+            tooltip: tr('Atualizar'),
             onPressed: _carregar,
             icon: const Icon(Icons.refresh_rounded),
           ),
           IconButton(
-            tooltip: 'Limpar registros',
+            tooltip: tr('Limpar registros'),
             onPressed: _todos.isEmpty ? null : _limpar,
             icon: const Icon(Icons.delete_sweep_rounded),
           ),
@@ -197,13 +198,13 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
                       ),
                       onPressed: _limpar,
                       icon: const Icon(Icons.delete_sweep_rounded),
-                      label: const Text('Limpar registros', style: TextStyle(fontWeight: FontWeight.w900)),
+                      label: Text(tr('Limpar registros'), style: TextStyle(fontWeight: FontWeight.w900)),
                     ),
                   ],
                   const SizedBox(height: 10),
                   Text(
-                    'Os registros ficam só neste aparelho. As ligações recusadas '
-                    'também continuam no histórico do telefone.',
+                    tr('Os registros ficam só neste aparelho. As ligações recusadas '
+                    'também continuam no histórico do telefone.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11.5, color: context.appTextMuted, fontWeight: FontWeight.w600),
                   ),
@@ -377,7 +378,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: _grad.first)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(lista.length == 1 ? 'chamada bloqueada' : 'chamadas bloqueadas',
+            child: Text(lista.length == 1 ? tr('chamada bloqueada') : tr('chamadas bloqueadas'),
                 style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextSecondary)),
           ),
         ]),
@@ -565,18 +566,18 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
           ),
           title: Text(callBlockFormatarNumero(r.numero),
               style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
-          subtitle: Text('Recusada às ${_two(d.hour)}:${_two(d.minute)}',
+          subtitle: Text(tr('Recusada às {0}:{1}', [_two(d.hour), _two(d.minute)]),
               style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
           trailing: oculto
               ? null
               : IconButton(
-                  tooltip: 'Copiar número',
+                  tooltip: tr('Copiar número'),
                   icon: const Icon(Icons.copy_rounded, size: 18),
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: r.numero));
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Número copiado.')),
+                      SnackBar(content: Text(tr('Número copiado.'))),
                     );
                   },
                 ),
@@ -631,7 +632,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
     await _carregar();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${callBlockFormatarNumero(numero)} agora pode ligar e saiu da lista.'),
+      content: Text(tr('{0} agora pode ligar e saiu da lista.', [callBlockFormatarNumero(numero)])),
     ));
   }
 
@@ -641,7 +642,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
     await _carregar();
     if (!mounted || !virou) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${callBlockFormatarNumero(numero)} salvo nos contatos e saiu da lista.'),
+      content: Text(tr('{0} salvo nos contatos e saiu da lista.', [callBlockFormatarNumero(numero)])),
     ));
   }
 
@@ -673,7 +674,7 @@ class _CallBlockRelatorioPageState extends State<CallBlockRelatorioPage> {
         child: Column(children: [
           Icon(Icons.verified_user_rounded, size: 40, color: Colors.green.shade500),
           const SizedBox(height: 8),
-          Text('Nenhuma chamada bloqueada neste período',
+          Text(tr('Nenhuma chamada bloqueada neste período'),
               textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
         ]),
@@ -699,7 +700,7 @@ Future<bool> confirmarLimparRegistrosBloqueio(BuildContext context, int total) a
             decoration: const BoxDecoration(gradient: LinearGradient(colors: _grad), shape: BoxShape.circle),
             child: const Icon(Icons.delete_sweep_rounded, color: Colors.white, size: 30),
           ),
-          Text('Limpar registros?',
+          Text(tr('Limpar registros?'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
           const SizedBox(height: 6),
@@ -720,10 +721,10 @@ Future<bool> confirmarLimparRegistrosBloqueio(BuildContext context, int total) a
             ),
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.delete_sweep_rounded),
-            label: const Text('Limpar agora', style: TextStyle(fontWeight: FontWeight.w900)),
+            label: Text(tr('Limpar agora'), style: TextStyle(fontWeight: FontWeight.w900)),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
         ]),
       ),
     ),

@@ -5,6 +5,7 @@ import '../services/notification_audio_player.dart';
 import '../services/notification_sound_catalog.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Modo de entrega da notificação só para este evento.
 ///
@@ -193,7 +194,7 @@ class _EventNotificationSoundPickerState
                     _setMode(EventNotificationDeliveryMode.inherit),
                 icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: Text(
-                  'Voltar ao padrão da categoria',
+                  tr('Voltar ao padrão da categoria'),
                   style: TextStyle(fontSize: dense ? 11.5 : 12),
                 ),
               ),
@@ -226,7 +227,7 @@ class _EventNotificationSoundPickerState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Notificação desta ${widget.itemLabel}',
+                tr('Notificação desta {0}', [widget.itemLabel]),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: dense ? 13.5 : 14.5,
@@ -256,8 +257,8 @@ class _EventNotificationSoundPickerState
             ),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Text(
-            'PREMIUM',
+          child: Text(
+            tr('PREMIUM'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 9,
@@ -271,25 +272,25 @@ class _EventNotificationSoundPickerState
   }
 
   Widget _deliveryRow(EventNotificationDeliveryMode current, bool dense) {
-    final items = const [
+    final items = [
       _ModeItemData(
         mode: EventNotificationDeliveryMode.audio,
         icon: Icons.volume_up_rounded,
-        title: 'Áudio',
-        subtitle: 'com som',
+        title: tr('Áudio'),
+        subtitle: tr('com som'),
         color: Color(0xFF7C3AED),
       ),
       _ModeItemData(
         mode: EventNotificationDeliveryMode.vibrate,
         icon: Icons.vibration_rounded,
-        title: 'Vibrar',
-        subtitle: 'sem som',
+        title: tr('Vibrar'),
+        subtitle: tr('sem som'),
         color: Color(0xFFB45309),
       ),
       _ModeItemData(
         mode: EventNotificationDeliveryMode.pushOnly,
         icon: Icons.notifications_off_rounded,
-        title: 'Só push',
+        title: tr('Só push'),
         subtitle: 'silencioso',
         color: Color(0xFF334155),
       ),
@@ -332,8 +333,8 @@ class _EventNotificationSoundPickerState
               Expanded(
                 child: Text(
                   selected == null
-                      ? 'Toque (banco do app)'
-                      : 'Toque: ${selected.displayName}',
+                      ? tr('Toque (banco do app)')
+                      : tr('Toque: {0}', [selected.displayName]),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: dense ? 12 : 12.5,
@@ -344,14 +345,14 @@ class _EventNotificationSoundPickerState
               if (selected != null)
                 _PreviewPlayButton(
                   dense: dense,
-                  tooltip: 'Ouvir o toque atual',
+                  tooltip: tr('Ouvir o toque atual'),
                   onPressed: () => _preview(selected),
                 ),
             ],
           ),
           SizedBox(height: dense ? 6 : 8),
           Text(
-            'Toque numa linha para aplicar e ouvir. Use ▶ só para ouvir sem mudar.',
+            tr('Toque numa linha para aplicar e ouvir. Use ▶ só para ouvir sem mudar.'),
             style: TextStyle(
               fontSize: dense ? 10.5 : 11,
               color: context.appTextMuted,
@@ -413,7 +414,7 @@ class _EventNotificationSoundPickerState
           ),
         ),
         title: Text(
-          'Padrão',
+          tr('Padrão'),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: dense ? 13 : 14,
@@ -421,7 +422,7 @@ class _EventNotificationSoundPickerState
           ),
         ),
         subtitle: Text(
-          'Tom da categoria em Preferências → Sons',
+          tr('Tom da categoria em Preferências → Sons'),
           style: TextStyle(
             fontSize: dense ? 11 : 11.5,
             color: context.appTextMuted,
@@ -477,7 +478,7 @@ class _EventNotificationSoundPickerState
             : null,
         trailing: _PreviewPlayButton(
           dense: dense,
-          tooltip: 'Só ouvir',
+          tooltip: tr('Só ouvir'),
           onPressed: () => _preview(item),
         ),
         onTap: () async {

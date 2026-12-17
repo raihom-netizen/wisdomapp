@@ -5,6 +5,7 @@ import '../constants/date_time_formats.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/date_picker_a11y.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Campo de data: calendário (toque) OU digitação manual (dd/MM/yyyy).
 /// Use em todo o app onde data é informada.
@@ -123,18 +124,18 @@ class _DateFieldWithCalendarOrManualState
                   }),
                 ],
                 decoration: InputDecoration(
-                  hintText: 'dd/mm/aaaa',
+                  hintText: tr('dd/mm/aaaa'),
                   prefixIcon: IconButton(
                     icon: Icon(Icons.calendar_today_rounded,
                         color: AppColors.primary, size: 20),
                     onPressed: widget.readOnly ? null : _openCalendar,
-                    tooltip: 'Abrir calendário',
+                    tooltip: tr('Abrir calendário'),
                   ),
                   suffixIcon: IconButton(
                     icon: Icon(Icons.edit_calendar_rounded,
                         color: Colors.grey.shade600),
                     onPressed: widget.readOnly ? null : _openCalendar,
-                    tooltip: 'Abrir calendário',
+                    tooltip: tr('Abrir calendário'),
                   ),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14)),
@@ -267,14 +268,14 @@ class _TimeFieldWithClockOrManualState
                   }),
                 ],
                 decoration: InputDecoration(
-                  hintText: 'HH:mm',
+                  hintText: tr('HH:mm'),
                   prefixIcon: Icon(Icons.access_time_rounded,
                       color: AppColors.primary, size: 20),
                   suffixIcon: IconButton(
                     icon: Icon(Icons.schedule_rounded,
                         color: Colors.grey.shade600),
                     onPressed: widget.readOnly ? null : _openClock,
-                    tooltip: 'Abrir relógio',
+                    tooltip: tr('Abrir relógio'),
                   ),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14)),

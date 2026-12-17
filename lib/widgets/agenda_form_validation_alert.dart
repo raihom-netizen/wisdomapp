@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'form_validation_alert.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Verifica título do compromisso. Exibe alerta moderno se faltar algo.
 Future<bool> validateCompromissoFormOrShowAlert(
@@ -30,8 +31,8 @@ List<FormMissingField> collectCompromissoFormMissingFields({
 
   if (title.trim().isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Título',
+      FormMissingField(
+        label: tr('Título'),
         hint: 'Informe o nome do compromisso (ex.: Reunião, Consulta)',
         icon: Icons.event_rounded,
         colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
@@ -41,8 +42,8 @@ List<FormMissingField> collectCompromissoFormMissingFields({
 
   if (repeatYearlyConflict) {
     missing.add(
-      const FormMissingField(
-        label: 'Repetição anual',
+      FormMissingField(
+        label: tr('Repetição anual'),
         hint:
             'Repetir todo ano só funciona com um único dia. Desmarque dias extras ou desative a repetição.',
         icon: Icons.event_repeat_rounded,
@@ -86,8 +87,8 @@ List<FormMissingField> collectAudienciaFormMissingFields({
 
   if (numeroSei.trim().isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Número SEI',
+      FormMissingField(
+        label: tr('Número SEI'),
         hint: 'Informe o número do processo SEI',
         icon: Icons.tag_rounded,
         colors: [Color(0xFF1A237E), Color(0xFF283593)],
@@ -97,8 +98,8 @@ List<FormMissingField> collectAudienciaFormMissingFields({
 
   if (numeroOcorrencia.trim().isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Nº da escala / ocorrência',
+      FormMissingField(
+        label: tr('Nº da escala / ocorrência'),
         hint: 'Informe o número da escala ou da ocorrência',
         icon: Icons.format_list_numbered_rounded,
         colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
@@ -108,8 +109,8 @@ List<FormMissingField> collectAudienciaFormMissingFields({
 
   if (resumoRelato.trim().isEmpty) {
     missing.add(
-      const FormMissingField(
-        label: 'Resumo / relato',
+      FormMissingField(
+        label: tr('Resumo / relato'),
         hint: 'Descreva o assunto ou relato do compromisso',
         icon: Icons.description_rounded,
         colors: [Color(0xFF7C3AED), Color(0xFF6D28D9)],

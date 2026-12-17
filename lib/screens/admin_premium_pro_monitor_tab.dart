@@ -17,6 +17,7 @@ import '../utils/admin_load_guard.dart';
 import '../utils/debounced_text_controller.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import '../widgets/brl_amount_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Parâmetros de custo estimado (editáveis no próprio painel → `app_config/premium_pro_monitor`).
 class _ProMonitorEconomics {
@@ -125,16 +126,16 @@ String _planDropdownValue(String plan) {
 List<DropdownMenuItem<String>> _planDropdownItems(String currentPlan) {
   final p = currentPlan.toLowerCase();
   final items = <DropdownMenuItem<String>>[
-    const DropdownMenuItem(value: 'free', child: Text('Free')),
-    const DropdownMenuItem(value: 'premium', child: Text('Premium')),
-    const DropdownMenuItem(value: 'premium_assego', child: Text('Premium ASSEGO')),
-    const DropdownMenuItem(value: 'premium_pro', child: Text('Plano legado (dashboard)')),
+    DropdownMenuItem(value: 'free', child: Text(tr('Free'))),
+    DropdownMenuItem(value: 'premium', child: Text(tr('Premium'))),
+    DropdownMenuItem(value: 'premium_assego', child: Text(tr('Premium ASSEGO'))),
+    DropdownMenuItem(value: 'premium_pro', child: Text(tr('Plano legado (dashboard)'))),
   ];
   if (p == 'basic' || p == 'basico') {
-    items.insert(1, const DropdownMenuItem(value: 'basic', child: Text('Básico (legado — migrar)')));
+    items.insert(1, DropdownMenuItem(value: 'basic', child: Text(tr('Básico (legado — migrar)'))));
   }
   if (p == 'master' || p == 'master_monthly' || p == 'master_annual') {
-    items.insert(2, const DropdownMenuItem(value: 'master', child: Text('Master plano (legado — migrar)')));
+    items.insert(2, DropdownMenuItem(value: 'master', child: Text(tr('Master plano (legado — migrar)'))));
   }
   return items;
 }
@@ -317,7 +318,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     final fee = parseFeePercent(_mpFeeCtrl.text);
     if (plug.isNaN || fb.isNaN || fee.isNaN || plug < 0 || fb < 0 || fee < 0 || fee > 100) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Valores inválidos. Use vírgula como decimal (ex.: 12,50).')),
+        SnackBar(content: Text(tr('Valores inválidos. Use vírgula como decimal (ex.: 12,50).'))),
       );
       return;
     }
@@ -336,7 +337,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Não salvou: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('Não salvou: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ));
       }
@@ -344,7 +345,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     }
     if (mounted) {
       setState(() => _econ = next);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Parâmetros de custo salvos.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Parâmetros de custo salvos.'))));
     }
   }
 
@@ -458,7 +459,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                                   filled: true,
                                   fillColor: AdminUi.cardOf(context),
                                   prefixIcon: const Icon(Icons.search_rounded),
-                                  hintText: 'Buscar por nome, e-mail ou UID',
+                                  hintText: tr('Buscar por nome, e-mail ou UID'),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                                 ),
                                 // Debounce via listener — sem onChanged: setState.
@@ -469,7 +470,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                                 Padding(
                                   padding: const EdgeInsets.all(32),
                                   child: Text(
-                                    q.isEmpty ? 'Nenhum utilizador com plano legado encontrado.' : 'Nenhum resultado para a busca.',
+                                    q.isEmpty ? tr('Nenhum utilizador com plano legado encontrado.') : tr('Nenhum resultado para a busca.'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.blueGrey.shade600),
                                   ),
@@ -518,14 +519,14 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
             children: [
               Icon(Icons.workspace_premium_rounded, color: Colors.amber.shade300, size: 32),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Monitor legado · API bancos & custos',
+                  tr('Monitor legado · API bancos & custos'),
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white, height: 1.15),
                 ),
               ),
               IconButton(
-                tooltip: 'Atualizar',
+                tooltip: tr('Atualizar'),
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
               ),
@@ -533,7 +534,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Incluso: ${PremiumProLimits.defaultIncludedBankConnections} (padrão) ou ${PremiumProLimits.vipIncludedBankConnections} (lista VIP no app). Extra: ${PremiumProLimits.extraConnectionPriceLabel}/mês por conexão acima do incluso.',
+            tr('Incluso: {0} (padrão) ou {1} (lista VIP no app). Extra: {2}/mês por conexão acima do incluso.', [PremiumProLimits.defaultIncludedBankConnections, PremiumProLimits.vipIncludedBankConnections, PremiumProLimits.extraConnectionPriceLabel]),
             style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.88), height: 1.35),
           ),
           const SizedBox(height: 16),
@@ -555,7 +556,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Add-on conexão extra (Mercado Pago)',
+            tr('Add-on conexão extra (Mercado Pago)'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -565,7 +566,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Cada “extra vigente” = 1 registo em users/…/bank_connection_entitlements com validade ativa. Negados: webhook processou o pagamento mas não libertou o slot (ver functions).',
+            tr('Cada “extra vigente” = 1 registo em users/…/bank_connection_entitlements com validade ativa. Negados: webhook processou o pagamento mas não libertou o slot (ver functions).'),
             style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.75), height: 1.35),
           ),
           const SizedBox(height: 10),
@@ -583,7 +584,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
-                'KPIs add-on: ${addOnKpis.error}',
+                tr('KPIs add-on: {0}', [addOnKpis.error]),
                 style: TextStyle(fontSize: 11, color: Colors.amber.shade200, fontWeight: FontWeight.w600),
               ),
             ),
@@ -626,10 +627,10 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Parâmetros de custo (Firestore: app_config/premium_pro_monitor)', style: TextStyle(fontWeight: FontWeight.w800, color: widget.brandBlue)),
+            Text(tr('Parâmetros de custo (Firestore: app_config/premium_pro_monitor)'), style: TextStyle(fontWeight: FontWeight.w800, color: widget.brandBlue)),
             const SizedBox(height: 4),
             Text(
-              'Valores são estimativas para acompanhar margem. Ajuste conforme sua fatura Pluggy, uso Firestore e taxa real Mercado Pago.',
+              tr('Valores são estimativas para acompanhar margem. Ajuste conforme sua fatura Pluggy, uso Firestore e taxa real Mercado Pago.'),
               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.blueGrey.shade600, height: 1.35),
             ),
             const SizedBox(height: 12),
@@ -640,8 +641,8 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                     controller: _pluggyCtrl,
                     textInputAction: TextInputAction.next,
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
-                    decoration: const InputDecoration(
-                        labelText: 'Pluggy R\$/item/mês'),
+                    decoration: InputDecoration(
+                        labelText: tr('Pluggy R\$/item/mês')),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -650,8 +651,8 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                     controller: _fbCtrl,
                     textInputAction: TextInputAction.next,
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
-                    decoration: const InputDecoration(
-                        labelText: 'Firebase R\$/usuário/mês'),
+                    decoration: InputDecoration(
+                        labelText: tr('Firebase R\$/usuário/mês')),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -663,7 +664,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                     textInputAction: TextInputAction.done,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(labelText: 'Taxa MP %'),
+                    decoration: InputDecoration(labelText: tr('Taxa MP %')),
                   ),
                 ),
               ],
@@ -674,7 +675,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
               child: FilledButton.icon(
                 onPressed: _saveEconomics,
                 icon: const Icon(Icons.save_rounded),
-                label: const Text('Salvar parâmetros'),
+                label: Text(tr('Salvar parâmetros')),
               ),
             ),
           ],
@@ -748,7 +749,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                     children: [
                       Text(name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                       Text(email, style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.blueGrey.shade600)),
-                      Text('UID: $uid', style: TextStyle(fontSize: 10, color: context.isDarkMode ? context.appTextMuted : Colors.blueGrey.shade400)),
+                      Text(tr('UID: {0}', [uid]), style: TextStyle(fontSize: 10, color: context.isDarkMode ? context.appTextMuted : Colors.blueGrey.shade400)),
                     ],
                   ),
                 ),
@@ -804,19 +805,19 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                       );
                       await LogsService().saveLog(modulo: 'Admin PRO Monitor', acao: 'Alterou plano', detalhes: '$name → $newPlan');
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Plano: $newPlan')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Plano: {0}', [newPlan]))));
                       await _load();
                     },
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _editExpiry(context, r.doc),
                     icon: const Icon(Icons.edit_calendar_rounded, size: 18),
-                    label: const Text('Vencimento'),
+                    label: Text(tr('Vencimento')),
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _plus15(context, uid, name, email),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('+15 dias'),
+                    label: Text(tr('+15 dias')),
                   ),
                 ],
                 if (!removed && !isSelf)
@@ -828,7 +829,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     icon: const Icon(Icons.person_remove_rounded, size: 18),
-                    label: const Text('Remover'),
+                    label: Text(tr('Remover')),
                     onPressed: () => _confirmRemoverUsuario(context, uid, name, email),
                   ),
                 if (removed)
@@ -839,14 +840,14 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
                       if (mounted) await _load();
                     },
                     icon: const Icon(Icons.person_add_rounded),
-                    label: const Text('Reativar'),
+                    label: Text(tr('Reativar')),
                   ),
                 if (!isSelf)
                   FilledButton.icon(
                     style: FilledButton.styleFrom(backgroundColor: AppColors.error),
                     onPressed: () => _confirmDeleteTotal(context, uid, name, email),
                     icon: const Icon(Icons.delete_forever_rounded),
-                    label: const Text('Excluir total'),
+                    label: Text(tr('Excluir total')),
                   ),
               ],
             ),
@@ -886,7 +887,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     await AdminAuditService().logAdminAction(action: prorrogarPrazo, targetUserId: uid, targetUserEmail: email.isNotEmpty ? email : null, details: '+15 dias (monitor PRO)');
     await LogsService().saveLog(modulo: 'Admin PRO Monitor', acao: 'Prorrogou 15 dias', detalhes: name);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Prazo +15 dias.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Prazo +15 dias.'))));
     await _load();
   }
 
@@ -919,7 +920,7 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
       details: DateFormat('dd/MM/yyyy').format(picked),
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vencimento atualizado.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vencimento atualizado.'))));
     await _load();
   }
 
@@ -927,14 +928,14 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover usuário?'),
+        title: Text(tr('Remover usuário?')),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Tem certeza de que deseja remover este usuário? Ele perderá acesso ao app. Você pode reativar depois com o botão Reativar.',
+              Text(
+                tr('Tem certeza de que deseja remover este usuário? Ele perderá acesso ao app. Você pode reativar depois com o botão Reativar.'),
               ),
               const SizedBox(height: 12),
               Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -944,11 +945,11 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -965,9 +966,9 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
     await LogsService().saveLog(modulo: 'Admin PRO Monitor', acao: 'Removeu usuário (soft)', detalhes: logLabel);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Usuário removido (sai desta lista). Reative na aba Usuários (filtro Removidos) e ajuste o plano, se necessário.',
+          tr('Usuário removido (sai desta lista). Reative na aba Usuários (filtro Removidos) e ajuste o plano, se necessário.'),
         ),
       ),
     );
@@ -979,14 +980,14 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir permanentemente?'),
-        content: Text('Apaga login e dados de $name ($targetUid). Irreversível.'),
+        title: Text(tr('Excluir permanentemente?')),
+        content: Text(tr('Apaga login e dados de {0} ({1}). Irreversível.', [name, targetUid])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -1005,11 +1006,11 @@ class _AdminPremiumProMonitorTabState extends State<AdminPremiumProMonitorTab> {
         details: 'Monitor PRO: $name',
       );
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Usuário excluído.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Usuário excluído.'))));
       await _load();
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Falha: $e'), backgroundColor: AppColors.error));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Falha: {0}', [e])), backgroundColor: AppColors.error));
     }
   }
 

@@ -17,6 +17,7 @@ import '../widgets/admin_guard.dart';
 import '../widgets/admin_menu_lateral.dart';
 import '../widgets/fast_text_field.dart';
 import 'create_admin_user_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Gestão de equipe — Master gerencia ADMs, Gestores, Sócios e Editores.
 ///
@@ -215,8 +216,8 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            const Text(
-              'Criar conta nova para…',
+            Text(
+              tr('Criar conta nova para…'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
             const SizedBox(height: 8),
@@ -271,8 +272,8 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                     FastTextField(
                       controller: emailCtrl,
                       kind: FastTextFieldKind.email,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail da conta (já cadastrada no app)',
+                      decoration: InputDecoration(
+                        labelText: tr('E-mail da conta (já cadastrada no app)'),
                         hintText: 'usuario@email.com',
                         border: OutlineInputBorder(),
                       ),
@@ -282,8 +283,8 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                   if (nomeCtrl != null) ...[
                     FastTextField(
                       controller: nomeCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Nome',
+                      decoration: InputDecoration(
+                        labelText: tr('Nome'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -317,7 +318,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, selected),
@@ -334,7 +335,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
   Future<void> _editar(_Membro m) async {
     final nomeCtrl = TextEditingController(text: m.nome);
     final papel = await _escolherPapel(
-      titulo: 'Editar ${m.nome.isEmpty ? m.email : m.nome}',
+      titulo: tr('Editar {0}', [m.nome.isEmpty ? m.email : m.nome]),
       inicial: m.role,
       nomeCtrl: nomeCtrl,
       confirmar: 'Salvar',
@@ -361,7 +362,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover da equipe?'),
+        title: Text(tr('Remover da equipe?')),
         content: Text(
           '${m.nome.isEmpty ? m.email : '${m.nome} (${m.email})'} perde o acesso '
           'ao Painel Admin e volta a ser usuário comum. O plano e a licença '
@@ -370,12 +371,12 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -395,7 +396,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
   Future<void> _convidar() async {
     final emailCtrl = TextEditingController();
     final papel = await _escolherPapel(
-      titulo: 'Convidar para a equipe',
+      titulo: tr('Convidar para a equipe'),
       inicial: TeamRole.gestor,
       emailCtrl: emailCtrl,
       confirmar: 'Dar acesso',
@@ -452,7 +453,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Equipe',
+            titulo: tr('Equipe'),
             subtitulo: membros == null
                 ? (_carregando ? 'Carregando a equipe…' : 'Admins, gestores, sócios e editores')
                 : '${membros.length} membro(s) com acesso ao painel'
@@ -467,7 +468,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
             maxColunas: 4,
             children: [
               AdminKpi(
-                rotulo: 'Todos',
+                rotulo: tr('Todos'),
                 valor: membros == null ? '—' : '${membros.length}',
                 sub: 'Com acesso ao painel',
                 icone: Icons.groups_rounded,
@@ -476,7 +477,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 onTap: () => setState(() => _filtro = _FiltroPapel.todos),
               ),
               AdminKpi(
-                rotulo: 'Administradores',
+                rotulo: tr('Administradores'),
                 valor: membros == null ? '—' : '${conta((m) => m.isAdminGroup)}',
                 sub: 'Master, admin, suporte',
                 icone: Icons.admin_panel_settings_rounded,
@@ -485,7 +486,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 onTap: () => setState(() => _filtro = _FiltroPapel.admins),
               ),
               AdminKpi(
-                rotulo: 'Gestores',
+                rotulo: tr('Gestores'),
                 valor: membros == null ? '—' : '${conta((m) => m.role == TeamRole.gestor)}',
                 sub: 'Conteúdo + relatórios',
                 icone: Icons.manage_accounts_rounded,
@@ -494,7 +495,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 onTap: () => setState(() => _filtro = _FiltroPapel.gestores),
               ),
               AdminKpi(
-                rotulo: 'Sócios',
+                rotulo: tr('Sócios'),
                 valor: membros == null ? '—' : '${conta((m) => m.role == TeamRole.partner)}',
                 sub: 'Somente leitura',
                 icone: Icons.handshake_rounded,
@@ -503,7 +504,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 onTap: () => setState(() => _filtro = _FiltroPapel.socios),
               ),
               AdminKpi(
-                rotulo: 'Editores de conteúdo',
+                rotulo: tr('Editores de conteúdo'),
                 valor: membros == null
                     ? '—'
                     : '${conta((m) => m.role == TeamRole.editorConteudo)}',
@@ -524,19 +525,19 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 FilledButton.icon(
                   onPressed: _novoMembro,
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('Novo membro'),
+                  label: Text(tr('Novo membro')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _convidar,
                   icon: const Icon(Icons.forward_to_inbox_rounded, size: 18),
-                  label: const Text('Convidar conta existente'),
+                  label: Text(tr('Convidar conta existente')),
                 ),
               ],
             ),
           ] else ...[
             const SizedBox(height: 10),
             Text(
-              'Só o super admin adiciona, edita ou remove membros.',
+              tr('Só o super admin adiciona, edita ou remove membros.'),
               style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
             ),
           ],
@@ -556,7 +557,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
               AdminErroCard(
                 erro: _erro,
                 onTentar: _carregar,
-                titulo: 'Não deu para atualizar (mostrando a última lista)',
+                titulo: tr('Não deu para atualizar (mostrando a última lista)'),
               ),
             if (visiveis.isEmpty)
               AdminVazio(
@@ -569,7 +570,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
               _listaMembros(visiveis),
           ],
           AdminSecao(
-            titulo: 'O que cada papel acessa',
+            titulo: tr('O que cada papel acessa'),
             cor: AdminUi.roxo,
             icone: Icons.verified_user_rounded,
           ),
@@ -629,7 +630,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                 AdminSelo(eu ? '${TeamRoleConfig.label(m.role)} · você' : TeamRoleConfig.label(m.role),
                     cor: c, icone: TeamRoleConfig.icon(m.role)),
                 if (ult != null)
-                  Text('Último acesso ${df.format(ult)}',
+                  Text(tr('Último acesso {0}', [df.format(ult)]),
                       style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context))),
               ],
             ),
@@ -638,19 +639,19 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
       );
       final acoes = pode
           ? PopupMenuButton<String>(
-              tooltip: 'Ações',
+              tooltip: tr('Ações'),
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (v) {
                 if (v == 'editar') _editar(m);
                 if (v == 'remover') _remover(m);
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'editar',
                   child: ListTile(
                     dense: true,
                     leading: Icon(Icons.edit_rounded),
-                    title: Text('Editar nome / papel'),
+                    title: Text(tr('Editar nome / papel')),
                   ),
                 ),
                 PopupMenuItem(
@@ -658,7 +659,7 @@ class _GestaoEquipeAdmState extends State<GestaoEquipeAdm> {
                   child: ListTile(
                     dense: true,
                     leading: Icon(Icons.person_remove_rounded, color: Colors.red.shade400),
-                    title: Text('Remover da equipe',
+                    title: Text(tr('Remover da equipe'),
                         style: TextStyle(color: Colors.red.shade400)),
                   ),
                 ),

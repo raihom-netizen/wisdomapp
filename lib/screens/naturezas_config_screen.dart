@@ -3,6 +3,7 @@ import '../widgets/fast_text_field.dart';
 import '../constants/default_ocorrencias_naturezas.dart';
 import '../services/ocorrencias_naturezas_service.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela em Configurações para gerenciar naturezas de ocorrência (produtividade).
 class NaturezasConfigScreen extends StatefulWidget {
@@ -41,14 +42,14 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nova natureza'),
+        title: Text(tr('Nova natureza')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FastTextField(
               controller: labelCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Descrição',
+              decoration: InputDecoration(
+                labelText: tr('Descrição'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -56,21 +57,21 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
             FastTextField(
               controller: pontosCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Pontuação',
+              decoration: InputDecoration(
+                labelText: tr('Pontuação'),
                 border: OutlineInputBorder(),
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () {
               if (labelCtrl.text.trim().isEmpty) return;
               Navigator.pop(ctx, true);
             },
-            child: const Text('Adicionar'),
+            child: Text(tr('Adicionar')),
           ),
         ],
       ),
@@ -80,7 +81,7 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
     final pontos = int.tryParse(pontosCtrl.text) ?? 2;
     await _service.add(widget.uid, label, pontos);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Natureza adicionada.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Natureza adicionada.'))));
       _load();
     }
   }
@@ -91,31 +92,31 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar natureza'),
+        title: Text(tr('Editar natureza')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FastTextField(
               controller: labelCtrl,
-              decoration: const InputDecoration(labelText: 'Descrição', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Descrição'), border: OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             FastTextField(
               controller: pontosCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Pontuação', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Pontuação'), border: OutlineInputBorder()),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () {
               final label = labelCtrl.text.trim();
               if (label.isEmpty) return;
               Navigator.pop(ctx, true);
             },
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -125,7 +126,7 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
     final pontos = int.tryParse(pontosCtrl.text) ?? n.pontos;
     await _service.update(widget.uid, OcorrenciaNatureza(id: n.id, label: label.isEmpty ? n.label : label, pontos: pontos));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Natureza atualizada.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Natureza atualizada.'))));
       _load();
     }
   }
@@ -133,20 +134,20 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
   Future<void> _removeNatureza(OcorrenciaNatureza n) async {
     final isPadrao = int.tryParse(n.id) != null && int.parse(n.id) >= 1 && int.parse(n.id) <= 7;
     if (isPadrao) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Naturezas padrão não podem ser removidas.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Naturezas padrão não podem ser removidas.'))));
       return;
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Remover?'),
-        content: Text('Remover "${n.label}"?'),
+        title: Text(tr('Remover?')),
+        content: Text(tr('Remover "{0}"?', [n.label])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(_, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(_, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(_, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -154,7 +155,7 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
     if (ok != true || !mounted) return;
     await _service.remove(widget.uid, n.id);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Natureza removida.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Natureza removida.'))));
       _load();
     }
   }
@@ -163,7 +164,7 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Naturezas de Ocorrência'),
+        title: Text(tr('Naturezas de Ocorrência')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context),
@@ -195,7 +196,7 @@ class _NaturezasConfigScreenState extends State<NaturezasConfigScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Naturezas definem tipos de ocorrência e pontuação. Ao atingir a pontuação configurada em "Pontuação para folga", você pode marcar sua folga.',
+                          tr('Naturezas definem tipos de ocorrência e pontuação. Ao atingir a pontuação configurada em "Pontuação para folga", você pode marcar sua folga.'),
                           style: TextStyle(fontSize: 13, color: Colors.amber.shade900),
                         ),
                       ),

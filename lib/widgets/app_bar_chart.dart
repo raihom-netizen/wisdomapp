@@ -3,6 +3,7 @@ import '../theme/theme_context.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../constants/currency_formats.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Gráfico de barras moderno para uso em Dashboard, Financeiro, Admin.
 class AppBarChart extends StatelessWidget {
@@ -38,7 +39,7 @@ class AppBarChart extends StatelessWidget {
       return _chartShell(
         context,
         title: title,
-        child: SizedBox(height: height * 0.5, child: Center(child: Text('Sem dados'))),
+        child: SizedBox(height: height * 0.5, child: Center(child: Text(tr('Sem dados')))),
       );
     }
     final maxY = values.reduce((a, b) => a > b ? a : b);

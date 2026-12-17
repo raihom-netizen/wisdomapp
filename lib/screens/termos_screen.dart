@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/documento_legal_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Termos de Uso do WISDOMAPP (modelo moderno do Controle Total:
 /// `DocumentoLegalPage`, «Retornar» no topo e no rodapé — 29/11/2026).
@@ -42,8 +43,8 @@ class TermosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DocumentoLegalPage(
-      titulo: 'Termos de Uso',
+    return DocumentoLegalPage(
+      titulo: tr('Termos de Uso'),
       atualizacao: 'Última atualização: novembro de 2026',
       introducao: 'Leia atentamente estes Termos de Uso antes de utilizar o WISDOMAPP.',
       secoes: secoes,

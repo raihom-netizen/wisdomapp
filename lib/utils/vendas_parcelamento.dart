@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/l10n/traducoes.dart';
 // Origem: Controle Total `utils/vendas_parcelamento.dart` (b581b87b). O
 // WisdomApp não tem Vendas: a parcela ([VendaParcela]), o plano
 // ([VendasService.planoDePagamento]) e [somarMesesNoDia] vêm junto, no fim
@@ -227,7 +228,7 @@ VendasParcelamentoResultado vendasCalcularParcelamento(double base, VendasParcel
                 data: c.dataEntrada!,
                 status: 'paid',
                 forma: c.formaEntrada,
-                rotulo: 'Sinal',
+                rotulo: tr('Sinal'),
               ),
               for (final p in VendasService.planoDePagamento(
                 total: (liquidoC - entradaC) / 100,
@@ -412,7 +413,7 @@ List<VendaParcela> vendasParcelasCartao({required double total, required int par
         data: somarMesesNoDia(dia, i),
         status: 'paid',
         forma: 'cartao_credito',
-        rotulo: 'Parcela ${i + 1}/$n',
+        rotulo: tr('Parcela {0}/{1}', [i + 1, n]),
       ),
   ];
 }
@@ -490,7 +491,7 @@ abstract final class VendasService {
         data: primeira,
         status: sinalPago ? 'paid' : 'pending',
         forma: formaSinal,
-        rotulo: 'Sinal',
+        rotulo: tr('Sinal'),
       ));
       restanteC = totalC - sinalC;
     }

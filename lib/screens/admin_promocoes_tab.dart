@@ -16,6 +16,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/module_header_premium.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class _PromoEmailRecipient {
   final String uid;
@@ -108,10 +109,10 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: ModuleHeaderPremium(
-                  title: 'Promoções',
+                  title: tr('Promoções'),
                   icon: Icons.local_offer_rounded,
                   subtitle:
-                      'Campanhas, checkout e site. E-mail em massa só quando você enviar manualmente.',
+                      tr('Campanhas, checkout e site. E-mail em massa só quando você enviar manualmente.'),
                 ),
               ),
               Padding(
@@ -121,8 +122,8 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Com «Exibir quadro no site» e promo ativa: banner no app e aviso no iPhone. '
-                        'E-mail: configure o texto e destinatários e use «Enviar e-mails» ou o ícone na lista.',
+                        tr('Com «Exibir quadro no site» e promo ativa: banner no app e aviso no iPhone. '
+                        'E-mail: configure o texto e destinatários e use «Enviar e-mails» ou o ícone na lista.'),
                         style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.35),
                       ),
                     ),
@@ -148,7 +149,7 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                               ),
                             ],
                           ),
-                          child: const Padding(
+                          child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -156,7 +157,7 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                                 Icon(Icons.add_rounded, color: Colors.white, size: 22),
                                 SizedBox(width: 8),
                                 Text(
-                                  'Nova promoção',
+                                  tr('Nova promoção'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -176,7 +177,7 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                 child: docs.isEmpty
                     ? Center(
                         child: Text(
-                          'Nenhuma promoção cadastrada.',
+                          tr('Nenhuma promoção cadastrada.'),
                           style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 15),
                         ),
                       )
@@ -258,7 +259,7 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                                           m['showOnDivulgacaoWeb'] == true)
                                         IconButton(
                                           tooltip:
-                                              'Enviar e-mail (toda a base — texto editável)',
+                                              tr('Enviar e-mail (toda a base — texto editável)'),
                                           icon: Icon(
                                             Icons.mark_email_unread_outlined,
                                             color: AppColors.accent,
@@ -268,12 +269,12 @@ class _AdminPromocoesTabState extends State<AdminPromocoesTab> {
                                                   context, d.id),
                                         ),
                                       IconButton(
-                                        tooltip: 'Duplicar',
+                                        tooltip: tr('Duplicar'),
                                         icon: Icon(Icons.copy_all_rounded, color: AppColors.deepBlue),
                                         onPressed: () => AdminPromocoesTab._openDuplicate(context, d.id),
                                       ),
                                       IconButton(
-                                        tooltip: 'Editar',
+                                        tooltip: tr('Editar'),
                                         icon: Icon(Icons.edit_rounded, color: AppColors.deepBlue),
                                         onPressed: () => AdminPromocoesTab._openEditor(context, d.id),
                                       ),
@@ -565,9 +566,9 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                 children: [
                   Icon(Icons.people_outline_rounded, color: Colors.white.withValues(alpha: 0.95)),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Escolher destinatários',
+                      tr('Escolher destinatários'),
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -599,9 +600,9 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                     textInputAction: TextInputAction.search,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Filtrar lista (nome, e-mail ou UID)',
-                      hintText: 'Refina só entre os já carregados',
+                    decoration: InputDecoration(
+                      labelText: tr('Filtrar lista (nome, e-mail ou UID)'),
+                      hintText: tr('Refina só entre os já carregados'),
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -617,24 +618,24 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                         width: 200,
                         child: DropdownButtonFormField<String>(
                           initialValue: _planFilter,
-                          decoration: const InputDecoration(
-                            labelText: 'Plano',
+                          decoration: InputDecoration(
+                            labelText: tr('Plano'),
                             border: OutlineInputBorder(),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'todos', child: Text('Todos')),
-                            DropdownMenuItem(value: 'free', child: Text('Free')),
-                            DropdownMenuItem(value: 'basic', child: Text('Básico')),
-                            DropdownMenuItem(value: 'premium', child: Text('Premium')),
-                            DropdownMenuItem(value: 'master', child: Text('Master')),
+                          items: [
+                            DropdownMenuItem(value: 'todos', child: Text(tr('Todos'))),
+                            DropdownMenuItem(value: 'free', child: Text(tr('Free'))),
+                            DropdownMenuItem(value: 'basic', child: Text(tr('Básico'))),
+                            DropdownMenuItem(value: 'premium', child: Text(tr('Premium'))),
+                            DropdownMenuItem(value: 'master', child: Text(tr('Master'))),
                           ],
                           onChanged: (v) => setState(() => _planFilter = v ?? 'todos'),
                         ),
                       ),
                       FilterChip(
-                        label: const Text('Só com e-mail'),
+                        label: Text(tr('Só com e-mail')),
                         selected: _onlyWithEmail,
                         onSelected: (v) => setState(() => _onlyWithEmail = v),
                       ),
@@ -653,18 +654,18 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.cloud_download_rounded, size: 18),
-                          label: Text(_hasMorePages ? 'Carregar mais' : 'Fim da lista'),
+                          label: Text(_hasMorePages ? tr('Carregar mais') : tr('Fim da lista')),
                         ),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
                         onPressed: _selectAllVisible,
-                        child: const Text('Marcar todos\nvisíveis', textAlign: TextAlign.center),
+                        child: Text(tr('Marcar todos\nvisíveis'), textAlign: TextAlign.center),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
                         onPressed: _clearSelection,
-                        child: const Text('Limpar\nseleção', textAlign: TextAlign.center),
+                        child: Text(tr('Limpar\nseleção'), textAlign: TextAlign.center),
                       ),
                     ],
                   ),
@@ -679,9 +680,9 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                           textInputAction: TextInputAction.search,
                           onTapOutside: (_) =>
                               FocusManager.instance.primaryFocus?.unfocus(),
-                          decoration: const InputDecoration(
-                            labelText: 'Busca no Firestore',
-                            hintText: '≥2 caracteres (e-mail ou nome)',
+                          decoration: InputDecoration(
+                            labelText: tr('Busca no Firestore'),
+                            hintText: tr('≥2 caracteres (e-mail ou nome)'),
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -699,7 +700,7 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                                   height: 20,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                 )
-                              : const Text('Buscar'),
+                              : Text(tr('Buscar')),
                         ),
                       ),
                     ],
@@ -732,8 +733,8 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                         padding: const EdgeInsets.all(24),
                         child: Text(
                           _byId.isEmpty
-                              ? 'Carregando usuários… ou use “Buscar” no servidor.'
-                              : 'Nenhum usuário com os filtros atuais. Ajuste plano / e-mail / texto.',
+                              ? tr('Carregando usuários… ou use “Buscar” no servidor.')
+                              : tr('Nenhum usuário com os filtros atuais. Ajuste plano / e-mail / texto.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 13),
                         ),
@@ -798,13 +799,13 @@ class _PromoUserPickerDialogState extends State<_PromoUserPickerDialog> {
                   TextButton(
                     onPressed: () =>
                         Navigator.of(context).pop(<QueryDocumentSnapshot<Map<String, dynamic>>>[]),
-                    child: const Text('Cancelar'),
+                    child: Text(tr('Cancelar')),
                   ),
                   const Spacer(),
                   FilledButton.icon(
                     onPressed: _selectedUids.isEmpty ? null : _confirm,
                     icon: const Icon(Icons.add_task_rounded, size: 20),
-                    label: Text('Adicionar ${_selectedUids.length} à promoção'),
+                    label: Text(tr('Adicionar {0} à promoção', [_selectedUids.length])),
                   ),
                 ],
               ),
@@ -1016,8 +1017,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
     if (email.isEmpty || !email.contains('@')) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Informe um e-mail válido.'),
+          SnackBar(
+            content: Text(tr('Informe um e-mail válido.')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1035,7 +1036,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (q.docs.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Nenhum usuário com e-mail "$email".'),
+            content: Text(tr('Nenhum usuário com e-mail "{0}".', [email])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1047,7 +1048,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao buscar: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro ao buscar: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1062,8 +1063,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
     if (uid.length < 8) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('UID inválido (cole o ID do usuário no Firebase).'),
+          SnackBar(
+            content: Text(tr('UID inválido (cole o ID do usuário no Firebase).')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1076,8 +1077,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (!mounted) return;
       if (!snap.exists) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Usuário não encontrado para este UID.'),
+          SnackBar(
+            content: Text(tr('Usuário não encontrado para este UID.')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1089,7 +1090,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1103,7 +1104,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
     final uid = doc.id;
     if (_promoEmailRecipients.any((r) => r.uid == uid)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuário já está na lista.')),
+        SnackBar(content: Text(tr('Usuário já está na lista.'))),
       );
       return;
     }
@@ -1135,7 +1136,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? 'CSV gerado.' : 'Exportação cancelada.'),
+        content: Text(ok ? tr('CSV gerado.') : tr('Exportação cancelada.')),
         backgroundColor: ok ? AppColors.success : AppColors.error,
       ),
     );
@@ -1144,8 +1145,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
   Future<void> _sendTestPromoEmail() async {
     if (!_isEdit || widget.docId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Salve a promoção uma vez para obter o link e poder enviar o teste.'),
+        SnackBar(
+          content: Text(tr('Salve a promoção uma vez para obter o link e poder enviar o teste.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1154,8 +1155,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
     final me = FirebaseAuth.instance.currentUser?.email?.trim();
     if (me == null || !me.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Faça login com uma conta que tenha e-mail para receber o teste.'),
+        SnackBar(
+          content: Text(tr('Faça login com uma conta que tenha e-mail para receber o teste.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1183,7 +1184,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('E-mail de teste enviado para $me.'),
+          content: Text(tr('E-mail de teste enviado para {0}.', [me])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -1191,7 +1192,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Teste não enviado: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('Teste não enviado: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1276,7 +1277,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('E-mail não enviado: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('E-mail não enviado: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1393,7 +1394,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
       if (scaffold != null) {
         scaffold.showSnackBar(
           SnackBar(
-            content: Text('Promoção salva. ${resumo.toString()}'),
+            content: Text(tr('Promoção salva. {0}', [resumo.toString()])),
             duration: const Duration(seconds: 8),
             backgroundColor: AppColors.success,
           ),
@@ -1450,7 +1451,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _isEdit ? 'Editar promoção' : 'Nova promoção',
+                      _isEdit ? tr('Editar promoção') : tr('Nova promoção'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -1477,8 +1478,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 FocusScope.of(context).nextFocus(),
                             onTapOutside: (_) =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
-                            decoration: const InputDecoration(
-                              labelText: 'Título (aparece no checkout)',
+                            decoration: InputDecoration(
+                              labelText: tr('Título (aparece no checkout)'),
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -1491,11 +1492,11 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 FocusScope.of(context).nextFocus(),
                             onTapOutside: (_) =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
-                            decoration: const InputDecoration(
-                              labelText: 'Limite real de vendas (sistema)',
+                            decoration: InputDecoration(
+                              labelText: tr('Limite real de vendas (sistema)'),
                               border: OutlineInputBorder(),
                               helperText:
-                                  'O checkout e o servidor usam este número (ex.: aceita até 60 vendas).',
+                                  tr('O checkout e o servidor usam este número (ex.: aceita até 60 vendas).'),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -1507,28 +1508,28 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 FocusScope.of(context).nextFocus(),
                             onTapOutside: (_) =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
-                            decoration: const InputDecoration(
-                              labelText: 'Quantidade divulgação (só painel admin)',
+                            decoration: InputDecoration(
+                              labelText: tr('Quantidade divulgação (só painel admin)'),
                               border: OutlineInputBorder(),
                               helperText:
-                                  'Opcional. Ex.: você divulga “30 vagas” mas o limite real acima é 60. Não aparece no app/site para o cliente.',
+                                  tr('Opcional. Ex.: você divulga “30 vagas” mas o limite real acima é 60. Não aparece no app/site para o cliente.'),
                             ),
                           ),
                           const SizedBox(height: 12),
                           BrlAmountTextField(
                             controller: _priceCtrl,
                             textInputAction: TextInputAction.done,
-                            decoration: const InputDecoration(
-                              labelText: 'Valor R\$ (vazio = preço padrão do plano)',
+                            decoration: InputDecoration(
+                              labelText: tr('Valor R\$ (vazio = preço padrão do plano)'),
                               border: OutlineInputBorder(),
-                              helperText: 'Deve bater com o valor enviado ao Mercado Pago.',
+                              helperText: tr('Deve bater com o valor enviado ao Mercado Pago.'),
                             ),
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             initialValue: _planCode,
-                            decoration: const InputDecoration(
-                              labelText: 'Plano (tier)',
+                            decoration: InputDecoration(
+                              labelText: tr('Plano (tier)'),
                               border: OutlineInputBorder(),
                             ),
                             items: AdminPromocoesTab.kPlanCodes
@@ -1539,14 +1540,14 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                           const SizedBox(height: 12),
                           DropdownButtonFormField<int>(
                             initialValue: _durationDays,
-                            decoration: const InputDecoration(
-                              labelText: 'Extensão da licença após pagamento',
+                            decoration: InputDecoration(
+                              labelText: tr('Extensão da licença após pagamento'),
                               border: OutlineInputBorder(),
                             ),
-                            items: const [
-                              DropdownMenuItem(value: 30, child: Text('+30 dias (mensal)')),
-                              DropdownMenuItem(value: 180, child: Text('+180 dias (~6 meses)')),
-                              DropdownMenuItem(value: 365, child: Text('+365 dias (anual)')),
+                            items: [
+                              DropdownMenuItem(value: 30, child: Text(tr('+30 dias (mensal)'))),
+                              DropdownMenuItem(value: 180, child: Text(tr('+180 dias (~6 meses)'))),
+                              DropdownMenuItem(value: 365, child: Text(tr('+365 dias (anual)'))),
                             ],
                             onChanged: (v) => setState(() => _durationDays = v ?? 30),
                           ),
@@ -1557,8 +1558,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 child: OutlinedButton(
                                   onPressed: () => _pickDate(isStart: true),
                                   child: Text(_validFrom == null
-                                      ? 'Início vigência'
-                                      : 'De: ${df.format(_validFrom!)}'),
+                                      ? tr('Início vigência')
+                                      : tr('De: {0}', [df.format(_validFrom!)])),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1566,8 +1567,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 child: OutlinedButton(
                                   onPressed: () => _pickDate(isStart: false),
                                   child: Text(_validUntil == null
-                                      ? 'Fim vigência'
-                                      : 'Até: ${df.format(_validUntil!)}'),
+                                      ? tr('Fim vigência')
+                                      : tr('Até: {0}', [df.format(_validUntil!)])),
                                 ),
                               ),
                             ],
@@ -1577,18 +1578,18 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                               _validFrom = null;
                               _validUntil = null;
                             }),
-                            child: const Text('Limpar datas de vigência'),
+                            child: Text(tr('Limpar datas de vigência')),
                           ),
                           SwitchListTile(
-                            title: const Text('Promoção ativa'),
+                            title: Text(tr('Promoção ativa')),
                             value: _active,
                             activeThumbColor: AppColors.primary,
                             onChanged: (v) => setState(() => _active = v),
                           ),
                           SwitchListTile(
-                            title: const Text('Exibir quadro no site (divulgação)'),
-                            subtitle: const Text(
-                              'Landing, /divulgacao e banner no app (Android/web). No iPhone: aviso com link para o site. Uma promo “no site” por vez evita confusão.',
+                            title: Text(tr('Exibir quadro no site (divulgação)')),
+                            subtitle: Text(
+                              tr('Landing, /divulgacao e banner no app (Android/web). No iPhone: aviso com link para o site. Uma promo “no site” por vez evita confusão.'),
                               style: TextStyle(fontSize: 12),
                             ),
                             value: _showOnDivulgacaoWeb,
@@ -1605,9 +1606,9 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 side: BorderSide(color: AdminUi.bordaOf(context)),
                               ),
                               child: ExpansionTile(
-                                title: const Text('E-mail em massa (envio manual)'),
+                                title: Text(tr('E-mail em massa (envio manual)')),
                                 subtitle: Text(
-                                  'Assunto, corpo e destinatários — só envia ao tocar em «Enviar e-mails» no rodapé.',
+                                  tr('Assunto, corpo e destinatários — só envia ao tocar em «Enviar e-mails» no rodapé.'),
                                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                                 ),
                                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1619,8 +1620,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                         FocusScope.of(context).nextFocus(),
                                     onTapOutside: (_) =>
                                         FocusManager.instance.primaryFocus?.unfocus(),
-                                    decoration: const InputDecoration(
-                                      labelText: 'Assunto',
+                                    decoration: InputDecoration(
+                                      labelText: tr('Assunto'),
                                       border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
@@ -1633,11 +1634,11 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                     textInputAction: TextInputAction.newline,
                                     onTapOutside: (_) =>
                                         FocusManager.instance.primaryFocus?.unfocus(),
-                                    decoration: const InputDecoration(
-                                      labelText: 'Mensagem (corpo do e-mail)',
+                                    decoration: InputDecoration(
+                                      labelText: tr('Mensagem (corpo do e-mail)'),
                                       alignLabelWithHint: true,
                                       border: OutlineInputBorder(),
-                                      helperText: 'Aparece no HTML acima do botão “Abrir site oficial”.',
+                                      helperText: tr('Aparece no HTML acima do botão “Abrir site oficial”.'),
                                     ),
                                     onChanged: (_) => setState(() {}),
                                   ),
@@ -1645,7 +1646,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                   Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                      'Link no e-mail',
+                                      tr('Link no e-mail'),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -1672,14 +1673,14 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                                 child: CircularProgressIndicator(strokeWidth: 2),
                                               )
                                             : const Icon(Icons.mark_email_read_rounded, size: 20),
-                                        label: const Text('Enviar teste para meu e-mail'),
+                                        label: Text(tr('Enviar teste para meu e-mail')),
                                       ),
                                       if (_restrictPromoEmailRecipients &&
                                           _promoEmailRecipients.isNotEmpty)
                                         OutlinedButton.icon(
                                           onPressed: _exportRecipientsCsv,
                                           icon: const Icon(Icons.table_chart_rounded, size: 20),
-                                          label: const Text('Exportar lista (CSV)'),
+                                          label: Text(tr('Exportar lista (CSV)')),
                                         ),
                                     ],
                                   ),
@@ -1690,14 +1691,14 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
                                 child: Text(
-                                  'Salve a promoção uma vez; depois reabra para usar «Enviar e-mails» no rodapé, ou o ícone na lista (envio rápido para toda a base).',
+                                  tr('Salve a promoção uma vez; depois reabra para usar «Enviar e-mails» no rodapé, ou o ícone na lista (envio rápido para toda a base).'),
                                   style:
                                       TextStyle(fontSize: 11, color: Colors.teal.shade800),
                                 ),
                               ),
                             const SizedBox(height: 8),
                             Text(
-                              'Destinatários do e-mail',
+                              tr('Destinatários do e-mail'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -1708,9 +1709,9 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                             RadioListTile<bool>(
                               value: false,
                               groupValue: _restrictPromoEmailRecipients,
-                              title: const Text('Todos os usuários'),
-                              subtitle: const Text(
-                                'Exceto admin/master — mesmo critério do servidor.',
+                              title: Text(tr('Todos os usuários')),
+                              subtitle: Text(
+                                tr('Exceto admin/master — mesmo critério do servidor.'),
                                 style: TextStyle(fontSize: 11),
                               ),
                               onChanged: (_) => setState(() {
@@ -1722,9 +1723,9 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                             RadioListTile<bool>(
                               value: true,
                               groupValue: _restrictPromoEmailRecipients,
-                              title: const Text('Somente selecionados'),
-                              subtitle: const Text(
-                                'Lista com filtros e marcar vários, busca no servidor, e-mail ou UID. Máx. 2000 por envio.',
+                              title: Text(tr('Somente selecionados')),
+                              subtitle: Text(
+                                tr('Lista com filtros e marcar vários, busca no servidor, e-mail ou UID. Máx. 2000 por envio.'),
                                 style: TextStyle(fontSize: 11),
                               ),
                               onChanged: (_) =>
@@ -1736,7 +1737,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                               FilledButton.tonalIcon(
                                 onPressed: _lookingUpPromoUser ? null : _openUserPickerDialog,
                                 icon: const Icon(Icons.checklist_rounded),
-                                label: const Text('Lista de usuários (marcar vários)'),
+                                label: Text(tr('Lista de usuários (marcar vários)')),
                               ),
                               const SizedBox(height: 10),
                               Row(
@@ -1751,8 +1752,8 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                       onSubmitted: (_) =>
                                           FocusScope.of(context).nextFocus(),
                                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                                      decoration: const InputDecoration(
-                                        labelText: 'E-mail do usuário',
+                                      decoration: InputDecoration(
+                                        labelText: tr('E-mail do usuário'),
                                         hintText: 'nome@exemplo.com',
                                         border: OutlineInputBorder(),
                                         isDense: true,
@@ -1772,7 +1773,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                               color: Colors.white,
                                             ),
                                           )
-                                        : const Text('Add'),
+                                        : Text(tr('Add')),
                                   ),
                                 ],
                               ),
@@ -1786,9 +1787,9 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                       autocorrect: false,
                                       textInputAction: TextInputAction.done,
                                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                                      decoration: const InputDecoration(
-                                        labelText: 'UID (opcional)',
-                                        hintText: 'Documento em users/',
+                                      decoration: InputDecoration(
+                                        labelText: tr('UID (opcional)'),
+                                        hintText: tr('Documento em users/'),
                                         border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
@@ -1797,7 +1798,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                   const SizedBox(width: 8),
                                   OutlinedButton(
                                     onPressed: _lookingUpPromoUser ? null : _addRecipientByUid,
-                                    child: const Text('Add UID'),
+                                    child: Text(tr('Add UID')),
                                   ),
                                 ],
                               ),
@@ -1806,7 +1807,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    'Selecionados (${_promoEmailRecipients.length}):',
+                                    tr('Selecionados ({0}):', [_promoEmailRecipients.length]),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -1835,7 +1836,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8),
                                   child: Text(
-                                    'Nenhum na lista — use a lista (marcar vários), e-mail ou UID.',
+                                    tr('Nenhum na lista — use a lista (marcar vários), e-mail ou UID.'),
                                     style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
                                   ),
                                 ),
@@ -1862,7 +1863,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                     onPressed: (_saving || _sendingBroadcast || _loading)
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Cancelar'),
+                    child: Text(tr('Cancelar')),
                   ),
                   if (_isEdit && _active && _showOnDivulgacaoWeb)
                     FilledButton.tonalIcon(
@@ -1876,7 +1877,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.mark_email_unread_outlined, size: 20),
-                      label: Text(_sendingBroadcast ? 'Enviando…' : 'Enviar e-mails'),
+                      label: Text(_sendingBroadcast ? tr('Enviando…') : tr('Enviar e-mails')),
                     ),
                   FilledButton(
                     onPressed: (_saving || _sendingBroadcast || _loading) ? null : _save,
@@ -1886,7 +1887,7 @@ class _PromoEditorDialogState extends State<_PromoEditorDialog> {
                             height: 22,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Salvar'),
+                        : Text(tr('Salvar')),
                   ),
                 ],
               ),
@@ -2015,9 +2016,9 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
         children: [
           Icon(Icons.mark_email_unread_outlined, color: AppColors.deepBlue),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Enviar e-mail promocional',
+              tr('Enviar e-mail promocional'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
             ),
           ),
@@ -2044,7 +2045,7 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Envio para toda a base (exceto admin/master). Para lista restrita, abra Editar na promoção.',
+                      tr('Envio para toda a base (exceto admin/master). Para lista restrita, abra Editar na promoção.'),
                       style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.35),
                     ),
                     const SizedBox(height: 14),
@@ -2054,8 +2055,8 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
                       onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        labelText: 'Assunto',
+                      decoration: InputDecoration(
+                        labelText: tr('Assunto'),
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -2067,8 +2068,8 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
                       textInputAction: TextInputAction.newline,
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        labelText: 'Mensagem',
+                      decoration: InputDecoration(
+                        labelText: tr('Mensagem'),
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(),
                       ),
@@ -2084,7 +2085,7 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
       actions: [
         TextButton(
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: (_loading || _sending) ? null : _send,
@@ -2094,7 +2095,7 @@ class _PromoListBroadcastDialogState extends State<_PromoListBroadcastDialog> {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
-              : const Text('Enviar'),
+              : Text(tr('Enviar')),
         ),
       ],
     );

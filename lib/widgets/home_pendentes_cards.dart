@@ -19,6 +19,7 @@ import 'finance_confirm_payment_sheet.dart';
 import 'fixas_contas_page.dart';
 import 'fixas_visao_geral.dart';
 import 'navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kAzulRec = Color(0xFF0EA5E9);
 const _kAzulRecEscuro = Color(0xFF0284C7);
@@ -298,7 +299,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                   if (_retry == null)
                     TextButton(
                       onPressed: _tentarDeNovoManual,
-                      child: const Text('Tentar de novo'),
+                      child: Text(tr('Tentar de novo')),
                     ),
                 ]),
               ),
@@ -466,7 +467,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        receita ? 'A receber' : 'A pagar',
+                        receita ? tr('A receber') : tr('A pagar'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -534,7 +535,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Contas fixas de $mes',
+                      tr('Contas fixas de {0}', [mes]),
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w900,
@@ -542,7 +543,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                       ),
                     ),
                     Text(
-                      'O que tenho que pagar e receber no mês',
+                      tr('O que tenho que pagar e receber no mês'),
                       style: TextStyle(
                           fontSize: 11.5, color: context.appTextSecondary),
                     ),
@@ -753,7 +754,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                widget.receita ? 'Receitas pendentes' : 'Despesas pendentes',
+                widget.receita ? tr('Receitas pendentes') : tr('Despesas pendentes'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
@@ -778,8 +779,8 @@ class _ListaPendentesState extends State<_ListaPendentes> {
             child: Center(
               child: Text(
                 widget.receita
-                    ? 'Nenhuma receita pendente'
-                    : 'Nenhuma despesa pendente',
+                    ? tr('Nenhuma receita pendente')
+                    : tr('Nenhuma despesa pendente'),
                 style: TextStyle(
                     color: context.appTextSecondary,
                     fontWeight: FontWeight.w600),
@@ -793,7 +794,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
           OutlinedButton.icon(
             onPressed: widget.onAbrirFinanceiro,
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
-            label: const Text('Ver tudo no Financeiro'),
+            label: Text(tr('Ver tudo no Financeiro')),
           ),
         ],
       ],
@@ -873,7 +874,7 @@ class _ListaPendentesState extends State<_ListaPendentes> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : Text(widget.receita ? 'Receber' : 'Pagar'),
+                  : Text(widget.receita ? tr('Receber') : tr('Pagar')),
             ),
           ),
         ]),

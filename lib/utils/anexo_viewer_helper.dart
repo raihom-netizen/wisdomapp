@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../screens/anexo_viewer_screen.dart';
 import 'receipt_attachment_utils.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exibe o preview do anexo (PDF/imagem) em painel na mesma tela — não abre outra rota.
 void mostrarAnexoNaMesmaTela(
@@ -16,7 +17,7 @@ void mostrarAnexoNaMesmaTela(
   if (url.trim().isEmpty && (storagePath == null || storagePath.trim().isEmpty)) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não há anexo para este lançamento.')),
+        SnackBar(content: Text(tr('Não há anexo para este lançamento.'))),
       );
     }
     return;
@@ -40,7 +41,7 @@ void mostrarComprovanteReceipt(BuildContext context, Map<String, dynamic> receip
   if (!ReceiptAttachmentUtils.hasViewableReceipt(receipt)) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não há comprovante anexado.')),
+        SnackBar(content: Text(tr('Não há comprovante anexado.'))),
       );
     }
     return;
@@ -94,8 +95,8 @@ void _openAnexoSheet(
   } catch (e, st) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível abrir o anexo. Tente novamente.'),
+        SnackBar(
+          content: Text(tr('Não foi possível abrir o anexo. Tente novamente.')),
           backgroundColor: Color(0xFFB00020),
         ),
       );

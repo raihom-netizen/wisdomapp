@@ -9,6 +9,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_financial_tip_utils.dart';
 import '../../utils/insights_engine.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Nomes curtos dos dias (DateTime.weekday: 1=seg … 7=dom).
 const List<({int weekday, String short, String label})> kFinancialTipWeekdays = [
@@ -124,7 +125,7 @@ class _AdminFinancialTipsScheduleSheetState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao publicar: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao publicar: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -178,9 +179,9 @@ class _AdminFinancialTipsScheduleSheetState
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close_rounded),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Programar dicas no Início',
+                        tr('Programar dicas no Início'),
                         style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
                         textAlign: TextAlign.center,
                       ),
@@ -197,7 +198,7 @@ class _AdminFinancialTipsScheduleSheetState
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Publicar', style: TextStyle(fontWeight: FontWeight.w800)),
+                          : Text(tr('Publicar'), style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ],
                 ),
@@ -209,19 +210,19 @@ class _AdminFinancialTipsScheduleSheetState
                   children: [
                     _InfoBanner(
                       icon: Icons.today_rounded,
-                      title: 'Uma dica por dia no Início',
+                      title: tr('Uma dica por dia no Início'),
                       body:
                           'Os usuários veem só a dica de hoje. No módulo Dicas, apenas os últimos 3 dias. '
                           'A rotação segue a ordem abaixo; você pode fixar uma dica em cada dia da semana.',
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Ordem da rotação diária',
+                    Text(
+                      tr('Ordem da rotação diária'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Arraste para definir a sequência. Cada dia civil avança para a próxima dica.',
+                      tr('Arraste para definir a sequência. Cada dia civil avança para a próxima dica.'),
                       style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, fontSize: 13, height: 1.35),
                     ),
                     const SizedBox(height: 10),
@@ -233,8 +234,8 @@ class _AdminFinancialTipsScheduleSheetState
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Colors.orange.shade200),
                         ),
-                        child: const Text(
-                          'Marque «Início» em pelo menos uma dica ou adicione itens à rotação.',
+                        child: Text(
+                          tr('Marque «Início» em pelo menos uma dica ou adicione itens à rotação.'),
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       )
@@ -324,18 +325,18 @@ class _AdminFinancialTipsScheduleSheetState
                           }
                         },
                         icon: const Icon(Icons.add_rounded),
-                        label: const Text('Adicionar à rotação'),
+                        label: Text(tr('Adicionar à rotação')),
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'Dica por dia da semana',
+                    Text(
+                      tr('Dica por dia da semana'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Opcional: escolha qual dica aparece em cada dia. '
-                      'Se não marcar, usa a rotação automática.',
+                      tr('Opcional: escolha qual dica aparece em cada dia. '
+                      'Se não marcar, usa a rotação automática.'),
                       style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, fontSize: 13, height: 1.35),
                     ),
                     const SizedBox(height: 12),
@@ -506,10 +507,10 @@ class _TipPickerList extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
             child: Text(
-              'Escolher dica',
+              tr('Escolher dica'),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
             ),
           ),
@@ -520,7 +521,7 @@ class _TipPickerList extends StatelessWidget {
                 if (allowAutomatic)
                   ListTile(
                     leading: const Icon(Icons.autorenew_rounded),
-                    title: const Text('Automático (rotação)'),
+                    title: Text(tr('Automático (rotação)')),
                     trailing: selectedId == null || selectedId!.isEmpty
                         ? const Icon(Icons.check_circle_rounded, color: AppColors.success)
                         : null,

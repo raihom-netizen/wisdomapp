@@ -9,6 +9,7 @@ import '../services/backup_destino.dart';
 import '../services/user_settings_docs_cache.dart';
 import '../theme/theme_context.dart';
 import 'backup_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Bloco «Backup e dados» das Configurações: destino, exportar agora,
 /// automático e restaurar — cards coloridos com selo de estado.
@@ -95,10 +96,10 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           key: const ValueKey('backup_card_exportar'),
           icone: Icons.cloud_upload_rounded,
           gradiente: kGradBackupAzul,
-          titulo: 'Backup (Exportar dados)',
+          titulo: tr('Backup (Exportar dados)'),
           subtitulo: kIsWeb
-              ? 'Baixe uma cópia de todos os seus dados.'
-              : 'Salve uma cópia na pasta do aparelho ou no Google Drive.',
+              ? tr('Baixe uma cópia de todos os seus dados.')
+              : tr('Salve uma cópia na pasta do aparelho ou no Google Drive.'),
           selo: _seloUltimo,
           seloCor: _cfg.ultimoBackupEm == null
               ? const Color(0xFFD97706)
@@ -109,8 +110,8 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           key: const ValueKey('backup_card_automatico'),
           icone: Icons.schedule_rounded,
           gradiente: const [Color(0xFF0D9488), Color(0xFF22D3EE)],
-          titulo: 'Backup automático',
-          subtitulo: 'Diário ou semanal, na pasta ou no Google Drive.',
+          titulo: tr('Backup automático'),
+          subtitulo: tr('Diário ou semanal, na pasta ou no Google Drive.'),
           selo: _cfg.ativo ? descreverFrequencia(_cfg) : 'Desligado',
           seloCor: _cfg.ativo ? const Color(0xFF0D9488) : const Color(0xFF64748B),
           onTap: () => _abrir(BackupAutomaticoScreen(uid: widget.uid)),
@@ -119,9 +120,9 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           key: const ValueKey('backup_card_restaurar'),
           icone: Icons.settings_backup_restore_rounded,
           gradiente: kGradBackupRoxo,
-          titulo: 'Restaurar dados',
-          subtitulo: 'Traga de volta os dados de um arquivo de backup, com '
-              'prévia antes.',
+          titulo: tr('Restaurar dados'),
+          subtitulo: tr('Traga de volta os dados de um arquivo de backup, com '
+              'prévia antes.'),
           selo: 'Não apaga nada do que já existe',
           seloCor: const Color(0xFF7C3AED),
           onTap: () => _abrir(RestoreDataScreen(uid: widget.uid)),
@@ -172,7 +173,7 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Destino do backup',
+                    Text(tr('Destino do backup'),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 12.5,
@@ -193,8 +194,8 @@ class _BackupDadosSectionState extends State<BackupDadosSection> {
           _seloBranco(_seloUltimo, Icons.history_rounded),
           const SizedBox(height: 10),
           Text(
-            'O arquivo fica com você. Os dados online continuam no servidor e '
-            'as fotos e PDFs no armazenamento da conta.',
+            tr('O arquivo fica com você. Os dados online continuam no servidor e '
+            'as fotos e PDFs no armazenamento da conta.'),
             style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.88),
                 fontSize: 12.5,

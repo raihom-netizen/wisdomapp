@@ -10,6 +10,7 @@ import '../constants/date_time_formats.dart';
 import 'br_datetime_input.dart';
 import 'brl_amount_text_field.dart';
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Editor fullscreen de período AC4 — mobile-first, tabela completa na tela.
 class AdminScaleRatesPeriodEditorPage extends StatefulWidget {
@@ -266,13 +267,13 @@ class _AdminScaleRatesPeriodEditorPageState
                 _sectionCard(
                   icon: Icons.label_rounded,
                   color: widget.brandBlue,
-                  title: 'Identificação',
+                  title: tr('Identificação'),
                   child: Column(
                     children: [
                       FastTextField(
                         controller: _labelCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Nome (ex: ANEXO I — jul/2026)',
+                        decoration: InputDecoration(
+                          labelText: tr('Nome (ex: ANEXO I — jul/2026)'),
                           filled: true,
                         ),
                       ),
@@ -280,8 +281,8 @@ class _AdminScaleRatesPeriodEditorPageState
                       FastTextField(
                         controller: _idCtrl,
                         enabled: _isNew,
-                        decoration: const InputDecoration(
-                          labelText: 'ID interno',
+                        decoration: InputDecoration(
+                          labelText: tr('ID interno'),
                           filled: true,
                         ),
                       ),
@@ -292,7 +293,7 @@ class _AdminScaleRatesPeriodEditorPageState
                 _sectionCard(
                   icon: Icons.event_available_rounded,
                   color: AppColors.logoOrange,
-                  title: 'Início da vigência',
+                  title: tr('Início da vigência'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -323,7 +324,7 @@ class _AdminScaleRatesPeriodEditorPageState
                             FilledButton.tonalIcon(
                               onPressed: _pickEffectiveDate,
                               icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                              label: const Text('Calendário'),
+                              label: Text(tr('Calendário')),
                             ),
                           ],
                         ),
@@ -334,7 +335,7 @@ class _AdminScaleRatesPeriodEditorPageState
                           Expanded(
                             child: BrDateTextField(
                               controller: _effectiveDateCtrl,
-                              labelText: 'Data (dd/mm/aaaa)',
+                              labelText: tr('Data (dd/mm/aaaa)'),
                               onChanged: (_) => _applyEffectiveFromFields(),
                             ),
                           ),
@@ -342,7 +343,7 @@ class _AdminScaleRatesPeriodEditorPageState
                           Expanded(
                             child: BrTimeTextField(
                               controller: _effectiveTimeCtrl,
-                              labelText: 'Hora (hh:mm:ss)',
+                              labelText: tr('Hora (hh:mm:ss)'),
                               onChanged: (_) => _applyEffectiveFromFields(),
                             ),
                           ),
@@ -350,9 +351,9 @@ class _AdminScaleRatesPeriodEditorPageState
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Serviços antes deste instante usam a tabela anterior. '
+                        tr('Serviços antes deste instante usam a tabela anterior. '
                         'Ex.: reajuste em 01/07/2026 00:00:00 mantém valores antigos '
-                        'até 30/06/2026 23:59:59 nos cálculos retroativos.',
+                        'até 30/06/2026 23:59:59 nos cálculos retroativos.'),
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
@@ -366,20 +367,20 @@ class _AdminScaleRatesPeriodEditorPageState
                 _sectionCard(
                   icon: Icons.nightlight_round,
                   color: const Color(0xFF6366F1),
-                  title: 'Período noturno (24h)',
+                  title: tr('Período noturno (24h)'),
                   child: Row(
                     children: [
                       Expanded(
                         child: BrTimeTextField(
                           controller: _nightStartCtrl,
-                          labelText: 'Início (hh:mm:ss)',
+                          labelText: tr('Início (hh:mm:ss)'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: BrTimeTextField(
                           controller: _nightEndCtrl,
-                          labelText: 'Fim (hh:mm:ss)',
+                          labelText: tr('Fim (hh:mm:ss)'),
                         ),
                       ),
                     ],
@@ -389,7 +390,7 @@ class _AdminScaleRatesPeriodEditorPageState
                 _sectionCard(
                   icon: Icons.payments_rounded,
                   color: const Color(0xFF10B981),
-                  title: 'Valores por dia (R\$/h)',
+                  title: tr('Valores por dia (R\$/h)'),
                   child: Column(
                     children: List.generate(7, (i) {
                       final isWeekend = i == 0 || i >= 5;
@@ -429,7 +430,7 @@ class _AdminScaleRatesPeriodEditorPageState
                               child: BrlAmountTextField(
                                 controller: _diurnoCtrls[i],
                                 decoration: InputDecoration(
-                                  labelText: 'Diurno',
+                                  labelText: tr('Diurno'),
                                   prefixText: 'R\$ ',
                                   isDense: true,
                                   filled: true,
@@ -441,7 +442,7 @@ class _AdminScaleRatesPeriodEditorPageState
                               child: BrlAmountTextField(
                                 controller: _noturnoCtrls[i],
                                 decoration: InputDecoration(
-                                  labelText: 'Noturno',
+                                  labelText: tr('Noturno'),
                                   prefixText: 'R\$ ',
                                   isDense: true,
                                   filled: true,
@@ -458,8 +459,8 @@ class _AdminScaleRatesPeriodEditorPageState
                 FastTextField(
                   controller: _notesCtrl,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Observações (opcional)',
+                  decoration: InputDecoration(
+                    labelText: tr('Observações (opcional)'),
                     filled: true,
                   ),
                 ),
@@ -480,8 +481,8 @@ class _AdminScaleRatesPeriodEditorPageState
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            child: const Text(
-              'Salvar período',
+            child: Text(
+              tr('Salvar período'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
           ),
@@ -518,9 +519,9 @@ class _AdminScaleRatesPeriodEditorPageState
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Segurança nas escalas: plantões até 30/06/2026 23:59 usam a tabela '
+              tr('Segurança nas escalas: plantões até 30/06/2026 23:59 usam a tabela '
               'anterior; a partir de 01/07/2026 00:00 entram os novos valores. '
-              'Plantões noturnos que cruzam a meia-noite são calculados minuto a minuto.',
+              'Plantões noturnos que cruzam a meia-noite são calculados minuto a minuto.'),
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.4,

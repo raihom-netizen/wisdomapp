@@ -42,6 +42,7 @@ import '../widgets/course/course_content_card_header.dart';
 import '../widgets/course_video/course_video_watch_screen.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/module_header_premium.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Arquivo escolhido no admin (imagem ou vídeo) antes do upload.
 class _PickedMedia {
@@ -318,7 +319,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Validade no módulo Cursos',
+          tr('Validade no módulo Cursos'),
           style: TextStyle(fontWeight: FontWeight.w900, color: accent),
         ),
         const SizedBox(height: 8),
@@ -326,7 +327,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           children: [
             Expanded(
               child: _ValidityPill(
-                label: 'Permanente',
+                label: tr('Permanente'),
                 icon: Icons.all_inclusive_rounded,
                 selected: permanent,
                 color: accent,
@@ -336,7 +337,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             const SizedBox(width: 8),
             Expanded(
               child: _ValidityPill(
-                label: 'Com prazo',
+                label: tr('Com prazo'),
                 icon: Icons.event_busy_rounded,
                 selected: !permanent,
                 color: const Color(0xFFDC2626),
@@ -375,7 +376,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             ),
           ),
           Text(
-            'Após essa data o conteúdo é removido automaticamente do banco.',
+            tr('Após essa data o conteúdo é removido automaticamente do banco.'),
             style: TextStyle(
               fontSize: 11.5,
               height: 1.35,
@@ -590,25 +591,25 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Adicionar vídeo',
+            Text(
+              tr('Adicionar vídeo'),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading:
                   const Icon(Icons.videocam_rounded, color: Color(0xFF2563EB)),
-              title: const Text('Gravar com a câmera',
+              title: Text(tr('Gravar com a câmera'),
                   style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('Grava até 10 min direto no app'),
+              subtitle: Text(tr('Grava até 10 min direto no app')),
               onTap: () => Navigator.pop(ctx, 'camera'),
             ),
             ListTile(
               leading: const Icon(Icons.folder_open_rounded,
                   color: Color(0xFF7C3AED)),
-              title: const Text('Escolher da galeria',
+              title: Text(tr('Escolher da galeria'),
                   style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('MP4, MOV ou WebM (até 250 MB)'),
+              subtitle: Text(tr('MP4, MOV ou WebM (até 250 MB)')),
               onTap: () => Navigator.pop(ctx, 'gallery'),
             ),
           ],
@@ -761,16 +762,16 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir selecionados?'),
-        content: Text('Remove $n item(ns) permanentemente.'),
+        title: Text(tr('Excluir selecionados?')),
+        content: Text(tr('Remove {0} item(ns) permanentemente.', [n])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: Text('Excluir $n'),
+            child: Text(tr('Excluir {0}', [n])),
           ),
         ],
       ),
@@ -820,13 +821,13 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Configuração do módulo Cursos salva.')),
+          SnackBar(content: Text(tr('Configuração do módulo Cursos salva.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e')),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e]))),
         );
       }
     } finally {
@@ -1338,18 +1339,18 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Excluir conteúdo?'),
-          content: const Text(
-            'Remove do módulo Cursos e apaga arquivos no Storage. Esta ação não pode ser desfeita.',
+          title: Text(tr('Excluir conteúdo?')),
+          content: Text(
+            tr('Remove do módulo Cursos e apaga arquivos no Storage. Esta ação não pode ser desfeita.'),
           ),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(tr('Cancelar'))),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Excluir'),
+              child: Text(tr('Excluir')),
             ),
           ],
         ),
@@ -1446,10 +1447,10 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
                       child: CourseContentSheetHeader(
-                        title: 'EDITAR CONTEÚDO',
+                        title: tr('EDITAR CONTEÚDO'),
                         subtitle: isDica
-                            ? 'Dica · módulo Cursos'
-                            : 'Curso · módulo Cursos',
+                            ? tr('Dica · módulo Cursos')
+                            : tr('Curso · módulo Cursos'),
                         accent: accent,
                         accent2: accent2,
                         icon: isDica
@@ -1498,7 +1499,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Galeria de fotos (até ${CourseMediaUrlResolver.maxGalleryPhotos})',
+                                tr('Galeria de fotos (até {0})', [CourseMediaUrlResolver.maxGalleryPhotos]),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800, color: accent),
                               ),
@@ -1566,7 +1567,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                     icon: const Icon(
                                         Icons.add_photo_alternate_rounded,
                                         size: 18),
-                                    label: const Text('Adicionar fotos'),
+                                    label: Text(tr('Adicionar fotos')),
                                   ),
                                   if (!removeImages &&
                                       CourseMediaUrlResolver.hasResolvableImage(
@@ -1577,7 +1578,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                       icon: const Icon(
                                           Icons.delete_outline_rounded,
                                           size: 18),
-                                      label: const Text('Remover galeria'),
+                                      label: Text(tr('Remover galeria')),
                                     ),
                                 ],
                               ),
@@ -1615,7 +1616,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'Vídeos do curso',
+                                            tr('Vídeos do curso'),
                                             style: TextStyle(
                                               color: _Yt.fg(ctx),
                                               fontWeight: FontWeight.w900,
@@ -1724,8 +1725,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                       const SizedBox(height: 6),
                                       Text(
                                         editUploadProgress > 0
-                                            ? 'Enviando vídeo… ${(editUploadProgress * 100).toStringAsFixed(0)}%'
-                                            : 'Preparando vídeo para envio…',
+                                            ? tr('Enviando vídeo… {0}%', [(editUploadProgress * 100).toStringAsFixed(0)])
+                                            : tr('Preparando vídeo para envio…'),
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: Color(0xFFEF4444),
@@ -1740,7 +1741,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                         Expanded(
                                           child: _buildVideoActionButton(
                                             icon: Icons.videocam_rounded,
-                                            label: 'Gravar vídeo',
+                                            label: tr('Gravar vídeo'),
                                             color: const Color(0xFFEF4444),
                                             onTap: () async {
                                               final picker = ImagePicker();
@@ -1777,7 +1778,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                         Expanded(
                                           child: _buildVideoActionButton(
                                             icon: Icons.upload_file_rounded,
-                                            label: 'Arquivo',
+                                            label: tr('Arquivo'),
                                             color: const Color(0xFF3B82F6),
                                             onTap: () async {
                                               final pick = await FilePicker
@@ -1846,7 +1847,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                       const SizedBox(height: 8),
                                       _buildVideoActionButton(
                                         icon: Icons.delete_sweep_rounded,
-                                        label: 'Remover vídeos existentes',
+                                        label: tr('Remover vídeos existentes'),
                                         color: Colors.red.shade400,
                                         onTap: () =>
                                             setLocal(() => removeVideos = true),
@@ -1857,7 +1858,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Capa / galeria (até ${CourseMediaUrlResolver.maxGalleryPhotos} fotos)',
+                                tr('Capa / galeria (até {0} fotos)', [CourseMediaUrlResolver.maxGalleryPhotos]),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800, color: accent),
                               ),
@@ -1908,7 +1909,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                   });
                                 },
                                 icon: const Icon(Icons.image_rounded, size: 18),
-                                label: const Text('Adicionar capa / fotos'),
+                                label: Text(tr('Adicionar capa / fotos')),
                               ),
                             ],
                             const SizedBox(height: 10),
@@ -1943,7 +1944,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                             ),
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: const Text('Publicado no módulo Cursos'),
+                              title: Text(tr('Publicado no módulo Cursos')),
                               value: published,
                               activeThumbColor: accent,
                               onChanged: (v) => setLocal(() => published = v),
@@ -1999,7 +2000,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                     )
                                   : const Icon(Icons.save_rounded),
                               label: Text(
-                                  saving ? 'Salvando…' : 'Salvar alterações'),
+                                  saving ? tr('Salvando…') : tr('Salvar alterações')),
                               style: FilledButton.styleFrom(
                                 backgroundColor: accent,
                                 minimumSize: const Size(double.infinity, 48),
@@ -2017,21 +2018,21 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                                         builder: (dCtx) => AlertDialog(
                                           title: Text(
                                               'Excluir ${isDica ? 'dica' : 'curso'}?'),
-                                          content: const Text(
-                                            'Remove permanentemente do módulo Cursos e apaga arquivos no Storage.',
+                                          content: Text(
+                                            tr('Remove permanentemente do módulo Cursos e apaga arquivos no Storage.'),
                                           ),
                                           actions: [
                                             TextButton(
                                               onPressed: () =>
                                                   Navigator.pop(dCtx, false),
-                                              child: const Text('Cancelar'),
+                                              child: Text(tr('Cancelar')),
                                             ),
                                             FilledButton(
                                               onPressed: () =>
                                                   Navigator.pop(dCtx, true),
                                               style: FilledButton.styleFrom(
                                                   backgroundColor: Colors.red),
-                                              child: const Text('Excluir'),
+                                              child: Text(tr('Excluir')),
                                             ),
                                           ],
                                         ),
@@ -2213,8 +2214,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     color: const Color(0xFFF59E0B).withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
-                    'DICA',
+                  child: Text(
+                    tr('DICA'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 10,
@@ -2284,13 +2285,13 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text('Erro: ${AdminLoadGuard.mensagem(_courseDocsError)}',
+              Text(tr('Erro: {0}', [AdminLoadGuard.mensagem(_courseDocsError)]),
                   style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _reloadCourseVideos,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Tentar novamente'),
+                label: Text(tr('Tentar novamente')),
               ),
             ],
           );
@@ -2320,11 +2321,11 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             if (!widget.embutido) ...[
-              const ModuleHeaderPremium(
-                title: 'Cursos e Dicas',
+              ModuleHeaderPremium(
+                title: tr('Cursos e Dicas'),
                 icon: Icons.ondemand_video_rounded,
                 subtitle:
-                    'Publique conteúdos, acompanhe quem assistiu e quantos curtiram — visual alinhado ao app.',
+                    tr('Publique conteúdos, acompanhe quem assistiu e quantos curtiram — visual alinhado ao app.'),
               ),
               const SizedBox(height: 16),
             ],
@@ -2397,8 +2398,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                           label: Text(
                             _selectedIds.length == docs.length &&
                                     docs.isNotEmpty
-                                ? 'Desmarcar'
-                                : 'Todos',
+                                ? tr('Desmarcar')
+                                : tr('Todos'),
                           ),
                           style: TextButton.styleFrom(
                               foregroundColor: _Yt.fgA(context, 0.7)),
@@ -2408,14 +2409,14 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                             _selectionMode = false;
                             _selectedIds.clear();
                           }),
-                          child: Text('Cancelar',
+                          child: Text(tr('Cancelar'),
                               style: TextStyle(color: _Yt.fgA(context, 0.7))),
                         ),
                       ] else ...[
                         IconButton(
                           tooltip: _compactList
-                              ? 'Ver como cards grandes'
-                              : 'Ver lista compacta',
+                              ? tr('Ver como cards grandes')
+                              : tr('Ver lista compacta'),
                           onPressed: () =>
                               setState(() => _compactList = !_compactList),
                           icon: Icon(
@@ -2426,7 +2427,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Seleção em lote',
+                          tooltip: tr('Seleção em lote'),
                           onPressed: () =>
                               setState(() => _selectionMode = true),
                           icon: Icon(Icons.checklist_rounded,
@@ -2457,7 +2458,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       child: Row(
                         children: [
                           Text(
-                            '${_selectedIds.length} selecionado(s)',
+                            tr('{0} selecionado(s)', [_selectedIds.length]),
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               color: _Yt.fg(context),
@@ -2467,7 +2468,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                           FilledButton.icon(
                             onPressed: _deleteSelected,
                             icon: const Icon(Icons.delete_sweep_rounded),
-                            label: const Text('Excluir selecionados'),
+                            label: Text(tr('Excluir selecionados')),
                             style: FilledButton.styleFrom(
                                 backgroundColor: Colors.red.shade700),
                           ),
@@ -2509,7 +2510,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                 controller: _searchCtrl,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Pesquisar título ou texto…',
+                  hintText: tr('Pesquisar título ou texto…'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
                   fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
@@ -2523,12 +2524,12 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             const SizedBox(width: 8),
             DropdownButton<String>(
               value: _dateFilter,
-              items: const [
-                DropdownMenuItem(value: 'recent', child: Text('Mais recentes')),
-                DropdownMenuItem(value: 'oldest', child: Text('Mais antigos')),
-                DropdownMenuItem(value: 'today', child: Text('Hoje')),
-                DropdownMenuItem(value: 'week', child: Text('7 dias')),
-                DropdownMenuItem(value: 'month', child: Text('Este mês')),
+              items: [
+                DropdownMenuItem(value: 'recent', child: Text(tr('Mais recentes'))),
+                DropdownMenuItem(value: 'oldest', child: Text(tr('Mais antigos'))),
+                DropdownMenuItem(value: 'today', child: Text(tr('Hoje'))),
+                DropdownMenuItem(value: 'week', child: Text(tr('7 dias'))),
+                DropdownMenuItem(value: 'month', child: Text(tr('Este mês'))),
               ],
               onChanged: (v) {
                 if (v != null) setState(() => _dateFilter = v);
@@ -2568,7 +2569,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               size: 48, color: _Yt.fgA(context, 0.5)),
           const SizedBox(height: 12),
           Text(
-            syncing ? 'A carregar…' : 'Nenhum vídeo na biblioteca.',
+            syncing ? tr('A carregar…') : tr('Nenhum vídeo na biblioteca.'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: _Yt.fgA(context, 0.6),
@@ -2652,7 +2653,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'CONFIGURAÇÃO DO MÓDULO',
+            tr('CONFIGURAÇÃO DO MÓDULO'),
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 14,
@@ -2684,8 +2685,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Separar dicas e cursos'),
-            subtitle: const Text('Exibe abas «Cursos» e «Dicas» no módulo.'),
+            title: Text(tr('Separar dicas e cursos')),
+            subtitle: Text(tr('Exibe abas «Cursos» e «Dicas» no módulo.')),
             value: _showTipsSection,
             onChanged: (v) => setState(() => _showTipsSection = v),
           ),
@@ -2697,7 +2698,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.save_rounded),
-            label: Text(_savingConfig ? 'Salvando…' : 'Salvar configuração'),
+            label: Text(_savingConfig ? tr('Salvando…') : tr('Salvar configuração')),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF475569),
               minimumSize: const Size(double.infinity, 46),
@@ -2749,10 +2750,10 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
                       child: CourseContentSheetHeader(
-                        title: 'NOVO CONTEÚDO',
+                        title: tr('NOVO CONTEÚDO'),
                         subtitle: _type == 'dica'
-                            ? 'Publicar dica'
-                            : 'Publicar curso',
+                            ? tr('Publicar dica')
+                            : tr('Publicar curso'),
                         accent: accent,
                         accent2: accent2,
                         icon: _type == 'dica'
@@ -2919,7 +2920,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isDica ? 'Publicar dica rápida' : 'Publicar curso',
+                        isDica ? tr('Publicar dica rápida') : tr('Publicar curso'),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -2928,8 +2929,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       ),
                       Text(
                         isDica
-                            ? 'Título, texto e (se quiser) link ou imagem'
-                            : 'Envie os vídeos, a capa e a descrição — link do YouTube é opcional',
+                            ? tr('Título, texto e (se quiser) link ou imagem')
+                            : tr('Envie os vídeos, a capa e a descrição — link do YouTube é opcional'),
                         style: TextStyle(
                           fontSize: 12,
                           color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -2944,7 +2945,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         _pickedVideos.isNotEmpty ||
                         _pickedImages.isNotEmpty))
                   IconButton(
-                    tooltip: 'Limpar',
+                    tooltip: tr('Limpar'),
                     onPressed: _clearQuickForm,
                     icon: const Icon(Icons.restart_alt_rounded),
                   ),
@@ -2970,18 +2971,18 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                   autocorrect: false,
                   decoration: InputDecoration(
                     labelText: isDica
-                        ? 'Link (YouTube ou site) — opcional'
-                        : 'Link do YouTube',
-                    hintText: 'https://youtu.be/… ou youtube.com/watch?v=…',
+                        ? tr('Link (YouTube ou site) — opcional')
+                        : tr('Link do YouTube'),
+                    hintText: tr('https://youtu.be/… ou youtube.com/watch?v=…'),
                     prefixIcon: Icon(Icons.link_rounded, color: accent),
                     suffixIcon: link.isEmpty
                         ? IconButton(
-                            tooltip: 'Colar',
+                            tooltip: tr('Colar'),
                             onPressed: saving ? null : _pasteLink,
                             icon: const Icon(Icons.content_paste_rounded),
                           )
                         : IconButton(
-                            tooltip: 'Apagar link',
+                            tooltip: tr('Apagar link'),
                             onPressed: saving ? null : () => _youtubeCtrl.clear(),
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -3035,8 +3036,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       onPressed: saving ? null : _pickCoverImages,
                       icon: const Icon(Icons.image_rounded, size: 18),
                       label: Text(_pickedImages.isEmpty
-                          ? 'Capa própria (opcional)'
-                          : 'Mais fotos'),
+                          ? tr('Capa própria (opcional)')
+                          : tr('Mais fotos')),
                     ),
                     for (var i = 0; i < _pickedImages.length; i++)
                       InputChip(
@@ -3065,8 +3066,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Sem capa própria, usamos a do YouTube. Aceita JPG, PNG '
-                      'ou WebP até 3840x2160 (12 MB).',
+                      tr('Sem capa própria, usamos a do YouTube. Aceita JPG, PNG '
+                      'ou WebP até 3840x2160 (12 MB).'),
                       style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
                     ),
                   ),
@@ -3111,21 +3112,21 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     keyboardType: TextInputType.url,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: 'Link do YouTube (opcional)',
-                      hintText: 'https://youtu.be/… ou youtube.com/watch?v=…',
+                      labelText: tr('Link do YouTube (opcional)'),
+                      hintText: tr('https://youtu.be/… ou youtube.com/watch?v=…'),
                       helperText: _pickedVideos.isEmpty
-                          ? 'Sem vídeo enviado? Cole aqui um link do YouTube.'
-                          : 'Opcional — os vídeos enviados já bastam.',
+                          ? tr('Sem vídeo enviado? Cole aqui um link do YouTube.')
+                          : tr('Opcional — os vídeos enviados já bastam.'),
                       prefixIcon: Icon(Icons.smart_display_rounded,
                           color: _Yt.fgA(context, 0.5)),
                       suffixIcon: link.isEmpty
                           ? IconButton(
-                              tooltip: 'Colar',
+                              tooltip: tr('Colar'),
                               onPressed: saving ? null : _pasteLink,
                               icon: const Icon(Icons.content_paste_rounded),
                             )
                           : IconButton(
-                              tooltip: 'Apagar link',
+                              tooltip: tr('Apagar link'),
                               onPressed:
                                   saving ? null : () => _youtubeCtrl.clear(),
                               icon: const Icon(Icons.close_rounded),
@@ -3154,8 +3155,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     tilePadding: EdgeInsets.zero,
                     childrenPadding: const EdgeInsets.only(bottom: 8),
                     leading: Icon(Icons.tune_rounded, color: accent),
-                    title: const Text(
-                      'Mais opções',
+                    title: Text(
+                      tr('Mais opções'),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                     ),
                     subtitle: Text(
@@ -3181,8 +3182,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Publicar já no módulo Cursos'),
-                        subtitle: const Text('Desligado = fica oculto (rascunho).'),
+                        title: Text(tr('Publicar já no módulo Cursos')),
+                        subtitle: Text(tr('Desligado = fica oculto (rascunho).')),
                         value: _published,
                         activeThumbColor: accent,
                         onChanged: saving
@@ -3194,7 +3195,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         child: TextButton.icon(
                           onPressed: saving ? null : _openCreateSheet,
                           icon: const Icon(Icons.open_in_full_rounded, size: 18),
-                          label: const Text('Abrir editor completo'),
+                          label: Text(tr('Abrir editor completo')),
                         ),
                       ),
                     ],
@@ -3218,8 +3219,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       Expanded(
                         child: Text(
                           _pickedVideos.isNotEmpty && _uploadProgress < 1
-                              ? 'Enviando vídeo… ${(_uploadProgress * 100).round()}%'
-                              : 'Salvando…',
+                              ? tr('Enviando vídeo… {0}%', [(_uploadProgress * 100).round()])
+                              : tr('Salvando…'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -3231,7 +3232,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         TextButton.icon(
                           onPressed: () => _uploadCancel?.cancel(),
                           icon: const Icon(Icons.cancel_rounded, size: 18),
-                          label: const Text('Cancelar envio'),
+                          label: Text(tr('Cancelar envio')),
                           style: TextButton.styleFrom(
                               foregroundColor: Colors.red.shade700),
                         ),
@@ -3316,7 +3317,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Vídeos do curso',
+                      tr('Vídeos do curso'),
                       style: TextStyle(
                         color: _Yt.fg(context),
                         fontWeight: FontWeight.w900,
@@ -3324,7 +3325,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       ),
                     ),
                     Text(
-                      'Até $max vídeos · 250 MB cada · cada vídeo vira uma aula',
+                      tr('Até {0} vídeos · 250 MB cada · cada vídeo vira uma aula', [max]),
                       style: TextStyle(
                         color: _Yt.fgA(context, 0.55),
                         fontSize: 11.5,
@@ -3375,7 +3376,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       Icon(Icons.cloud_upload_rounded, color: accent, size: 38),
                       const SizedBox(height: 8),
                       Text(
-                        n == 0 ? 'Escolher vídeos' : 'Adicionar mais vídeos',
+                        n == 0 ? tr('Escolher vídeos') : tr('Adicionar mais vídeos'),
                         style: TextStyle(
                           color: _Yt.fg(context),
                           fontWeight: FontWeight.w900,
@@ -3385,8 +3386,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       const SizedBox(height: 2),
                       Text(
                         kIsWeb
-                            ? 'MP4, MOV ou WebM do computador'
-                            : 'Galeria (MP4, MOV, WebM) ou gravar com a câmera',
+                            ? tr('MP4, MOV ou WebM do computador')
+                            : tr('Galeria (MP4, MOV, WebM) ou gravar com a câmera'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _Yt.fgA(context, 0.55),
@@ -3420,8 +3421,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             const SizedBox(height: 6),
             Text(
               _uploadProgress > 0
-                  ? 'Enviando vídeo $atual de $n… $pct%'
-                  : 'Preparando o envio…',
+                  ? tr('Enviando vídeo {0} de {1}… {2}%', [atual, n, pct])
+                  : tr('Preparando o envio…'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: accent,
@@ -3436,7 +3437,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               child: TextButton.icon(
                 onPressed: () => _clearPickedVideos(),
                 icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-                label: const Text('Limpar vídeos'),
+                label: Text(tr('Limpar vídeos')),
               ),
             ),
         ],
@@ -3488,7 +3489,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               size: 40, color: _Yt.fgA(context, 0.45)),
           const SizedBox(height: 6),
           Text(
-            'Adicionar capa (opcional)',
+            tr('Adicionar capa (opcional)'),
             style: TextStyle(
               color: _Yt.fgA(context, 0.7),
               fontWeight: FontWeight.w800,
@@ -3496,7 +3497,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           ),
           const SizedBox(height: 2),
           Text(
-            'JPG, PNG ou WebP · até 3840x2160 (12 MB)',
+            tr('JPG, PNG ou WebP · até 3840x2160 (12 MB)'),
             style: TextStyle(color: _Yt.fgA(context, 0.5), fontSize: 11),
           ),
         ],
@@ -3575,7 +3576,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         fit: BoxFit.cover,
                       ),
                     ),
-                    label: Text('Foto ${i + 1}',
+                    label: Text(tr('Foto {0}', [i + 1]),
                         style: const TextStyle(fontSize: 12)),
                     onDeleted: saving ? null : () => _removePickedImage(i),
                   ),
@@ -3596,13 +3597,13 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         ? Icons.swap_horiz_rounded
                         : Icons.add_photo_alternate_rounded,
                     size: 18),
-                label: Text(temCapa ? 'Trocar capa' : 'Escolher capa'),
+                label: Text(temCapa ? tr('Trocar capa') : tr('Escolher capa')),
               ),
               if (temCapa)
                 OutlinedButton.icon(
                   onPressed: saving ? null : () => _removePickedImage(0),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Remover'),
+                  label: Text(tr('Remover')),
                 ),
               if (temCapa &&
                   _pickedImages.length <
@@ -3610,7 +3611,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                 TextButton.icon(
                   onPressed: saving ? null : _pickCoverImages,
                   icon: const Icon(Icons.collections_rounded, size: 18),
-                  label: const Text('Mais fotos'),
+                  label: Text(tr('Mais fotos')),
                 ),
             ],
           ),
@@ -3667,7 +3668,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       ? 'Buscando dados do vídeo…'
                       : ((info?.title.isNotEmpty ?? false)
                           ? info!.title
-                          : 'Vídeo encontrado'),
+                          : tr('Vídeo encontrado')),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -3688,7 +3689,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                 ),
                 if (!_quickLoading && (info?.title.isEmpty ?? true))
                   Text(
-                    'Não deu para ler o título — digite abaixo.',
+                    tr('Não deu para ler o título — digite abaixo.'),
                     style: TextStyle(color: (context.isDarkMode ? Colors.amber.shade300 : Colors.amber.shade900), fontSize: 11),
                   ),
               ],
@@ -3706,7 +3707,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
             )
           else
             IconButton(
-              tooltip: 'Assistir prévia',
+              tooltip: tr('Assistir prévia'),
               onPressed: () => openYoutubeWatchScreen(
                 context,
                 videoId: id,
@@ -3803,7 +3804,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Criar curso ou dica',
+                      tr('Criar curso ou dica'),
                       style: TextStyle(
                         color: _Yt.fg(context),
                         fontWeight: FontWeight.w900,
@@ -3812,7 +3813,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Vídeo da câmera, MP4, YouTube, galeria e validade',
+                      tr('Vídeo da câmera, MP4, YouTube, galeria e validade'),
                       style: TextStyle(
                         color: _Yt.fgA(context, 0.65),
                         fontWeight: FontWeight.w500,
@@ -3831,7 +3832,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               Expanded(
                 child: _buildQuickAction(
                   icon: Icons.videocam_rounded,
-                  label: 'Curso com vídeo',
+                  label: tr('Curso com vídeo'),
                   color: const Color(0xFFEF4444),
                   onTap: () {
                     setState(() => _type = 'curso');
@@ -3843,7 +3844,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               Expanded(
                 child: _buildQuickAction(
                   icon: Icons.lightbulb_rounded,
-                  label: 'Dica rápida',
+                  label: tr('Dica rápida'),
                   color: const Color(0xFFF59E0B),
                   onTap: () {
                     setState(() => _type = 'dica');
@@ -3855,7 +3856,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
               Expanded(
                 child: _buildQuickAction(
                   icon: Icons.auto_awesome_rounded,
-                  label: 'Editor completo',
+                  label: tr('Editor completo'),
                   color: const Color(0xFF7C3AED),
                   onTap: _openCreateSheet,
                 ),
@@ -3946,7 +3947,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Galeria de fotos (até ${CourseMediaUrlResolver.maxGalleryPhotos})',
+            tr('Galeria de fotos (até {0})', [CourseMediaUrlResolver.maxGalleryPhotos]),
             style: TextStyle(fontWeight: FontWeight.w800, color: accent),
           ),
           const SizedBox(height: 8),
@@ -3999,15 +4000,15 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                 icon: const Icon(Icons.add_photo_alternate_rounded, size: 18),
                 label: Text(
                   _pickedImages.isEmpty
-                      ? 'Adicionar fotos'
-                      : 'Adicionar (${_pickedImages.length}/${CourseMediaUrlResolver.maxGalleryPhotos})',
+                      ? tr('Adicionar fotos')
+                      : tr('Adicionar ({0}/{1})', [_pickedImages.length, CourseMediaUrlResolver.maxGalleryPhotos]),
                 ),
               ),
               if (_pickedImages.isNotEmpty)
                 OutlinedButton.icon(
                   onPressed: _savingVideo ? null : _clearPickedImages,
                   icon: const Icon(Icons.clear_all_rounded, size: 18),
-                  label: const Text('Limpar fotos'),
+                  label: Text(tr('Limpar fotos')),
                 ),
             ],
           ),
@@ -4041,7 +4042,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Vídeos do curso',
+                            tr('Vídeos do curso'),
                             style: TextStyle(
                               color: _Yt.fg(context),
                               fontWeight: FontWeight.w900,
@@ -4049,7 +4050,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                             ),
                           ),
                           Text(
-                            'Até ${CourseMediaUrlResolver.maxCourseVideos} vídeos · MP4, MOV ou câmera',
+                            tr('Até {0} vídeos · MP4, MOV ou câmera', [CourseMediaUrlResolver.maxCourseVideos]),
                             style: TextStyle(
                               color: _Yt.fgA(context, 0.6),
                               fontSize: 11,
@@ -4104,8 +4105,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                   const SizedBox(height: 6),
                   Text(
                     _uploadProgress > 0
-                        ? 'Enviando vídeo… ${(_uploadProgress * 100).toStringAsFixed(0)}%'
-                        : 'Preparando vídeo para envio…',
+                        ? tr('Enviando vídeo… {0}%', [(_uploadProgress * 100).toStringAsFixed(0)])
+                        : tr('Preparando vídeo para envio…'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 11,
@@ -4122,7 +4123,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       Expanded(
                         child: _buildVideoActionButton(
                           icon: Icons.videocam_rounded,
-                          label: 'Gravar vídeo',
+                          label: tr('Gravar vídeo'),
                           color: const Color(0xFFEF4444),
                           onTap: () => _addVideoWithChoice(
                             onStateChanged: onStateChanged,
@@ -4133,7 +4134,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                       Expanded(
                         child: _buildVideoActionButton(
                           icon: Icons.upload_file_rounded,
-                          label: 'Arquivo',
+                          label: tr('Arquivo'),
                           color: const Color(0xFF3B82F6),
                           onTap: () => _pickMp4Videos(
                             onStateChanged: onStateChanged,
@@ -4144,7 +4145,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                         const SizedBox(width: 8),
                         _buildVideoActionButton(
                           icon: Icons.delete_sweep_rounded,
-                          label: 'Limpar',
+                          label: tr('Limpar'),
                           color: Colors.grey.shade600,
                           onTap: () => _clearPickedVideos(
                             onStateChanged: onStateChanged,
@@ -4160,7 +4161,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Capa / galeria (até ${CourseMediaUrlResolver.maxGalleryPhotos} fotos)',
+            tr('Capa / galeria (até {0} fotos)', [CourseMediaUrlResolver.maxGalleryPhotos]),
             style: TextStyle(fontWeight: FontWeight.w800, color: accent),
           ),
           const SizedBox(height: 8),
@@ -4185,7 +4186,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
           OutlinedButton.icon(
             onPressed: _savingVideo ? null : _pickCoverImages,
             icon: const Icon(Icons.image_rounded, size: 18),
-            label: const Text('Adicionar capa / fotos'),
+            label: Text(tr('Adicionar capa / fotos')),
           ),
         ],
         const SizedBox(height: 10),
@@ -4221,8 +4222,8 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Publicado'),
-          subtitle: const Text('Desligado = oculto no módulo Cursos.'),
+          title: Text(tr('Publicado')),
+          subtitle: Text(tr('Desligado = oculto no módulo Cursos.')),
           value: _published,
           activeThumbColor: _type == 'dica'
               ? const Color(0xFFF59E0B)
@@ -4306,7 +4307,7 @@ class _AdminCursosTabState extends State<AdminCursosTab> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$sizeMB MB',
+                  tr('{0} MB', [sizeMB]),
                   style: TextStyle(
                     color: _Yt.fgA(context, 0.5),
                     fontSize: 11,
@@ -4396,7 +4397,7 @@ class _TypePillSelector extends StatelessWidget {
       children: [
         Expanded(
           child: _Pill(
-            label: 'Curso',
+            label: tr('Curso'),
             icon: Icons.school_rounded,
             selected: value == 'curso',
             gradient: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
@@ -4406,7 +4407,7 @@ class _TypePillSelector extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _Pill(
-            label: 'Dica',
+            label: tr('Dica'),
             icon: Icons.lightbulb_rounded,
             selected: value == 'dica',
             gradient: const [Color(0xFFF59E0B), Color(0xFFD97706)],
@@ -4834,7 +4835,7 @@ class _VideoGridCard extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  'Ver quem',
+                                  tr('Ver quem'),
                                   style: TextStyle(
                                     color: _Yt.fgA(context, 0.55),
                                     fontWeight: FontWeight.w700,
@@ -5113,7 +5114,7 @@ class _CompactCourseRow extends StatelessWidget {
                 if (!selectionMode && narrow)
                   PopupMenuButton<String>(
                     iconColor: _Yt.fgA(context, 0.7),
-                    tooltip: 'Ações',
+                    tooltip: tr('Ações'),
                     onSelected: (v) {
                       if (v == 'pub') onTogglePublished(!published);
                       if (v == 'edit') onEdit();
@@ -5125,17 +5126,17 @@ class _CompactCourseRow extends StatelessWidget {
                     itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'pub',
-                        child: Text(published ? 'Ocultar' : 'Publicar'),
+                        child: Text(published ? tr('Ocultar') : tr('Publicar')),
                       ),
-                      const PopupMenuItem(value: 'edit', child: Text('Editar')),
-                      const PopupMenuItem(
-                          value: 'comments', child: Text('Comentários')),
-                      const PopupMenuItem(value: 'del', child: Text('Excluir')),
+                      PopupMenuItem(value: 'edit', child: Text(tr('Editar'))),
+                      PopupMenuItem(
+                          value: 'comments', child: Text(tr('Comentários'))),
+                      PopupMenuItem(value: 'del', child: Text(tr('Excluir'))),
                     ],
                   ),
                 if (!selectionMode && !narrow) ...[
                   Tooltip(
-                    message: published ? 'Ocultar' : 'Publicar',
+                    message: published ? tr('Ocultar') : tr('Publicar'),
                     child: Switch(
                       value: published,
                       onChanged: onTogglePublished,
@@ -5143,13 +5144,13 @@ class _CompactCourseRow extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Editar',
+                    tooltip: tr('Editar'),
                     visualDensity: VisualDensity.compact,
                     onPressed: onEdit,
                     icon: Icon(Icons.edit_rounded, color: _Yt.fgA(context, 0.7)),
                   ),
                   IconButton(
-                    tooltip: 'Comentários (moderar)',
+                    tooltip: tr('Comentários (moderar)'),
                     visualDensity: VisualDensity.compact,
                     onPressed: () =>
                         showCourseCommentsModeration(context, data: data),
@@ -5157,7 +5158,7 @@ class _CompactCourseRow extends StatelessWidget {
                         color: _Yt.fgA(context, 0.7)),
                   ),
                   IconButton(
-                    tooltip: 'Excluir',
+                    tooltip: tr('Excluir'),
                     visualDensity: VisualDensity.compact,
                     onPressed: onDelete,
                     icon: Icon(Icons.delete_outline_rounded,

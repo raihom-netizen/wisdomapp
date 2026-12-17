@@ -16,6 +16,7 @@ import '../widgets/home_finance_overview_panel.dart';
 import '../widgets/home_objective_finance_panel.dart';
 import '../widgets/home_pendentes_cards.dart';
 import '../features/investimentos/investimentos_atalho_card.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Último catálogo de dicas recebido — volta ao Início sem piscar.
 HomeTipsCatalogSnapshot? _ultimoCatalogo;
@@ -144,9 +145,9 @@ class _WisdomDashboardScreenState extends State<WisdomDashboardScreen> {
             final objetivos = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _SecaoTitulo(
-                  titulo: 'Objetivos Financeiros',
-                  subtitulo: 'Projeto 52 semanas e suas metas',
+                _SecaoTitulo(
+                  titulo: tr('Objetivos Financeiros'),
+                  subtitulo: tr('Projeto 52 semanas e suas metas'),
                   icone: Icons.flag_rounded,
                   cores: [Color(0xFF4F46E5), Color(0xFFEC4899)],
                 ),
@@ -298,10 +299,10 @@ class _SecaoDica extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SecaoTitulo(
-          titulo: 'Dica financeira do dia',
+          titulo: tr('Dica financeira do dia'),
           subtitulo: syncing
-              ? 'A sincronizar com a nuvem…'
-              : 'Sabedoria bíblica para suas finanças · ${preview.dayLabel}',
+              ? tr('A sincronizar com a nuvem…')
+              : tr('Sabedoria bíblica para suas finanças · {0}', [preview.dayLabel]),
           icone: Icons.menu_book_rounded,
           cores: [AppColors.primary, AppColors.accent.withValues(alpha: 0.85)],
         ),
@@ -316,7 +317,7 @@ class _SecaoDica extends StatelessWidget {
         FilledButton.icon(
           onPressed: onVerMais,
           icon: const Icon(Icons.auto_stories_rounded),
-          label: const Text('Veja mais'),
+          label: Text(tr('Veja mais')),
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFF0B1B4B),
             foregroundColor: Colors.white,
@@ -329,8 +330,8 @@ class _SecaoDica extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            'No módulo Dicas você vê só os últimos '
-            '${FinancialTipsCatalogService.kModuleHistoryDays} dias.',
+            tr('No módulo Dicas você vê só os últimos '
+            '{0} dias.', [FinancialTipsCatalogService.kModuleHistoryDays]),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -480,7 +481,7 @@ class _Cabecalho extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Sabedoria financeira com base na Bíblia',
+                  tr('Sabedoria financeira com base na Bíblia'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontWeight: FontWeight.w600,

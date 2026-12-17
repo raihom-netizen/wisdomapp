@@ -10,6 +10,7 @@ import '../services/yearly_commitment_repeat_service.dart';
 import '../utils/agenda_reminder_end_of_day.dart';
 import '../utils/agenda_reminder_module_scope.dart';
 import 'agenda_period_filter_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Filtro da lista «em aberto» ao abrir a partir do painel resumo.
 enum AgendaAbertoFilter {
@@ -227,13 +228,13 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => Navigator.of(ctx).pop(),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(8),
                         child: Icon(
                           Icons.arrow_back_rounded,
                           color: AppColors.primary,
                           size: 22,
-                          semanticLabel: 'Voltar',
+                          semanticLabel: tr('Voltar'),
                         ),
                       ),
                     ),
@@ -246,8 +247,8 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                       foregroundColor: AppColors.primary,
                     ),
-                    child: const Text(
-                      'Voltar',
+                    child: Text(
+                      tr('Voltar'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -270,7 +271,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                           Icons.close_rounded,
                           size: 22,
                           color: ctx.appDeepTitle,
-                          semanticLabel: 'Fechar',
+                          semanticLabel: tr('Fechar'),
                         ),
                       ),
                     ),
@@ -305,8 +306,8 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                         Navigator.pop(ctx);
                         widget.onVerTudoNaAgenda!();
                       },
-                      child: const Text(
-                        'Abrir\nAgenda',
+                      child: Text(
+                        tr('Abrir\nAgenda'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,
@@ -353,7 +354,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Não foi possível carregar a agenda. Verifique a conexão.',
+                          tr('Não foi possível carregar a agenda. Verifique a conexão.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: context.isDarkMode
@@ -493,7 +494,7 @@ class _AgendaEmAbertoSheetBodyState extends State<_AgendaEmAbertoSheetBody> {
                                     size: 20, color: AppColors.primary),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Compromissos (${merged.length})',
+                                  tr('Compromissos ({0})', [merged.length]),
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w800,

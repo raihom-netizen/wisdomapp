@@ -6,6 +6,7 @@ import '../services/call_block_service.dart';
 import '../theme/theme_context.dart';
 import '../widgets/modern_module_ui.dart';
 import 'call_block_relatorio_page.dart' show callBlockFormatarNumero;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Bloqueio de chamadas — meu aparelho» (SOMENTE ANDROID): permitir
 /// contatos salvos, bloquear × silenciar, números permitidos e bloqueados
@@ -125,7 +126,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
       backgroundColor: context.appScaffold,
       appBar: AppBar(
         foregroundColor: Colors.white,
-        title: const Text('Bloqueio de chamadas', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('Bloqueio de chamadas'), style: TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(colors: _vermelho, begin: Alignment.topLeft, end: Alignment.bottomRight),
@@ -157,7 +158,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                     icon: _salvando
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_rounded),
-                    label: Text(_mudou ? 'Salvar neste aparelho' : 'Tudo salvo',
+                    label: Text(_mudou ? tr('Salvar neste aparelho') : tr('Tudo salvo'),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
                   ),
                 ),
@@ -173,7 +174,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                 _cardSwitch(
                   grad: _verde,
                   icone: Icons.contact_phone_rounded,
-                  titulo: 'Permitir contatos salvos',
+                  titulo: tr('Permitir contatos salvos'),
                   texto: 'Números salvos na sua agenda sempre podem ligar.',
                   valor: _cfg.permitirContatos,
                   onChanged: (v) => setState(() => _cfg = _cfg.copyWith(permitirContatos: v)),
@@ -184,7 +185,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                 _cardLista(
                   grad: _azul,
                   icone: Icons.playlist_add_check_rounded,
-                  titulo: 'Números permitidos',
+                  titulo: tr('Números permitidos'),
                   texto: 'Sempre podem ligar, mesmo sem estar nos contatos.',
                   ctrl: _permitidoCtrl,
                   lista: _cfg.permitidos,
@@ -194,7 +195,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                 _cardLista(
                   grad: _vermelho,
                   icone: Icons.block_rounded,
-                  titulo: 'Números bloqueados',
+                  titulo: tr('Números bloqueados'),
                   texto: 'Sempre caem, mesmo que estejam nos contatos.',
                   ctrl: _bloqueadoCtrl,
                   lista: _cfg.bloqueados,
@@ -363,7 +364,7 @@ class _CallBlockConfigPageState extends State<CallBlockConfigPage> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: IconButton(
-                  tooltip: permitido ? 'Adicionar aos permitidos' : 'Adicionar aos bloqueados',
+                  tooltip: permitido ? tr('Adicionar aos permitidos') : tr('Adicionar aos bloqueados'),
                   onPressed: () => _adicionar(permitido: permitido),
                   icon: const Icon(Icons.add_rounded, color: Colors.white),
                 ),

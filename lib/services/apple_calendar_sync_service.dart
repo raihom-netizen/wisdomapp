@@ -11,6 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../utils/firestore_web_guard.dart';
 import 'agenda_scale_mirror_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Evento do Calendário nativo (EventKit — iPhone / iPad).
 class AppleCalendarEventItem {
@@ -136,10 +137,10 @@ class AppleCalendarSyncService {
   /// Ativa: pede permissão iOS uma vez; depois sync silencioso.
   static Future<({bool ok, String? message})> enable(String uid) async {
     if (!isPlatformSupported) {
-      return (ok: false, message: 'Disponível apenas no iPhone/iPad.');
+      return (ok: false, message: tr('Disponível apenas no iPhone/iPad.'));
     }
     if (uid.isEmpty) {
-      return (ok: false, message: 'Sessão inválida.');
+      return (ok: false, message: tr('Sessão inválida.'));
     }
 
     _ensureTimeZones();
@@ -147,13 +148,13 @@ class AppleCalendarSyncService {
     if (!granted) {
       return (
         ok: false,
-        message: 'Permissão do Calendário negada. Ative em Ajustes > WISDOMAPP.',
+        message: tr('Permissão do Calendário negada. Ative em Ajustes > WISDOMAPP.'),
       );
     }
 
     final calId = await _resolveDefaultCalendarId(uid);
     if (calId == null) {
-      return (ok: false, message: 'Nenhum calendário gravável encontrado.');
+      return (ok: false, message: tr('Nenhum calendário gravável encontrado.'));
     }
 
     _desconectados.remove(uid);

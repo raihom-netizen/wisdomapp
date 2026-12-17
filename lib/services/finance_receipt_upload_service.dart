@@ -9,6 +9,7 @@ import '../utils/firestore_user_doc_id.dart';
 import 'functions_service.dart';
 import 'pending_storage_upload_service.dart';
 import 'transaction_save_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Comprovante financeiro: upload imediato ou fila local (offline) — sync silencioso ao voltar rede.
 class FinanceReceiptUploadService {
@@ -54,8 +55,8 @@ class FinanceReceiptUploadService {
         });
         if (showUserFeedback && context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Comprovante enviado e vinculado ao lançamento.'),
+            SnackBar(
+              content: Text(tr('Comprovante enviado e vinculado ao lançamento.')),
             ),
           );
         }
@@ -82,8 +83,8 @@ class FinanceReceiptUploadService {
         SnackBar(
           content: Text(
             offline
-                ? 'Comprovante guardado no aparelho; envia automaticamente quando houver internet.'
-                : 'Comprovante na fila local; tentaremos enviar em breve.',
+                ? tr('Comprovante guardado no aparelho; envia automaticamente quando houver internet.')
+                : tr('Comprovante na fila local; tentaremos enviar em breve.'),
           ),
         ),
       );

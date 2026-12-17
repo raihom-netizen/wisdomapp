@@ -11,6 +11,7 @@ import '../utils/fixas_resumo.dart';
 import 'modern_module_ui.dart';
 import 'periodo_campos.dart';
 import 'navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 // «Quanto eu gasto (ou recebo) de fixa por mês?» — pedido do dono, 30/09/2026.
 //
@@ -177,12 +178,12 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(
-                          r ? 'Suas receitas fixas por mês' : 'Suas despesas fixas por mês',
+                          r ? tr('Suas receitas fixas por mês') : tr('Suas despesas fixas por mês'),
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
                         ),
                         Text(
-                          '${_mesesLongos[agora.month - 1]} de ${agora.year} · pago + em aberto',
+                          tr('{0} de {1} · pago + em aberto', [_mesesLongos[agora.month - 1], agora.year]),
                           style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.82)),
                         ),
                       ]),
@@ -196,8 +197,8 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
                         ? Align(
                             alignment: Alignment.centerLeft,
                             child: _erro
-                                ? const Text(
-                                    'Não carregou — toque para abrir',
+                                ? Text(
+                                    tr('Não carregou — toque para abrir'),
                                     style: TextStyle(
                                         color: Colors.white, fontWeight: FontWeight.w700),
                                   )
@@ -242,7 +243,7 @@ class _FixasPorMesCardState extends State<FixasPorMesCard> {
                       onPressed: () => _abrir(FixasPeriodo.anual),
                       icon: const Icon(Icons.bar_chart_rounded, size: 20),
                       label: Text(
-                        r ? 'Ver receitas fixas mês a mês' : 'Ver despesas fixas mês a mês',
+                        r ? tr('Ver receitas fixas mês a mês') : tr('Ver despesas fixas mês a mês'),
                         style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
@@ -366,7 +367,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
-          r ? 'Receitas fixas mês a mês' : 'Despesas fixas mês a mês',
+          r ? tr('Receitas fixas mês a mês') : tr('Despesas fixas mês a mês'),
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 0.2),
         ),
         flexibleSpace: Container(
@@ -625,7 +626,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
             const SizedBox(height: 10),
             SizedBox(height: 210, child: _grafico(ctx, meses, est, linhas)),
             const SizedBox(height: 4),
-            Text('Toque numa barra para ver os lançamentos do mês.',
+            Text(tr('Toque numa barra para ver os lançamentos do mês.'),
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: ctx.appTextSecondary)),
           ]),
         ),
@@ -769,7 +770,7 @@ class _FixasMesAMesPageState extends State<FixasMesAMesPage> {
         ]),
       );
     } else if (variacao != null) {
-      badge = Text('= anterior', style: TextStyle(fontSize: 11, color: ctx.appTextSecondary));
+      badge = Text(tr('= anterior'), style: TextStyle(fontSize: 11, color: ctx.appTextSecondary));
     }
     final frac = m.total <= 0 ? 0.0 : (m.pago / m.total).clamp(0.0, 1.0);
     return Padding(
@@ -947,14 +948,14 @@ class _FixasLancamentosListaState extends State<FixasLancamentosLista> {
         ]),
       ),
       const SizedBox(height: 6),
-      Text('${lista.length} lançamento(s) · ${CurrencyFormats.formatBRL(soma)}',
+      Text(tr('{0} lançamento(s) · {1}', [lista.length, CurrencyFormats.formatBRL(soma)]),
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
       const SizedBox(height: 8),
       if (lista.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 20),
           child: Center(
-            child: Text('Nada por aqui neste filtro.',
+            child: Text(tr('Nada por aqui neste filtro.'),
                 style: TextStyle(fontSize: 13, color: context.appTextSecondary)),
           ),
         )

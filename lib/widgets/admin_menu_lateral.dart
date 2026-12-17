@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 enum AdminMenuItem {
   resumo, painelGeral, usuarios, usuarios360, usoModulos, equipe, logs, relatorios, sugestoes, dicasFinanceiras, downloads, landing, acessosDominio, escala, drive, mercadopago, cursos, pluggy, openFinanceExtras, premiumProMonitor, promocoes, convenios, lojas, migracaoEmail, email, manutencao,
@@ -206,77 +207,77 @@ class AdminMenuLateral extends StatelessWidget {
     const cinza = Color(0xFF94A3B8);
     final secoes = <({String titulo, Color cor, List<({AdminMenuItem item, String title, IconData icon})> itens})>[
       (
-        titulo: 'VISÃO GERAL',
+        titulo: tr('VISÃO GERAL'),
         cor: azul,
         itens: [
-          (item: AdminMenuItem.painelGeral, title: 'Painel geral', icon: Icons.space_dashboard_rounded),
-          (item: AdminMenuItem.resumo, title: 'Resumo', icon: Icons.dashboard_rounded),
-          (item: AdminMenuItem.receitasDespesas, title: 'Receitas & Despesas', icon: Icons.account_balance_wallet_rounded),
-          (item: AdminMenuItem.previsaoPlanos, title: 'Previsão & planos', icon: Icons.trending_up_rounded),
-          (item: AdminMenuItem.relatorios, title: 'Relatórios', icon: Icons.bar_chart_rounded),
-          (item: AdminMenuItem.logs, title: 'Logs', icon: Icons.history_rounded),
+          (item: AdminMenuItem.painelGeral, title: tr('Painel geral'), icon: Icons.space_dashboard_rounded),
+          (item: AdminMenuItem.resumo, title: tr('Resumo'), icon: Icons.dashboard_rounded),
+          (item: AdminMenuItem.receitasDespesas, title: tr('Receitas & Despesas'), icon: Icons.account_balance_wallet_rounded),
+          (item: AdminMenuItem.previsaoPlanos, title: tr('Previsão & planos'), icon: Icons.trending_up_rounded),
+          (item: AdminMenuItem.relatorios, title: tr('Relatórios'), icon: Icons.bar_chart_rounded),
+          (item: AdminMenuItem.logs, title: tr('Logs'), icon: Icons.history_rounded),
         ],
       ),
       (
-        titulo: 'USUÁRIOS',
+        titulo: tr('USUÁRIOS'),
         cor: verde,
         itens: [
-          (item: AdminMenuItem.usuarios, title: 'Usuários', icon: Icons.people_rounded),
-          (item: AdminMenuItem.usuarios360, title: 'WISDOMAPP 360°', icon: Icons.hub_rounded),
+          (item: AdminMenuItem.usuarios, title: tr('Usuários'), icon: Icons.people_rounded),
+          (item: AdminMenuItem.usuarios360, title: tr('WISDOMAPP 360°'), icon: Icons.hub_rounded),
           // Quem usa cada módulo (financeiro, agenda, cursos…) + ativos 30 dias.
-          (item: AdminMenuItem.usoModulos, title: 'Uso dos módulos', icon: Icons.dashboard_customize_rounded),
-          (item: AdminMenuItem.usuariosAtivos, title: 'Usuários ativos', icon: Icons.insights_rounded),
-          (item: AdminMenuItem.usuariosPainel, title: 'Usuários · Painel', icon: Icons.analytics_outlined),
-          (item: AdminMenuItem.equipe, title: 'Equipe', icon: Icons.groups_rounded),
+          (item: AdminMenuItem.usoModulos, title: tr('Uso dos módulos'), icon: Icons.dashboard_customize_rounded),
+          (item: AdminMenuItem.usuariosAtivos, title: tr('Usuários ativos'), icon: Icons.insights_rounded),
+          (item: AdminMenuItem.usuariosPainel, title: tr('Usuários · Painel'), icon: Icons.analytics_outlined),
+          (item: AdminMenuItem.equipe, title: tr('Equipe'), icon: Icons.groups_rounded),
           // Só o master vê (o menu filtra pela capacidade).
-          (item: AdminMenuItem.promoverAdmin, title: 'Promover a admin', icon: Icons.admin_panel_settings_rounded),
-          (item: AdminMenuItem.sugestoes, title: 'Sugestões', icon: Icons.feedback_rounded),
+          (item: AdminMenuItem.promoverAdmin, title: tr('Promover a admin'), icon: Icons.admin_panel_settings_rounded),
+          (item: AdminMenuItem.sugestoes, title: tr('Sugestões'), icon: Icons.feedback_rounded),
         ],
       ),
       (
-        titulo: 'FINANCEIRO',
+        titulo: tr('FINANCEIRO'),
         cor: ambar,
         itens: [
-          (item: AdminMenuItem.mercadopago, title: 'Mercado Pago', icon: Icons.payment_rounded),
-          (item: AdminMenuItem.promocoes, title: 'Promoções', icon: Icons.local_offer_rounded),
-          (item: AdminMenuItem.convenios, title: 'Convênios', icon: Icons.handshake_rounded),
+          (item: AdminMenuItem.mercadopago, title: tr('Mercado Pago'), icon: Icons.payment_rounded),
+          (item: AdminMenuItem.promocoes, title: tr('Promoções'), icon: Icons.local_offer_rounded),
+          (item: AdminMenuItem.convenios, title: tr('Convênios'), icon: Icons.handshake_rounded),
         ],
       ),
       (
-        titulo: 'CONTEÚDO',
+        titulo: tr('CONTEÚDO'),
         cor: vermelho,
         itens: [
-          (item: AdminMenuItem.cursos, title: 'Cursos em vídeo', icon: Icons.ondemand_video_rounded),
-          (item: AdminMenuItem.dicasFinanceiras, title: 'Dicas financeiras', icon: Icons.lightbulb_rounded),
-          (item: AdminMenuItem.landing, title: 'Landing / Divulgação', icon: Icons.web_rounded),
-          (item: AdminMenuItem.downloads, title: 'Downloads', icon: Icons.download_rounded),
-          (item: AdminMenuItem.acessosDominio, title: 'Acessos domínio', icon: Icons.analytics_rounded),
+          (item: AdminMenuItem.cursos, title: tr('Cursos em vídeo'), icon: Icons.ondemand_video_rounded),
+          (item: AdminMenuItem.dicasFinanceiras, title: tr('Dicas financeiras'), icon: Icons.lightbulb_rounded),
+          (item: AdminMenuItem.landing, title: tr('Landing / Divulgação'), icon: Icons.web_rounded),
+          (item: AdminMenuItem.downloads, title: tr('Downloads'), icon: Icons.download_rounded),
+          (item: AdminMenuItem.acessosDominio, title: tr('Acessos domínio'), icon: Icons.analytics_rounded),
         ],
       ),
       (
-        titulo: 'MÓDULOS',
+        titulo: tr('MÓDULOS'),
         cor: teal,
         itens: [
-          (item: AdminMenuItem.escala, title: 'Escala', icon: Icons.calendar_month_rounded),
+          (item: AdminMenuItem.escala, title: tr('Escala'), icon: Icons.calendar_month_rounded),
         ],
       ),
       (
-        titulo: 'COMUNICAÇÃO',
+        titulo: tr('COMUNICAÇÃO'),
         cor: rosa,
         itens: [
-          (item: AdminMenuItem.email, title: 'E-mail', icon: Icons.email_rounded),
-          (item: AdminMenuItem.emailsProblema, title: 'E-mails com problema', icon: Icons.mark_email_unread_rounded),
-          (item: AdminMenuItem.notificacoes, title: 'Notificações', icon: Icons.notifications_active_rounded),
-          (item: AdminMenuItem.migracaoEmail, title: 'Migração e-mail', icon: Icons.swap_horiz_rounded),
+          (item: AdminMenuItem.email, title: tr('E-mail'), icon: Icons.email_rounded),
+          (item: AdminMenuItem.emailsProblema, title: tr('E-mails com problema'), icon: Icons.mark_email_unread_rounded),
+          (item: AdminMenuItem.notificacoes, title: tr('Notificações'), icon: Icons.notifications_active_rounded),
+          (item: AdminMenuItem.migracaoEmail, title: tr('Migração e-mail'), icon: Icons.swap_horiz_rounded),
         ],
       ),
       (
-        titulo: 'SISTEMA',
+        titulo: tr('SISTEMA'),
         cor: cinza,
         itens: [
-          (item: AdminMenuItem.manutencao, title: 'Manutenção', icon: Icons.construction_rounded),
-          (item: AdminMenuItem.drive, title: 'Backups', icon: Icons.cloud_rounded),
-          (item: AdminMenuItem.lojas, title: 'Publicar nas Lojas', icon: Icons.store_rounded),
+          (item: AdminMenuItem.manutencao, title: tr('Manutenção'), icon: Icons.construction_rounded),
+          (item: AdminMenuItem.drive, title: tr('Backups'), icon: Icons.cloud_rounded),
+          (item: AdminMenuItem.lojas, title: tr('Publicar nas Lojas'), icon: Icons.store_rounded),
         ],
       ),
     ];
@@ -315,7 +316,7 @@ class AdminMenuLateral extends StatelessWidget {
                 ),
               ),
               accountName: Text(
-                'Painel Admin WISDOMAPP',
+                tr('Painel Admin WISDOMAPP'),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: asDrawer ? 18 : 16,

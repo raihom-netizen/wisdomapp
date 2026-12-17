@@ -10,6 +10,7 @@ import '../theme/theme_context.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../utils/navigator_safe_pop.dart';
 import '../widgets/oauth_login_buttons.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela exibida quando o usuário tenta acessar plano/checkout sem estar logado.
 class LoginParaPlanoScreen extends StatefulWidget {
@@ -71,7 +72,7 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao entrar com Google: ${AuthService.friendlyGoogleSignInError(e)}',
+            tr('Erro ao entrar com Google: {0}', [AuthService.friendlyGoogleSignInError(e)]),
           ),
           duration: const Duration(seconds: 5),
         ),
@@ -96,7 +97,7 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao entrar com a Apple: ${AuthService.friendlyAppleSignInError(e)}',
+            tr('Erro ao entrar com a Apple: {0}', [AuthService.friendlyAppleSignInError(e)]),
           ),
           duration: const Duration(seconds: 5),
         ),
@@ -172,7 +173,7 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
                           ),
                           const SizedBox(height: 28),
                           Text(
-                            'Login obrigatório',
+                            tr('Login obrigatório'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 24,
@@ -193,9 +194,9 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
                               ),
                             ),
                             child: Text(
-                              'Para assinar um plano, entre com Google'
+                              tr('Para assinar um plano, entre com Google'
                               ' (Android e web) ou com Google/Apple no iPhone. '
-                              'Depois você escolhe o plano e paga com PIX ou cartão.',
+                              'Depois você escolhe o plano e paga com PIX ou cartão.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 15,
@@ -217,8 +218,8 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
                           const SizedBox(height: 12),
                           TextButton(
                             onPressed: () => popOrGoHome(context),
-                            child: const Text(
-                              'Voltar',
+                            child: Text(
+                              tr('Voltar'),
                               style: TextStyle(
                                 color: Color(0xFF2962FF),
                                 fontWeight: FontWeight.w700,

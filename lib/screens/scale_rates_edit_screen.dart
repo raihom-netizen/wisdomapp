@@ -6,6 +6,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../services/logs_service.dart';
 import '../services/scale_rates_service.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela para o usuário personalizar valores padrão de hora diurna/noturna por dia da semana.
 /// Base: AC4 Goiás. Os valores são usados no cálculo automático dos plantões.
@@ -54,9 +55,9 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Não foi possível carregar os valores salvos. Verifique a conexão antes de salvar.'),
+              tr('Não foi possível carregar os valores salvos. Verifique a conexão antes de salvar.')),
         ),
       );
       return;
@@ -98,12 +99,12 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Valores salvos. Os cálculos usarão sua personalização.')),
+        SnackBar(content: Text(tr('Valores salvos. Os cálculos usarão sua personalização.'))),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red.shade700),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: Colors.red.shade700),
         );
       }
     } finally {
@@ -118,14 +119,14 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
         ),
-        title: const Text('Valor da hora extra'),
+        title: Text(tr('Valor da hora extra')),
         actions: [
           if (!_loading)
             TextButton(
               onPressed: _saving ? null : _save,
-              child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Salvar'),
+              child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(tr('Salvar')),
             ),
         ],
       ),
@@ -145,14 +146,14 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Valores de hora diurna e noturna por dia da semana. Base: AC4 (Goiás). Personalize conforme sua realidade.',
+                            tr('Valores de hora diurna e noturna por dia da semana. Base: AC4 (Goiás). Personalize conforme sua realidade.'),
                             style: TextStyle(fontSize: 14, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                           ),
                           const SizedBox(height: 16),
                           OutlinedButton.icon(
                             onPressed: () => _applyRates(ScaleRates.defaultRates),
                             icon: const Icon(Icons.restore_rounded, size: 20),
-                            label: const Text('Restaurar padrão Goiás (AC4)'),
+                            label: Text(tr('Restaurar padrão Goiás (AC4)')),
                           ),
                         ],
                       ),
@@ -169,9 +170,9 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
                       TableRow(
                         decoration: BoxDecoration(color: context.isDarkMode ? context.appSurfaceHigh : Colors.grey.shade200),
                         children: [
-                          Padding(padding: const EdgeInsets.all(8), child: Text('Dia', style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
-                          Padding(padding: const EdgeInsets.all(8), child: Text('Diurno (R\$)', style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
-                          Padding(padding: const EdgeInsets.all(8), child: Text('Noturno (R\$)', style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
+                          Padding(padding: const EdgeInsets.all(8), child: Text(tr('Dia'), style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
+                          Padding(padding: const EdgeInsets.all(8), child: Text(tr('Diurno (R\$)'), style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
+                          Padding(padding: const EdgeInsets.all(8), child: Text(tr('Noturno (R\$)'), style: TextStyle(fontWeight: FontWeight.w700, color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800))),
                         ],
                       ),
                       ...List.generate(7, (i) => TableRow(
@@ -206,7 +207,7 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
                   FilledButton.icon(
                     onPressed: _saving ? null : _save,
                     icon: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.save_rounded),
-                    label: Text(_saving ? 'Salvando...' : 'Salvar minha personalização'),
+                    label: Text(_saving ? tr('Salvando...') : tr('Salvar minha personalização')),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       backgroundColor: const Color(0xFF2D5BFF),

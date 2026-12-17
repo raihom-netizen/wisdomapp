@@ -5,6 +5,7 @@ import '../constants/app_version.dart';
 import '../constants/app_verse.dart';
 import '../theme/app_colors.dart';
 import 'official_channels_card.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Rodapé sutil com versão e versículo. Use no final das telas (landing, login, etc.).
 class AppVersionFooter extends StatelessWidget {
@@ -43,7 +44,7 @@ class AppVersionFooter extends StatelessWidget {
       children: [
         if (effectiveShowVersion) ...[
           Text(
-            'v${AppVersion.current} • Online',
+            tr('v{0} • Online', [AppVersion.current]),
             style: TextStyle(
               fontSize: versionFont,
               fontWeight: FontWeight.w700,

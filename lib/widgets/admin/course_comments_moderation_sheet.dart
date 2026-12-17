@@ -7,6 +7,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import '../../utils/course_lessons.dart';
 import '../course_video/course_comments_section.dart' show courseCommentWhen;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Moderação dos comentários de um curso (admin / editor de conteúdo).
 Future<void> showCourseCommentsModeration(
@@ -56,17 +57,17 @@ class _CourseCommentsModerationState extends State<_CourseCommentsModeration> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir comentário?'),
-        content: Text('«${c.text}»\n\nde ${c.authorName}'),
+        title: Text(tr('Excluir comentário?')),
+        content: Text(tr('«{0}»\n\nde {1}', [c.text, c.authorName])),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Voltar'),
+            child: Text(tr('Voltar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -75,7 +76,7 @@ class _CourseCommentsModerationState extends State<_CourseCommentsModeration> {
     try {
       await CourseCommentsService.delete(widget.courseId, c.id);
       messenger?.showSnackBar(
-          const SnackBar(content: Text('Comentário excluído.')));
+          SnackBar(content: Text(tr('Comentário excluído.'))));
     } catch (e) {
       messenger?.showSnackBar(
           SnackBar(content: Text(CourseCommentsService.friendlyError(e))));
@@ -99,7 +100,7 @@ class _CourseCommentsModerationState extends State<_CourseCommentsModeration> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Comentários',
+                      tr('Comentários'),
                       style: TextStyle(
                         color: context.appTextPrimary,
                         fontWeight: FontWeight.w900,
@@ -119,7 +120,7 @@ class _CourseCommentsModerationState extends State<_CourseCommentsModeration> {
                 ),
               ),
               IconButton(
-                tooltip: 'Fechar',
+                tooltip: tr('Fechar'),
                 onPressed: () => Navigator.pop(context),
                 icon: Icon(Icons.close_rounded, color: context.appTextSecondary),
               ),
@@ -163,7 +164,7 @@ class _CourseCommentsModerationState extends State<_CourseCommentsModeration> {
                       ),
                     ),
                     trailing: IconButton(
-                      tooltip: 'Excluir',
+                      tooltip: tr('Excluir'),
                       onPressed: () => unawaited(_delete(c)),
                       icon: Icon(Icons.delete_outline_rounded,
                           color: Colors.red.shade400),

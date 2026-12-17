@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'rotulo_botao_uma_linha.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// ✅ Baixa rápida À VISTA no cartão do lançamento (dono, 09/12/2026):
 /// «Recebido» / «Pago» e «Receber Pix» grandes, coloridos, em degradê —
@@ -37,7 +38,7 @@ class LinhaBaixaRapida extends StatelessWidget {
       Expanded(
         child: BotaoBaixaModerno(
           key: const ValueKey('baixa.pix'),
-          rotulo: 'Receber Pix',
+          rotulo: tr('Receber Pix'),
           icone: Icons.pix_rounded,
           cores: const [Color(0xFF14B8A6), Color(0xFF0F766E)],
           onTap: onPix!,

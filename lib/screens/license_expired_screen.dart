@@ -5,6 +5,7 @@ import '../services/account_switch_flow.dart';
 import '../services/mp_checkout_pricing_service.dart';
 import '../services/ios_payments_gate.dart';
 import 'planos/planos_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela de bloqueio quando a licença venceu e passou o período de carência (3 dias).
 /// Valores exibidos seguem `app_config/mp_checkout_prices` (fallback: tabela padrão do app).
@@ -110,8 +111,8 @@ class LicenseExpiredScreen extends StatelessWidget {
                       const SizedBox(height: 22),
                       Text(
                         isDelegateSession
-                            ? 'Licença do titular bloqueada'
-                            : 'Sistema Bloqueado',
+                            ? tr('Licença do titular bloqueada')
+                            : tr('Sistema Bloqueado'),
                         style: TextStyle(
                           fontSize: isVeryNarrow ? 22 : (isNarrow ? 24 : 28),
                           fontWeight: FontWeight.w900,
@@ -143,13 +144,13 @@ class LicenseExpiredScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          'Premium: escolha PIX ou cartão ao renovar mensal ou anual.',
+                          tr('Premium: escolha PIX ou cartão ao renovar mensal ou anual.'),
                           style: TextStyle(fontSize: isVeryNarrow ? 11 : 12, color: _slate500, height: 1.4),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Liberação imediata após aprovação do pagamento',
+                          tr('Liberação imediata após aprovação do pagamento'),
                           style: TextStyle(fontSize: isVeryNarrow ? 10 : 11, fontWeight: FontWeight.w700, color: _slate500, letterSpacing: 1.5),
                           textAlign: TextAlign.center,
                         ),
@@ -163,8 +164,8 @@ class LicenseExpiredScreen extends StatelessWidget {
                             border: Border.all(color: _slate800),
                           ),
                           child: Text(
-                            'Peça ao titular da licença que renove o plano. '
-                            'Assim que o pagamento for aprovado, seu acesso volta sozinho.',
+                            tr('Peça ao titular da licença que renove o plano. '
+                            'Assim que o pagamento for aprovado, seu acesso volta sozinho.'),
                             style: TextStyle(
                               fontSize: isVeryNarrow ? 13 : 14,
                               color: _slate400,
@@ -180,7 +181,7 @@ class LicenseExpiredScreen extends StatelessWidget {
                           onPressed: () =>
                               AccountSwitchFlow.confirmAndOpenLogin(context),
                           icon: const Icon(Icons.logout_rounded, size: 18),
-                          label: const Text('Sair do sistema'),
+                          label: Text(tr('Sair do sistema')),
                           style: TextButton.styleFrom(
                             foregroundColor: _slate400,
                             minimumSize: const Size(0, 48),
@@ -234,8 +235,8 @@ class LicenseExpiredScreen extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'RECOMENDADO',
+              child: Text(
+                tr('RECOMENDADO'),
                 style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.5),
               ),
             ),
@@ -244,8 +245,8 @@ class LicenseExpiredScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Plano Premium',
+              Text(
+                tr('Plano Premium'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               const SizedBox(height: 6),

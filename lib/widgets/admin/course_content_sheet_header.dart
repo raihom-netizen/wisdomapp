@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cabeçalho moderno dos sheets de criar/editar curso ou dica (admin).
 class CourseContentSheetHeader extends StatelessWidget {
@@ -89,7 +90,7 @@ class CourseContentSheetHeader extends StatelessWidget {
           IconButton(
             onPressed: onBack,
             icon: const Icon(Icons.close_rounded, color: Colors.white),
-            tooltip: 'Fechar',
+            tooltip: tr('Fechar'),
           ),
         ],
       ),

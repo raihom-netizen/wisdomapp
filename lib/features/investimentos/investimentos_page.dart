@@ -39,6 +39,7 @@ import 'investimentos_rapido.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/utils/firestore_offline_ext.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Totais da carteira (usado pelo painel e pelo card do Financeiro).
 class TotaisCarteira {
@@ -333,7 +334,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           const Icon(Icons.sync_rounded, color: cor),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Automático pelo Open Finance',
+            child: Text(tr('Automático pelo Open Finance'),
                 style: TextStyle(fontWeight: FontWeight.w900, color: context.appDeepTitle)),
           ),
           Container(
@@ -342,7 +343,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               color: cor.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text('Finance Pro', style: TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 11)),
+            child: Text(tr('Finance Pro'), style: TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 11)),
           ),
         ]),
         const SizedBox(height: 6),
@@ -362,7 +363,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               style: FilledButton.styleFrom(backgroundColor: cor),
               onPressed: () => _abrirConexao(),
               icon: const Icon(Icons.link_rounded, size: 18),
-              label: const Text('Conectar banco'),
+              label: Text(tr('Conectar banco')),
             ),
           for (final c in sem.take(3))
             OutlinedButton.icon(
@@ -383,8 +384,8 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
     return InvPainel(
       icone: Icons.event_repeat_rounded,
       cor: AppColors.accent,
-      titulo: 'Aporte do mês',
-      subtitulo: 'Programado por você — confirme quando fizer.',
+      titulo: tr('Aporte do mês'),
+      subtitulo: tr('Programado por você — confirme quando fizer.'),
       child: Column(children: [
         for (final i in pend.take(6))
           Padding(
@@ -402,7 +403,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               ),
               TextButton(
                 onPressed: () => InvestimentosRepo.instance.marcarAporteMensal(_uidDoc, i, hoje.substring(0, 7)),
-                child: const Text('Pular'),
+                child: Text(tr('Pular')),
               ),
               FilledButton(
                 onPressed: () => registrarMovimentoRapido(context,
@@ -413,7 +414,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                     idx: _idx,
                     valorInicial: i.aporteMensal!.valor,
                     mesDoAporteMensal: hoje.substring(0, 7)),
-                child: const Text('Aplicar'),
+                child: Text(tr('Aplicar')),
               ),
             ]),
           ),
@@ -440,9 +441,9 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: v,
-                title: const Text('Rendimento vira receita ao resgatar'),
-                subtitle: const Text('Ligado: no resgate, o que rendeu entra como receita em «Rendimentos». '
-                    'Desligado: o resgate inteiro é só movimentação (fora das receitas).'),
+                title: Text(tr('Rendimento vira receita ao resgatar')),
+                subtitle: Text(tr('Ligado: no resgate, o que rendeu entra como receita em «Rendimentos». '
+                    'Desligado: o resgate inteiro é só movimentação (fora das receitas).')),
                 onChanged: (n) async {
                   setS(() => v = n);
                   await _repo.definirRendimentoComoReceita(_uidDoc, n);
@@ -450,8 +451,8 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Aplicar e resgatar nunca contam como despesa/receita: o dinheiro sai do saldo da conta e '
-                'aparece como patrimônio investido.',
+                tr('Aplicar e resgatar nunca contam como despesa/receita: o dinheiro sai do saldo da conta e '
+                'aparece como patrimônio investido.'),
                 style: TextStyle(fontSize: 12.5, color: ctx.appTextMuted),
               ),
             ]),
@@ -566,14 +567,14 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Retornar',
+                  label: Text(tr('Retornar'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                 ),
               ),
-              title: const Text('Investimentos', maxLines: 1, overflow: TextOverflow.ellipsis),
-              actions: [IconButton(tooltip: 'Configurar', icon: const Icon(Icons.tune_rounded), onPressed: _config)],
+              title: Text(tr('Investimentos'), maxLines: 1, overflow: TextOverflow.ellipsis),
+              actions: [IconButton(tooltip: tr('Configurar'), icon: const Icon(Icons.tune_rounded), onPressed: _config)],
             ),
       // Embutido no painel: o canto direito é do botão verde «subir ao topo»
       // (e logo acima dele fica o Raio ⚡) — o «Nova aplicação» vai ao centro.
@@ -582,7 +583,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _nova,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Nova aplicação'),
+        label: Text(tr('Nova aplicação')),
       ),
       body: SafeArea(
         top: !embutido,
@@ -590,10 +591,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           stream: _stream,
           builder: (context, snap) {
             if (snap.hasError) {
-              return const Center(
+              return Center(
                   child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Não foi possível carregar a carteira. Saia e entre de novo se persistir.',
+                child: Text(tr('Não foi possível carregar a carteira. Saia e entre de novo se persistir.'),
                     textAlign: TextAlign.center),
               ));
             }
@@ -761,7 +762,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: Text(g == null ? 'Patrimônio investido' : 'Investido em ${g.banco.nome}',
+            child: Text(g == null ? tr('Patrimônio investido') : tr('Investido em {0}', [g.banco.nome]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
@@ -769,7 +770,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           // Embutido no painel não há AppBar própria: «Configurar» fica aqui.
           if (widget.embutido) ...[
             Tooltip(
-              message: 'Configurar',
+              message: tr('Configurar'),
               child: InkWell(
                 onTap: _config,
                 borderRadius: BorderRadius.circular(999),
@@ -796,10 +797,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.close_rounded, color: Colors.white, size: 14),
                   SizedBox(width: 4),
-                  Text('Todos', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                  Text(tr('Todos'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
                 ]),
               ),
             ),
@@ -811,7 +812,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           child: Text(brl(t.bruto),
               style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
         ),
-        Text('Líquido se resgatar hoje: ${brl(t.liquido)}',
+        Text(tr('Líquido se resgatar hoje: {0}', [brl(t.liquido)]),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         LayoutBuilder(builder: (context, c) {
@@ -895,7 +896,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         itemBuilder: (context, k) {
           if (k == 0) {
             return InvBancoCard(
-              titulo: 'Todos os bancos',
+              titulo: tr('Todos os bancos'),
               valor: brl(base.totais.bruto),
               info: rendeu(todasSerie, base.totais),
               etiqueta: '${grupos.length} ${grupos.length == 1 ? 'banco' : 'bancos'}',
@@ -935,11 +936,11 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         child: Column(children: [
           Icon(Icons.savings_rounded, size: 48, color: AppColors.primary.withValues(alpha: 0.5)),
           const SizedBox(height: 8),
-          Text('Nenhuma aplicação ainda', style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
+          Text(tr('Nenhuma aplicação ainda'), style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle)),
           const SizedBox(height: 6),
           Text(
-            'CDB, LCI/LCA, Tesouro, poupança, caixinhas, previdência, fundos, ações e FIIs. '
-            'O rendimento é calculado com as taxas oficiais do Banco Central.',
+            tr('CDB, LCI/LCA, Tesouro, poupança, caixinhas, previdência, fundos, ações e FIIs. '
+            'O rendimento é calculado com as taxas oficiais do Banco Central.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: context.appTextSecondary),
           ),
@@ -967,15 +968,15 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 const Icon(Icons.health_and_safety_rounded, color: AppColors.accent),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: Text('Reserva de emergência',
+                    child: Text(tr('Reserva de emergência'),
                         style: TextStyle(fontWeight: FontWeight.w800, color: context.appDeepTitle))),
                 Text('${(pct * 100).round()}%',
                     style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent)),
               ]),
               const SizedBox(height: 6),
               Text(
-                'Sugestão: ${brl(r.sugestao)} (6 × a média de despesas dos últimos 3 meses, ${brl(r.mediaMensal)}/mês). '
-                'Com liquidez diária você tem ${brl(liquidez)}.',
+                tr('Sugestão: {0} (6 × a média de despesas dos últimos 3 meses, {1}/mês). '
+                'Com liquidez diária você tem {2}.', [brl(r.sugestao), brl(r.mediaMensal), brl(liquidez)]),
                 style: TextStyle(fontSize: 12.5, color: context.appTextSecondary),
               ),
               const SizedBox(height: 8),
@@ -999,8 +1000,8 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.show_chart_rounded,
         cor: AppColors.primary,
-        titulo: 'Calculando ${_periodo.descricao}…',
-        subtitulo: 'Rendimento com as taxas oficiais, aplicação por aplicação.',
+        titulo: tr('Calculando {0}…', [_periodo.descricao]),
+        subtitulo: tr('Rendimento com as taxas oficiais, aplicação por aplicação.'),
         child: const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
       ));
     } else if (serie.temDados) {
@@ -1009,13 +1010,13 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.show_chart_rounded,
         cor: AppColors.primary,
-        titulo: 'Evolução do patrimônio$sufixo',
-        subtitulo: 'Valor bruto no fim de cada ${_unidade()} × o que está aplicado.',
+        titulo: tr('Evolução do patrimônio{0}', [sufixo]),
+        subtitulo: tr('Valor bruto no fim de cada {0} × o que está aplicado.', [_unidade()]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Wrap(spacing: 8, runSpacing: 6, children: [
-            InvLegenda(cor: AppColors.primary, rotulo: 'Patrimônio', valor: brl(serie.bruto.last)),
+            InvLegenda(cor: AppColors.primary, rotulo: tr('Patrimônio'), valor: brl(serie.bruto.last)),
             InvLegenda(
-                cor: const Color(0xFF94A3B8), rotulo: 'Aplicado', valor: brl(serie.investido.last), tracejado: true),
+                cor: const Color(0xFF94A3B8), rotulo: tr('Aplicado'), valor: brl(serie.investido.last), tracejado: true),
           ]),
           const SizedBox(height: 12),
           InvLinhaChart(rotulos: rotulos, series: [
@@ -1028,14 +1029,14 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.bar_chart_rounded,
         cor: const Color(0xFF1D4ED8),
-        titulo: 'Rendimento ${_periodo.descricao}$sufixo',
-        subtitulo: 'Quanto rendeu em cada ${_unidade()} × as mesmas aplicações no CDI 100%.',
+        titulo: tr('Rendimento {0}{1}', [_periodo.descricao, sufixo]),
+        subtitulo: tr('Quanto rendeu em cada {0} × as mesmas aplicações no CDI 100%.', [_unidade()]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Wrap(spacing: 8, runSpacing: 6, children: [
-            InvLegenda(cor: const Color(0xFF3B82F6), rotulo: 'Sua carteira', valor: brl(serie.rendTotal)),
+            InvLegenda(cor: const Color(0xFF3B82F6), rotulo: tr('Sua carteira'), valor: brl(serie.rendTotal)),
             InvLegenda(
                 cor: const Color(0xFF14B8A6),
-                rotulo: 'No CDI 100%',
+                rotulo: tr('No CDI 100%'),
                 valor: brl(serie.rendCdi.fold<double>(0, (a, b) => a + b))),
           ]),
           const SizedBox(height: 12),
@@ -1057,10 +1058,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
     final porTipo = InvPainel(
       icone: Icons.donut_large_rounded,
       cor: const Color(0xFF8B5CF6),
-      titulo: 'Por tipo$sufixo',
-      subtitulo: 'Patrimônio de hoje por tipo de aplicação.',
+      titulo: tr('Por tipo{0}', [sufixo]),
+      subtitulo: tr('Patrimônio de hoje por tipo de aplicação.'),
       child: InvDistribuicao(
-        titulo: 'Investido',
+        titulo: tr('Investido'),
         itens: [
           for (final e in tipos)
             (
@@ -1075,10 +1076,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.account_balance_rounded,
         cor: AppColors.accent,
-        titulo: 'Por banco',
-        subtitulo: 'Patrimônio de hoje em cada banco. Toque num banco para filtrar.',
+        titulo: tr('Por banco'),
+        subtitulo: tr('Patrimônio de hoje em cada banco. Toque num banco para filtrar.'),
         child: InvDistribuicao(
-          titulo: 'Investido',
+          titulo: tr('Investido'),
           itens: [
             for (final gr in base.grupos)
               (nome: gr.banco.nome, valor: base.porBanco[gr.chave]?.bruto ?? 0, qtd: gr.itens.length),
@@ -1095,10 +1096,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.list_alt_rounded,
         cor: AppColors.accent,
-        titulo: 'Por aplicação · ${g.banco.nome}',
-        subtitulo: 'Patrimônio de hoje em cada aplicação do banco.',
+        titulo: tr('Por aplicação · {0}', [g.banco.nome]),
+        subtitulo: tr('Patrimônio de hoje em cada aplicação do banco.'),
         child: InvDistribuicao(
-          titulo: 'Investido',
+          titulo: tr('Investido'),
           itens: [
             for (final i in g.itens) (nome: i.nomeExibicao, valor: t.porId[i.id]?.posicao.bruto ?? 0, qtd: 1),
           ],
@@ -1117,13 +1118,13 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
       out.add(InvPainel(
         icone: Icons.compare_arrows_rounded,
         cor: AppColors.amber,
-        titulo: 'Carteira × CDI × poupança$sufixo',
-        subtitulo: 'Mesmas aplicações e resgates simulados no CDI 100% e na poupança (valores brutos).',
+        titulo: tr('Carteira × CDI × poupança{0}', [sufixo]),
+        subtitulo: tr('Mesmas aplicações e resgates simulados no CDI 100% e na poupança (valores brutos).'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Wrap(spacing: 8, runSpacing: 6, children: [
-            InvLegenda(cor: AppColors.primary, rotulo: 'Sua carteira', valor: brl(serie.bruto.last)),
-            InvLegenda(cor: AppColors.accent, rotulo: 'CDI 100%', valor: brl(serie.cdi.last), tracejado: true),
-            InvLegenda(cor: AppColors.amber, rotulo: 'Poupança', valor: brl(serie.poupanca.last), tracejado: true),
+            InvLegenda(cor: AppColors.primary, rotulo: tr('Sua carteira'), valor: brl(serie.bruto.last)),
+            InvLegenda(cor: AppColors.accent, rotulo: tr('CDI 100%'), valor: brl(serie.cdi.last), tracejado: true),
+            InvLegenda(cor: AppColors.amber, rotulo: tr('Poupança'), valor: brl(serie.poupanca.last), tracejado: true),
           ]),
           const SizedBox(height: 12),
           InvLinhaChart(rotulos: rotulos, series: [
@@ -1139,7 +1140,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: corDoValor(context, dif)),
           ),
           const SizedBox(height: 4),
-          Text('Ações/FIIs/fundos com valor informado à mão ficam de fora dos gráficos de evolução.',
+          Text(tr('Ações/FIIs/fundos com valor informado à mão ficam de fora dos gráficos de evolução.'),
               style: TextStyle(fontSize: 11.5, color: context.appTextMuted)),
         ]),
       ));
@@ -1202,7 +1203,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(s.automatico ? Icons.sync_rounded : Icons.edit_rounded, size: 15, color: cor),
             const SizedBox(width: 6),
-            Text(s.automatico ? 'Automático' : 'Manual',
+            Text(s.automatico ? tr('Automático') : tr('Manual'),
                 style: TextStyle(color: cor, fontWeight: FontWeight.w900, fontSize: 12.5)),
           ]),
         ),
@@ -1226,7 +1227,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         if (k == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text(g == null ? 'Aplicações por banco' : 'Aplicações · ${g.banco.nome}',
+            child: Text(g == null ? tr('Aplicações por banco') : tr('Aplicações · {0}', [g.banco.nome]),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appDeepTitle)),
           );
         }
@@ -1307,7 +1308,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('Subtotal', style: TextStyle(fontSize: 10.5, color: context.appTextMuted)),
+              Text(tr('Subtotal'), style: TextStyle(fontSize: 10.5, color: context.appTextMuted)),
               Text(brl(subtotal), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
             ]),
           ]),
@@ -1373,7 +1374,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                   Text(brl(p?.bruto ?? 0),
                       style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextPrimary)),
                   if (i.automatico && i.valorLiquidoBanco != null)
-                    Text('líquido ${brl(i.valorLiquidoBanco)}',
+                    Text(tr('líquido {0}', [brl(i.valorLiquidoBanco)]),
                         style: TextStyle(fontSize: 12, color: context.appTextMuted))
                   else if (valorPeriodo != null)
                     Text('${rendPeriodo != null ? rotuloPeriodo : 'mês'} ${brl(valorPeriodo)}',
@@ -1417,7 +1418,7 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             Expanded(
               child: i.aporteMensal == null
                   ? const SizedBox.shrink()
-                  : Text('todo dia ${i.aporteMensal!.dia}: ${brl(i.aporteMensal!.valor)}',
+                  : Text(tr('todo dia {0}: {1}', [i.aporteMensal!.dia, brl(i.aporteMensal!.valor)]),
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1456,8 +1457,8 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
         Flexible(
           child: Text(
             i.saldoPendente
-                ? 'Automático · aguardando o banco'
-                : 'Automático · ${rotuloAtualizadoBanco(i.atualizadoBancoEm)}',
+                ? tr('Automático · aguardando o banco')
+                : tr('Automático · {0}', [rotuloAtualizadoBanco(i.atualizadoBancoEm)]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 11),
@@ -1480,14 +1481,14 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
             const Icon(Icons.link_rounded, color: AppColors.amber, size: 20),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('Parece ser a sua «${sug.nome}» (manual). Vincular para não contar duas vezes?',
+              child: Text(tr('Parece ser a sua «{0}» (manual). Vincular para não contar duas vezes?', [sug.nome]),
                   style: TextStyle(fontSize: 12.5, color: context.appTextPrimary)),
             ),
           ]),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(
               onPressed: () => InvestimentosRepo.instance.recusarVinculo(_uidDoc, auto, sug.id),
-              child: const Text('Não é'),
+              child: Text(tr('Não é')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.amber, foregroundColor: Colors.black),
@@ -1496,10 +1497,10 @@ class _InvestimentosPageState extends State<InvestimentosPage> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content:
-                          Text('Vinculada. «${sug.nome}» continua guardada, mas o valor que conta é o do banco.')));
+                          Text(tr('Vinculada. «{0}» continua guardada, mas o valor que conta é o do banco.', [sug.nome]))));
                 }
               },
-              child: const Text('Vincular'),
+              child: Text(tr('Vincular')),
             ),
           ]),
         ]),

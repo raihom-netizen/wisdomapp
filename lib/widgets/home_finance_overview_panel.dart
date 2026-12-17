@@ -26,6 +26,7 @@ import '../utils/home_painel_resumo.dart';
 import '../utils/premium_upgrade.dart';
 import '../widgets/finance_sparkline.dart';
 import 'categorias_rosca_moderna.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Construtor do bloco que entra logo abaixo do carrossel de contas (os cards
 /// de pendentes do Início). Recebe as contas e o «ocultar valores» do painel.
@@ -239,8 +240,8 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Não foi possível carregar o resumo financeiro agora. '
-              'Verifique a conexão.',
+              tr('Não foi possível carregar o resumo financeiro agora. '
+              'Verifique a conexão.'),
               style: TextStyle(
                   fontSize: 13, height: 1.35, color: context.appTextPrimary),
             ),
@@ -249,7 +250,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           FilledButton.icon(
             onPressed: _tentarDeNovo,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Tentar de novo'),
+            label: Text(tr('Tentar de novo')),
           ),
         ],
       ),
@@ -628,7 +629,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                             physics: const BouncingScrollPhysics(),
                             children: [
                               _accountCard(
-                                title: 'Todas as contas',
+                                title: tr('Todas as contas'),
                                 value: saldoAcum,
                                 gradient: const [
                                   AppColors.primary,
@@ -738,7 +739,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Seu Financeiro',
+                tr('Seu Financeiro'),
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w900,
@@ -746,7 +747,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                 ),
               ),
               Text(
-                'Resumo de $periodLabel · toque em receitas, despesas ou contas',
+                tr('Resumo de {0} · toque em receitas, despesas ou contas', [periodLabel]),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -757,7 +758,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           ),
         ),
         IconButton(
-          tooltip: _hideBalances ? 'Mostrar valores' : 'Ocultar valores',
+          tooltip: _hideBalances ? tr('Mostrar valores') : tr('Ocultar valores'),
           onPressed: () async {
             final v = !_hideBalances;
             await SensitiveBalancePreferences.set(v);
@@ -834,7 +835,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           Row(
             children: [
               botaoData(
-                rotulo: 'De ${df.format(_customRangeStart ?? start)}',
+                rotulo: tr('De {0}', [df.format(_customRangeStart ?? start)]),
                 icone: Icons.calendar_today_rounded,
                 inicial: _customRangeStart ?? start,
                 primeira: DateTime(2000),
@@ -845,7 +846,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
               ),
               const SizedBox(width: 8),
               botaoData(
-                rotulo: 'Até ${df.format(_customRangeEnd ?? end)}',
+                rotulo: tr('Até {0}', [df.format(_customRangeEnd ?? end)]),
                 icone: Icons.event_rounded,
                 inicial: _customRangeEnd ?? end,
                 primeira: _customRangeStart ?? DateTime(2000),
@@ -1034,7 +1035,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                 ),
               ),
               Text(
-                'Abertura ${SensitiveBalancePreferences.formatBrl(saldoAbertura, hidden: _hideBalances)}',
+                tr('Abertura {0}', [SensitiveBalancePreferences.formatBrl(saldoAbertura, hidden: _hideBalances)]),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.78),
                   fontWeight: FontWeight.w700,
@@ -1090,8 +1091,8 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
             _hideBalances
                 ? 'Resultado do período oculto'
                 : saldoPeriodo >= 0
-                    ? 'Sobrou ${CurrencyFormats.formatBRL(saldoPeriodo)} no período'
-                    : 'Faltou ${CurrencyFormats.formatBRL(saldoPeriodo.abs())} no período',
+                    ? tr('Sobrou {0} no período', [CurrencyFormats.formatBRL(saldoPeriodo)])
+                    : tr('Faltou {0} no período', [CurrencyFormats.formatBRL(saldoPeriodo.abs())]),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontWeight: FontWeight.w700,
@@ -1121,7 +1122,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                 color: Colors.white.withValues(alpha: 0.92),
               ),
               label: Text(
-                'Abrir Financeiro',
+                tr('Abrir Financeiro'),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.92),
                   fontWeight: FontWeight.w800,
@@ -1314,7 +1315,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cadastre bancos e cartões para ver saldos e gráficos aqui.',
+            tr('Cadastre bancos e cartões para ver saldos e gráficos aqui.'),
             style: TextStyle(
                 fontSize: 13, height: 1.35, color: context.appTextPrimary),
           ),
@@ -1322,7 +1323,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           FilledButton.icon(
             onPressed: widget.onOpenFinanceiro,
             icon: const Icon(Icons.add_card_rounded),
-            label: const Text('Abrir Financeiro'),
+            label: Text(tr('Abrir Financeiro')),
           ),
         ],
       ),
@@ -1388,8 +1389,8 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         child: Center(
           child: Text(
             carregando
-                ? 'Carregando…'
-                : 'Ainda não há dias suficientes no período.',
+                ? tr('Carregando…')
+                : tr('Ainda não há dias suficientes no período.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: context.appTextSecondary),
           ),
@@ -1400,7 +1401,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
         height: 180,
         child: Center(
           child: Text(
-            'Valores ocultos — toque no olho para mostrar.',
+            tr('Valores ocultos — toque no olho para mostrar.'),
             style: TextStyle(fontSize: 13, color: context.appTextSecondary),
           ),
         ),
@@ -1497,7 +1498,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
     final ultimo = pontos.isEmpty ? null : pontos.last;
     return _cardGrafico(
       context,
-      titulo: 'Evolução do Saldo',
+      titulo: tr('Evolução do Saldo'),
       icone: Icons.trending_up_rounded,
       cor: cor,
       acao: ultimo == null || _hideBalances
@@ -1524,7 +1525,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
     final fatias = agruparCategorias(despesasPagas);
     return _cardGrafico(
       context,
-      titulo: 'Despesas por categoria',
+      titulo: tr('Despesas por categoria'),
       icone: Icons.pie_chart_rounded,
       cor: cor,
       child: _hideBalances
@@ -1532,7 +1533,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
               height: 120,
               child: Center(
                 child: Text(
-                  'Valores ocultos — toque no olho para mostrar.',
+                  tr('Valores ocultos — toque no olho para mostrar.'),
                   style:
                       TextStyle(fontSize: 13, color: context.appTextSecondary),
                 ),
@@ -1541,7 +1542,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
           : RepaintBoundary(
               child: CategoriasRoscaModerna(
                 fatias: fatias,
-                titulo: 'Despesas',
+                titulo: tr('Despesas'),
                 textoVazio: carregando
                     ? 'Carregando…'
                     : 'Nenhuma despesa paga no período',
@@ -1555,7 +1556,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
     return FilledButton.icon(
       onPressed: widget.onOpenFinanceiro,
       icon: const Icon(Icons.account_balance_wallet_rounded),
-      label: const Text('Ir para o Financeiro'),
+      label: Text(tr('Ir para o Financeiro')),
       style: FilledButton.styleFrom(
         backgroundColor:
             context.isDarkMode ? context.appNeon : const Color(0xFF15803D),

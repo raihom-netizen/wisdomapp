@@ -8,6 +8,7 @@ import '../widgets/course_video/course_video_embed.dart';
 import 'raio_cartao.dart';
 import 'raio_modelo.dart';
 import 'raio_videos_catalogo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Vídeos — como usar» do Raio ⚡ (padrão Gestão YAHWEH / Controle Total):
 /// card FIXO no chat com a grade de módulos → lista de temas do módulo →
@@ -76,7 +77,7 @@ class _RaioVideosCardState extends State<RaioVideosCard> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Vídeos — como usar',
+                    Text(tr('Vídeos — como usar'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
@@ -90,7 +91,7 @@ class _RaioVideosCardState extends State<RaioVideosCard> {
                   ]),
                 ),
                 IconButton(
-                  tooltip: 'Procurar tema',
+                  tooltip: tr('Procurar tema'),
                   onPressed: () => unawaited(abrirRaioVideosLista(context)),
                   icon: const Icon(Icons.search_rounded, color: Colors.white),
                 ),
@@ -245,7 +246,7 @@ class RaioTopoTela extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.arrow_back_rounded, size: 19),
-              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 8),
             if (!preto) ...[const RaioAvatar(tamanho: 38), const SizedBox(width: 8)],
@@ -308,7 +309,7 @@ class _RaioVideosListaPageState extends State<RaioVideosListaPage> {
       body: Column(children: [
         RaioTopoTela(
           titulo: mod == null ? '🎬 Vídeos — como usar' : '${mod.emoji} ${mod.titulo}',
-          subtitulo: mod == null ? 'Todos os módulos, tela por tela' : 'Toque num tema: vídeo, prints e passo a passo',
+          subtitulo: mod == null ? tr('Todos os módulos, tela por tela') : tr('Toque num tema: vídeo, prints e passo a passo'),
         ),
         Expanded(
           child: ValueListenableBuilder<int>(
@@ -327,7 +328,7 @@ class _RaioVideosListaPageState extends State<RaioVideosListaPage> {
                     TextField(
                       onChanged: (v) => setState(() => _filtro = v),
                       decoration: InputDecoration(
-                        hintText: mod == null ? 'Procurar tema (ex.: despesa fixa, lixeira)…' : 'Procurar em ${mod.titulo}…',
+                        hintText: mod == null ? tr('Procurar tema (ex.: despesa fixa, lixeira)…') : tr('Procurar em {0}…', [mod.titulo]),
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: Colors.white,
@@ -337,9 +338,9 @@ class _RaioVideosListaPageState extends State<RaioVideosListaPage> {
                     ),
                     const SizedBox(height: 12),
                     if (temas.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(28),
-                        child: Text('Nenhum tema com esse nome.',
+                        child: Text(tr('Nenhum tema com esse nome.'),
                             textAlign: TextAlign.center, style: TextStyle(color: _kTextoSuave)),
                       ),
                     for (final t in temas)
@@ -462,7 +463,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
     return Scaffold(
       backgroundColor: _kFundo,
       body: Column(children: [
-        RaioTopoTela(titulo: '💡 ${_t.titulo}', subtitulo: '${_t.moduloInfo.emoji} ${_t.moduloInfo.titulo} · como usar'),
+        RaioTopoTela(titulo: '💡 ${_t.titulo}', subtitulo: tr('{0} {1} · como usar', [_t.moduloInfo.emoji, _t.moduloInfo.titulo])),
         Expanded(
           child: Center(
             child: ConstrainedBox(
@@ -596,7 +597,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
           onPressed: () => setState(() => _aba = _Aba.texto),
           style: FilledButton.styleFrom(backgroundColor: _kAbaTexto.first, shape: const StadiumBorder()),
           icon: const Icon(Icons.format_list_numbered_rounded),
-          label: const Text('Ver o passo a passo em texto'),
+          label: Text(tr('Ver o passo a passo em texto')),
         ),
       ]),
     );
@@ -615,7 +616,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
   }
 
   Widget _cartaoVideo(RaioVideoMidia v, RaioPrintMidia? capa) {
-    final titulo = v.titulo.isNotEmpty ? v.titulo : 'Assistir: ${_t.titulo}';
+    final titulo = v.titulo.isNotEmpty ? v.titulo : tr('Assistir: {0}', [_t.titulo]);
     final cores = _degradeDe(_cor);
     final urlCapa = capa == null ? null : RaioVideosService.urlDe(url: capa.url, path: capa.path);
     return Material(
@@ -713,7 +714,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: _kAbaPrints.last, borderRadius: BorderRadius.circular(10)),
-                  child: Text('${_print + 1}/${imagens.length} · toque para ampliar',
+                  child: Text(tr('{0}/{1} · toque para ampliar', [_print + 1, imagens.length]),
                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -760,7 +761,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
         Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(gradient: LinearGradient(colors: [_cor, escuro])),
-          child: Text('📝 Passo a passo — ${_t.titulo}',
+          child: Text(tr('📝 Passo a passo — {0}', [_t.titulo]),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
@@ -769,7 +770,7 @@ class _RaioVideoTemaPageState extends State<RaioVideoTemaPage> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (_t.passos.isEmpty)
-              const Text('O passo a passo deste tema chega em breve.', style: TextStyle(color: _kTextoSuave)),
+              Text(tr('O passo a passo deste tema chega em breve.'), style: TextStyle(color: _kTextoSuave)),
             for (var i = 0; i < _t.passos.length; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
@@ -871,8 +872,8 @@ class _PrintsTelaCheiaState extends State<_PrintsTelaCheia> {
       backgroundColor: Colors.black,
       body: Column(children: [
         RaioTopoTela(
-          titulo: '🖼️ Print ${_atual + 1} de ${widget.imagens.length}',
-          subtitulo: 'Pinça para ampliar · deslize para o lado',
+          titulo: tr('🖼️ Print {0} de {1}', [_atual + 1, widget.imagens.length]),
+          subtitulo: tr('Pinça para ampliar · deslize para o lado'),
           preto: true,
         ),
         Expanded(
@@ -905,7 +906,7 @@ Future<void> abrirRaioVideoPlayer(BuildContext context, RaioVideoMidia video, {S
   final url = RaioVideosService.urlDe(url: video.url, path: video.path);
   if (url == null || url.isEmpty) {
     ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(const SnackBar(content: Text('Não consegui abrir o vídeo agora. Tente de novo.')));
+        ?.showSnackBar(SnackBar(content: Text(tr('Não consegui abrir o vídeo agora. Tente de novo.'))));
     return;
   }
   await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
@@ -928,7 +929,7 @@ class _RaioVideoTelaCheia extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Column(children: [
-        RaioTopoTela(titulo: '🎬 ${titulo.isEmpty ? 'Vídeo' : titulo}', subtitulo: 'Raio ⚡ · como usar o WisdomApp', preto: true),
+        RaioTopoTela(titulo: '🎬 ${titulo.isEmpty ? 'Vídeo' : titulo}', subtitulo: tr('Raio ⚡ · como usar o WisdomApp'), preto: true),
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
             var w = c.maxWidth;

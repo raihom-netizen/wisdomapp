@@ -6,6 +6,7 @@ import '../services/call_block_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'modern_module_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Configurações → «Bloquear chamadas de desconhecidos» (SOMENTE ANDROID).
 ///
@@ -94,20 +95,20 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
     final abrir = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Acesso aos contatos negado'),
-        content: const Text(
-          'Sem acesso aos contatos o app não consegue saber quem está salvo, '
+        title: Text(tr('Acesso aos contatos negado')),
+        content: Text(
+          tr('Sem acesso aos contatos o app não consegue saber quem está salvo, '
           'então o bloqueio não pode ser ligado. Libere «Contatos» nas '
-          'permissões do app e tente de novo.',
+          'permissões do app e tente de novo.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Agora não'),
+            child: Text(tr('Agora não')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Abrir configurações'),
+            child: Text(tr('Abrir configurações')),
           ),
         ],
       ),
@@ -191,7 +192,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Não disponível neste aparelho'),
+        title: Text(tr('Não disponível neste aparelho')),
         content: Text(
           _st.sdkInt > 0 && _st.sdkInt < 29
               ? 'O bloqueio de chamadas precisa do Android 10 ou mais novo. '
@@ -203,7 +204,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Entendi'),
+            child: Text(tr('Entendi')),
           ),
         ],
       ),
@@ -253,7 +254,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                 Icon(Icons.insights_rounded, size: 18, color: _gradOn.first),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Relatório de chamadas bloqueadas',
+                  child: Text(tr('Relatório de chamadas bloqueadas'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: context.appTextPrimary)),
                 ),
                 Icon(Icons.open_in_full_rounded, size: 18, color: context.appTextSecondary),
@@ -261,7 +262,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
               const SizedBox(height: 10),
               Row(children: [kpi('Hoje', hoje), kpi('Este mês', mes), kpi('Este ano', ano)]),
               const SizedBox(height: 6),
-              Text('Gráficos, quem mais ligou e a lista dos números · toque para abrir',
+              Text(tr('Gráficos, quem mais ligou e a lista dos números · toque para abrir'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.appTextMuted)),
             ]),
@@ -280,28 +281,28 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
     if (!_st.roleAvailable) {
       return (
         label: _st.sdkInt > 0 && _st.sdkInt < 29
-            ? 'Não suportado (exige Android 10+)'
-            : 'Não suportado neste aparelho',
+            ? tr('Não suportado (exige Android 10+)')
+            : tr('Não suportado neste aparelho'),
         color: AppColors.logoSilver,
         icon: Icons.block_rounded,
       );
     }
     if (_st.active) {
       return (
-        label: 'Ativo',
+        label: tr('Ativo'),
         color: AppColors.success,
         icon: Icons.verified_rounded,
       );
     }
     if (_st.needsPermission) {
       return (
-        label: 'Precisa de permissão',
+        label: tr('Precisa de permissão'),
         color: AppColors.amber,
         icon: Icons.warning_amber_rounded,
       );
     }
     return (
-      label: 'Desligado',
+      label: tr('Desligado'),
       color: AppColors.textMuted,
       icon: Icons.power_settings_new_rounded,
     );
@@ -361,7 +362,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bloquear chamadas de desconhecidos',
+                        tr('Bloquear chamadas de desconhecidos'),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
@@ -370,8 +371,8 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Recusa ligações de números que não estão nos seus '
-                        'contatos.',
+                        tr('Recusa ligações de números que não estão nos seus '
+                        'contatos.'),
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.3,
@@ -426,7 +427,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                   children: [
                     Expanded(
                       child: Text(
-                        'Última recusada em ${_dataHora(_st.lastBlockedAt!)}',
+                        tr('Última recusada em {0}', [_dataHora(_st.lastBlockedAt!)]),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -437,7 +438,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                     TextButton.icon(
                       onPressed: _busy ? null : _zerarContador,
                       icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-                      label: const Text('Limpar registros'),
+                      label: Text(tr('Limpar registros')),
                     ),
                   ],
                 ),
@@ -466,7 +467,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                         if (mounted) _refresh();
                       },
                       icon: const Icon(Icons.tune_rounded, size: 19),
-                      label: const Text('Permitidos, bloqueados e silenciar',
+                      label: Text(tr('Permitidos, bloqueados e silenciar'),
                           style: TextStyle(fontWeight: FontWeight.w900)),
                     ),
                   ),
@@ -495,7 +496,7 @@ class _CallBlockSettingsCardState extends State<CallBlockSettingsCard>
                   child: FilledButton.tonalIcon(
                     onPressed: _busy ? null : _concederPendente,
                     icon: const Icon(Icons.lock_open_rounded, size: 18),
-                    label: const Text('Conceder permissão'),
+                    label: Text(tr('Conceder permissão')),
                   ),
                 ),
               ],
@@ -641,17 +642,17 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                       child: const Icon(Icons.phone_disabled_rounded, color: Colors.white, size: 28),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bloquear desconhecidos',
+                            tr('Bloquear desconhecidos'),
                             style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
                           ),
                           SizedBox(height: 3),
                           Text(
-                            'Só toca quem está nos seus contatos.',
+                            tr('Só toca quem está nos seus contatos.'),
                             style: TextStyle(color: Colors.white, fontSize: 13),
                           ),
                         ],
@@ -666,8 +667,8 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Ligações de números fora dos contatos (e números ocultos) são '
-                      'recusadas na hora — continuam no histórico do telefone.',
+                      tr('Ligações de números fora dos contatos (e números ocultos) são '
+                      'recusadas na hora — continuam no histórico do telefone.'),
                       style: TextStyle(fontSize: 13.5, height: 1.4, color: context.appTextPrimary),
                     ),
                     const SizedBox(height: 14),
@@ -681,8 +682,8 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'O app só vê o número de quem liga. Não grava ligações, não lê '
-                            'seu histórico e não envia seus contatos para lugar nenhum.',
+                            tr('O app só vê o número de quem liga. Não grava ligações, não lê '
+                            'seu histórico e não envia seus contatos para lugar nenhum.'),
                             style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
                           ),
                         ),
@@ -697,11 +698,11 @@ class _PreviaBloqueioSheet extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.of(context).pop(true),
                       icon: const Icon(Icons.shield_rounded),
-                      label: const Text('Ativar agora', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      label: Text(tr('Ativar agora'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     ),
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text('Agora não'),
+                      child: Text(tr('Agora não')),
                     ),
                   ],
                 ),

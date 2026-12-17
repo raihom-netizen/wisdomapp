@@ -15,6 +15,7 @@ import '../course_media_preview.dart';
 import 'course_yt_palette.dart';
 import 'curso_capa_automatica.dart';
 import 'curso_video_editor_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Aba «Gerenciar» DENTRO do módulo Cursos (29/11/2026 — modernizada).
 ///
@@ -133,9 +134,9 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PreviaCabecalho(
-                titulo: 'Ferramentas avançadas',
-                subtitulo: 'Dicas com texto e galeria, validade, seleção em '
-                    'lote e prévias',
+                titulo: tr('Ferramentas avançadas'),
+                subtitulo: tr('Dicas com texto e galeria, validade, seleção em '
+                    'lote e prévias'),
                 icone: Icons.tune_rounded,
                 cor: const Color(0xFF334155),
                 topo: MediaQuery.paddingOf(ctx).top,
@@ -276,7 +277,7 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                       Expanded(
                         child: _AtalhoGestao(
                           icone: Icons.swap_vert_rounded,
-                          rotulo: 'Ordem e ativação',
+                          rotulo: tr('Ordem e ativação'),
                           cor: const Color(0xFF0EA5E9),
                           onTap: _abrirOrdem,
                         ),
@@ -285,7 +286,7 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                       Expanded(
                         child: _AtalhoGestao(
                           icone: Icons.tune_rounded,
-                          rotulo: 'Avançado',
+                          rotulo: tr('Avançado'),
                           cor: const Color(0xFF475569),
                           onTap: _abrirAvancado,
                         ),
@@ -301,12 +302,12 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                     controller: _buscaCtrl,
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: 'Buscar por título ou descrição',
+                      hintText: tr('Buscar por título ou descrição'),
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _buscaCtrl.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Limpar',
+                              tooltip: tr('Limpar'),
                               icon: const Icon(Icons.close_rounded),
                               onPressed: _buscaCtrl.clear,
                             ),
@@ -372,8 +373,8 @@ class _CursosGerenciamentoAbaState extends State<CursosGerenciamentoAba> {
                     const SizedBox(height: 8),
                     Text(
                       _cache.docs.isEmpty
-                          ? 'Nenhum vídeo ainda. Toque em «Novo vídeo».'
-                          : 'Nada encontrado com esse filtro.',
+                          ? tr('Nenhum vídeo ainda. Toque em «Novo vídeo».')
+                          : tr('Nada encontrado com esse filtro.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: CourseYt.textSecondary(context)),
                     ),
@@ -457,7 +458,7 @@ class _BotaoNovoVideo extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
@@ -467,14 +468,14 @@ class _BotaoNovoVideo extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Novo vídeo',
+                      Text(tr('Novo vídeo'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
                               fontSize: 17)),
-                      Text('Arquivo ou YouTube · envio rápido em segundo plano',
+                      Text(tr('Arquivo ou YouTube · envio rápido em segundo plano'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
@@ -524,8 +525,8 @@ class _PainelFila extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ativos > 0
-                        ? 'Envios em andamento · $ativos'
-                        : 'Envios recentes',
+                        ? tr('Envios em andamento · {0}', [ativos])
+                        : tr('Envios recentes'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -536,7 +537,7 @@ class _PainelFila extends StatelessWidget {
                   TextButton(
                     onPressed: fila.limparFinalizados,
                     style: TextButton.styleFrom(foregroundColor: Colors.white),
-                    child: const Text('Limpar'),
+                    child: Text(tr('Limpar')),
                   ),
               ],
             ),
@@ -638,7 +639,7 @@ class _LinhaEnvio extends StatelessWidget {
               ),
               if (j.podePausar)
                 IconButton(
-                  tooltip: 'Pausar',
+                  tooltip: tr('Pausar'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => fila.pausar(j),
                   icon: const Icon(Icons.pause_circle_filled_rounded,
@@ -646,7 +647,7 @@ class _LinhaEnvio extends StatelessWidget {
                 ),
               if (j.podeRetomar)
                 IconButton(
-                  tooltip: 'Retomar',
+                  tooltip: tr('Retomar'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => fila.retomar(j),
                   icon: const Icon(Icons.play_circle_fill_rounded,
@@ -654,7 +655,7 @@ class _LinhaEnvio extends StatelessWidget {
                 ),
               if (j.podeTentarDeNovo)
                 IconButton(
-                  tooltip: 'Tentar de novo',
+                  tooltip: tr('Tentar de novo'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => fila.tentarDeNovo(j),
                   icon: const Icon(Icons.refresh_rounded,
@@ -663,7 +664,7 @@ class _LinhaEnvio extends StatelessWidget {
               if (j.ativo && j.estado != CursoEnvioEstado.gravando &&
                   j.estado != CursoEnvioEstado.capa)
                 IconButton(
-                  tooltip: 'Cancelar envio',
+                  tooltip: tr('Cancelar envio'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => fila.cancelar(j),
                   icon: const Icon(Icons.cancel_rounded,
@@ -671,7 +672,7 @@ class _LinhaEnvio extends StatelessWidget {
                 )
               else if (!j.ativo)
                 IconButton(
-                  tooltip: 'Tirar da lista',
+                  tooltip: tr('Tirar da lista'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => fila.remover(j),
                   icon: Icon(Icons.close_rounded,
@@ -832,32 +833,32 @@ class _CartaoVideoGestao extends StatelessWidget {
               children: [
                 _AcaoRapida(
                     icone: Icons.edit_rounded,
-                    rotulo: 'Editar',
+                    rotulo: tr('Editar'),
                     cor: const Color(0xFF2563EB),
                     onTap: ocupado ? null : onEditar),
                 if (!dica)
                   _AcaoRapida(
                       icone: Icons.video_file_rounded,
-                      rotulo: 'Trocar vídeo',
+                      rotulo: tr('Trocar vídeo'),
                       cor: const Color(0xFF7C3AED),
                       onTap: ocupado || envio != null ? null : onTrocarVideo),
                 _AcaoRapida(
                     icone: Icons.image_rounded,
-                    rotulo: 'Trocar capa',
+                    rotulo: tr('Trocar capa'),
                     cor: const Color(0xFFF59E0B),
                     onTap: ocupado ? null : onTrocarCapa),
                 _AcaoRapida(
                     icone: publicado
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
-                    rotulo: publicado ? 'Ocultar' : 'Mostrar',
+                    rotulo: publicado ? tr('Ocultar') : tr('Mostrar'),
                     cor: publicado
                         ? const Color(0xFF64748B)
                         : const Color(0xFF16A34A),
                     onTap: ocupado ? null : onAlternar),
                 _AcaoRapida(
                     icone: Icons.delete_rounded,
-                    rotulo: 'Excluir',
+                    rotulo: tr('Excluir'),
                     cor: const Color(0xFFDC2626),
                     onTap: ocupado ? null : onExcluir),
               ],
@@ -946,8 +947,8 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PreviaCabecalho(
-            titulo: 'Excluir vídeo?',
-            subtitulo: 'Confira antes — não dá para desfazer',
+            titulo: tr('Excluir vídeo?'),
+            subtitulo: tr('Confira antes — não dá para desfazer'),
             icone: Icons.delete_forever_rounded,
             cor: const Color(0xFFB91C1C),
             topo: topo,
@@ -1022,8 +1023,8 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Só quer tirar da vitrine por um tempo? Use '
-                              '«Ocultar» — dá para mostrar de novo depois.',
+                              tr('Só quer tirar da vitrine por um tempo? Use '
+                              '«Ocultar» — dá para mostrar de novo depois.'),
                               style: TextStyle(color: CourseYt.text(context)),
                             ),
                           ),
@@ -1047,7 +1048,7 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14)),
                       icon: const Icon(Icons.arrow_back_rounded),
-                      label: const Text('Manter'),
+                      label: Text(tr('Manter')),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1059,7 +1060,7 @@ class _ConfirmarExclusaoPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       icon: const Icon(Icons.delete_forever_rounded),
-                      label: const Text('Excluir de vez'),
+                      label: Text(tr('Excluir de vez')),
                     ),
                   ),
                 ],
@@ -1222,13 +1223,13 @@ class _CursosOrdemPageState extends State<CursosOrdemPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PreviaCabecalho(
-            titulo: 'Ordem dos cursos',
-            subtitulo: 'Arraste para ordenar · chave liga/desliga na vitrine',
+            titulo: tr('Ordem dos cursos'),
+            subtitulo: tr('Arraste para ordenar · chave liga/desliga na vitrine'),
             icone: Icons.swap_vert_rounded,
             cor: const Color(0xFF0369A1),
             topo: topo,
             trailing: IconButton(
-              tooltip: 'Recarregar',
+              tooltip: tr('Recarregar'),
               onPressed: _carregando ? null : () => _carregar(forcar: true),
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             ),
@@ -1258,7 +1259,7 @@ class _CursosOrdemPageState extends State<CursosOrdemPage> {
                 : _lista.isEmpty
                     ? Center(
                         child: Text(
-                          'Nenhum conteúdo deste tipo.',
+                          tr('Nenhum conteúdo deste tipo.'),
                           style: TextStyle(color: CourseYt.textMuted(context)),
                         ),
                       )
@@ -1308,7 +1309,7 @@ class _CursosOrdemPageState extends State<CursosOrdemPage> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.save_rounded),
-              label: const Text('Salvar ordem'),
+              label: Text(tr('Salvar ordem')),
             )
           : null,
     );
@@ -1390,7 +1391,7 @@ class _LinhaOrdem extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    publicado ? 'Ativo na vitrine' : 'Desativado (oculto)',
+                    publicado ? tr('Ativo na vitrine') : tr('Desativado (oculto)'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

@@ -16,6 +16,7 @@ import '../widgets/agenda_form_validation_alert.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/multi_date_month_picker_dialog.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado ao salvar audiência (novo ou edição).
 class AudienciaFormResult {
@@ -303,7 +304,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
   Future<void> _abrirSeletorCor() async {
     final escolhida = await mostrarSeletorDeCores(
       context,
-      titulo: 'Cor no calendário',
+      titulo: tr('Cor no calendário'),
       selecionadaHex: _colorHex,
     );
     if (escolhida == null || !mounted) return;
@@ -421,7 +422,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
         title: Text(title,
             style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2)),
         leading: IconButton(
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
           style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -453,19 +454,19 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                 const SizedBox(height: 10),
                 _field(
                   controller: _seiCtrl,
-                  label: 'Número SEI *',
+                  label: tr('Número SEI *'),
                   hint: 'Ex.: 12345.678901/2024-00',
                 ),
                 const SizedBox(height: 10),
                 _field(
                   controller: _ocoCtrl,
-                  label: 'Nº da escala / ocorrência *',
+                  label: tr('Nº da escala / ocorrência *'),
                   hint: 'Número da escala ou ocorrência',
                 ),
                 const SizedBox(height: 10),
                 _field(
                   controller: _relatoCtrl,
-                  label: 'Resumo / relato *',
+                  label: tr('Resumo / relato *'),
                   hint: 'Assunto ou relato do compromisso',
                   maxLines: 5,
                   maxLength: kAudienciaRelatoMaxLength,
@@ -477,7 +478,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                       flex: 5,
                       child: _compactPickerTile(
                         icon: Icons.calendar_today_rounded,
-                        label: 'DATA *',
+                        label: tr('DATA *'),
                         value: DateFormat('dd/MM (EEE)', 'pt_BR').format(_date),
                         onTap: _pickDate,
                       ),
@@ -487,7 +488,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                       flex: 3,
                       child: _compactPickerTile(
                         icon: Icons.schedule_rounded,
-                        label: 'INÍCIO *',
+                        label: tr('INÍCIO *'),
                         value: _time.format(context),
                         onTap: _pickStartTime,
                       ),
@@ -497,7 +498,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                       flex: 3,
                       child: _compactPickerTile(
                         icon: Icons.schedule_rounded,
-                        label: 'FIM *',
+                        label: tr('FIM *'),
                         value: _endTime.format(context),
                         onTap: _pickEndTime,
                       ),
@@ -507,13 +508,13 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                 const SizedBox(height: 10),
                 _field(
                   controller: _localCtrl,
-                  label: 'Local (opcional)',
+                  label: tr('Local (opcional)'),
                   hint: 'Fórum, sala presencial, endereço…',
                 ),
                 const SizedBox(height: 10),
                 _field(
                   controller: _linkCtrl,
-                  label: 'Link da sala (opcional)',
+                  label: tr('Link da sala (opcional)'),
                   hint: 'https://… para reunião virtual',
                 ),
                 const SizedBox(height: 10),
@@ -565,7 +566,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                           height: 1.1)),
                   const SizedBox(height: 1),
                   Text(
-                    'Campos com * são obrigatórios · link, local e anexo são opcionais',
+                    tr('Campos com * são obrigatórios · link, local e anexo são opcionais'),
                     style: TextStyle(
                         fontSize: 11.5,
                         height: 1.15,
@@ -595,7 +596,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
             Icon(Icons.palette_rounded, size: 18, color: context.appDeepTitle),
             const SizedBox(width: 9),
             Expanded(
-              child: Text('Cor no calendário',
+              child: Text(tr('Cor no calendário'),
                   style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
@@ -616,7 +617,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                     children: [
                       Icon(Icons.colorize_rounded, color: onPicked, size: 16),
                       const SizedBox(width: 6),
-                      Text('Trocar',
+                      Text(tr('Trocar'),
                           style: TextStyle(
                               color: onPicked,
                               fontWeight: FontWeight.w900,
@@ -649,7 +650,7 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                 Icon(Icons.attach_file_rounded,
                     size: 18, color: context.appDeepTitle),
                 const SizedBox(width: 8),
-                const Text('Anexo / ofício (opcional)',
+                Text(tr('Anexo / ofício (opcional)'),
                     style: TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 13.5)),
               ],
@@ -675,13 +676,13 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.upload_file_rounded, size: 18),
-                    label: Text(hasAnexo ? 'Trocar anexo' : 'Anexar arquivo'),
+                    label: Text(hasAnexo ? tr('Trocar anexo') : tr('Anexar arquivo')),
                   ),
                 ),
                 if (hasAnexo) ...[
                   const SizedBox(width: 8),
                   IconButton(
-                    tooltip: 'Remover anexo',
+                    tooltip: tr('Remover anexo'),
                     onPressed: () => setState(() {
                       _pickedOficioBytes = null;
                       _pickedOficioName = null;
@@ -725,8 +726,8 @@ class _AudienciaFormPageState extends State<AudienciaFormPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'O compromisso aparece no painel, na Agenda e no calendário de Escalas. '
-                'Você receberá lembretes conforme as notificações configuradas.',
+                tr('O compromisso aparece no painel, na Agenda e no calendário de Escalas. '
+                'Você receberá lembretes conforme as notificações configuradas.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: context.isDarkMode

@@ -20,6 +20,7 @@ import 'acoes_card.dart' show AcaoCardCores;
 import 'goal_ui_moderno.dart';
 import 'keyed_stream_builder.dart';
 import 'registrar_deposito_dialog.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card padrão do Projeto 52 semanas — Início e módulo Objetivos (visual idêntico).
 class Goal52WeeksObjectiveCard extends StatelessWidget {
@@ -173,8 +174,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                         ),
                         Text(
                           is52
-                              ? 'Projeto 52 semanas - semana $currentWeek de 52'
-                              : 'Objetivos Financeiros',
+                              ? tr('Projeto 52 semanas - semana {0} de 52', [currentWeek])
+                              : tr('Objetivos Financeiros'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.88),
                             fontWeight: FontWeight.w600,
@@ -204,7 +205,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'concluído',
+                          tr('concluído'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.85),
                             fontWeight: FontWeight.w700,
@@ -270,7 +271,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                    'Meta ${CurrencyFormats.formatBRL(target)}',
+                    tr('Meta {0}', [CurrencyFormats.formatBRL(target)]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
@@ -328,8 +329,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            '✓ Guardado',
+                          child: Text(
+                            tr('✓ Guardado'),
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -344,7 +345,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
               if (is52 && proximos.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(
-                  'Próximos depósitos',
+                  tr('Próximos depósitos'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.95),
                     fontWeight: FontWeight.w900,
@@ -459,7 +460,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Evolução dos depósitos',
+                              tr('Evolução dos depósitos'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -471,13 +472,13 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                             const SizedBox(height: 8),
                             _legendDot(
                               color: Colors.white,
-                              label: 'Depositado',
+                              label: tr('Depositado'),
                               value: CurrencyFormats.formatBRLTight(current),
                             ),
                             const SizedBox(height: 4),
                             _legendDot(
                               color: Colors.white.withValues(alpha: 0.45),
-                              label: 'Faltam',
+                              label: tr('Faltam'),
                               value: CurrencyFormats.formatBRLTight(faltam),
                             ),
                             if (is52) ...[
@@ -500,7 +501,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               Text(
-                'Faltam ${CurrencyFormats.formatBRL(faltam)}',
+                tr('Faltam {0}', [CurrencyFormats.formatBRL(faltam)]),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.92),
                   fontWeight: FontWeight.w600,
@@ -538,7 +539,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                               }
                             }
                           : () => mostrarAvisoSeLicencaInativa(context, profile),
-                      label: 'Depositar',
+                      label: tr('Depositar'),
                       icon: Icons.savings_rounded,
                     ),
                   ),
@@ -555,8 +556,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                               )
                           : () => mostrarAvisoSeLicencaInativa(context, profile),
                       icon: const Icon(Icons.list_alt_rounded, size: 18, color: Colors.white),
-                      label: const Text(
-                        'Lançamentos',
+                      label: Text(
+                        tr('Lançamentos'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -586,8 +587,8 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                             )
                         : () => mostrarAvisoSeLicencaInativa(context, profile),
                     icon: const Icon(Icons.calendar_view_week_rounded, size: 18, color: Colors.white),
-                    label: const Text(
-                      'Ver 52 semanas',
+                    label: Text(
+                      tr('Ver 52 semanas'),
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -602,7 +603,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                   onPressed: profile.hasActiveLicense
                       ? () => exportFiftyTwoWeeksGoalPdf(context: context, goalDoc: goalDoc)
                       : () => mostrarAvisoSeLicencaInativa(context, profile),
-                  label: 'Exportar PDF',
+                  label: tr('Exportar PDF'),
                 ),
               ],
               if (onEditGoal != null || onDeleteGoal != null) ...[
@@ -613,7 +614,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       Expanded(
                         child: GoalAcaoBotao(
                           icone: Icons.edit_rounded,
-                          rotulo: 'Editar',
+                          rotulo: tr('Editar'),
                           cor: AcaoCardCores.editar,
                           onTap: onEditGoal,
                         ),
@@ -622,7 +623,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                     Expanded(
                       child: GoalAcaoBotao(
                         icone: Icons.share_rounded,
-                        rotulo: 'Compartilhar',
+                        rotulo: tr('Compartilhar'),
                         cor: AcaoCardCores.compartilhar,
                         onTap: compartilhar,
                       ),
@@ -632,7 +633,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       Expanded(
                         child: GoalAcaoBotao(
                           icone: Icons.undo_rounded,
-                          rotulo: 'Resgatar',
+                          rotulo: tr('Resgatar'),
                           cor: const Color(0xFFD97706),
                           onTap: resgatar,
                         ),
@@ -643,7 +644,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                       Expanded(
                         child: GoalAcaoBotao(
                           icone: Icons.delete_outline_rounded,
-                          rotulo: 'Excluir',
+                          rotulo: tr('Excluir'),
                           cor: AcaoCardCores.excluir,
                           onTap: onDeleteGoal,
                         ),
@@ -660,7 +661,7 @@ class Goal52WeeksObjectiveCard extends StatelessWidget {
                     onPressed: onOpenModule,
                     icon: Icon(Icons.open_in_new_rounded, size: 16, color: Colors.white.withValues(alpha: 0.95)),
                     label: Text(
-                      'Abrir Objetivos Financeiros',
+                      tr('Abrir Objetivos Financeiros'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontWeight: FontWeight.w800,

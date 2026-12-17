@@ -3,6 +3,7 @@ import '../models/user_profile.dart';
 import '../screens/escolha_plano_page.dart';
 import '../services/ios_payments_gate.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exibe aviso de recurso Premium e oferece ir para a tela de planos.
 void mostrarAvisoUpgrade(BuildContext context) {
@@ -31,15 +32,15 @@ void mostrarAvisoUpgrade(BuildContext context) {
         child: const Icon(Icons.workspace_premium_rounded,
             color: Colors.white, size: 32),
       ),
-      title: const Text('Recurso Premium', textAlign: TextAlign.center),
-      content: const Text(
-        'Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.',
+      title: Text(tr('Recurso Premium'), textAlign: TextAlign.center),
+      content: Text(
+        tr('Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.'),
         textAlign: TextAlign.center,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Depois'),
+          child: Text(tr('Depois')),
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(
@@ -64,7 +65,7 @@ void mostrarAvisoUpgrade(BuildContext context) {
             );
           },
           icon: const Icon(Icons.rocket_launch_rounded, size: 18),
-          label: const Text('Ver planos'),
+          label: Text(tr('Ver planos')),
         ),
       ],
     ),
@@ -98,20 +99,20 @@ void mostrarAvisoLicencaVencida(BuildContext context) {
         child: const Icon(Icons.lock_clock_rounded,
             color: Colors.white, size: 32),
       ),
-      title: Text('Licença vencida',
+      title: Text(tr('Licença vencida'),
           textAlign: TextAlign.center,
           style: TextStyle(
               color: ctx.isDarkMode
                   ? const Color(0xFFEF5350)
                   : const Color(0xFFD32F2F),
               fontWeight: FontWeight.w800)),
-      content: const Text(
-        'Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.',
+      content: Text(
+        tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.'),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Depois'),
+          child: Text(tr('Depois')),
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(
@@ -136,7 +137,7 @@ void mostrarAvisoLicencaVencida(BuildContext context) {
             );
           },
           icon: const Icon(Icons.autorenew_rounded, size: 18),
-          label: const Text('Renovar licença'),
+          label: Text(tr('Renovar licença')),
         ),
       ],
     ),

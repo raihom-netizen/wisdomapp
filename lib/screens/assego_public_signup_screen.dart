@@ -4,6 +4,7 @@ import '../services/functions_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/br_masks.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class AssegoPublicSignupScreen extends StatefulWidget {
   const AssegoPublicSignupScreen({super.key, this.partnershipId});
@@ -122,7 +123,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Pré-cadastro ${_partnershipId.toUpperCase()}',
+                                tr('Pré-cadastro {0}', [_partnershipId.toUpperCase()]),
                                 style: TextStyle(
                                   fontSize: compact ? 21 : 24,
                                   fontWeight: FontWeight.w800,
@@ -134,7 +135,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Preencha os dados abaixo. O cadastro entra automaticamente no convênio ${_partnershipId.toUpperCase()}, gera CSV e notifica a administração no painel ADM.',
+                          tr('Preencha os dados abaixo. O cadastro entra automaticamente no convênio {0}, gera CSV e notifica a administração no painel ADM.', [_partnershipId.toUpperCase()]),
                           style: TextStyle(
                             height: 1.35,
                             color: context.isDarkMode
@@ -147,8 +148,8 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                           controller: _nameCtrl,
                           textCapitalization: TextCapitalization.words,
                           validator: _validateName,
-                          decoration: const InputDecoration(
-                            labelText: 'Nome completo *',
+                          decoration: InputDecoration(
+                            labelText: tr('Nome completo *'),
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -157,8 +158,8 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                           controller: _emailCtrl,
                           keyboardType: TextInputType.emailAddress,
                           validator: _validateEmail,
-                          decoration: const InputDecoration(
-                            labelText: 'E-mail *',
+                          decoration: InputDecoration(
+                            labelText: tr('E-mail *'),
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -167,8 +168,8 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                           controller: _phoneCtrl,
                           inputFormatters: [TelefoneInputFormatter()],
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(
-                            labelText: 'Telefone',
+                          decoration: InputDecoration(
+                            labelText: tr('Telefone'),
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -186,8 +187,8 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
                         FastTextField(
                           controller: _notesCtrl,
                           maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Observações',
+                          decoration: InputDecoration(
+                            labelText: tr('Observações'),
                             border: OutlineInputBorder(),
                           ),
                         ),

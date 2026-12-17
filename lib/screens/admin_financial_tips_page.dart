@@ -20,6 +20,7 @@ import '../widgets/admin/admin_page_shell.dart';
 import '../widgets/admin/admin_tip_grid_card.dart';
 import '../widgets/admin/admin_ui_kit.dart';
 import '../widgets/fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel admin — dicas financeiras (bíblicas + gerais), tempo real, web/mobile.
 class AdminFinancialTipsPage extends StatefulWidget {
@@ -189,8 +190,8 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     if (ok == true && mounted) {
       await _loadHomeConfig();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Programação publicada no Início dos usuários.'),
+        SnackBar(
+          content: Text(tr('Programação publicada no Início dos usuários.')),
           backgroundColor: AppColors.success,
         ),
       );
@@ -220,7 +221,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
       if (!silent && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sync automático: ${selected.length} dica(s).'),
+            content: Text(tr('Sync automático: {0} dica(s).', [selected.length])),
             backgroundColor: AppColors.success,
           ),
         );
@@ -232,7 +233,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     final selected = _homeTipIdsFromDocs(docs);
     if (selected.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Marque «Início» em pelo menos uma dica.')),
+        SnackBar(content: Text(tr('Marque «Início» em pelo menos uma dica.'))),
       );
       return;
     }
@@ -253,7 +254,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sincronizado! ${selected.length} dica(s) no Início.'),
+            content: Text(tr('Sincronizado! {0} dica(s) no Início.', [selected.length])),
             backgroundColor: AppColors.success,
           ),
         );
@@ -261,7 +262,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -279,7 +280,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -295,7 +296,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     );
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dica salva.'), backgroundColor: AppColors.success),
+        SnackBar(content: Text(tr('Dica salva.')), backgroundColor: AppColors.success),
       );
     }
   }
@@ -407,7 +408,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                         _openEditor(doc);
                       },
                       icon: const Icon(Icons.edit_rounded),
-                      label: const Text('Editar'),
+                      label: Text(tr('Editar')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -418,7 +419,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                         _confirmDelete(doc.id);
                       },
                       icon: const Icon(Icons.delete_outline_rounded),
-                      label: const Text('Excluir'),
+                      label: Text(tr('Excluir')),
                       style: FilledButton.styleFrom(backgroundColor: AppColors.error),
                     ),
                   ),
@@ -435,14 +436,14 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir dica?'),
-        content: Text('«$id» será removida permanentemente.'),
+        title: Text(tr('Excluir dica?')),
+        content: Text(tr('«{0}» será removida permanentemente.', [id])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -460,14 +461,14 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover em lote?'),
-        content: Text('Excluir $n dica(s)?'),
+        title: Text(tr('Remover em lote?')),
+        content: Text(tr('Excluir {0} dica(s)?', [n])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text('Excluir $n'),
+            child: Text(tr('Excluir {0}', [n])),
           ),
         ],
       ),
@@ -508,8 +509,8 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Catálogo importado: ${res.totalCreated} nova(s) · '
-              '${res.homeTipsMarked} no Início.',
+              tr('Catálogo importado: {0} nova(s) · '
+              '{1} no Início.', [res.totalCreated, res.homeTipsMarked]),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -522,7 +523,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -538,19 +539,19 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
       showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Ativar dicas financeiras'),
+          title: Text(tr('Ativar dicas financeiras')),
           content: Text(
-            'Nenhuma dica no banco ainda. Importar ${kBiblicalFinanceTips.length} bíblicas + '
-            '${kFinancialTipsFirestoreSeedBank.length} gerais e marcar 3 para o Início?',
+            tr('Nenhuma dica no banco ainda. Importar {0} bíblicas + '
+            '{1} gerais e marcar 3 para o Início?', [kBiblicalFinanceTips.length, kFinancialTipsFirestoreSeedBank.length]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Depois')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Depois'))),
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 _importFullCatalog();
               },
-              child: const Text('Importar agora'),
+              child: Text(tr('Importar agora')),
             ),
           ],
         ),
@@ -658,8 +659,8 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           hintText: _isBiblicalTab
-                              ? 'Pesquisar título, versículo…'
-                              : 'Pesquisar dicas gerais…',
+                              ? tr('Pesquisar título, versículo…')
+                              : tr('Pesquisar dicas gerais…'),
                           prefixIcon: const Icon(Icons.search_rounded),
                           suffixIcon: _searchCtrl.text.isEmpty
                               ? null
@@ -688,13 +689,13 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                           initialValue: _bookFilter,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: 'Filtrar por livro bíblico',
+                            labelText: tr('Filtrar por livro bíblico'),
                             filled: true,
                             fillColor: AdminUi.cardOf(context),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           items: [
-                            const DropdownMenuItem(value: null, child: Text('Todos os livros')),
+                            DropdownMenuItem(value: null, child: Text(tr('Todos os livros'))),
                             ..._bookOptions(allDocs)
                                 .map((b) => DropdownMenuItem(value: b, child: Text(b))),
                           ],
@@ -733,7 +734,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                       hasScrollBody: false,
                       child: Center(
                         child: Text(
-                          'Nenhum resultado para o filtro.',
+                          tr('Nenhum resultado para o filtro.'),
                           style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                         ),
                       ),
@@ -825,8 +826,8 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                     dense: true,
                     leading: const Icon(Icons.sync_problem_rounded,
                         color: Colors.white),
-                    title: const Text(
-                      'Atualização em tempo real parou.',
+                    title: Text(
+                      tr('Atualização em tempo real parou.'),
                       style: TextStyle(
                           color: Colors.white, fontWeight: FontWeight.w700),
                     ),
@@ -834,7 +835,7 @@ class _AdminFinancialTipsPageState extends State<AdminFinancialTipsPage>
                       onPressed: _retryTipsLoad,
                       style:
                           TextButton.styleFrom(foregroundColor: Colors.white),
-                      child: const Text('Tentar de novo'),
+                      child: Text(tr('Tentar de novo')),
                     ),
                   ),
                 ),
@@ -886,8 +887,8 @@ class _HeroHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Dicas financeiras',
+                Text(
+                  tr('Dicas financeiras'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -896,7 +897,7 @@ class _HeroHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '1 dica/dia no Início · módulo com 3 dias · programe rotação e dias da semana',
+                  tr('1 dica/dia no Início · módulo com 3 dias · programe rotação e dias da semana'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 12.5,
@@ -912,7 +913,7 @@ class _HeroHeader extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'Último sync: $lastSync',
+                      tr('Último sync: {0}', [lastSync]),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
                         fontSize: 11,
@@ -1093,11 +1094,11 @@ class _ActionBar extends StatelessWidget {
         FilledButton.icon(
           onPressed: onSchedule,
           icon: const Icon(Icons.calendar_month_rounded, size: 18),
-          label: const Text('Programar Início'),
+          label: Text(tr('Programar Início')),
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
         ),
         FilterChip(
-          label: Text(autoSync ? 'Auto-sync ON' : 'Auto-sync OFF'),
+          label: Text(autoSync ? tr('Auto-sync ON') : tr('Auto-sync OFF')),
           selected: autoSync,
           onSelected: onAutoSyncChanged,
           avatar: Icon(
@@ -1116,7 +1117,7 @@ class _ActionBar extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.cloud_upload_rounded, size: 18),
-          label: Text(syncing ? 'Sync…' : 'Sync agora'),
+          label: Text(syncing ? tr('Sync…') : tr('Sync agora')),
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
         ),
         OutlinedButton.icon(
@@ -1128,16 +1129,16 @@ class _ActionBar extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                 )
               : const Icon(Icons.download_rounded, size: 18),
-          label: Text(importing ? 'Importando…' : 'Importar catálogo'),
+          label: Text(importing ? tr('Importando…') : tr('Importar catálogo')),
         ),
         FilledButton.icon(
           onPressed: onNew,
           icon: const Icon(Icons.add_rounded, size: 18),
-          label: Text(isBiblical ? 'Nova bíblica' : 'Nova geral'),
+          label: Text(isBiblical ? tr('Nova bíblica') : tr('Nova geral')),
           style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
         ),
         IconButton(
-          tooltip: 'Seleção em lote',
+          tooltip: tr('Seleção em lote'),
           onPressed: onSelectMode,
           icon: const Icon(Icons.checklist_rounded),
         ),
@@ -1178,15 +1179,15 @@ class _EmptyBootstrap extends StatelessWidget {
             child: const Icon(Icons.lightbulb_rounded, size: 56, color: Color(0xFF4F46E5)),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Catálogo vazio',
+          Text(
+            tr('Catálogo vazio'),
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20),
           ),
           const SizedBox(height: 8),
           Text(
-            'Importe ${kBiblicalFinanceTips.length} dicas bíblicas + '
-            '${kFinancialTipsFirestoreSeedBank.length} gerais com um toque. '
-            '3 bíblicas já ficam marcadas para o Início.',
+            tr('Importe {0} dicas bíblicas + '
+            '{1} gerais com um toque. '
+            '3 bíblicas já ficam marcadas para o Início.', [kBiblicalFinanceTips.length, kFinancialTipsFirestoreSeedBank.length]),
             textAlign: TextAlign.center,
             style: TextStyle(color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.45),
           ),
@@ -1200,7 +1201,7 @@ class _EmptyBootstrap extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                 : const Icon(Icons.rocket_launch_rounded),
-            label: Text(importing ? 'Importando…' : 'Importar catálogo completo'),
+            label: Text(importing ? tr('Importando…') : tr('Importar catálogo completo')),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF4F46E5),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -1210,7 +1211,7 @@ class _EmptyBootstrap extends StatelessWidget {
           TextButton.icon(
             onPressed: onCreate,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Ou criar dica manualmente'),
+            label: Text(tr('Ou criar dica manualmente')),
           ),
         ],
       ),
@@ -1241,14 +1242,14 @@ class _SelectionBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            Text('$count selecionada(s)', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(tr('{0} selecionada(s)', [count]), style: const TextStyle(fontWeight: FontWeight.w800)),
             const Spacer(),
-            TextButton(onPressed: onSelectVisible, child: const Text('Visíveis')),
-            TextButton(onPressed: onCancel, child: const Text('Cancelar')),
+            TextButton(onPressed: onSelectVisible, child: Text(tr('Visíveis'))),
+            TextButton(onPressed: onCancel, child: Text(tr('Cancelar'))),
             FilledButton.icon(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-              label: const Text('Excluir'),
+              label: Text(tr('Excluir')),
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             ),
           ],
@@ -1279,7 +1280,7 @@ class _ErrorState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Tentar novamente'),
+              label: Text(tr('Tentar novamente')),
             ),
           ],
         ),

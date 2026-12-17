@@ -6,6 +6,7 @@ import '../constants/app_brand.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../services/user_feedback_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela Informações do Sistema: resumo geral, créditos, sugestões/críticas.
 class SystemInfoScreen extends StatefulWidget {
@@ -40,7 +41,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
     final msg = _feedbackController.text.trim();
     if (msg.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Digite sua sugestão ou crítica.')),
+        SnackBar(content: Text(tr('Digite sua sugestão ou crítica.'))),
       );
       return;
     }
@@ -59,8 +60,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
           _feedbackController.clear();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Obrigado! Sua mensagem foi enviada. Você receberá retorno no app quando respondermos.'),
+          SnackBar(
+            content: Text(tr('Obrigado! Sua mensagem foi enviada. Você receberá retorno no app quando respondermos.')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -69,7 +70,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
       if (mounted) {
         setState(() => _sending = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao enviar: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao enviar: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -79,7 +80,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Informações do Sistema'),
+        title: Text(tr('Informações do Sistema')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -103,19 +104,19 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                       children: [
                         Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 32),
                         const SizedBox(width: 12),
-                        const Text(
-                          'Resumo do sistema',
+                        Text(
+                          tr('Resumo do sistema'),
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'O WISDOMAPP App concentra-se em três módulos: Financeiro '
+                      tr('O WISDOMAPP App concentra-se em três módulos: Financeiro '
                       '(controle de gastos e relatórios), Agenda '
                       '(compromissos e lembretes) e Cursos '
                       '(conteúdos e formação). Inclui backup local, '
-                      'sincronização na nuvem e dicas financeiras com base na Bíblia.',
+                      'sincronização na nuvem e dicas financeiras com base na Bíblia.'),
                       style: TextStyle(fontSize: 14, height: 1.5, color: context.appTextSecondary),
                     ),
                   ],
@@ -132,7 +133,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Agradecemos por usar o WISDOMAPP App. Sua confiança nos motiva a melhorar sempre.',
+                      tr('Agradecemos por usar o WISDOMAPP App. Sua confiança nos motiva a melhorar sempre.'),
                       style: TextStyle(fontSize: 15, height: 1.5, color: context.appTextSecondary, fontWeight: FontWeight.w500),
                     ),
                   ],
@@ -149,7 +150,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'Idealizado por',
+                      tr('Idealizado por'),
                       style: TextStyle(fontSize: 13, color: context.appTextMuted),
                     ),
                     const SizedBox(height: 4),
@@ -163,7 +164,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Desenvolvido por',
+                      tr('Desenvolvido por'),
                       style: TextStyle(fontSize: 13, color: context.appTextMuted),
                     ),
                     const SizedBox(height: 4),
@@ -180,8 +181,8 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Sugestões ou críticas',
+            Text(
+              tr('Sugestões ou críticas'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -196,7 +197,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
               child: Column(
                 children: [
                   Text(
-                    'Idealizado por ${AppBrand.idealizerName}',
+                    tr('Idealizado por {0}', [AppBrand.idealizerName]),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 13,
@@ -206,7 +207,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Desenvolvido por ${AppBrand.developerName}',
+                    tr('Desenvolvido por {0}', [AppBrand.developerName]),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -219,7 +220,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Envie sua opinião. Leio todas as mensagens e respondo pelo app.',
+              tr('Envie sua opinião. Leio todas as mensagens e respondo pelo app.'),
               style: TextStyle(fontSize: 13, color: context.appTextMuted),
             ),
             const SizedBox(height: 12),
@@ -228,7 +229,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
               maxLines: 4,
               enabled: !_sending && !_sent,
               decoration: InputDecoration(
-                hintText: 'Digite sua sugestão ou crítica...',
+                hintText: tr('Digite sua sugestão ou crítica...'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                 filled: true,
               ),
@@ -241,7 +242,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
                 icon: _sending
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : Icon(_sent ? Icons.check_rounded : Icons.send_rounded, size: 20),
-                label: Text(_sending ? 'Enviando...' : _sent ? 'Enviado' : 'Enviar'),
+                label: Text(_sending ? 'Enviando...' : _sent ? tr('Enviado') : tr('Enviar')),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

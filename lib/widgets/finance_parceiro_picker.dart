@@ -4,6 +4,7 @@ import '../services/finance_parceiros_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/br_masks.dart';
 import 'br_datetime_input.dart' show BrDateInputFormatter;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kRoxo = Color(0xFF7C3AED);
 const _kAzul = Color(0xFF0EA5E9);
@@ -64,7 +65,7 @@ class FinanceParceiroField extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(receita ? 'Quem pagou (pessoa ou empresa)' : 'Para quem (pessoa ou empresa)',
+                Text(receita ? tr('Quem pagou (pessoa ou empresa)') : tr('Para quem (pessoa ou empresa)'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.appTextSecondary)),
                 const SizedBox(height: 2),
                 Text(
@@ -81,7 +82,7 @@ class FinanceParceiroField extends StatelessWidget {
             ),
             if (p != null)
               IconButton(
-                tooltip: 'Tirar',
+                tooltip: tr('Tirar'),
                 icon: Icon(Icons.close_rounded, color: context.appTextMuted, size: 20),
                 onPressed: () => onChanged(null),
               )
@@ -155,11 +156,11 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
               ),
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(widget.receita ? 'Quem pagou' : 'Para quem',
+              child: Text(widget.receita ? tr('Quem pagou') : tr('Para quem'),
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
             ),
           ]),
@@ -169,17 +170,17 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded),
-              hintText: 'Buscar pessoa ou empresa',
+              hintText: tr('Buscar pessoa ou empresa'),
               isDense: true,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
           const SizedBox(height: 10),
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: '', label: Text('Todos'), icon: Icon(Icons.groups_rounded)),
-              ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text('Pessoas'), icon: Icon(Icons.person_rounded)),
-              ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text('Empresas'), icon: Icon(Icons.storefront_rounded)),
+            segments: [
+              ButtonSegment(value: '', label: Text(tr('Todos')), icon: Icon(Icons.groups_rounded)),
+              ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text(tr('Pessoas')), icon: Icon(Icons.person_rounded)),
+              ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text(tr('Empresas')), icon: Icon(Icons.storefront_rounded)),
             ],
             selected: {_filtro},
             showSelectedIcon: false,
@@ -195,7 +196,7 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
             onPressed: _incluir,
             icon: const Icon(Icons.person_add_alt_1_rounded),
             label: Text(
-              _busca.text.trim().isEmpty ? 'Incluir pessoa ou empresa' : 'Incluir «${_busca.text.trim()}»',
+              _busca.text.trim().isEmpty ? tr('Incluir pessoa ou empresa') : tr('Incluir «{0}»', [_busca.text.trim()]),
               style: const TextStyle(fontWeight: FontWeight.w900),
             ),
           ),
@@ -204,7 +205,7 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
             TextButton.icon(
               onPressed: () => Navigator.pop(context, (parceiro: null, limpar: true)),
               icon: const Icon(Icons.person_off_rounded, size: 18),
-              label: const Text('Sem pessoa/empresa neste lançamento'),
+              label: Text(tr('Sem pessoa/empresa neste lançamento')),
             ),
           ],
           const SizedBox(height: 6),
@@ -223,8 +224,8 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
                   return Center(
                     child: Text(
                       snap.data!.isEmpty
-                          ? 'Nenhum cadastro ainda. Toque em «Incluir» acima.'
-                          : 'Nada encontrado.',
+                          ? tr('Nenhum cadastro ainda. Toque em «Incluir» acima.')
+                          : tr('Nada encontrado.'),
                       style: TextStyle(color: context.appTextSecondary),
                     ),
                   );
@@ -351,14 +352,14 @@ class _FormParceiroState extends State<_FormParceiro> {
       title: Row(children: [
         Icon(iconeParceiro(_tipo), color: cor),
         const SizedBox(width: 8),
-        Text(widget.atual == null ? 'Incluir' : 'Editar', style: const TextStyle(fontWeight: FontWeight.w900)),
+        Text(widget.atual == null ? tr('Incluir') : tr('Editar'), style: const TextStyle(fontWeight: FontWeight.w900)),
       ]),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text('Pessoa'), icon: Icon(Icons.person_rounded)),
-              ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text('Empresa'), icon: Icon(Icons.storefront_rounded)),
+            segments: [
+              ButtonSegment(value: FinanceParceirosService.kPessoa, label: Text(tr('Pessoa')), icon: Icon(Icons.person_rounded)),
+              ButtonSegment(value: FinanceParceirosService.kEmpresa, label: Text(tr('Empresa')), icon: Icon(Icons.storefront_rounded)),
             ],
             selected: {_tipo},
             showSelectedIcon: false,
@@ -370,7 +371,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             autofocus: true,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: empresa ? 'Nome da empresa *' : 'Nome da pessoa *',
+              labelText: empresa ? tr('Nome da empresa *') : tr('Nome da pessoa *'),
               errorText: _erroNome,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -382,7 +383,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             // CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) automático.
             inputFormatters: [CpfCnpjInputFormatter()],
             decoration: InputDecoration(
-              labelText: empresa ? 'CNPJ (opcional)' : 'CPF (opcional)',
+              labelText: empresa ? tr('CNPJ (opcional)') : tr('CPF (opcional)'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -392,7 +393,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             keyboardType: TextInputType.phone,
             inputFormatters: [TelefoneInputFormatter()],
             decoration: InputDecoration(
-              labelText: 'Telefone (opcional)',
+              labelText: tr('Telefone (opcional)'),
               hintText: '(00) 00000-0000',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -404,8 +405,8 @@ class _FormParceiroState extends State<_FormParceiro> {
               keyboardType: TextInputType.number,
               inputFormatters: [BrDateInputFormatter()],
               decoration: InputDecoration(
-                labelText: 'Data de nascimento (opcional)',
-                hintText: 'dd/mm/aaaa',
+                labelText: tr('Data de nascimento (opcional)'),
+                hintText: tr('dd/mm/aaaa'),
                 errorText: _erroNasc,
                 prefixIcon: const Icon(Icons.cake_rounded),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -415,12 +416,12 @@ class _FormParceiroState extends State<_FormParceiro> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Retornar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Retornar'))),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: cor),
           onPressed: _salvar,
           icon: const Icon(Icons.check_rounded),
-          label: const Text('Salvar', style: TextStyle(fontWeight: FontWeight.w900)),
+          label: Text(tr('Salvar'), style: TextStyle(fontWeight: FontWeight.w900)),
         ),
       ],
     );

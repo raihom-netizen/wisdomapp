@@ -9,6 +9,7 @@ import '../services/user_backup_service.dart';
 import '../services/user_restore_service.dart';
 import '../theme/theme_context.dart';
 import '../widgets/backup_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 typedef RestaurarBackupFn = Future<ResumoRestauro> Function(
   BackupLido backup,
@@ -238,7 +239,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                       valueListenable: _progresso,
                       builder: (_, p, __) => BackupProgressoPainel(
                         progresso: p,
-                        titulo: 'Restaurando seus dados',
+                        titulo: tr('Restaurando seus dados'),
                         gradiente: kGradBackupRoxo,
                         verboItens: 'conferidos',
                         onCancelar: () => _cancelamento?.cancelar(),
@@ -303,7 +304,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                             color: Colors.white, size: 40),
                   ),
                   const SizedBox(height: 14),
-                  Text(_lendo ? 'Lendo o arquivo…' : 'Buscar arquivo de backup',
+                  Text(_lendo ? tr('Lendo o arquivo…') : tr('Buscar arquivo de backup'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           color: Colors.white,
@@ -311,7 +312,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                           fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
                   Text(
-                    'No aparelho, no cartão ou no Google Drive',
+                    tr('No aparelho, no cartão ou no Google Drive'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
@@ -331,27 +332,27 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         ],
         const SizedBox(height: 18),
         const BackupSecao('Onde está o seu backup?'),
-        const BackupOpcaoCard(
+        BackupOpcaoCard(
           icone: Icons.download_rounded,
           gradiente: kGradBackupLaranja,
-          titulo: 'Pasta Downloads',
-          subtitulo: 'Backups feitos pelo app ficam em Download › WisdomApp '
-              '(ou na pasta que você escolheu).',
+          titulo: tr('Pasta Downloads'),
+          subtitulo: tr('Backups feitos pelo app ficam em Download › WisdomApp '
+              '(ou na pasta que você escolheu).'),
           mostrarSelecao: false,
         ),
-        const BackupOpcaoCard(
+        BackupOpcaoCard(
           icone: Icons.add_to_drive_rounded,
           gradiente: kGradBackupDrive,
-          titulo: 'Google Drive',
-          subtitulo: 'No seletor de arquivos, toque em ☰ e escolha «Drive».',
+          titulo: tr('Google Drive'),
+          subtitulo: tr('No seletor de arquivos, toque em ☰ e escolha «Drive».'),
           mostrarSelecao: false,
         ),
-        const BackupOpcaoCard(
+        BackupOpcaoCard(
           icone: Icons.description_rounded,
           gradiente: kGradBackupAzul,
-          titulo: 'Nome do arquivo',
-          subtitulo: 'Começa com «wisdomapp-backup-» (ou «controle-total-backup-», '
-              'nos backups antigos) e termina em .json.',
+          titulo: tr('Nome do arquivo'),
+          subtitulo: tr('Começa com «wisdomapp-backup-» (ou «controle-total-backup-», '
+              'nos backups antigos) e termina em .json.'),
           mostrarSelecao: false,
         ),
       ],
@@ -391,7 +392,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Backup de $_dataBackup',
+                        Text(tr('Backup de {0}', [_dataBackup]),
                             key: const ValueKey('restaurar_data'),
                             style: const TextStyle(
                                 fontSize: 15.5, fontWeight: FontWeight.w900)),
@@ -409,8 +410,8 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
               const SizedBox(height: 10),
               Text(
                 outraConta
-                    ? 'Conta: este backup veio de OUTRA conta. Os dados entram na conta que está aberta agora.'
-                    : 'Conta: a mesma que está aberta agora.',
+                    ? tr('Conta: este backup veio de OUTRA conta. Os dados entram na conta que está aberta agora.')
+                    : tr('Conta: a mesma que está aberta agora.'),
                 style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -421,7 +422,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
               if (b.versao < 2)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('Formato antigo — lido normalmente.',
+                  child: Text(tr('Formato antigo — lido normalmente.'),
                       style:
                           TextStyle(fontSize: 12, color: context.appTextMuted)),
                 ),
@@ -454,9 +455,9 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
             key: const ValueKey('restaurar_perfil'),
             icone: Icons.person_rounded,
             gradiente: kGradBackupAzul,
-            titulo: 'Dados do perfil',
-            subtitulo: 'Nome, telefone e preferências. Plano e licença não '
-                'mudam.',
+            titulo: tr('Dados do perfil'),
+            subtitulo: tr('Nome, telefone e preferências. Plano e licença não '
+                'mudam.'),
             selecionado: _incluirPerfil,
             onTap: () => setState(() => _incluirPerfil = !_incluirPerfil),
           ),
@@ -476,8 +477,8 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
           key: const ValueKey('restaurar_modo_faltantes'),
           icone: Icons.merge_rounded,
           gradiente: kGradBackupVerde,
-          titulo: 'Juntar sem mexer no que já existe',
-          subtitulo: 'Só volta o que está faltando. Recomendado.',
+          titulo: tr('Juntar sem mexer no que já existe'),
+          subtitulo: tr('Só volta o que está faltando. Recomendado.'),
           selecionado: _modo == ModoRestauro.soFaltantes,
           onTap: () => setState(() => _modo = ModoRestauro.soFaltantes),
         ),
@@ -485,9 +486,9 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
           key: const ValueKey('restaurar_modo_atualizar'),
           icone: Icons.sync_rounded,
           gradiente: kGradBackupLaranja,
-          titulo: 'Atualizar com o backup',
-          subtitulo: 'Itens iguais (mesmo registro) recebem os valores do '
-              'backup.',
+          titulo: tr('Atualizar com o backup'),
+          subtitulo: tr('Itens iguais (mesmo registro) recebem os valores do '
+              'backup.'),
           selecionado: _modo == ModoRestauro.atualizar,
           onTap: () => setState(() => _modo = ModoRestauro.atualizar),
         ),
@@ -589,7 +590,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
             flex: 2,
             child: BackupBotaoContorno(
               key: const ValueKey('restaurar_cancelar'),
-              rotulo: 'Cancelar',
+              rotulo: tr('Cancelar'),
               icone: Icons.close_rounded,
               onPressed: _retornar,
             ),
@@ -599,7 +600,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
             flex: 3,
             child: BackupBotao(
               key: const ValueKey('restaurar_confirmar'),
-              rotulo: 'Restaurar $n itens',
+              rotulo: tr('Restaurar {0} itens', [n]),
               icone: Icons.restore_rounded,
               gradiente: kGradBackupRoxo,
               onPressed: n > 0 || _incluirPerfil ? _restaurar : null,
@@ -643,7 +644,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${r.gravados} itens restaurados',
+                    Text(tr('{0} itens restaurados', [r.gravados]),
                         key: const ValueKey('restaurar_total'),
                         style: const TextStyle(
                             color: Colors.white,
@@ -685,8 +686,8 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
                       Expanded(
                         child: Text(
                           r.perfilRestaurado
-                              ? 'Dados do perfil restaurados'
-                              : 'Perfil não aceito (${r.perfilErro})',
+                              ? tr('Dados do perfil restaurados')
+                              : tr('Perfil não aceito ({0})', [r.perfilErro]),
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700),
                         ),
@@ -706,7 +707,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
               if (linhas.isEmpty && !r.perfilRestaurado)
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('Nada foi gravado.',
+                  child: Text(tr('Nada foi gravado.'),
                       style: TextStyle(color: context.appTextMuted)),
                 ),
             ],
@@ -725,7 +726,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         const SizedBox(height: 20),
         BackupBotao(
           key: const ValueKey('restaurar_fim_retornar'),
-          rotulo: 'Retornar',
+          rotulo: tr('Retornar'),
           icone: Icons.arrow_back_rounded,
           gradiente: kGradBackupVerde,
           onPressed: () => Navigator.of(context).maybePop(),

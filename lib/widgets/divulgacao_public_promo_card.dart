@@ -11,6 +11,7 @@ import '../theme/theme_context.dart';
 import '../utils/pwa_install_helper.dart';
 import '../utils/url_launcher_helper.dart';
 import '../utils/finance_shared_stream.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Promoção exibida no site (divulgação / landing): só aparece se o admin marcar
 /// [showOnDivulgacaoWeb] e a promoção estiver ativa, em vigência e com estoque.
@@ -437,8 +438,8 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Pagamento — Mercado Pago',
+            Text(
+              tr('Pagamento — Mercado Pago'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
             ),
             const SizedBox(height: 8),
@@ -496,7 +497,7 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
                 borderRadius: BorderRadius.circular(16),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 56),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                     child: Row(
                       children: [
@@ -504,7 +505,7 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
                         SizedBox(width: 16),
                         Expanded(
                           child: Text(
-                            'Cartão de crédito',
+                            tr('Cartão de crédito'),
                             style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -519,7 +520,7 @@ void openPublicPromoMercadoPagoCheckout(BuildContext context, PublicDivulgacaoPr
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
-                'Agora não',
+                tr('Agora não'),
                 style: TextStyle(color: slate400, fontWeight: FontWeight.w600, fontSize: 15),
               ),
             ),

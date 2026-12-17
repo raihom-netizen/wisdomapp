@@ -16,6 +16,7 @@ import '../../services/mp_extrato_service.dart';
 import '../../services/mp_split_partner_service.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const Color kMpAzul = Color(0xFF009EE3);
 const Color kMpAzulEscuro = Color(0xFF0568D4);
@@ -235,7 +236,7 @@ mixin _MpConexaoAcoes<T extends StatefulWidget> on State<T> {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: context.appTextPrimary),
           ),
         ),
-        if (!ok) TextButton(onPressed: _abrirConectar, child: const Text('Autorizar')),
+        if (!ok) TextButton(onPressed: _abrirConectar, child: Text(tr('Autorizar'))),
       ]),
     );
   }
@@ -307,7 +308,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
               height: 40,
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
               alignment: Alignment.center,
-              child: const Text('MP', style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 15)),
+              child: Text(tr('MP'), style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 15)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -337,7 +338,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.check_circle_rounded, size: 16, color: Colors.white),
                   const SizedBox(width: 5),
-                  Text(hora == null ? 'Conectado' : 'Conectado · ${DateTimeFormats.time24.format(hora)}',
+                  Text(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)]),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
                 ]),
               ),
@@ -374,17 +375,17 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
   }
 
   Widget _aviso(BuildContext context) => Text(
-        'ℹ️ A conta Mercado Pago pode receber também de outros projetos. Aqui entram só os SEUS gastos '
+        tr('ℹ️ A conta Mercado Pago pode receber também de outros projetos. Aqui entram só os SEUS gastos '
         'pagos com o Mercado Pago (como despesa, na categoria certa) — as vendas do WisdomApp já são lançadas '
-        'pelas vendas e as entradas de outros projetos nunca entram no Financeiro.',
+        'pelas vendas e as entradas de outros projetos nunca entram no Financeiro.'),
         style: TextStyle(fontSize: 11.5, height: 1.35, color: context.appTextMuted, fontWeight: FontWeight.w600),
       );
 
   Widget _corpoNaoConectado(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(
-        'Conecte a sua conta Mercado Pago (login no próprio Mercado Pago). O que você pagar com ela '
-        'passa a entrar sozinho no Financeiro, já categorizado.',
+        tr('Conecte a sua conta Mercado Pago (login no próprio Mercado Pago). O que você pagar com ela '
+        'passa a entrar sozinho no Financeiro, já categorizado.'),
         style: TextStyle(fontSize: 13, height: 1.4, color: context.appTextPrimary, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 8),
@@ -400,7 +401,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         ),
         onPressed: _ocupado ? null : _abrirConectar,
         icon: const Icon(Icons.account_balance_wallet_rounded),
-        label: const Text('Conectar ao Mercado Pago', style: TextStyle(fontWeight: FontWeight.w800)),
+        label: Text(tr('Conectar ao Mercado Pago'), style: TextStyle(fontWeight: FontWeight.w800)),
       ),
     ]);
   }
@@ -453,7 +454,7 @@ class _MpExtratoCardState extends State<MpExtratoCard> with _MpConexaoAcoes<MpEx
         style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
         onPressed: _abrirDetalhe,
         icon: const Icon(Icons.receipt_long_rounded),
-        label: const Text('Extrato e gráficos', maxLines: 1, overflow: TextOverflow.ellipsis),
+        label: Text(tr('Extrato e gráficos'), maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     ]);
   }
@@ -611,7 +612,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
         const Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
         const SizedBox(width: 8),
         Flexible(
-          child: Text(hora == null ? 'Conectado' : 'Conectado · ${DateTimeFormats.time24.format(hora)}',
+          child: Text(hora == null ? tr('Conectado') : tr('Conectado · {0}', [DateTimeFormats.time24.format(hora)]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.5)),
@@ -642,7 +643,7 @@ class _MpConexaoFaixaState extends State<MpConexaoFaixa> with _MpConexaoAcoes<Mp
                 height: 26,
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(7)),
                 alignment: Alignment.center,
-                child: const Text('MP', style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 11)),
+                child: Text(tr('MP'), style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 11)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -751,12 +752,12 @@ class MpConectarConvite extends StatelessWidget {
                 height: 34,
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
                 alignment: Alignment.center,
-                child: const Text('MP', style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 13)),
+                child: Text(tr('MP'), style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 13)),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Usa Mercado Pago? Conecte e os seus pagamentos entram sozinhos no Financeiro.',
+                  tr('Usa Mercado Pago? Conecte e os seus pagamentos entram sozinhos no Financeiro.'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
@@ -766,7 +767,7 @@ class MpConectarConvite extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(color: kMpAmarelo, borderRadius: BorderRadius.circular(20)),
-                child: const Text('Conectar',
+                child: Text(tr('Conectar'),
                     style: TextStyle(color: kMpAzulEscuro, fontWeight: FontWeight.w900, fontSize: 12)),
               ),
             ]),
@@ -863,7 +864,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
     return Scaffold(
       backgroundColor: context.appScaffold,
       body: Column(children: [
-        MpTopoTelaCheia(titulo: 'Conectar ao Mercado Pago', subtitulo: widget.titulo),
+        MpTopoTelaCheia(titulo: tr('Conectar ao Mercado Pago'), subtitulo: widget.titulo),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
             if (DelegateAccessService.isActingAsDelegate) ...[
@@ -887,7 +888,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
               _passo(
                 context,
                 numero: '1',
-                titulo: 'Divisão automática 50/50',
+                titulo: tr('Divisão automática 50/50'),
                 feito: _divisaoOk,
                 texto: _divisaoOk
                     ? 'Divisão automática ativa — cada venda já cai dividida na sua conta Mercado Pago.'
@@ -899,12 +900,12 @@ class _MpConectarPageState extends State<MpConectarPage> {
                       style: FilledButton.styleFrom(backgroundColor: kMpVerde),
                       onPressed: _ocupado ? null : _autorizarDivisao,
                       icon: const Icon(Icons.call_split_rounded),
-                      label: const Text('Autorizar divisão automática'),
+                      label: Text(tr('Autorizar divisão automática')),
                     ),
                   TextButton.icon(
                     onPressed: _recarregarDivisao,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Já autorizei — conferir'),
+                    label: Text(tr('Já autorizei — conferir')),
                   ),
                 ],
               ),
@@ -912,7 +913,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
             _passo(
               context,
               numero: _socio ? '2' : '1',
-              titulo: 'Seus pagamentos no Financeiro',
+              titulo: tr('Seus pagamentos no Financeiro'),
               feito: false,
               texto: 'Login no PRÓPRIO Mercado Pago (oficial e gratuito). O WisdomApp só LÊ os pagamentos — '
                   'não movimenta dinheiro. O que você pagar com o Mercado Pago entra como despesa, na categoria '
@@ -926,7 +927,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
                     ),
                     onPressed: _ocupado ? null : _usarDivisao,
                     icon: const Icon(Icons.bolt_rounded),
-                    label: const Text('Usar a autorização da divisão (sem novo login)',
+                    label: Text(tr('Usar a autorização da divisão (sem novo login)'),
                         style: TextStyle(fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(height: 8),
@@ -941,17 +942,17 @@ class _MpConectarPageState extends State<MpConectarPage> {
                   icon: _ocupado
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.login_rounded),
-                  label: const Text('Entrar no Mercado Pago e permitir', style: TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(tr('Entrar no Mercado Pago e permitir'), style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
                 if (_link != null) ...[
                   const SizedBox(height: 10),
-                  Text('Abrir noutro aparelho:',
+                  Text(tr('Abrir noutro aparelho:'),
                       style: TextStyle(fontWeight: FontWeight.w800, color: context.appTextSecondary, fontSize: 12.5)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     ActionChip(
                       avatar: const Icon(Icons.copy_rounded, size: 18),
-                      label: const Text('Copiar link'),
+                      label: Text(tr('Copiar link')),
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: _link!));
                         _snack('Link copiado.');
@@ -967,7 +968,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
                     ),
                     ActionChip(
                       avatar: const Icon(Icons.open_in_new_rounded, size: 18),
-                      label: const Text('Abrir de novo'),
+                      label: Text(tr('Abrir de novo')),
                       onPressed: () => mpAbrirLink(_link!),
                     ),
                   ]),
@@ -1071,10 +1072,10 @@ class _MpDesconectarPageState extends State<MpDesconectarPage> {
     return Scaffold(
       backgroundColor: context.appScaffold,
       body: Column(children: [
-        MpTopoTelaCheia(titulo: 'Desconectar Mercado Pago', subtitulo: widget.account.displayName, cor: kMpVermelho),
+        MpTopoTelaCheia(titulo: tr('Desconectar Mercado Pago'), subtitulo: widget.account.displayName, cor: kMpVermelho),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 32), children: [
-            Text('O que acontece ao desconectar',
+            Text(tr('O que acontece ao desconectar'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: context.appDeepTitle)),
             const SizedBox(height: 12),
             item(Icons.sync_disabled_rounded, 'Os pagamentos do Mercado Pago param de sincronizar.', kMpVermelho),
@@ -1092,11 +1093,11 @@ class _MpDesconectarPageState extends State<MpDesconectarPage> {
                 child: CheckboxListTile(
                   value: _desligarDivisao,
                   onChanged: _ocupado ? null : (v) => setState(() => _desligarDivisao = v == true),
-                  title: const Text('Também desligar a divisão automática 50/50',
+                  title: Text(tr('Também desligar a divisão automática 50/50'),
                       style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF7C2D12))),
-                  subtitle: const Text(
-                    'Por padrão a divisão CONTINUA ligada. Marque só se quiser que as próximas vendas parem de '
-                    'cair divididas na sua conta.',
+                  subtitle: Text(
+                    tr('Por padrão a divisão CONTINUA ligada. Marque só se quiser que as próximas vendas parem de '
+                    'cair divididas na sua conta.'),
                     style: TextStyle(color: Color(0xFF7C2D12)),
                   ),
                 ),
@@ -1113,12 +1114,12 @@ class _MpDesconectarPageState extends State<MpDesconectarPage> {
               icon: _ocupado
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.link_off_rounded),
-              label: const Text('Desconectar', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Desconectar'), style: TextStyle(fontWeight: FontWeight.w900)),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: _ocupado ? null : () => Navigator.of(context).pop(),
-              child: const Text('Manter conectado'),
+              child: Text(tr('Manter conectado')),
             ),
           ]),
         ),
@@ -1155,7 +1156,7 @@ class MpTopoTelaCheia extends StatelessWidget {
               onPressed: () => Navigator.of(context).maybePop(),
               style: TextButton.styleFrom(foregroundColor: Colors.white),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 4),
             Expanded(

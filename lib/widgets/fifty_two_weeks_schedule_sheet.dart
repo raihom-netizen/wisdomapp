@@ -20,6 +20,7 @@ import '../widgets/goal_52_weeks_summary_panel.dart';
 import '../widgets/goal_finance_account_field.dart';
 import '../widgets/registrar_deposito_dialog.dart';
 import 'arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exporta PDF depósitos × semanas (painel Início, módulo ou grade) — com preview.
 Future<void> exportFiftyTwoWeeksGoalPdf({
@@ -115,7 +116,7 @@ class _FiftyTwoWeeksScheduleRouteState
                   heroTag: 'metas_52_topo',
                   backgroundColor: kCompartilharVerde,
                   foregroundColor: Colors.white,
-                  tooltip: 'Subir ao topo',
+                  tooltip: tr('Subir ao topo'),
                   onPressed: () => _scroll.animateTo(0,
                       duration: const Duration(milliseconds: 320),
                       curve: Curves.easeOut),
@@ -169,7 +170,7 @@ Widget _cabecalho52(
                     borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Retornar',
+              label: Text(tr('Retornar'),
                   style: TextStyle(fontWeight: FontWeight.w800)),
             ),
             const Spacer(),
@@ -379,19 +380,19 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Desmarcar semana $week?'),
-          content: const Text(
-            'Nenhum depósito registrado cobre esta semana. Ela será só '
-            'desmarcada — nenhum valor muda.',
+          title: Text(tr('Desmarcar semana {0}?', [week])),
+          content: Text(
+            tr('Nenhum depósito registrado cobre esta semana. Ela será só '
+            'desmarcada — nenhum valor muda.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Voltar'),
+              child: Text(tr('Voltar')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Desmarcar'),
+              child: Text(tr('Desmarcar')),
             ),
           ],
         ),
@@ -413,7 +414,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Semana $week já está paga'),
+        title: Text(tr('Semana {0} já está paga', [week])),
         content: Text(
           'Ela foi paga pelo depósito de ${CurrencyFormats.formatBRL(amount)}'
           '${when.isEmpty ? '' : ' em $when'}'
@@ -425,16 +426,16 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Voltar'),
+            child: Text(tr('Voltar')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'edit'),
-            child: const Text('Editar depósito'),
+            child: Text(tr('Editar depósito')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, 'delete'),
-            child: const Text('Excluir depósito'),
+            child: Text(tr('Excluir depósito')),
           ),
         ],
       ),
@@ -453,8 +454,8 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
         if (salvo && mounted) {
           ScaffoldMessenger.of(context)
             ..clearSnackBars()
-            ..showSnackBar(const SnackBar(
-                content: Text('Depósito atualizado. Semanas recalculadas.')));
+            ..showSnackBar(SnackBar(
+                content: Text(tr('Depósito atualizado. Semanas recalculadas.'))));
         }
       } else if (action == 'delete') {
         await GoalDepositService.deleteDeposit(
@@ -464,7 +465,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Depósito excluído e semanas recalculadas.')),
+            SnackBar(content: Text(tr('Depósito excluído e semanas recalculadas.'))),
           );
         }
       }
@@ -512,7 +513,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
   void _openDepositForm({bool fromDirectAmount = false}) {
     if (!fromDirectAmount && _selectedWeeks.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione ao menos uma semana na lista.')),
+        SnackBar(content: Text(tr('Selecione ao menos uma semana na lista.'))),
       );
       return;
     }
@@ -553,7 +554,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     final amount = CurrencyFormats.parseBRLInput(_amountCtrl.text) ?? 0;
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um valor maior que zero.')),
+        SnackBar(content: Text(tr('Informe um valor maior que zero.'))),
       );
       return;
     }
@@ -684,7 +685,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Semana ${entry.week}',
+                        tr('Semana {0}', [entry.week]),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 14,
@@ -809,8 +810,8 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                       const SizedBox(height: 4),
                       Text(
                         count == 0
-                            ? 'Toque nas semanas da lista acima'
-                            : 'Total para depositar',
+                            ? tr('Toque nas semanas da lista acima')
+                            : tr('Total para depositar'),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.88),
                           fontWeight: FontWeight.w600,
@@ -834,7 +835,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           const SizedBox(height: 10),
           GoalDepositUi.depositPrimaryButton(
             onPressed: count == 0 ? null : () => _openDepositForm(),
-            label: 'Depositar',
+            label: tr('Depositar'),
             icon: Icons.savings_rounded,
           ),
         ],
@@ -867,8 +868,8 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Registrar depósito',
+                Text(
+                  tr('Registrar depósito'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -877,7 +878,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_selectedWeeks.length} semana(s) - ${CurrencyFormats.formatBRL(selectedTotal)}',
+                  tr('{0} semana(s) - {1}', [_selectedWeeks.length, CurrencyFormats.formatBRL(selectedTotal)]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w600,
@@ -890,13 +891,13 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           const SizedBox(height: 16),
           GoalDepositAmountField(
             controller: _amountCtrl,
-            label: 'Valor do depósito',
+            label: tr('Valor do depósito'),
             hint: 'Digite o valor',
             onChanged: (_) => _onAmountFieldChanged(),
           ),
           const SizedBox(height: 6),
           Text(
-            'Digite o valor depositado — o app ajusta as semanas automaticamente.',
+            tr('Digite o valor depositado — o app ajusta as semanas automaticamente.'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -917,7 +918,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           if (_accountBalance != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Saldo atual: ${CurrencyFormats.formatBRL(_accountBalance!)}',
+              tr('Saldo atual: {0}', [CurrencyFormats.formatBRL(_accountBalance!)]),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -928,7 +929,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
           const SizedBox(height: 18),
           GoalDepositUi.depositPrimaryButton(
             onPressed: _saving ? null : () => _registrarDepositoSelecionado(schedule, data),
-            label: _saving ? 'Registrando...' : 'Depositar',
+            label: _saving ? tr('Registrando...') : tr('Depositar'),
             icon: Icons.savings_rounded,
           ),
         ],
@@ -994,7 +995,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                   context,
                   gradient: visual.gradient,
                   icone: Icons.savings_rounded,
-                  titulo: 'Registrar depósito',
+                  titulo: tr('Registrar depósito'),
                   subtitulo: title,
                   onRetornar: _backToWeekSelection,
                 ),
@@ -1029,8 +1030,8 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                           gradient: visual.gradient,
                           icone: visual.icon,
                           titulo: widget.depositMode
-                              ? 'Semanas para depositar'
-                              : 'Projeto 52 semanas',
+                              ? tr('Semanas para depositar')
+                              : tr('Projeto 52 semanas'),
                           subtitulo: title,
                           onRetornar: () => Navigator.of(context).maybePop(),
                           trailing: _pdfLoading
@@ -1044,7 +1045,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                                   ),
                                 )
                               : IconButton(
-                                  tooltip: 'Exportar PDF',
+                                  tooltip: tr('Exportar PDF'),
                                   onPressed: _exportPdf,
                                   style: IconButton.styleFrom(
                                     backgroundColor:
@@ -1072,7 +1073,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                             padding: const EdgeInsets.symmetric(horizontal: 18),
                             child: GoalDepositUi.depositPrimaryButton(
                               onPressed: () => _openDepositForm(fromDirectAmount: true),
-                              label: 'Informar valor direto',
+                              label: tr('Informar valor direto'),
                               icon: Icons.payments_rounded,
                             ),
                           ),
@@ -1084,7 +1085,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                                   child: OutlinedButton.icon(
                                     onPressed: () => _selectAllPending(schedule, paid),
                                     icon: const Icon(Icons.select_all_rounded, size: 18),
-                                    label: const Text('Todas pendentes'),
+                                    label: Text(tr('Todas pendentes')),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -1092,7 +1093,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                                   child: OutlinedButton.icon(
                                     onPressed: _clearSelection,
                                     icon: const Icon(Icons.clear_all_rounded, size: 18),
-                                    label: const Text('Limpar'),
+                                    label: Text(tr('Limpar')),
                                   ),
                                 ),
                               ],
@@ -1101,7 +1102,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                           Padding(
                             padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
                             child: Text(
-                              'Toque nas semanas para marcar. O total aparece embaixo.',
+                              tr('Toque nas semanas para marcar. O total aparece embaixo.'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -1138,7 +1139,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${group.weeks.length} sem. - ${CurrencyFormats.formatBRL(group.weeks.fold<double>(0, (s, e) => s + e.amount))}',
+                              tr('{0} sem. - {1}', [group.weeks.length, CurrencyFormats.formatBRL(group.weeks.fold<double>(0, (s, e) => s + e.amount))]),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 11,

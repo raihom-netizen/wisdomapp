@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../services/scale_notifications_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Opções de antecedência do lembrete (minutos).
 final List<Map<String, dynamic>> kReminderLeadOptions = [
@@ -49,9 +50,9 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Não foi possível carregar as configurações salvas. Verifique a conexão.'),
+              tr('Não foi possível carregar as configurações salvas. Verifique a conexão.')),
         ),
       );
       return;
@@ -106,7 +107,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
       }, SetOptions(merge: true));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Configuração de avisos salva.')),
+          SnackBar(content: Text(tr('Configuração de avisos salva.'))),
         );
       }
     } finally {
@@ -124,7 +125,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Avisos de plantão'),
+        title: Text(tr('Avisos de plantão')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -148,9 +149,9 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
                     children: [
                       Icon(Icons.notifications_active_rounded, color: AppColors.primary, size: 28),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Lembrete de plantão',
+                          tr('Lembrete de plantão'),
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -166,9 +167,9 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
                     children: [
                       Icon(Icons.email_rounded, color: AppColors.primary, size: 24),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Receber lembretes por e-mail',
+                          tr('Receber lembretes por e-mail'),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -181,17 +182,17 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Lembretes de plantão e compromissos também são enviados por e-mail (além do aviso na tela).',
+                    tr('Lembretes de plantão e compromissos também são enviados por e-mail (além do aviso na tela).'),
                     style: TextStyle(fontSize: 13, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Avise-me antes (plantão ou compromisso) — ex.: 1 dia antes',
+                    tr('Avise-me antes (plantão ou compromisso) — ex.: 1 dia antes'),
                     style: TextStyle(fontSize: 14, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
                   ),
                   if (_reminderEnabled) ...[
                     const SizedBox(height: 20),
-                    const Text('Antecedência', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(tr('Antecedência'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 10),
                     ...kReminderLeadOptions.map((opt) {
                       final min = opt['minutes'] as int;
@@ -216,7 +217,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
             icon: _saving
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.check_rounded),
-            label: const Text('Salvar'),
+            label: Text(tr('Salvar')),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: AppColors.primary,
@@ -225,7 +226,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
           if (!ScaleNotificationsService().isSupported) ...[
             const SizedBox(height: 16),
             Text(
-              'Lembretes locais estão disponíveis no app instalado (dispositivos suportados).',
+              tr('Lembretes locais estão disponíveis no app instalado (dispositivos suportados).'),
               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
               textAlign: TextAlign.center,
             ),
@@ -233,7 +234,7 @@ class _ScaleNotificationsConfigScreenState extends State<ScaleNotificationsConfi
           if (ScaleNotificationsService().isSupported && kIsWeb) ...[
             const SizedBox(height: 12),
             Text(
-              'Na web e no atalho do celular, os avisos aparecem quando o app está aberto. Conceda permissão quando o navegador solicitar.',
+              tr('Na web e no atalho do celular, os avisos aparecem quando o app está aberto. Conceda permissão quando o navegador solicitar.'),
               style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
               textAlign: TextAlign.center,
             ),

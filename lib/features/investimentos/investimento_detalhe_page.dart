@@ -20,6 +20,7 @@ import 'investimentos_rapido.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_retirada.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class InvestimentoDetalhePage extends StatefulWidget {
   const InvestimentoDetalhePage({super.key, required this.uid, required this.uidDoc, required this.investimentoId});
@@ -59,17 +60,17 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: const Text('Apelido e meta'),
+          title: Text(tr('Apelido e meta')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            TextField(controller: nome, decoration: InputDecoration(labelText: 'Apelido', hintText: inv.nomeBanco)),
+            TextField(controller: nome, decoration: InputDecoration(labelText: tr('Apelido'), hintText: inv.nomeBanco)),
             if (metas.isNotEmpty) ...[
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: metas.containsKey(metaId) ? metaId : '',
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Conta para a meta'),
+                decoration: InputDecoration(labelText: tr('Conta para a meta')),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('Nenhuma meta')),
+                  DropdownMenuItem(value: '', child: Text(tr('Nenhuma meta'))),
                   for (final e in metas.entries)
                     DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
                 ],
@@ -79,15 +80,15 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: avisos,
-              title: const Text('Avisos'),
+              title: Text(tr('Avisos')),
               onChanged: (v) => setS(() => avisos = v),
             ),
-            const Text('Valores, taxa e vencimento vêm do banco e se atualizam sozinhos.',
+            Text(tr('Valores, taxa e vencimento vêm do banco e se atualizam sozinhos.'),
                 style: TextStyle(fontSize: 12)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salvar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Salvar'))),
           ],
         ),
       ),
@@ -103,12 +104,12 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Tirar da carteira?'),
-        content: Text('«${inv.nomeExibicao}» deixa de aparecer e de somar. A sincronização com o banco respeita '
-            'e não traz de volta. Nada é apagado.'),
+        title: Text(tr('Tirar da carteira?')),
+        content: Text(tr('«{0}» deixa de aparecer e de somar. A sincronização com o banco respeita '
+            'e não traz de volta. Nada é apagado.', [inv.nomeExibicao])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Tirar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Tirar'))),
         ],
       ),
     );
@@ -122,17 +123,17 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     final v = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Valor atual'),
+        title: Text(tr('Valor atual')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: CurrencyFormats.brlInputFormatters,
-          decoration: const InputDecoration(prefixText: 'R\$ ', helperText: 'O valor que aparece hoje no banco/corretora.'),
+          decoration: InputDecoration(prefixText: 'R\$ ', helperText: tr('O valor que aparece hoje no banco/corretora.')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, CurrencyFormats.parseBRLInput(ctrl.text)), child: const Text('Salvar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, CurrencyFormats.parseBRLInput(ctrl.text)), child: Text(tr('Salvar'))),
         ],
       ),
     );
@@ -147,23 +148,23 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: const Text('Excluir aplicação?'),
+          title: Text(tr('Excluir aplicação?')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('«${inv.nomeExibicao}» sai da carteira.'),
+            Text(tr('«{0}» sai da carteira.', [inv.nomeExibicao])),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               value: apagar,
               onChanged: (v) => setS(() => apagar = v ?? true),
-              title: const Text('Apagar também os lançamentos de aplicação/resgate do Financeiro'),
-              subtitle: const Text('O saldo da conta volta a ser o de antes.'),
+              title: Text(tr('Apagar também os lançamentos de aplicação/resgate do Financeiro')),
+              subtitle: Text(tr('O saldo da conta volta a ser o de antes.')),
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Excluir'),
+              child: Text(tr('Excluir')),
             ),
           ],
         ),
@@ -190,11 +191,11 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(m.resgate ? 'Excluir retirada?' : 'Excluir aplicação?'),
+        title: Text(m.resgate ? tr('Excluir retirada?') : tr('Excluir aplicação?')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             MovimentoLinhaCard(
-              titulo: m.resgate ? 'Retirada (resgate)' : 'Aplicação',
+              titulo: m.resgate ? tr('Retirada (resgate)') : tr('Aplicação'),
               valor: m.valor,
               data: m.data,
               detalhe: m.obs,
@@ -209,18 +210,18 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
               nTx == 0
                   ? 'Este lançamento não tem nada ligado no Financeiro.'
                   : nTx == 1
-                      ? 'O lançamento ligado no Financeiro também sai — o saldo da conta volta ao de antes.'
-                      : 'Os $nTx lançamentos ligados no Financeiro também saem — o saldo da conta volta ao de antes.',
+                      ? tr('O lançamento ligado no Financeiro também sai — o saldo da conta volta ao de antes.')
+                      : tr('Os {0} lançamentos ligados no Financeiro também saem — o saldo da conta volta ao de antes.', [nTx]),
               style: TextStyle(fontSize: 12.5, color: ctx.appTextSecondary),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -252,7 +253,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             valorInicial: m.valor,
             dataInicial: m.data,
             contaIdInicial: contaId,
-            titulo: 'Editar aplicação');
+            titulo: tr('Editar aplicação'));
     if (r == null) return;
     try {
       await _repo.editarMovimento(widget.uidDoc, inv, m,
@@ -297,7 +298,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       stream: _doc,
       builder: (context, snap) {
         if (snap.hasError) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: Text('Não foi possível abrir a aplicação.')));
+          return Scaffold(appBar: AppBar(), body: Center(child: Text(tr('Não foi possível abrir a aplicação.'))));
         }
         final d = snap.data;
         final idx = _idx;
@@ -305,7 +306,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
         }
         if (!d.exists) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: Text('Aplicação excluída.')));
+          return Scaffold(appBar: AppBar(), body: Center(child: Text(tr('Aplicação excluída.'))));
         }
         final c = _calcular(d, idx, hojeBrasilia());
         final inv = c.inv;
@@ -321,32 +322,32 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           FilledButton.icon(
             onPressed: () => _movimento(inv, resgate: false),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Aplicar mais'),
+            label: Text(tr('Aplicar mais')),
           ),
           FilledButton.tonalIcon(
             onPressed: p.investido > 0 ? () => _movimento(inv, resgate: true) : null,
             icon: const Icon(Icons.south_west_rounded),
-            label: const Text('Resgatar'),
+            label: Text(tr('Resgatar')),
           ),
           if (inv.manual)
             OutlinedButton.icon(
               onPressed: () => _valorManual(inv),
               icon: const Icon(Icons.edit_note_rounded),
-              label: const Text('Atualizar valor'),
+              label: Text(tr('Atualizar valor')),
             ),
           OutlinedButton.icon(
             onPressed: () => configurarAporteMensal(context, uidDoc: widget.uidDoc, inv: inv),
             icon: const Icon(Icons.event_repeat_rounded),
             label: Text(inv.aporteMensal == null
-                ? 'Repetir aporte mensal'
-                : 'Aporte mensal: ${brl(inv.aporteMensal!.valor)} · dia ${inv.aporteMensal!.dia}'),
+                ? tr('Repetir aporte mensal')
+                : tr('Aporte mensal: {0} · dia {1}', [brl(inv.aporteMensal!.valor), inv.aporteMensal!.dia])),
           ),
         ]);
         final posicaoPainel = auto ? _posicaoBanco(inv, cor) : InvPainel(
           icone: Icons.account_balance_wallet_rounded,
           cor: cor,
-          titulo: 'Posição de hoje',
-          subtitulo: 'Quanto vale e quanto sobra se resgatar hoje.',
+          titulo: tr('Posição de hoje'),
+          subtitulo: tr('Quanto vale e quanto sobra se resgatar hoje.'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             LinhaValor('Aplicado (ainda investido)', brl(p.investido)),
             LinhaValor('Rendimento bruto', brl(p.rendimento), cor: corDoValor(context, p.rendimento)),
@@ -370,13 +371,13 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             ? InvPainel(
                 icone: Icons.show_chart_rounded,
                 cor: AppColors.primary,
-                titulo: 'Evolução mês a mês',
-                subtitulo: 'Valor bruto no fim de cada mês × o que está aplicado.',
+                titulo: tr('Evolução mês a mês'),
+                subtitulo: tr('Valor bruto no fim de cada mês × o que está aplicado.'),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Wrap(spacing: 8, runSpacing: 6, children: [
-                    InvLegenda(cor: AppColors.primary, rotulo: 'Bruto', valor: brl(c.ev.last.bruto)),
+                    InvLegenda(cor: AppColors.primary, rotulo: tr('Bruto'), valor: brl(c.ev.last.bruto)),
                     InvLegenda(
-                        cor: const Color(0xFF94A3B8), rotulo: 'Aplicado', valor: brl(c.ev.last.investido), tracejado: true),
+                        cor: const Color(0xFF94A3B8), rotulo: tr('Aplicado'), valor: brl(c.ev.last.investido), tracejado: true),
                   ]),
                   const SizedBox(height: 12),
                   InvLinhaChart(
@@ -395,7 +396,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             : InvPainel(
                 icone: Icons.event_note_rounded,
                 cor: AppColors.accent,
-                titulo: 'Próximos marcos de imposto',
+                titulo: tr('Próximos marcos de imposto'),
                 child: Column(children: [
                   for (final m in r.marcos.take(6))
                     ListTile(
@@ -413,7 +414,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             ? InvPainel(
                 icone: Icons.layers_rounded,
                 cor: const Color(0xFF8B5CF6),
-                titulo: 'Lotes (o resgate sai do mais antigo)',
+                titulo: tr('Lotes (o resgate sai do mais antigo)'),
                 child: Column(children: [
                   for (final l in p.lotes)
                     LinhaValor(
@@ -433,7 +434,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
             title: Text(inv.nomeExibicao, overflow: TextOverflow.ellipsis),
             actions: [
               IconButton(
-                tooltip: auto ? 'Apelido e meta' : 'Editar',
+                tooltip: auto ? tr('Apelido e meta') : tr('Editar'),
                 icon: const Icon(Icons.edit_rounded),
                 onPressed: auto
                     ? () => _editarAutomatica(inv)
@@ -442,12 +443,12 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
               ),
               if (auto)
                 IconButton(
-                    tooltip: 'Tirar da carteira',
+                    tooltip: tr('Tirar da carteira'),
                     icon: const Icon(Icons.visibility_off_rounded),
                     onPressed: () => _ocultar(inv))
               else
                 IconButton(
-                    tooltip: 'Excluir',
+                    tooltip: tr('Excluir'),
                     icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
                     onPressed: () => _excluir(inv)),
             ],
@@ -524,7 +525,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           alignment: Alignment.centerLeft,
           child: Text(brl(p.bruto), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
         ),
-        Text(inv.automatico ? 'valor bruto no banco · ${rotuloAtualizadoBanco(inv.atualizadoBancoEm)}' : 'valor bruto hoje',
+        Text(inv.automatico ? tr('valor bruto no banco · {0}', [rotuloAtualizadoBanco(inv.atualizadoBancoEm)]) : tr('valor bruto hoje'),
             style: const TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -554,8 +555,8 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Automático pelo Open Finance · ${rotuloAtualizadoBanco(inv.atualizadoBancoEm)}. '
-              'Aplicações, resgates e o valor chegam do banco sozinhos.',
+              tr('Automático pelo Open Finance · {0}. '
+              'Aplicações, resgates e o valor chegam do banco sozinhos.', [rotuloAtualizadoBanco(inv.atualizadoBancoEm)]),
               style: const TextStyle(fontSize: 12.5),
             ),
           ),
@@ -566,18 +567,18 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
         OutlinedButton.icon(
           onPressed: () => _repo.desvincular(widget.uidDoc, inv, inv.vinculoManualId),
           icon: const Icon(Icons.link_off_rounded),
-          label: const Text('Desvincular da aplicação manual'),
+          label: Text(tr('Desvincular da aplicação manual')),
         ),
       ],
       if (sug != null) ...[
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('Parece ser «${sug.nome}» (manual).'),
+          Text(tr('Parece ser «{0}» (manual).', [sug.nome])),
           FilledButton.tonal(
             onPressed: () => _repo.vincular(widget.uidDoc, inv, sug.id),
-            child: const Text('Vincular'),
+            child: Text(tr('Vincular')),
           ),
-          TextButton(onPressed: () => _repo.recusarVinculo(widget.uidDoc, inv, sug.id), child: const Text('Não é')),
+          TextButton(onPressed: () => _repo.recusarVinculo(widget.uidDoc, inv, sug.id), child: Text(tr('Não é'))),
         ]),
       ],
     ]);
@@ -586,8 +587,8 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
   Widget _posicaoBanco(Investimento inv, Color cor) => InvPainel(
         icone: Icons.account_balance_rounded,
         cor: cor,
-        titulo: 'Posição no banco',
-        subtitulo: 'Valores informados pelo banco (Open Finance).',
+        titulo: tr('Posição no banco'),
+        subtitulo: tr('Valores informados pelo banco (Open Finance).'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LinhaValor('Valor bruto', brl(inv.valorBrutoBanco)),
           if (inv.irBanco != null) LinhaValor('IR', brl(inv.irBanco)),
@@ -609,13 +610,13 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     return InvPainel(
       icone: Icons.swap_vert_rounded,
       cor: AppColors.primary,
-      titulo: 'Lançamentos',
+      titulo: tr('Lançamentos'),
       subtitulo: n == 0 ? 'Nenhum lançamento ainda.' : '$n ${n == 1 ? 'lançamento' : 'lançamentos'} · toque em Editar ou Excluir',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final m in visiveis)
           MovimentoLinhaCard(
             key: ValueKey('mov_${m.id}_${m.data}'),
-            titulo: m.resgate ? 'Retirada (resgate)' : 'Aplicação',
+            titulo: m.resgate ? tr('Retirada (resgate)') : tr('Aplicação'),
             valor: m.valor,
             data: m.data,
             detalhe: [
@@ -632,7 +633,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           TextButton.icon(
             onPressed: () => setState(() => _movsVisiveis += 30),
             icon: const Icon(Icons.expand_more_rounded),
-            label: Text('Mostrar mais (${n - visiveis.length})'),
+            label: Text(tr('Mostrar mais ({0})', [n - visiveis.length])),
           ),
       ]),
     );
@@ -644,10 +645,10 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
     return InvPainel(
       icone: Icons.swap_vert_rounded,
       cor: AppColors.primary,
-      titulo: 'Movimentações no banco',
+      titulo: tr('Movimentações no banco'),
       subtitulo: movs.isEmpty
-          ? 'O banco ainda não enviou movimentações.'
-          : '${movs.length} mais recentes · vêm do banco e se atualizam sozinhas',
+          ? tr('O banco ainda não enviou movimentações.')
+          : tr('{0} mais recentes · vêm do banco e se atualizam sozinhas', [movs.length]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final m in movs.take(30))
           MovimentoLinhaCard(

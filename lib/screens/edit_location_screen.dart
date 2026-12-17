@@ -12,6 +12,7 @@ import '../widgets/agenda_form_footer_actions.dart';
 import '../widgets/brl_amount_text_field.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../utils/keyboard_form_scaffold.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class EditLocationScreen extends StatefulWidget {
   final String uid;
@@ -230,11 +231,11 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
         await _ref.add(loc.toMap());
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local salvo.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Local salvo.'))));
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -298,7 +299,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           ),
         ),
         title: Text(
-          widget.location != null ? 'Editar Local' : 'Novo Local',
+          widget.location != null ? tr('Editar Local') : tr('Novo Local'),
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
@@ -313,7 +314,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
               );
             },
             icon: const Icon(Icons.list_rounded, size: 20, color: Colors.white),
-            label: const Text('Ver existentes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            label: Text(tr('Ver existentes'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -349,15 +350,15 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
               children: [
           _section(
             icon: Icons.work_rounded,
-            title: 'Identificação',
-            subtitle: 'Super premium · pré-cadastro para o calendário',
+            title: tr('Identificação'),
+            subtitle: tr('Super premium · pré-cadastro para o calendário'),
             children: [
               FastTextField(
                 controller: _nameCtrl,
                 decoration: _inputDecoration(
                   context,
-                  labelText: 'Nome do local *',
-                  hintText: 'Ex: REFORÇO CAMPO LIMPO (maiúsculas)',
+                  labelText: tr('Nome do local *'),
+                  hintText: tr('Ex: REFORÇO CAMPO LIMPO (maiúsculas)'),
                 ),
                 scrollPadding: KeyboardFormInsets.fieldScrollPadding(
                   context,
@@ -372,13 +373,13 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           const SizedBox(height: 10),
           _section(
             icon: Icons.schedule_rounded,
-            title: 'Horário',
+            title: tr('Horário'),
             children: [
               SwitchListTile(
                 value: _notifyEnabled,
                 onChanged: (v) => setState(() => _notifyEnabled = v),
-                title: const Text('Notificar', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Lembrete antes do plantão'),
+                title: Text(tr('Notificar'), style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(tr('Lembrete antes do plantão')),
                 activeTrackColor: AppColors.primary.withValues(alpha: 0.45),
                 activeThumbColor: Colors.white,
                 inactiveTrackColor: AppColors.textMuted.withValues(alpha: 0.25),
@@ -393,7 +394,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                       child: InputDecorator(
                         decoration: _inputDecoration(
                           context,
-                          labelText: 'Início',
+                          labelText: tr('Início'),
                           suffixIcon: const Icon(Icons.schedule_rounded, color: AppColors.primary),
                         ),
                         child: Text(
@@ -411,7 +412,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                       child: InputDecorator(
                         decoration: _inputDecoration(
                           context,
-                          labelText: 'Fim',
+                          labelText: tr('Fim'),
                           suffixIcon: const Icon(Icons.schedule_rounded, color: AppColors.primary),
                         ),
                         child: Text(
@@ -425,13 +426,13 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Toque no campo para abrir o relógio 24h e escolher hora inicial e final.',
+                tr('Toque no campo para abrir o relógio 24h e escolher hora inicial e final.'),
                 style: TextStyle(fontSize: 11.5, color: context.appTextMuted, fontWeight: FontWeight.w500, height: 1.3),
               ),
               if (_notifyEnabled) ...[
                 const SizedBox(height: 14),
                 Text(
-                  'Lembretes usam o padrão de Configurações → Notificações.',
+                  tr('Lembretes usam o padrão de Configurações → Notificações.'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: context.appTextMuted,
@@ -445,23 +446,23 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           const SizedBox(height: 10),
           _section(
             icon: Icons.attach_money_rounded,
-            title: 'Financeiro',
+            title: tr('Financeiro'),
             children: [
               SwitchListTile(
                 value: _financialEnabled,
                 onChanged: (v) => setState(() => _financialEnabled = v),
-                title: const Text('Ativado', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Plantão pago (calendário e resumos)'),
+                title: Text(tr('Ativado'), style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(tr('Plantão pago (calendário e resumos)')),
                 activeTrackColor: AppColors.primary.withValues(alpha: 0.45),
                 activeThumbColor: Colors.white,
                 inactiveTrackColor: AppColors.textMuted.withValues(alpha: 0.25),
               ),
               if (_financialEnabled) ...[
                 const SizedBox(height: 12),
-                Text('Vínculo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
+                Text(tr('Vínculo'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: context.appTextPrimary)),
                 const SizedBox(height: 4),
                 Text(
-                  'Padrão: Estado. Estado e Município usam valores padrão GO. Particular: informe valor/hora, diária, bônus etc.',
+                  tr('Padrão: Estado. Estado e Município usam valores padrão GO. Particular: informe valor/hora, diária, bônus etc.'),
                   style: TextStyle(fontSize: 12, color: context.appTextSecondary, height: 1.35, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 12),
@@ -476,15 +477,15 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                 ),
                 if (_employerType == EmployerType.private) ...[
                   const SizedBox(height: 16),
-                  const Text('Tipo de pagamento', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(tr('Tipo de pagamento'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: SegmentedButton<PaymentType>(
-                          segments: const [
-                            ButtonSegment(value: PaymentType.perHour, label: Text('Por Hora'), icon: Icon(Icons.schedule_rounded, size: 18)),
-                            ButtonSegment(value: PaymentType.fixed, label: Text('Fixo'), icon: Icon(Icons.payments_rounded, size: 18)),
+                          segments: [
+                            ButtonSegment(value: PaymentType.perHour, label: Text(tr('Por Hora')), icon: Icon(Icons.schedule_rounded, size: 18)),
+                            ButtonSegment(value: PaymentType.fixed, label: Text(tr('Fixo')), icon: Icon(Icons.payments_rounded, size: 18)),
                           ],
                           selected: {_paymentType},
                           onSelectionChanged: (s) => setState(() => _paymentType = s.first),
@@ -501,7 +502,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                     ),
                     decoration: _inputDecoration(
                       context,
-                      labelText: _paymentType == PaymentType.perHour ? 'Valor por hora (R\$)' : 'Valor total / diária (R\$)',
+                      labelText: _paymentType == PaymentType.perHour ? tr('Valor por hora (R\$)') : tr('Valor total / diária (R\$)'),
                       prefixText: 'R\$ ',
                     ),
                   ),
@@ -515,7 +516,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                             context,
                             standaloneFullPageForm: true,
                           ),
-                          decoration: _inputDecoration(context, labelText: 'Bônus (+)'),
+                          decoration: _inputDecoration(context, labelText: tr('Bônus (+)')),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -526,7 +527,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                             context,
                             standaloneFullPageForm: true,
                           ),
-                          decoration: _inputDecoration(context, labelText: 'Descontos (-)'),
+                          decoration: _inputDecoration(context, labelText: tr('Descontos (-)')),
                         ),
                       ),
                     ],
@@ -535,8 +536,8 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                   SwitchListTile(
                     value: _nightDifferentialEnabled,
                     onChanged: (v) => setState(() => _nightDifferentialEnabled = v),
-                    title: const Text('Adicional noturno (20%)', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Automático entre 22h e 05h'),
+                    title: Text(tr('Adicional noturno (20%)'), style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(tr('Automático entre 22h e 05h')),
                     secondary: Icon(Icons.nightlight_round, color: AppColors.amber),
                     activeTrackColor: AppColors.primary.withValues(alpha: 0.45),
                     activeThumbColor: Colors.white,
@@ -549,8 +550,8 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           const SizedBox(height: 10),
           _section(
             icon: Icons.palette_rounded,
-            title: 'Identificação visual',
-            subtitle: 'Cor exibida no calendário e gráficos',
+            title: tr('Identificação visual'),
+            subtitle: tr('Cor exibida no calendário e gráficos'),
             children: [
               Material(
                 color: AppColors.vividShift(_pickedColor),
@@ -561,7 +562,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                   onTap: () async {
                     final hexEscolhido = await mostrarSeletorDeCores(
                       context,
-                      titulo: 'Cor da frente de serviço',
+                      titulo: tr('Cor da frente de serviço'),
                       selecionadaHex:
                           '#${_pickedColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
                     );
@@ -571,11 +572,11 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
                     if (chosen != null) setState(() => _pickedColor = chosen);
                   },
                   borderRadius: BorderRadius.circular(14),
-                    child: const SizedBox(
+                    child: SizedBox(
                     height: 44,
                     width: double.infinity,
                     child: Center(
-                      child: Text('Selecionar cor', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 0.3, fontSize: 13.5)),
+                      child: Text(tr('Selecionar cor'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 0.3, fontSize: 13.5)),
                     ),
                   ),
                 ),

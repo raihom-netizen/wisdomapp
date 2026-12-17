@@ -4,6 +4,7 @@ import '../constants/currency_formats.dart';
 import '../models/finance_assistant_insight.dart';
 import '../theme/app_colors.dart';
 import 'finance_smart_tips_composer.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Gera alertas e análises automáticas com base nos lançamentos do período (+ opcional período anterior).
 class FinanceAssistantInsightsEngine {
@@ -27,7 +28,7 @@ class FinanceAssistantInsightsEngine {
     if (exp > inc + 0.01 && inc > 0.01) {
       add(
         FinanceAssistantInsight(
-          title: 'Saídas acima das entradas',
+          title: tr('Saídas acima das entradas'),
           body:
               'As despesas (${CurrencyFormats.formatBRL(exp)}) superam as receitas (${CurrencyFormats.formatBRL(inc)}) neste período. '
               'Revise categorias e pendências antes de novos gastos.',
@@ -44,7 +45,7 @@ class FinanceAssistantInsightsEngine {
       final pctStr = share != null ? ' (~${share.toStringAsFixed(0)}% das despesas)' : '';
       add(
         FinanceAssistantInsight(
-          title: 'Maior peso nas despesas',
+          title: tr('Maior peso nas despesas'),
           body:
               '«$top» está no topo do período$pctStr. Abra «Veja mais» nas categorias ou o extrato para cortar desperdício onde der.',
           icon: Icons.pie_chart_outline_rounded,
@@ -58,7 +59,7 @@ class FinanceAssistantInsightsEngine {
       final save = exp * 0.10;
       add(
         FinanceAssistantInsight(
-          title: 'Simulação: -10% nos gastos',
+          title: tr('Simulação: -10% nos gastos'),
           body:
               'Reduzir 10% das despesas do período equivale a cerca de ${CurrencyFormats.formatBRL(save)} — ótimo para reserva ou metas.',
           icon: Icons.savings_outlined,
@@ -74,7 +75,7 @@ class FinanceAssistantInsightsEngine {
         final p = ((exp - prevExpense) / prevExpense) * 100;
         add(
           FinanceAssistantInsight(
-            title: 'Despesas em alta',
+            title: tr('Despesas em alta'),
             body:
                 'O total de despesas subiu cerca de ${p.toStringAsFixed(0)}% em relação ao período anterior (mesma duração).',
             icon: Icons.show_chart_rounded,
@@ -90,7 +91,7 @@ class FinanceAssistantInsightsEngine {
         if (pctBal.abs() >= 8) {
           add(
             FinanceAssistantInsight(
-              title: deltaBal < 0 ? 'Saldo do período em queda' : 'Saldo do período em melhora',
+              title: deltaBal < 0 ? tr('Saldo do período em queda') : tr('Saldo do período em melhora'),
               body: deltaBal < 0
                   ? 'Em relação ao intervalo anterior, o saldo (receitas - despesas) caiu cerca de ${pctBal.abs().toStringAsFixed(0)}%.'
                   : 'Em relação ao intervalo anterior, o saldo (receitas - despesas) melhorou cerca de ${pctBal.abs().toStringAsFixed(0)}%.',
@@ -106,7 +107,7 @@ class FinanceAssistantInsightsEngine {
     if (bal >= -0.01 && inc > 0.01 && bal >= 0) {
       add(
         FinanceAssistantInsight(
-          title: 'Caixa do período no azul',
+          title: tr('Caixa do período no azul'),
           body: 'Saldo receitas - despesas positivo. Ótimo momento para reforçar reserva ou metas.',
           icon: Icons.verified_rounded,
           accentColor: AppColors.primary,
@@ -116,7 +117,7 @@ class FinanceAssistantInsightsEngine {
     } else if (bal < -0.01) {
       add(
         FinanceAssistantInsight(
-          title: 'Saldo do período negativo',
+          title: tr('Saldo do período negativo'),
           body: 'Entradas não cobriram saídas neste intervalo. Priorize cortes discricionários e dívidas caras.',
           icon: Icons.report_problem_rounded,
           accentColor: AppColors.error,

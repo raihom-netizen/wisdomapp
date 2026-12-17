@@ -169,7 +169,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     await RaioMenuOrdem.gravar(nova);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('✋ Ordem gravada!'), duration: Duration(seconds: 2)));
+        .showSnackBar(SnackBar(content: Text(tr('✋ Ordem gravada!')), duration: Duration(seconds: 2)));
   }
 
   @override
@@ -311,7 +311,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
           ? RaioCard.texto(
               'Não consegui falar com a inteligência agora 😕. Confira a internet e pergunte de novo em instantes.\n\n'
               'Enquanto isso, posso buscar: previsão do tempo, resumo do mês, contas a pagar, gastos, agenda e objetivos.',
-              titulo: 'Raio ⚡',
+              titulo: tr('Raio ⚡'),
               cor: const Color(0xFFD97706),
             )
           : RaioCard.texto(t);
@@ -352,7 +352,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
             'Pergunte ou peça o que quiser: previsão do tempo, resumo do mês, contas a pagar, quanto gastou com algo, '
             'sua agenda, seus objetivos — e eu também lanço despesas, receitas e compromissos para você.',
             [_saudacao]),
-        titulo: 'Olá!',
+        titulo: tr('Olá!'),
         emoji: '👋',
         cor: const Color(0xFF16A34A),
       );
@@ -369,13 +369,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
         '• Duplico, troco a cor e limpo a agenda (vai para a Lixeira)\n'
         '• Guardo dinheiro nos objetivos e no Projeto 52 semanas\n'
         '• E respondo qualquer pergunta, com sabedoria bíblica quando couber 🙏'),
-        titulo: 'Raio ⚡ Assessor Digital',
+        titulo: tr('Raio ⚡ Assessor Digital'),
         emoji: '⚡',
         cor: _azul,
       );
     }
     if (RegExp(r'^(obrigad[oa]|valeu|vlw|show|top|perfeito|ok|beleza)[!. ]*$').hasMatch(t)) {
-      return RaioCard.texto('Por nada! 😊 Estou aqui quando precisar.', titulo: 'Raio ⚡', emoji: '🙌', cor: const Color(0xFF16A34A));
+      return RaioCard.texto('Por nada! 😊 Estou aqui quando precisar.', titulo: tr('Raio ⚡'), emoji: '🙌', cor: const Color(0xFF16A34A));
     }
     return null;
   }
@@ -393,7 +393,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
       titulo: tema.titulo,
       emoji: tema.emoji,
       cor: tema.moduloInfo.cor,
-      subtitulo: '${tema.moduloInfo.emoji} ${tema.moduloInfo.titulo} · passo a passo',
+      subtitulo: tr('{0} {1} · passo a passo', [tema.moduloInfo.emoji, tema.moduloInfo.titulo]),
       linhas: [
         for (var k = 0; k < tema.passos.length; k++)
           RaioCardLinha(emoji: k < numeros.length ? numeros[k] : '•', texto: tema.passos[k]),
@@ -401,13 +401,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
       dicas: [if (tema.dica.isNotEmpty) '💡 ${tema.dica}'],
       botoes: [
         RaioBotao(
-          rotulo: tema.temVideo ? 'Ver vídeo e prints' : 'Abrir o tema',
+          rotulo: tema.temVideo ? tr('Ver vídeo e prints') : tr('Abrir o tema'),
           emoji: tema.temVideo ? '▶️' : '📖',
           comando: 'tema:${tema.chave}',
           cor: tema.moduloInfo.cor,
         ),
         if (tema.modulo != 'raio' && tema.modulo != 'planos')
-          RaioBotao(rotulo: 'Abrir ${tema.moduloInfo.titulo}', emoji: '⚡', comando: tema.modulo, cor: _azul),
+          RaioBotao(rotulo: tr('Abrir {0}', [tema.moduloInfo.titulo]), emoji: '⚡', comando: tema.modulo, cor: _azul),
       ],
     );
   }
@@ -422,11 +422,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
       final a = i.alvo;
       if (a == null) {
         _responder(RaioCard.texto(i.aviso.isEmpty ? 'Não achei esse compromisso.' : i.aviso,
-            titulo: 'Agenda', emoji: '📅', cor: const Color(0xFFD97706)));
+            titulo: tr('Agenda'), emoji: '📅', cor: const Color(0xFFD97706)));
         return;
       }
       _responder(_svc.cardCompromisso(a,
-          titulo: i.alvos.length > 1 ? 'Achei ${i.alvos.length} — este é o mais próximo' : 'Achei este compromisso'));
+          titulo: i.alvos.length > 1 ? tr('Achei {0} — este é o mais próximo', [i.alvos.length]) : tr('Achei este compromisso')));
       await _editarCompromisso(a);
       return;
     }
@@ -436,7 +436,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
       final hex = await abrirRaioPaleta(context, titulo: '${i.alvo!.data()['title'] ?? ''}');
       if (!mounted) return;
       if (hex == null) {
-        _responder(RaioCard.texto('Tudo bem, a cor continua a mesma.', titulo: 'Cancelado', emoji: '🎨', cor: const Color(0xFF64748B)));
+        _responder(RaioCard.texto('Tudo bem, a cor continua a mesma.', titulo: tr('Cancelado'), emoji: '🎨', cor: const Color(0xFF64748B)));
         return;
       }
       i.corHex = hex;
@@ -491,7 +491,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
       card = await _svc.executar(context, i);
     } catch (e) {
       card = RaioCard.texto('Não consegui gravar: ${e.toString().split('\n').first}\n\nConfira a internet e tente de novo.',
-          titulo: 'Não gravou', emoji: '⚠️', cor: const Color(0xFFDC2626));
+          titulo: tr('Não gravou'), emoji: '⚠️', cor: const Color(0xFFDC2626));
     }
     _responder(card, noLugarDe: m);
   }
@@ -530,7 +530,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   void _cancelar(RaioMensagem m) {
     _responder(
-      RaioCard.texto('Tudo bem, não gravei nada. 👍', titulo: 'Cancelado', emoji: '✋', cor: const Color(0xFF64748B)),
+      RaioCard.texto('Tudo bem, não gravei nada. 👍', titulo: tr('Cancelado'), emoji: '✋', cor: const Color(0xFF64748B)),
       noLugarDe: m,
     );
   }
@@ -570,7 +570,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
         if (!mounted) return;
         if (d == null) {
           _responder(RaioCard.texto('Esse compromisso não existe mais (pode ter ido para a Lixeira).',
-              titulo: 'Agenda', emoji: '📅', cor: const Color(0xFFD97706)));
+              titulo: tr('Agenda'), emoji: '📅', cor: const Color(0xFFD97706)));
           return;
         }
         if (tipo == 'editar') {
@@ -635,7 +635,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
       card = await _svc.salvarEdicao(d, r);
     } catch (e) {
       card = RaioCard.texto('Não consegui salvar a edição: ${e.toString().split('\n').first}',
-          titulo: 'Não gravou', emoji: '⚠️', cor: const Color(0xFFDC2626));
+          titulo: tr('Não gravou'), emoji: '⚠️', cor: const Color(0xFFDC2626));
     }
     _responder(card);
   }
@@ -665,7 +665,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     });
     unawaited(RaioService.instance.salvar(_msgs));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('✔️ Conversa finalizada. Até a próxima!'), duration: Duration(seconds: 2)),
+      SnackBar(content: Text(tr('✔️ Conversa finalizada. Até a próxima!')), duration: Duration(seconds: 2)),
     );
     _voltarAoTopo();
   }
@@ -775,7 +775,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                novas.length == 1 ? 'Mensagem nova do Raio' : '${novas.length} mensagens novas do Raio',
+                novas.length == 1 ? tr('Mensagem nova do Raio') : tr('{0} mensagens novas do Raio', [novas.length]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _azul),
@@ -793,7 +793,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
               onPressed: () => setState(() => _verAnteriores = !_verAnteriores),
               icon: Icon(_verAnteriores ? Icons.expand_less_rounded : Icons.mark_email_read_rounded, color: _azul),
               label: Text(
-                _verAnteriores ? 'Esconder mensagens anteriores' : 'Mensagens anteriores do Raio (${antigas.length})',
+                _verAnteriores ? tr('Esconder mensagens anteriores') : tr('Mensagens anteriores do Raio ({0})', [antigas.length]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: _azul, fontWeight: FontWeight.w800),
@@ -829,7 +829,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: _ouro, borderRadius: BorderRadius.circular(999)),
-                  child: const Text('NOVA',
+                  child: Text(tr('NOVA'),
                       style: TextStyle(color: _azulEscuro, fontWeight: FontWeight.w900, fontSize: 10.5, letterSpacing: 0.6)),
                 ),
               ),
@@ -850,7 +850,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
             // Só a seta (maior) — sobra espaço para «Raio ⚡ Assessor Digital» inteiro.
             IconButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              tooltip: 'Retornar',
+              tooltip: tr('Retornar'),
               color: Colors.white,
               iconSize: 30,
               icon: const Icon(Icons.arrow_back_rounded),
@@ -858,13 +858,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
             const SizedBox(width: 2),
             const RaioAvatar(tamanho: 48),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Raio ⚡ Assessor Digital',
+                Text(tr('Raio ⚡ Assessor Digital'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                Text('Consulta e faz: agenda · finanças · objetivos',
+                Text(tr('Consulta e faz: agenda · finanças · objetivos'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Color(0xFFFFE08A), fontSize: 12.5, fontWeight: FontWeight.w600)),
@@ -873,7 +873,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
             // 🏠 Menu principal à vista no topo (dono, 08/12/2026).
             IconButton(
               onPressed: _irMenuPrincipal,
-              tooltip: 'Menu principal',
+              tooltip: tr('Menu principal'),
               color: Colors.white,
               icon: const Icon(Icons.home_rounded),
             ),
@@ -902,12 +902,12 @@ class _RaioChatPageState extends State<RaioChatPage> {
               Text('👋 $_saudacao!',
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
               const SizedBox(height: 4),
-              const Text('Eu sou o Raio ⚡, seu Assessor Digital.',
+              Text(tr('Eu sou o Raio ⚡, seu Assessor Digital.'),
                   style: TextStyle(color: Color(0xFFFFE08A), fontWeight: FontWeight.w800, fontSize: 14.5)),
               const SizedBox(height: 6),
               Text(
-                  'Pergunte sobre o tempo, suas finanças, agenda e objetivos — ou peça para eu lançar, marcar e guardar. '
-                  'Toque numa sugestão:',
+                  tr('Pergunte sobre o tempo, suas finanças, agenda e objetivos — ou peça para eu lançar, marcar e guardar. '
+                  'Toque numa sugestão:'),
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13.5, height: 1.35)),
             ]),
           ),
@@ -931,7 +931,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
           padding: const EdgeInsets.only(bottom: 6),
           child: ActionChip(
             avatar: const Icon(Icons.expand_less_rounded, size: 18, color: Color(0xFF0A2540)),
-            label: const Text('Ver conversa anterior',
+            label: Text(tr('Ver conversa anterior'),
                 style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0A2540))),
             backgroundColor: const Color(0xFFFFF8E1),
             side: const BorderSide(color: Color(0xFFD4AF37)),
@@ -1032,11 +1032,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: _azul)),
               SizedBox(width: 10),
               Flexible(
-                child: Text('Raio está pensando…',
+                child: Text(tr('Raio está pensando…'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600)),
@@ -1072,7 +1072,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
                     onSubmitted: (_) => _enviar(),
                     decoration: InputDecoration(
                       // Dica única para todos os projetos/profissões (dono, 08/12/2026).
-                      hintText: 'O que faço por você? Fale ou digite',
+                      hintText: tr('O que faço por você? Fale ou digite'),
                       hintMaxLines: 1,
                       filled: true,
                       fillColor: const Color(0xFFF1F5F9),

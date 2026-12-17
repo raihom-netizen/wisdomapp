@@ -42,6 +42,7 @@ import '../widgets/conta_acao_tile.dart';
 import '../widgets/backup_dados_section.dart';
 import '../widgets/footer_modules_settings_card.dart';
 import '../services/call_block_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class _BiometricSwitchTile extends StatefulWidget {
   const _BiometricSwitchTile();
@@ -71,8 +72,8 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
       setState(() => _busy = false);
       if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível confirmar digital ou rosto. Tente de novo.'),
+          SnackBar(
+            content: Text(tr('Não foi possível confirmar digital ou rosto. Tente de novo.')),
           ),
         );
         return;
@@ -87,8 +88,8 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
         SnackBar(
           content: Text(
             wantEnable
-                ? 'Digital/facial ativado. Ao voltar do app, pede confirmação.'
-                : 'Digital/facial desativado. Entrada direta com sessão salva.',
+                ? tr('Digital/facial ativado. Ao voltar do app, pede confirmação.')
+                : tr('Digital/facial desativado. Entrada direta com sessão salva.'),
           ),
         ),
       );
@@ -100,10 +101,10 @@ class _BiometricSwitchTileState extends State<_BiometricSwitchTile> {
     return _SettingsCardTile(
       icon: Icons.fingerprint_rounded,
       iconColor: const Color(0xFF0EA5E9),
-      title: 'Acesso por digital ou facial',
+      title: tr('Acesso por digital ou facial'),
       subtitle: _enabled
-          ? 'Ativado. Sessão mantida no aparelho; após ${AppBusinessRules.inactivityTimeoutMinutes} min em segundo plano, pede digital de novo.'
-          : 'Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.',
+          ? tr('Ativado. Sessão mantida no aparelho; após {0} min em segundo plano, pede digital de novo.', [AppBusinessRules.inactivityTimeoutMinutes])
+          : tr('Desativado — abre direto com a sessão guardada (como Controle Total). Funciona offline.'),
       onTap: _busy ? null : () => _onToggle(!_enabled),
       trailing: Switch.adaptive(
         value: _enabled,
@@ -169,9 +170,9 @@ class _PontuacaoParaFolgaCardState extends State<_PontuacaoParaFolgaCard> {
                 Icon(Icons.emoji_events_rounded,
                     color: AppColors.accent, size: 26),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Pontuação para folga',
+                    tr('Pontuação para folga'),
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                   ),
                 ),
@@ -179,7 +180,7 @@ class _PontuacaoParaFolgaCardState extends State<_PontuacaoParaFolgaCard> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Número de referência da sua unidade (ex.: 30). Ao atingir essa pontuação em aberto, você pode marcar sua folga.',
+              tr('Número de referência da sua unidade (ex.: 30). Ao atingir essa pontuação em aberto, você pode marcar sua folga.'),
               style: TextStyle(
                   fontSize: 12, color: context.appTextMuted, height: 1.3),
             ),
@@ -192,8 +193,8 @@ class _PontuacaoParaFolgaCardState extends State<_PontuacaoParaFolgaCard> {
                     controller: _ctrl,
                     readOnly: !widget.canEdit,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Pontos',
+                    decoration: InputDecoration(
+                      labelText: tr('Pontos'),
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -207,9 +208,9 @@ class _PontuacaoParaFolgaCardState extends State<_PontuacaoParaFolgaCard> {
                           final n = int.tryParse(_ctrl.text.trim());
                           if (n == null || n < 1 || n > 999) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                   content:
-                                      Text('Informe um número entre 1 e 999.')),
+                                      Text(tr('Informe um número entre 1 e 999.'))),
                             );
                             return;
                           }
@@ -217,14 +218,14 @@ class _PontuacaoParaFolgaCardState extends State<_PontuacaoParaFolgaCard> {
                               .setPontuacaoParaFolga(widget.uid, n);
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                   content:
-                                      Text('Pontuação para folga atualizada.')),
+                                      Text(tr('Pontuação para folga atualizada.'))),
                             );
                           }
                         }
                       : null,
-                  child: const Text('Salvar'),
+                  child: Text(tr('Salvar')),
                 ),
               ],
             ),
@@ -285,7 +286,7 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
             if (titular.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Licença principal: $titular',
+                tr('Licença principal: {0}', [titular]),
                 style: TextStyle(
                   color: texto.withValues(alpha: 0.75),
                   fontSize: 12,
@@ -295,7 +296,7 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             Text(
-              'A partir de agora você usa sua licença própria. Para renovar ou adquirir um plano:',
+              tr('A partir de agora você usa sua licença própria. Para renovar ou adquirir um plano:'),
               style: TextStyle(
                 color: texto.withValues(alpha: 0.88),
                 fontSize: 12.5,
@@ -308,8 +309,8 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => IosPaymentsGate.pushEscolhaPlano(context),
                 icon: const Icon(Icons.shopping_bag_rounded, size: 20),
-                label: const Text(
-                  'Clique aqui — ver planos e renovar',
+                label: Text(
+                  tr('Clique aqui — ver planos e renovar'),
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 style: TextButton.styleFrom(
@@ -458,14 +459,14 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
         return StatefulBuilder(
           builder: (context, setLocal) => AlertDialog(
             title: Text(initial == null
-                ? 'Adicionar e-mail autorizado'
-                : 'Editar e-mail autorizado'),
+                ? tr('Adicionar e-mail autorizado')
+                : tr('Editar e-mail autorizado')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Não cria licença nova. O autorizado entra com Google ou Apple usando o e-mail cadastrado.',
+                Text(
+                  tr('Não cria licença nova. O autorizado entra com Google ou Apple usando o e-mail cadastrado.'),
                   style: TextStyle(fontSize: 12.5, height: 1.35),
                 ),
                 const SizedBox(height: 14),
@@ -474,7 +475,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   decoration: InputDecoration(
-                    labelText: 'E-mail autorizado',
+                    labelText: tr('E-mail autorizado'),
                     hintText: 'pessoa@exemplo.com',
                     errorText: localErr,
                     border: const OutlineInputBorder(),
@@ -485,7 +486,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               FilledButton(
                 onPressed: () {
@@ -496,7 +497,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   }
                   Navigator.pop(ctx, e);
                 },
-                child: const Text('Salvar'),
+                child: Text(tr('Salvar')),
               ),
             ],
           ),
@@ -513,19 +514,19 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover pessoa autorizada?'),
+        title: Text(tr('Remover pessoa autorizada?')),
         content: Text(
-          '$email deixará de acessar os dados desta licença na hora. '
-          'Se estiver com o app aberto, volta para a própria conta.',
+          tr('{0} deixará de acessar os dados desta licença na hora. '
+          'Se estiver com o app aberto, volta para a própria conta.', [email]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -645,7 +646,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
           ),
           if (inv.status == DelegateInviteStatus.semAcesso)
             IconButton(
-              tooltip: 'Reativar acesso',
+              tooltip: tr('Reativar acesso'),
               onPressed: _busy
                   ? null
                   : () => _salvar(inv.email, substituindo: inv.email),
@@ -653,13 +654,13 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   size: 20, color: Colors.red.shade700),
             ),
           IconButton(
-            tooltip: 'Editar e-mail',
+            tooltip: tr('Editar e-mail'),
             onPressed:
                 _busy ? null : () => _openEmailDialog(initial: inv.email),
             icon: Icon(Icons.edit_rounded, size: 20, color: AppColors.primary),
           ),
           IconButton(
-            tooltip: 'Remover',
+            tooltip: tr('Remover'),
             onPressed: _busy ? null : () => _confirmRemove(inv.email),
             icon: Icon(Icons.delete_outline_rounded,
                 size: 20, color: Colors.red.shade700),
@@ -698,7 +699,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Compartilhamento de dados',
+                    tr('Compartilhamento de dados'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -748,10 +749,10 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Cada pessoa autorizada terá permissão total: ver, lançar, editar e '
+                      tr('Cada pessoa autorizada terá permissão total: ver, lançar, editar e '
                       'excluir financeiro, agenda, objetivos e documentos da licença principal. '
                       'Não cria outra licença — fica vinculada a quem cadastrou. '
-                      'Você pode autorizar até $max pessoas, cada uma pelo próprio e-mail.',
+                      'Você pode autorizar até {0} pessoas, cada uma pelo próprio e-mail.', [max]),
                       style: TextStyle(
                         fontSize: 11.5,
                         height: 1.35,
@@ -818,7 +819,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   onPressed:
                       (_busy || !_carregou) ? null : () => _openEmailDialog(),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Adicionar e-mail'),
+                  label: Text(tr('Adicionar e-mail')),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                   ),
@@ -834,14 +835,14 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Não foi possível carregar a lista de autorizados.',
+                        tr('Não foi possível carregar a lista de autorizados.'),
                         style: TextStyle(
                             fontSize: 12, color: context.appTextSecondary),
                       ),
                     ),
                     TextButton(
                       onPressed: _busy ? null : _recarregar,
-                      child: const Text('Tentar de novo'),
+                      child: Text(tr('Tentar de novo')),
                     ),
                   ],
                 ),
@@ -914,7 +915,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: showAppBar
           ? ModernModuleUI.appBar(
               context: context,
-              title: 'Configurações',
+              title: tr('Configurações'),
             )
           : null,
       // Topo: o shell já respeita status bar (barra gradiente + SafeArea). Evita
@@ -999,9 +1000,9 @@ class SettingsScreen extends StatelessWidget {
               context,
               icon: Icons.notifications_active_rounded,
               iconColor: const Color(0xFFF97316),
-              title: 'Notificações',
+              title: tr('Notificações'),
               subtitle:
-                  'Financeiro, novos cursos — ativar ou não; 1 dia ou 1 hora antes',
+                  tr('Financeiro, novos cursos — ativar ou não; 1 dia ou 1 hora antes'),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                     builder: (_) => const LocalNotificationSettingsScreen()),
@@ -1043,9 +1044,9 @@ class SettingsScreen extends StatelessWidget {
                       context,
                       icon: Icons.shop_rounded,
                       iconColor: const Color(0xFF16A34A),
-                      title: 'Atualizar aplicativo',
+                      title: tr('Atualizar aplicativo'),
                       subtitle:
-                          'Abre a Google Play para instalar a versão mais recente',
+                          tr('Abre a Google Play para instalar a versão mais recente'),
                       onTap: () => launchControleTotalAppUpdate(context),
                     ),
                   if (!kIsWeb && showIosStoreUi)
@@ -1053,9 +1054,9 @@ class SettingsScreen extends StatelessWidget {
                       context,
                       icon: Icons.apple_rounded,
                       iconColor: const Color(0xFF475569),
-                      title: 'Atualizar aplicativo',
+                      title: tr('Atualizar aplicativo'),
                       subtitle:
-                          'Abre o TestFlight para instalar a versão mais recente',
+                          tr('Abre o TestFlight para instalar a versão mais recente'),
                       onTap: () => launchControleTotalAppUpdate(context),
                     ),
                   _PlanningFinanceTipsTile(
@@ -1067,9 +1068,9 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     icon: Icons.tips_and_updates_rounded,
                     iconColor: const Color(0xFF7C3AED),
-                    title: 'Informações e sugestões',
+                    title: tr('Informações e sugestões'),
                     subtitle:
-                        'Sobre o app, versão, créditos e envie sua sugestão, elogio ou problema',
+                        tr('Sobre o app, versão, créditos e envie sua sugestão, elogio ou problema'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => SystemInfoScreen(
@@ -1127,7 +1128,7 @@ class SettingsScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
-                  'Versão ${AppVersion.current} · ${AppVersion.internalLabel}',
+                  tr('Versão {0} · {1}', [AppVersion.current, AppVersion.internalLabel]),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 13,
@@ -1171,7 +1172,7 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sair da conta',
+                      tr('Sair da conta'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1184,7 +1185,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Encerra a sessão neste aparelho e volta à tela de login.',
+                      tr('Encerra a sessão neste aparelho e volta à tela de login.'),
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.3,
@@ -1370,14 +1371,14 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 if (email.isNotEmpty)
                   Tooltip(
-                    message: 'Copiar e-mail',
+                    message: tr('Copiar e-mail'),
                     child: InkWell(
                       onTap: () async {
                         await Clipboard.setData(ClipboardData(text: email));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('E-mail copiado.'),
+                          SnackBar(
+                              content: Text(tr('E-mail copiado.')),
                               duration: Duration(seconds: 2)),
                         );
                       },
@@ -1478,7 +1479,7 @@ class SettingsScreen extends StatelessWidget {
           // Ações da conta em vidro sobre o degradê (padrão Controle Total).
           ContaAcaoTile(
             icone: Icons.switch_account_rounded,
-            titulo: 'Entrar com outra conta',
+            titulo: tr('Entrar com outra conta'),
             texto: 'Encerra a sessão neste aparelho e volta à tela de login.',
             onTap: () => _confirmarTrocarUsuario(context),
           ),
@@ -1486,7 +1487,7 @@ class SettingsScreen extends StatelessWidget {
           ContaAcaoTile(
             destaque: true,
             icone: temSenha ? Icons.lock_reset_rounded : Icons.password_rounded,
-            titulo: temSenha ? 'Meu nome e alterar senha' : 'Meu nome e criar senha',
+            titulo: temSenha ? tr('Meu nome e alterar senha') : tr('Meu nome e criar senha'),
             texto: DelegateAccessService.isActingAsDelegate
                 ? 'Defina a senha deste acesso.'
                 : 'Defina sua senha e ajuste como quer ser chamado.',
@@ -1501,12 +1502,12 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _tileBiometria(BuildContext context) {
     if (kIsWeb) {
-      return const _SettingsCardTile(
+      return _SettingsCardTile(
         icon: Icons.lock_open_rounded,
         iconColor: Color(0xFF0EA5E9),
-        title: 'Sessão neste navegador',
-        subtitle: 'Permanece logada até «Sair da conta». Com internet off, '
-            'continua a usar dados guardados no aparelho.',
+        title: tr('Sessão neste navegador'),
+        subtitle: tr('Permanece logada até «Sair da conta». Com internet off, '
+            'continua a usar dados guardados no aparelho.'),
       );
     }
     return const _BiometricSwitchTile();
@@ -1564,19 +1565,19 @@ class SettingsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sobre o App'),
+        title: Text(tr('Sobre o App')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('WISDOMAPP',
+            Text(tr('WISDOMAPP'),
                 style: TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('Versão ${info.version} (${info.buildNumber})',
+            Text(tr('Versão {0} ({1})', [info.version, info.buildNumber]),
                 style: TextStyle(fontSize: 14, color: ctx.appTextMuted)),
             const SizedBox(height: 16),
             Text(
-                'Sabedoria financeira com princípios bíblicos: Financeiro, Agenda e Cursos em um só app.',
+                tr('Sabedoria financeira com princípios bíblicos: Financeiro, Agenda e Cursos em um só app.'),
                 style: TextStyle(fontSize: 13, color: ctx.appTextSecondary)),
             const SizedBox(height: 16),
             Text(
@@ -1615,7 +1616,7 @@ class SettingsScreen extends StatelessWidget {
     } else {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Não foi possível abrir o e-mail.')));
+            SnackBar(content: Text(tr('Não foi possível abrir o e-mail.'))));
       }
     }
   }
@@ -1663,8 +1664,8 @@ class _WeeklySummarySettingsDialogState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Não foi possível salvar agora. Tente de novo.')),
+          SnackBar(
+              content: Text(tr('Não foi possível salvar agora. Tente de novo.'))),
         );
       }
       return;
@@ -1677,7 +1678,7 @@ class _WeeklySummarySettingsDialogState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                v ? 'Resumo semanal ativado.' : 'Resumo semanal desativado.')),
+                v ? tr('Resumo semanal ativado.') : tr('Resumo semanal desativado.'))),
       );
     }
   }
@@ -1748,7 +1749,7 @@ class _WeeklySummarySettingsDialogState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Resumo semanal',
+                          tr('Resumo semanal'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -1760,7 +1761,7 @@ class _WeeklySummarySettingsDialogState
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Super premium · WISDOMAPP',
+                          tr('Super premium · WISDOMAPP'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -1794,9 +1795,9 @@ class _WeeklySummarySettingsDialogState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Uma vez por semana mostramos um cartão com o resumo financeiro: contas a pagar, '
+                      tr('Uma vez por semana mostramos um cartão com o resumo financeiro: contas a pagar, '
                       'valores pagos e a receber e saldo do período. '
-                      'Funciona em Android, iPhone e Web.',
+                      'Funciona em Android, iPhone e Web.'),
                       style: TextStyle(
                         fontSize: 14,
                         height: 1.45,
@@ -1824,13 +1825,13 @@ class _WeeklySummarySettingsDialogState
                               horizontal: 16, vertical: 8),
                           value: _enabled,
                           onChanged: _toggle,
-                          title: const Text(
-                            'Mostrar resumo semanal',
+                          title: Text(
+                            tr('Mostrar resumo semanal'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                           subtitle: Text(
-                            'Padrão do app: desligado. Ative só se quiser ver o cartão semanal.',
+                            tr('Padrão do app: desligado. Ative só se quiser ver o cartão semanal.'),
                             style: TextStyle(
                                 fontSize: 12.5, color: context.appTextMuted),
                           ),
@@ -1867,7 +1868,7 @@ class _WeeklySummarySettingsDialogState
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Pré-visualização (exemplo)',
+                                  tr('Pré-visualização (exemplo)'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: 15,
@@ -1881,7 +1882,7 @@ class _WeeklySummarySettingsDialogState
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Ilustração fictícia com o mesmo layout do cartão semanal. O rótulo de semana segue a data atual; os valores são só para ver o desenho.',
+                            tr('Ilustração fictícia com o mesmo layout do cartão semanal. O rótulo de semana segue a data atual; os valores são só para ver o desenho.'),
                             style: TextStyle(
                               fontSize: 12.5,
                               height: 1.4,
@@ -1990,8 +1991,8 @@ class _PlanningSettingsSectionState extends State<_PlanningSettingsSection> {
     return _SettingsCardTile(
       icon: Icons.home_max_rounded,
       iconColor: const Color(0xFF2563EB),
-      title: 'Tela inicial padrão',
-      subtitle: 'Ao abrir o app: $label',
+      title: tr('Tela inicial padrão'),
+      subtitle: tr('Ao abrir o app: {0}', [label]),
       onTap: () => showHomeStartModulePickerSheet(
         context,
         uid: widget.uid,
@@ -2056,10 +2057,10 @@ class _PlanningFinanceTipsTileState extends State<_PlanningFinanceTipsTile> {
     return _SettingsCardTile(
       icon: Icons.lightbulb_rounded,
       iconColor: const Color(0xFFF59E0B),
-      title: 'Dicas financeiras diárias',
+      title: tr('Dicas financeiras diárias'),
       subtitle: _enabled
-          ? 'Ligado — dica bíblica sobre economia e planejamento no Início.'
-          : 'Desligado — o Início não mostra a dica do dia.',
+          ? tr('Ligado — dica bíblica sobre economia e planejamento no Início.')
+          : tr('Desligado — o Início não mostra a dica do dia.'),
       onTap: widget.blocked ? null : () => _alterar(!_enabled),
       trailing: Switch.adaptive(
         value: _enabled,

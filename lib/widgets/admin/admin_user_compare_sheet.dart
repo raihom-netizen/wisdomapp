@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 Future<Map<String, dynamic>?> _loadCompareUser(String uid) async {
   final snap =
@@ -94,8 +95,8 @@ class _CompareBody extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Comparar utilizadores',
+              Text(
+                tr('Comparar utilizadores'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 16),

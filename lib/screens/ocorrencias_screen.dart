@@ -34,6 +34,7 @@ import 'report_preview_screen.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/date_time_field.dart';
 import '../widgets/produtividade_em_aberto_sheet.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Módulo Controle Produtividade/Ocorrências: lançar ocorrências, editar/remover,
 /// marcar para folga e gerar PDF de solicitação.
@@ -180,7 +181,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      'Lançamentos, pontos e solicitação de folga em um só lugar.',
+                      tr('Lançamentos, pontos e solicitação de folga em um só lugar.'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -335,7 +336,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Data da folga: ${DateTimeFormats.dateBR.format(folgaDay)} (${_diaSemanaCompleto(folgaDay)})',
+            tr('Data da folga: {0} ({1})', [DateTimeFormats.dateBR.format(folgaDay), _diaSemanaCompleto(folgaDay)]),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -350,7 +351,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FilterChip(
-                  label: Text(todasSel ? 'Desmarcar todas deste dia' : 'Selecionar todas neste dia'),
+                  label: Text(todasSel ? tr('Desmarcar todas deste dia') : tr('Selecionar todas neste dia')),
                   avatar: Icon(
                     todasSel ? Icons.check_box : Icons.check_box_outline_blank,
                     size: 18,
@@ -378,8 +379,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   icon: const Icon(Icons.event_busy_rounded, size: 20),
                   label: Text(
                     selParaAcao.isEmpty
-                        ? 'Limpar data da folga (selecione os RAI)'
-                        : 'Limpar data da folga (${selParaAcao.length})',
+                        ? tr('Limpar data da folga (selecione os RAI)')
+                        : tr('Limpar data da folga ({0})', [selParaAcao.length]),
                   ),
                   style: FilledButton.styleFrom(
                     foregroundColor: context.isDarkMode ? context.appTextPrimary : AppColors.deepBlueDark,
@@ -390,7 +391,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Use quando cancelar a folga ou para voltar os pontos a «disponíveis» e marcar folga noutra data.',
+              tr('Use quando cancelar a folga ou para voltar os pontos a «disponíveis» e marcar folga noutra data.'),
               style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700, height: 1.25),
             ),
           ],
@@ -405,29 +406,29 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.event_busy_rounded, color: AppColors.accent),
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Limpar data da folga?',
+                tr('Limpar data da folga?'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
               ),
             ),
           ],
         ),
         content: Text(
-          '${ids.length} ocorrência(s) deixam de estar vinculadas a esta data de folga. '
+          tr('{0} ocorrência(s) deixam de estar vinculadas a esta data de folga. '
           'Os pontos voltam a contar como disponíveis para marcar outra folga. '
-          'O lançamento correspondente no calendário de Escalas será removido.',
+          'O lançamento correspondente no calendário de Escalas será removido.', [ids.length]),
           style: const TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w600),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Limpar'),
+            child: Text(tr('Limpar')),
           ),
         ],
       ),
@@ -447,8 +448,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         SnackBar(
           content: Text(
             ids.length == 1
-                ? 'Data da folga removida. O calendário de Escalas foi atualizado.'
-                : 'Datas da folga removidas (${ids.length}). O calendário de Escalas foi atualizado.',
+                ? tr('Data da folga removida. O calendário de Escalas foi atualizado.')
+                : tr('Datas da folga removidas ({0}). O calendário de Escalas foi atualizado.', [ids.length]),
           ),
         ),
       );
@@ -467,7 +468,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
   Future<void> _clearCacheAndRetry() async {
     try {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Recarregando do servidor…')),
+        SnackBar(content: Text(tr('Recarregando do servidor…'))),
       );
       // Sem terminate()/clearPersistence(): terminate mata TODAS as escutas
       // abertas do app (outros módulos ficavam girando para sempre), em
@@ -479,12 +480,12 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         _pontuacaoFolgaFuture = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Recarregando as ocorrências…')),
+        SnackBar(content: Text(tr('Recarregando as ocorrências…'))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível limpar o cache: $e')),
+        SnackBar(content: Text(tr('Não foi possível limpar o cache: {0}', [e]))),
       );
     }
   }
@@ -540,7 +541,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
   Future<void> _abrirSeletorCorFolga() async {
     final picked = await mostrarSeletorDeCores(
       context,
-      titulo: 'Cor da folga no calendário',
+      titulo: tr('Cor da folga no calendário'),
       selecionadaHex: _folgaCalendarColorHex,
     );
     if (picked == null || !mounted) return;
@@ -573,7 +574,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Cor no calendário',
+                        tr('Cor no calendário'),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
@@ -582,7 +583,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Padrão: plantão Ordinário (azul). Toque em Trocar para escolher outra cor ou atalho.',
+                        tr('Padrão: plantão Ordinário (azul). Toque em Trocar para escolher outra cor ou atalho.'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -611,7 +612,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               color: onPicked, size: 18),
                           const SizedBox(width: 6),
                           Text(
-                            'Trocar',
+                            tr('Trocar'),
                             style: TextStyle(
                               color: onPicked,
                               fontWeight: FontWeight.w900,
@@ -633,7 +634,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           child: TextButton(
             onPressed: () => setState(() => _folgaCalendarColorHex =
                 kProdutividadeFolgaCalendarDefaultHex),
-            child: const Text('Restaurar padrão (plantão)'),
+            child: Text(tr('Restaurar padrão (plantão)')),
           ),
         ),
       ],
@@ -651,7 +652,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Selecione ocorrências que somem pelo menos $pontuacaoParaFolga pts. Total: $totalPontos pts.',
+            tr('Selecione ocorrências que somem pelo menos {0} pts. Total: {1} pts.', [pontuacaoParaFolga, totalPontos]),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -693,9 +694,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         Icon(Icons.event_available_rounded,
                             color: AppColors.accent, size: 28),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Confirmar folga',
+                            tr('Confirmar folga'),
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
@@ -711,7 +712,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Revise os dados antes de gerar o PDF e registar no sistema.',
+                      tr('Revise os dados antes de gerar o PDF e registar no sistema.'),
                       style: TextStyle(
                         fontSize: 13,
                         color: ctx.isDarkMode ? ctx.appTextSecondary : Colors.grey.shade700,
@@ -777,7 +778,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Cor no calendário de Escalas: igual ao módulo Audiência — Trocar abre o grid; padrão é o azul do plantão Ordinário.',
+                            tr('Cor no calendário de Escalas: igual ao módulo Audiência — Trocar abre o grid; padrão é o azul do plantão Ordinário.'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -790,9 +791,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Será criado um compromisso colorido no calendário de Escalas (módulo Escalas) na data escolhida. '
+                      tr('Será criado um compromisso colorido no calendário de Escalas (módulo Escalas) na data escolhida. '
                       'Use «Trocar» acima para escolher a cor — igual Audiência e Compromissos. '
-                      'Para remover, limpe aqui em Produtividade ou limpe o dia no calendário de Escalas.',
+                      'Para remover, limpe aqui em Produtividade ou limpe o dia no calendário de Escalas.'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -807,8 +808,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         unawaited(_gerarPdfSolicitacaoFolga());
                       },
                       icon: const Icon(Icons.check_circle_rounded),
-                      label: const Text(
-                        'Confirmar e gerar PDF',
+                      label: Text(
+                        tr('Confirmar e gerar PDF'),
                         style: TextStyle(fontWeight: FontWeight.w900),
                       ),
                       style: FilledButton.styleFrom(
@@ -994,7 +995,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   _buildTopoRecolher(),
                   const SizedBox(height: 16),
                   if (id.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(32),
                       child: Center(
                         child: Column(
@@ -1002,7 +1003,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           children: [
                             CircularProgressIndicator(),
                             SizedBox(height: 16),
-                            Text('A sincronizar sessão…', textAlign: TextAlign.center),
+                            Text(tr('A sincronizar sessão…'), textAlign: TextAlign.center),
                           ],
                         ),
                       ),
@@ -1025,7 +1026,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       color: Colors.orange.shade700),
                                   const SizedBox(height: 12),
                                   Text(
-                                    'Não foi possível carregar as ocorrências. Verifique a sessão e a rede.',
+                                    tr('Não foi possível carregar as ocorrências. Verifique a sessão e a rede.'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                         color: context.isDarkMode ? context.appTextPrimary : Colors.grey.shade800,
@@ -1046,8 +1047,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                           const EdgeInsets.symmetric(
                                               horizontal: 8,
                                               vertical: 4),
-                                      title: const Text(
-                                        'Mostrar detalhe técnico (para o suporte)',
+                                      title: Text(
+                                        tr('Mostrar detalhe técnico (para o suporte)'),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -1077,14 +1078,14 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                         icon: const Icon(
                                             Icons.refresh_rounded),
                                         label:
-                                            const Text('Tentar novamente'),
+                                            Text(tr('Tentar novamente')),
                                       ),
                                       OutlinedButton.icon(
                                         onPressed: _clearCacheAndRetry,
                                         icon: const Icon(
                                             Icons.cleaning_services_rounded),
-                                        label: const Text(
-                                            'Limpar cache local e tentar'),
+                                        label: Text(
+                                            tr('Limpar cache local e tentar')),
                                       ),
                                     ],
                                   ),
@@ -1176,8 +1177,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               backgroundColor: AppColors.accent,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.post_add_rounded, color: Colors.white),
-              label: const Text(
-                'Nova ocorrência',
+              label: Text(
+                tr('Nova ocorrência'),
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
@@ -1232,7 +1233,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      _topoExpandido ? 'Recolher' : 'Expandir filtros',
+                      _topoExpandido ? tr('Recolher') : tr('Expandir filtros'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -1251,7 +1252,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       Icon(Icons.filter_alt_rounded, size: 22, color: AppColors.primary.withValues(alpha: 0.85)),
                       const SizedBox(width: 8),
                       Text(
-                        'Status da folga',
+                        tr('Status da folga'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -1632,9 +1633,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         children: [
           Row(
             children: [
-              dateBox(label: 'De', value: ini, onTap: pickStart),
+              dateBox(label: tr('De'), value: ini, onTap: pickStart),
               const SizedBox(width: 8),
-              dateBox(label: 'Até', value: fim, onTap: pickEnd),
+              dateBox(label: tr('Até'), value: fim, onTap: pickEnd),
             ],
           ),
           const SizedBox(height: 8),
@@ -1656,8 +1657,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
                   icon: const Icon(Icons.unfold_less_rounded, size: 18),
-                  label: const Text(
-                    'Ocultar',
+                  label: Text(
+                    tr('Ocultar'),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -1679,8 +1680,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   icon: const Icon(Icons.check_rounded, size: 18),
-                  label: const Text(
-                    'Aplicar período',
+                  label: Text(
+                    tr('Aplicar período'),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.2,
@@ -1767,7 +1768,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Resumo de Produtividade',
+                          tr('Resumo de Produtividade'),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -1824,7 +1825,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     Expanded(
                       child: _resumoCardClicavel(
                         icon: Icons.pending_actions_rounded,
-                        label: 'Pontos em aberto',
+                        label: tr('Pontos em aberto'),
                         valor: '$emAbertoPontos pts',
                         secondary:
                             '$emAbertoQtde ${emAbertoQtde == 1 ? 'ocorrência' : 'ocorrências'}',
@@ -1841,7 +1842,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     Expanded(
                       child: _resumoCardClicavel(
                         icon: Icons.beach_access_rounded,
-                        label: 'Folgas tiradas',
+                        label: tr('Folgas tiradas'),
                         valor: '${folgaDays.length} ${folgaDays.length == 1 ? 'folga' : 'folgas'}',
                         secondary: '$folgasPontos pts utilizados',
                         background: Colors.white,
@@ -1864,7 +1865,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Toque em cada cartão para abrir a lista. Mude o período acima para ver mês atual, anterior, anual ou personalizado.',
+                      tr('Toque em cada cartão para abrir a lista. Mude o período acima para ver mês atual, anterior, anual ou personalizado.'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -2005,8 +2006,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   const SizedBox(height: 3),
                   Text(
                     temFolga
-                        ? 'Folga em ${formatDateOrDash(folga)} · ocorrência ${formatDateOrDash(dt)}'
-                        : 'Data: ${formatDateOrDash(dt)}',
+                        ? tr('Folga em {0} · ocorrência {1}', [formatDateOrDash(folga), formatDateOrDash(dt)])
+                        : tr('Data: {0}', [formatDateOrDash(dt)]),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
@@ -2056,8 +2057,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         final pdfBtn = FilledButton.icon(
           onPressed: _exportarPdfProdutividadeListaSuperPremium,
           icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-          label: const Text(
-            'PDF — Super Premium',
+          label: Text(
+            tr('PDF — Super Premium'),
             style: TextStyle(fontWeight: FontWeight.w800),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -2080,8 +2081,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         final naturezasBtn = FilledButton.icon(
           onPressed: () => _abrirGerenciarNaturezas(context),
           icon: const Icon(Icons.interests_rounded, size: 20),
-          label: const Text(
-            'Editar/Adicionar naturezas',
+          label: Text(
+            tr('Editar/Adicionar naturezas'),
             style: TextStyle(fontWeight: FontWeight.w800),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -2227,7 +2228,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${_selecionadosFolga.length} ocorrência(s) selecionada(s)',
+                            tr('{0} ocorrência(s) selecionada(s)', [_selecionadosFolga.length]),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -2236,7 +2237,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Total: $totalPontos pts',
+                            tr('Total: {0} pts', [totalPontos]),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -2245,7 +2246,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Para 1 folga: $pontuacaoParaFolga pts (parâmetro em Configurações)',
+                            tr('Para 1 folga: {0} pts (parâmetro em Configurações)', [pontuacaoParaFolga]),
                             style: TextStyle(
                               fontSize: 12,
                               color: context.appTextSecondary,
@@ -2265,7 +2266,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Sobrando $restantes pts.',
+                                    tr('Sobrando {0} pts.', [restantes]),
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
@@ -2274,7 +2275,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Será gerado automaticamente um novo lançamento com a diferença dos pontos, vinculado à folga e às ocorrências utilizadas.',
+                                    tr('Será gerado automaticamente um novo lançamento com a diferença dos pontos, vinculado à folga e às ocorrências utilizadas.'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.orange.shade800,
@@ -2301,7 +2302,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       onChanged: (d) => setState(() => _dataFolgaEscolhida = d),
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2030),
-                      label: 'Data da folga',
+                      label: tr('Data da folga'),
                     );
                     final pdfBtn = FilledButton.icon(
                       onPressed: (_dataFolgaEscolhida != null &&
@@ -2313,7 +2314,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           : null,
                       icon: const Icon(Icons.event_available_rounded, size: 22),
                       label: Text(
-                        narrow ? 'Confirmar folga' : 'Revisar e confirmar folga',
+                        narrow ? tr('Confirmar folga') : tr('Revisar e confirmar folga'),
                       ),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.logoOrange,
@@ -2356,8 +2357,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     onPressed: () => setState(() => _selecionadosFolga.clear()),
                     icon: Icon(Icons.layers_clear_rounded,
                         size: 20, color: AppColors.secondary.withValues(alpha: 0.9)),
-                    label: const Text(
-                      'Limpar seleção',
+                    label: Text(
+                      tr('Limpar seleção'),
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -2393,7 +2394,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (_userDocId.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('A sincronizar sessão… tente de novo em instantes.')),
+        SnackBar(content: Text(tr('A sincronizar sessão… tente de novo em instantes.'))),
       );
       return;
     }
@@ -2416,8 +2417,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (filtrada.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nada a exportar: não há ocorrências com o filtro «Status da folga» atual.'),
+          SnackBar(
+            content: Text(tr('Nada a exportar: não há ocorrências com o filtro «Status da folga» atual.')),
           ),
         );
         return;
@@ -2485,8 +2486,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Selecione ocorrências que somem pelo menos $pontuacaoParaFolga pts (configurações). '
-              'Total selecionado: $totalPontos pts.',
+              tr('Selecione ocorrências que somem pelo menos {0} pts (configurações). '
+              'Total selecionado: {1} pts.', [pontuacaoParaFolga, totalPontos]),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -2607,7 +2608,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (raw == null || raw.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível ler o arquivo. Tente outro ou um tamanho menor.')),
+          SnackBar(content: Text(tr('Não foi possível ler o arquivo. Tente outro ou um tamanho menor.'))),
         );
       }
       return null;
@@ -2615,7 +2616,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (!_anexoAllowedExtensions.contains(ext) || mimeRaw.endsWith('.mp4') || mimeRaw.endsWith('.mov') || mimeRaw.endsWith('.avi') || mimeRaw.endsWith('.mkv') || mimeRaw.endsWith('.webm')) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Apenas PDF, PNG ou JPG. Vídeos e outros formatos não são aceitos.')),
+          SnackBar(content: Text(tr('Apenas PDF, PNG ou JPG. Vídeos e outros formatos não são aceitos.'))),
         );
       }
       return null;
@@ -2627,7 +2628,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (raw.length >= _anexoMaxBytes) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('PDF excede 5MB. Envie uma versão mais leve.')),
+            SnackBar(content: Text(tr('PDF excede 5MB. Envie uma versão mais leve.'))),
           );
         }
         return null;
@@ -2645,7 +2646,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (compressed == null || compressed.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível processar a imagem selecionada.')),
+          SnackBar(content: Text(tr('Não foi possível processar a imagem selecionada.'))),
         );
       }
       return null;
@@ -2653,7 +2654,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (compressed.length >= _anexoMaxBytes) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Imagem final excede 5MB. Escolha outra imagem.')),
+          SnackBar(content: Text(tr('Imagem final excede 5MB. Escolha outra imagem.'))),
         );
       }
       return null;
@@ -2732,7 +2733,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enviando anexo...'), duration: Duration(seconds: 2)),
+        SnackBar(content: Text(tr('Enviando anexo...')), duration: Duration(seconds: 2)),
       );
     }
 
@@ -2792,7 +2793,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text('Anexo enviado, mas falhou ao salvar no banco: $err'),
+              content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [err])),
               backgroundColor: AppColors.error,
               duration: const Duration(seconds: 5),
             ),
@@ -2805,7 +2806,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Anexo atualizado com sucesso.')),
+          SnackBar(content: Text(tr('Anexo atualizado com sucesso.'))),
         );
     }
   }
@@ -2836,7 +2837,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Não foi possível atualizar a ocorrência: $err'),
+            content: Text(tr('Não foi possível atualizar a ocorrência: {0}', [err])),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),
@@ -2846,7 +2847,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Anexo removido.')),
+        SnackBar(content: Text(tr('Anexo removido.'))),
       );
     }
   }
@@ -2971,8 +2972,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                   children: [
                                     Tooltip(
                                       message: hasAnexo
-                                          ? 'Trocar anexo (PDF / print)'
-                                          : 'Anexar PDF ou print',
+                                          ? tr('Trocar anexo (PDF / print)')
+                                          : tr('Anexar PDF ou print'),
                                       child: FilledButton.tonal(
                                         onPressed: () =>
                                             _trocarAnexoOcorrencia(id, e),
@@ -2994,7 +2995,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       ),
                                     ),
                                     Tooltip(
-                                      message: 'Ver comprovante',
+                                      message: tr('Ver comprovante'),
                                       child: FilledButton.tonal(
                                         onPressed: hasAnexo
                                             ? () => mostrarAnexoNaMesmaTela(
@@ -3021,7 +3022,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       ),
                                     ),
                                     Tooltip(
-                                      message: 'Editar',
+                                      message: tr('Editar'),
                                       child: FilledButton.tonal(
                                         onPressed: () =>
                                             _abrirEditarOcorrencia(
@@ -3045,8 +3046,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                     ),
                                     Tooltip(
                                       message: hasAnexo
-                                          ? 'Remover anexo'
-                                          : 'Sem anexo',
+                                          ? tr('Remover anexo')
+                                          : tr('Sem anexo'),
                                       child: FilledButton.tonal(
                                         onPressed: hasAnexo
                                             ? () => _removerAnexoOcorrencia(
@@ -3074,7 +3075,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                       ),
                                     ),
                                     Tooltip(
-                                      message: 'Excluir',
+                                      message: tr('Excluir'),
                                       child: FilledButton.tonal(
                                         onPressed: () =>
                                             _confirmarRemover(id, e),
@@ -3208,7 +3209,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                           borderRadius: BorderRadius.circular(10),
                                         ),
                                         child: Text(
-                                          'Folga: $folgaStr',
+                                          tr('Folga: {0}', [folgaStr]),
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: AppColors.success,
@@ -3225,8 +3226,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                             minimumSize: Size.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: const Text(
-                                            'Limpar folga',
+                                          child: Text(
+                                            tr('Limpar folga'),
                                             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
                                           ),
                                         ),
@@ -3254,8 +3255,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(10),
                                             ),
-                                            child: const Text(
-                                              'Anexo comprimido',
+                                            child: Text(
+                                              tr('Anexo comprimido'),
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w800,
@@ -3440,7 +3441,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     }
     if (_loadingNaturezas || _naturezas.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Carregue as naturezas antes.')),
+        SnackBar(content: Text(tr('Carregue as naturezas antes.'))),
       );
       return;
     }
@@ -3474,8 +3475,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             titlePadding: EdgeInsets.zero,
             title: _dialogGradientTitle(
               icon: Icons.post_add_rounded,
-              title: 'Nova ocorrência',
-              subtitle: 'Lançamento — data, natureza e número (RAI)',
+              title: tr('Nova ocorrência'),
+              subtitle: tr('Lançamento — data, natureza e número (RAI)'),
             ),
             contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
             content: KeyboardAwareDialogScrollBody(
@@ -3505,9 +3506,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             ),
                           ),
                         ),
-                        const Align(
+                        Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Adicionar nova natureza'),
+                          child: Text(tr('Adicionar nova natureza')),
                         ),
                       ],
                       items: [
@@ -3521,7 +3522,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             children: [
                               Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
                               const SizedBox(width: 8),
-                              const Text('Adicionar nova natureza'),
+                              Text(tr('Adicionar nova natureza')),
                             ],
                           ),
                         ),
@@ -3558,7 +3559,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '(definido na natureza)',
+                              tr('(definido na natureza)'),
                               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
                               softWrap: true,
                               maxLines: 3,
@@ -3609,7 +3610,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             },
                             icon: const Icon(Icons.attach_file_rounded, size: 18),
                             label: Text(
-                              anexoFileName == null ? 'Anexar arquivo' : 'Trocar arquivo',
+                              anexoFileName == null ? tr('Anexar arquivo') : tr('Trocar arquivo'),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -3624,7 +3625,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               anexoExtension = null;
                             }),
                             icon: const Icon(Icons.close_rounded),
-                            tooltip: 'Remover anexo',
+                            tooltip: tr('Remover anexo'),
                           ),
                         ],
                       ],
@@ -3633,7 +3634,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          '$anexoFileName (${((anexoBytes?.length ?? 0) / 1024).toStringAsFixed(0)} KB)',
+                          tr('{0} ({1} KB)', [anexoFileName, ((anexoBytes?.length ?? 0) / 1024).toStringAsFixed(0)]),
                           style: TextStyle(
                             fontSize: 12,
                             color: context.appTextSecondary,
@@ -3651,8 +3652,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 onPressed: () => Navigator.of(ctx).pop(false),
                 icon: Icon(Icons.close_rounded,
                     size: 18, color: context.appTextSecondary.withValues(alpha: 0.95)),
-                label: const Text(
-                  'Cancelar',
+                label: Text(
+                  tr('Cancelar'),
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -3670,19 +3671,19 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               FilledButton.icon(
                 onPressed: () {
                   if (naturezaSelecionada == null) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Selecione a natureza.')));
+                    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Selecione a natureza.'))));
                     return;
                   }
                   final numStr = numeroCtrl.text.trim();
                   if (numStr.isEmpty) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Informe o número da ocorrência.')));
+                    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Informe o número da ocorrência.'))));
                     return;
                   }
                   Navigator.of(ctx).pop(true);
                 },
                 icon: const Icon(Icons.check_circle_rounded, size: 20),
-                label: const Text(
-                  'Salvar ocorrência',
+                label: Text(
+                  tr('Salvar ocorrência'),
                   style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
                 ),
                 style: FilledButton.styleFrom(
@@ -3717,7 +3718,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (natureza == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Selecione a natureza.')),
+          SnackBar(content: Text(tr('Selecione a natureza.'))),
         );
       }
       return;
@@ -3738,7 +3739,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         anexoContentType != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enviando anexo...'), duration: Duration(seconds: 2)),
+          SnackBar(content: Text(tr('Enviando anexo...')), duration: Duration(seconds: 2)),
         );
       }
       Map<String, dynamic>? anexoPayload;
@@ -3758,7 +3759,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Ocorrência salva, mas falhou o anexo: ${err.userMessage}\nReenvie pelo botão de clipe.'),
+                content: Text(tr('Ocorrência salva, mas falhou o anexo: {0}\nReenvie pelo botão de clipe.', [err.userMessage])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 6),
               ),
@@ -3787,7 +3788,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Anexo enviado, mas falhou ao gravar no banco: $err'),
+                content: Text(tr('Anexo enviado, mas falhou ao gravar no banco: {0}', [err])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 5),
               ),
@@ -3802,15 +3803,15 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ..showSnackBar(
             SnackBar(
               content: Text(isPdf
-                  ? 'Ocorrência salva com PDF anexado.'
-                  : 'Ocorrência salva com print anexado (otimizado).'),
+                  ? tr('Ocorrência salva com PDF anexado.')
+                  : tr('Ocorrência salva com print anexado (otimizado).')),
             ),
           );
       }
       return;
     }
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ocorrência salva.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Ocorrência salva.'))));
     }
   }
 
@@ -3856,7 +3857,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       onChanged: onDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(2030),
-      label: 'Data da ocorrência',
+      label: tr('Data da ocorrência'),
     );
   }
 
@@ -3884,8 +3885,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           titlePadding: EdgeInsets.zero,
           title: _dialogGradientTitle(
             icon: Icons.interests_rounded,
-            title: 'Nova natureza',
-            subtitle: 'Descrição e pontos usados nos lançamentos',
+            title: tr('Nova natureza'),
+            subtitle: tr('Descrição e pontos usados nos lançamentos'),
           ),
           contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
           content: KeyboardAwareDialogScrollBody(
@@ -3916,7 +3917,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               onPressed: () => Navigator.of(ctx).pop(null),
               icon: Icon(Icons.close_rounded,
                   size: 18, color: context.appTextSecondary.withValues(alpha: 0.95)),
-              label: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: context.appTextPrimary,
                 side: BorderSide(
@@ -3935,7 +3936,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 Navigator.of(ctx).pop(OcorrenciaNatureza(id: '', label: label, pontos: pontos));
               },
               icon: const Icon(Icons.add_circle_rounded, size: 20),
-              label: const Text('Adicionar', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Adicionar'), style: TextStyle(fontWeight: FontWeight.w900)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: Colors.white,
@@ -3998,10 +3999,10 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             titlePadding: EdgeInsets.zero,
             title: _dialogGradientTitle(
               icon: Icons.edit_calendar_rounded,
-              title: 'Editar ocorrência',
+              title: tr('Editar ocorrência'),
               subtitle: jaTemFolgaInicial
-                  ? 'Pode atualizar nº (RAI), observação e anexo. Data, natureza e folga ficam fixas.'
-                  : 'Ajuste data, natureza ou número (RAI)',
+                  ? tr('Pode atualizar nº (RAI), observação e anexo. Data, natureza e folga ficam fixas.')
+                  : tr('Ajuste data, natureza ou número (RAI)'),
             ),
             contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
             content: KeyboardAwareDialogScrollBody(
@@ -4048,15 +4049,15 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             final c = await showDialog<bool>(
                               context: ctx,
                               builder: (dCtx) => AlertDialog(
-                                title: const Text('Limpar data da folga?'),
-                                content: const Text(
-                                  'O vínculo com esta data de folga será removido. '
+                                title: Text(tr('Limpar data da folga?')),
+                                content: Text(
+                                  tr('O vínculo com esta data de folga será removido. '
                                   'Poderá marcar folga noutro dia quando reunir os pontos. '
-                                  'O compromisso ligado no calendário de Escalas será atualizado.',
+                                  'O compromisso ligado no calendário de Escalas será atualizado.'),
                                 ),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Cancelar')),
-                                  FilledButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Limpar')),
+                                  TextButton(onPressed: () => Navigator.pop(dCtx, false), child: Text(tr('Cancelar'))),
+                                  FilledButton(onPressed: () => Navigator.pop(dCtx, true), child: Text(tr('Limpar'))),
                                 ],
                               ),
                             );
@@ -4074,9 +4075,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               if (ctx.mounted) Navigator.of(ctx).pop(false);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Data da folga removida. Calendário de Escalas atualizado. Pode editar o lançamento novamente.',
+                                      tr('Data da folga removida. Calendário de Escalas atualizado. Pode editar o lançamento novamente.'),
                                     ),
                                   ),
                                 );
@@ -4084,7 +4085,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             }
                           },
                           icon: const Icon(Icons.event_busy_rounded, size: 20),
-                          label: const Text('Limpar data da folga (cancelar vínculo)'),
+                          label: Text(tr('Limpar data da folga (cancelar vínculo)')),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -4120,7 +4121,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                   }
                                 },
                                 icon: const Icon(Icons.tune_rounded, size: 18),
-                                label: const Text('Editar natureza / pontuação'),
+                                label: Text(tr('Editar natureza / pontuação')),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: AppColors.amber.withValues(alpha: 0.22),
                                   foregroundColor: ctx.isDarkMode ? ctx.appTextPrimary : AppColors.deepBlueDark,
@@ -4150,7 +4151,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      '(definido na natureza)',
+                                      tr('(definido na natureza)'),
                                       style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600),
                                       softWrap: true,
                                       maxLines: 3,
@@ -4177,7 +4178,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     if (jaTemFolgaInicial) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Pode corrigir o número (RAI) caso tenha digitado errado.',
+                        tr('Pode corrigir o número (RAI) caso tenha digitado errado.'),
                         style: TextStyle(fontSize: 11.5, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, height: 1.3),
                       ),
                     ],
@@ -4206,7 +4207,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             fileName: anexoAtualNome.isEmpty ? 'Anexo ocorrência' : anexoAtualNome,
                           ),
                           icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                          label: const Text('Ver anexo atual'),
+                          label: Text(tr('Ver anexo atual')),
                         ),
                       ),
                     Row(
@@ -4226,7 +4227,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                             },
                             icon: const Icon(Icons.attach_file_rounded, size: 18),
                             label: Text(
-                              anexoAtualUrl.isNotEmpty || novoAnexoBytes != null ? 'Trocar anexo' : 'Anexar arquivo',
+                              anexoAtualUrl.isNotEmpty || novoAnexoBytes != null ? tr('Trocar anexo') : tr('Anexar arquivo'),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -4242,7 +4243,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               novoAnexoExtension = null;
                             }),
                             icon: const Icon(Icons.delete_outline_rounded),
-                            tooltip: 'Remover anexo',
+                            tooltip: tr('Remover anexo'),
                           ),
                         ],
                       ],
@@ -4251,7 +4252,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          '$novoAnexoFileName (${((novoAnexoBytes?.length ?? 0) / 1024).toStringAsFixed(0)} KB)',
+                          tr('{0} ({1} KB)', [novoAnexoFileName, ((novoAnexoBytes?.length ?? 0) / 1024).toStringAsFixed(0)]),
                           style: TextStyle(
                             fontSize: 12,
                             color: context.appTextSecondary,
@@ -4262,7 +4263,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                     if (jaTemFolgaInicial) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Pode anexar o PDF / print mesmo após pegar a folga (não altera os pontos já usados).',
+                        tr('Pode anexar o PDF / print mesmo após pegar a folga (não altera os pontos já usados).'),
                         style: TextStyle(fontSize: 11.5, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, height: 1.3),
                       ),
                     ],
@@ -4276,7 +4277,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                 onPressed: () => Navigator.of(ctx).pop(false),
                 icon: Icon(Icons.close_rounded,
                     size: 18, color: context.appTextSecondary.withValues(alpha: 0.95)),
-                label: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: context.appTextPrimary,
                   side: BorderSide(
@@ -4292,17 +4293,17 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               FilledButton.icon(
                 onPressed: () {
                   if (!jaTemFolgaInicial && naturezaSelecionada == null) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Selecione a natureza.')));
+                    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Selecione a natureza.'))));
                     return;
                   }
                   if (numeroCtrl.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Informe o número da ocorrência (RAI).')));
+                    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Informe o número da ocorrência (RAI).'))));
                     return;
                   }
                   Navigator.of(ctx).pop(true);
                 },
                 icon: const Icon(Icons.save_rounded, size: 20),
-                label: const Text('Guardar alterações', style: TextStyle(fontWeight: FontWeight.w900)),
+                label: Text(tr('Guardar alterações'), style: TextStyle(fontWeight: FontWeight.w900)),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: Colors.white,
@@ -4332,7 +4333,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (!jaTemFolgaInicial && natureza == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Selecione a natureza.')),
+          SnackBar(content: Text(tr('Selecione a natureza.'))),
         );
       }
       return;
@@ -4382,7 +4383,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Não foi possível remover o anexo: $err'),
+              content: Text(tr('Não foi possível remover o anexo: {0}', [err])),
               backgroundColor: AppColors.error,
               duration: const Duration(seconds: 5),
             ),
@@ -4396,7 +4397,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         novoAnexoContentType != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enviando novo anexo...'), duration: Duration(seconds: 2)),
+          SnackBar(content: Text(tr('Enviando novo anexo...')), duration: Duration(seconds: 2)),
         );
       }
       Map<String, dynamic>? anexoPayload;
@@ -4414,7 +4415,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Ocorrência atualizada, mas o novo anexo falhou: ${err.userMessage}'),
+                content: Text(tr('Ocorrência atualizada, mas o novo anexo falhou: {0}', [err.userMessage])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 6),
               ),
@@ -4451,7 +4452,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Anexo enviado, mas falhou ao salvar no banco: $err'),
+                content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [err])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 5),
               ),
@@ -4463,7 +4464,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Ocorrência atualizada.')));
+        ..showSnackBar(SnackBar(content: Text(tr('Ocorrência atualizada.'))));
     }
   }
 
@@ -4479,9 +4480,9 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             Icon(Icons.warning_amber_rounded,
                 color: AppColors.error.withValues(alpha: 0.9), size: 28),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Remover ocorrência?',
+                tr('Remover ocorrência?'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
               ),
             ),
@@ -4501,7 +4502,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             icon: Icon(Icons.close_rounded,
                 size: 18, color: context.appTextSecondary.withValues(alpha: 0.95)),
-            label: const Text('Manter', style: TextStyle(fontWeight: FontWeight.w800)),
+            label: Text(tr('Manter'), style: TextStyle(fontWeight: FontWeight.w800)),
             style: OutlinedButton.styleFrom(
               foregroundColor: context.appTextPrimary,
               side: BorderSide(
@@ -4517,7 +4518,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           FilledButton.icon(
             onPressed: () => Navigator.of(ctx).pop(true),
             icon: const Icon(Icons.delete_forever_rounded, size: 20),
-            label: const Text('Remover', style: TextStyle(fontWeight: FontWeight.w900)),
+            label: Text(tr('Remover'), style: TextStyle(fontWeight: FontWeight.w900)),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
@@ -4541,7 +4542,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     await _ocorrenciasService.delete(_userDocId, docId);
     if (mounted) {
       setState(() => _selecionadosFolga.remove(docId));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ocorrência removida.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Ocorrência removida.'))));
     }
   }
 
@@ -4580,8 +4581,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               children: [
                 _dialogGradientTitle(
                   icon: Icons.interests_rounded,
-                  title: 'Editar/Adicionar naturezas',
-                  subtitle: 'Inclusão, edição e exclusão no mesmo painel',
+                  title: tr('Editar/Adicionar naturezas'),
+                  subtitle: tr('Inclusão, edição e exclusão no mesmo painel'),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
@@ -4591,8 +4592,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => Navigator.of(ctx).pop(),
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: const Text(
-                            'Voltar',
+                          label: Text(
+                            tr('Voltar'),
                             style: TextStyle(fontWeight: FontWeight.w800),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -4614,8 +4615,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         child: FilledButton.tonalIcon(
                           onPressed: () => Navigator.of(ctx).pop(),
                           icon: const Icon(Icons.close_rounded, size: 18),
-                          label: const Text(
-                            'Cancelar',
+                          label: Text(
+                            tr('Cancelar'),
                             style: TextStyle(fontWeight: FontWeight.w800),
                           ),
                           style: FilledButton.styleFrom(
@@ -4644,10 +4645,10 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         child: ListTile(
                           leading: const Icon(Icons.add_circle_rounded, color: AppColors.accent),
                           title: Text(
-                            'Adicionar natureza',
+                            tr('Adicionar natureza'),
                             style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary),
                           ),
-                          subtitle: const Text('Cria uma nova opção para usar nas ocorrências'),
+                          subtitle: Text(tr('Cria uma nova opção para usar nas ocorrências')),
                           onTap: () async {
                             final nova = await _dialogNovaNatureza(context);
                             if (nova != null) {
@@ -4663,7 +4664,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         kind: FastTextFieldKind.search,
                         decoration: _inputDecoration('Buscar natureza por nome').copyWith(
                           prefixIcon: const Icon(Icons.search_rounded),
-                          hintText: 'Digite para filtrar',
+                          hintText: tr('Digite para filtrar'),
                         ),
                         onChanged: (v) => setSheetState(() => filtroNome = v),
                       ),
@@ -4672,7 +4673,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Text(
-                            '${itensFiltrados.length} resultado(s) para "$filtroNome"',
+                            tr('{0} resultado(s) para "{1}"', [itensFiltrados.length, filtroNome]),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -4691,8 +4692,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                               color: ctx.appTextMuted.withValues(alpha: 0.35),
                             ),
                           ),
-                          child: const Text(
-                            'Nenhuma natureza encontrada para o filtro informado.',
+                          child: Text(
+                            tr('Nenhuma natureza encontrada para o filtro informado.'),
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -4763,7 +4764,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.of(ctx).pop(),
                     icon: const Icon(Icons.check_rounded, size: 20),
-                    label: const Text('Concluído', style: TextStyle(fontWeight: FontWeight.w900)),
+                    label: Text(tr('Concluído'), style: TextStyle(fontWeight: FontWeight.w900)),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -4787,19 +4788,19 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Excluir natureza?'),
+        title: Text(tr('Excluir natureza?')),
         content: Text(
-          'A natureza "${n.label}" será removida. Esta ação não pode ser desfeita.',
+          tr('A natureza "{0}" será removida. Esta ação não pode ser desfeita.', [n.label]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -4830,8 +4831,8 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           titlePadding: EdgeInsets.zero,
           title: _dialogGradientTitle(
             icon: Icons.tune_rounded,
-            title: 'Editar natureza',
-            subtitle: 'Altera rótulo e pontuação em todos os usos futuros',
+            title: tr('Editar natureza'),
+            subtitle: tr('Altera rótulo e pontuação em todos os usos futuros'),
           ),
           contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
           content: KeyboardAwareDialogScrollBody(
@@ -4862,7 +4863,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
               onPressed: () => Navigator.of(ctx).pop(false),
               icon: Icon(Icons.close_rounded,
                   size: 18, color: context.appTextSecondary.withValues(alpha: 0.95)),
-              label: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w800)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: context.appTextPrimary,
                 side: BorderSide(
@@ -4878,7 +4879,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             FilledButton.icon(
               onPressed: () => Navigator.of(ctx).pop(true),
               icon: const Icon(Icons.save_rounded, size: 20),
-              label: const Text('Salvar', style: TextStyle(fontWeight: FontWeight.w900)),
+              label: Text(tr('Salvar'), style: TextStyle(fontWeight: FontWeight.w900)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -4901,7 +4902,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       await _naturezasService.update(_userDocId, OcorrenciaNatureza(id: n.id, label: label, pontos: pontos));
       await _carregarNaturezas();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Natureza atualizada.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Natureza atualizada.'))));
       }
     }
   }
@@ -4941,7 +4942,7 @@ class _ObservacaoExpansivelState extends State<_ObservacaoExpansivel> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _expandido ? 'Ocultar observação' : 'Ver observação completa',
+                    _expandido ? tr('Ocultar observação') : tr('Ver observação completa'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

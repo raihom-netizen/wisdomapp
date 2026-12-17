@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Um item da prévia da limpeza rápida (compromisso ou financeiro no calendário).
 class AgendaBulkClearPreviewItem {
@@ -45,7 +46,7 @@ Future<bool> showAgendaBulkClearPreview(
 }) async {
   if (itens.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nada para limpar neste período.')),
+      SnackBar(content: Text(tr('Nada para limpar neste período.'))),
     );
     return false;
   }
@@ -93,7 +94,7 @@ Future<bool> showAgendaBulkClearPreview(
                   child: Row(
                     children: [
                       IconButton(
-                        tooltip: 'Voltar',
+                        tooltip: tr('Voltar'),
                         onPressed: () => Navigator.pop(ctx, false),
                         icon: const Icon(Icons.arrow_back_rounded,
                             color: Colors.white),
@@ -226,7 +227,7 @@ Future<bool> showAgendaBulkClearPreview(
                         child: OutlinedButton.icon(
                           onPressed: () => Navigator.pop(ctx, false),
                           icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Voltar',
+                          label: Text(tr('Voltar'),
                               style: TextStyle(fontWeight: FontWeight.w800)),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -240,7 +241,7 @@ Future<bool> showAgendaBulkClearPreview(
                         child: FilledButton.icon(
                           onPressed: () => Navigator.pop(ctx, true),
                           icon: const Icon(Icons.delete_sweep_rounded),
-                          label: const Text('Confirmar limpeza',
+                          label: Text(tr('Confirmar limpeza'),
                               style: TextStyle(fontWeight: FontWeight.w900)),
                           style: FilledButton.styleFrom(
                             backgroundColor: accent2,

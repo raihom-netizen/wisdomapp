@@ -6,6 +6,7 @@ import '../models/finance_account.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_account_balance_utils.dart';
 import '../utils/firestore_user_doc_id.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botão «Fatura atual · R$ X» no card do cartão (ou da conta + cartão).
 ///
@@ -97,8 +98,8 @@ class FinanceFaturaAtualBotao extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text(
-                      'Fatura atual',
+                    Text(
+                      tr('Fatura atual'),
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                     const SizedBox(height: 2),

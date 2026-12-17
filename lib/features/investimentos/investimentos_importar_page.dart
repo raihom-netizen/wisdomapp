@@ -13,6 +13,7 @@ import 'investimentos_graficos.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_texto.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class InvestimentosImportarPage extends StatefulWidget {
   const InvestimentosImportarPage({super.key, required this.uid, required this.uidDoc});
@@ -87,7 +88,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
         n++;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$n aplicação(ões) importada(s).')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('{0} aplicação(ões) importada(s).', [n]))));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -100,7 +101,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Importar do extrato')),
+      appBar: AppBar(title: Text(tr('Importar do extrato'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -108,23 +109,23 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
             InvPainel(
               icone: Icons.document_scanner_rounded,
               cor: AppColors.primary,
-              titulo: 'Print ou PDF dos investimentos',
-              subtitulo: 'Lido no aparelho (o mesmo leitor do lançamento por foto). Você revisa antes de salvar.',
+              titulo: tr('Print ou PDF dos investimentos'),
+              subtitulo: tr('Lido no aparelho (o mesmo leitor do lançamento por foto). Você revisa antes de salvar.'),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
                 FilledButton.icon(
                   onPressed: _lendo ? null : () => _ler(() => ExtratoImportService.escolherImagem()),
                   icon: const Icon(Icons.image_rounded),
-                  label: const Text('Print da galeria'),
+                  label: Text(tr('Print da galeria')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _lendo ? null : () => _ler(ExtratoImportService.escolherArquivo),
                   icon: const Icon(Icons.picture_as_pdf_rounded),
-                  label: const Text('PDF / arquivo'),
+                  label: Text(tr('PDF / arquivo')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _lendo ? null : () => _ler(ExtratoImportService.fotografar),
                   icon: const Icon(Icons.photo_camera_rounded),
-                  label: const Text('Fotografar'),
+                  label: Text(tr('Fotografar')),
                 ),
               ]),
             ),
@@ -143,12 +144,12 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
               InvPainel(
                 icone: Icons.fact_check_rounded,
                 cor: AppColors.accent,
-                titulo: '${_itens.length} aplicação(ões) encontrada(s)',
-                subtitulo: 'O valor do extrato entra como aplicado na data abaixo; o rendimento conta daí em diante.',
+                titulo: tr('{0} aplicação(ões) encontrada(s)', [_itens.length]),
+                subtitulo: tr('O valor do extrato entra como aplicado na data abaixo; o rendimento conta daí em diante.'),
                 child: Column(children: [
                   OutlinedButton.icon(
                     icon: const Icon(Icons.event_rounded, size: 18),
-                    label: Text('Data: ${dataBr(_data)}'),
+                    label: Text(tr('Data: {0}', [dataBr(_data)])),
                     onPressed: () async {
                       final r = await escolherData(context, _data);
                       if (r != null) setState(() => _data = r);
@@ -181,7 +182,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                     onPressed: _salvando || _marcados.isEmpty ? null : _importar,
                     icon: const Icon(Icons.download_done_rounded),
-                    label: Text('Importar ${_marcados.length}'),
+                    label: Text(tr('Importar {0}', [_marcados.length])),
                   ),
                 ]),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Diálogo moderno de «Sair / Entrar com outra conta» — padrão Controle Total:
 /// ícone em degradê vermelho, texto claro e dois botões grandes.
@@ -131,7 +132,7 @@ class SairContaDialog extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: const Text('Cancelar',
+                  child: Text(tr('Cancelar'),
                       style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ),

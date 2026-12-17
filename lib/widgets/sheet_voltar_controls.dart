@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Barra compacta: ← **Voltar** + **Fechar (X)** — previews e sheets modais.
 Widget previewSheetTopBar(BuildContext context) {
@@ -21,7 +22,7 @@ Widget previewSheetTopBar(BuildContext context) {
                 Icons.arrow_back_rounded,
                 color: AppColors.primary,
                 size: 22,
-                semanticLabel: 'Voltar',
+                semanticLabel: tr('Voltar'),
               ),
             ),
           ),
@@ -34,8 +35,8 @@ Widget previewSheetTopBar(BuildContext context) {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             foregroundColor: AppColors.primary,
           ),
-          child: const Text(
-            'Voltar',
+          child: Text(
+            tr('Voltar'),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
@@ -58,7 +59,7 @@ Widget previewSheetTopBar(BuildContext context) {
                 Icons.close_rounded,
                 size: 22,
                 color: context.appDeepTitle,
-                semanticLabel: 'Fechar',
+                semanticLabel: tr('Fechar'),
               ),
             ),
           ),

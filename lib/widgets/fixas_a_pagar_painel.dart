@@ -12,6 +12,7 @@ import '../utils/finance_transactions_realtime.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'finance_confirm_payment_sheet.dart';
 import 'finance_load_error_box.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _kVermelho = Color(0xFFDC2626);
 const _kLaranja = Color(0xFFEA580C);
@@ -257,7 +258,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                     Text(titulo,
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
-                    Text('Fixas de ${_meses[_hoje.month - 1]}',
+                    Text(tr('Fixas de {0}', [_meses[_hoje.month - 1]]),
                         style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
                   ],
                 ),
@@ -298,7 +299,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                 soma(pagas),
                 acao: TextButton(
                   onPressed: () => setState(() => _verPagas = !_verPagas),
-                  child: Text(_verPagas ? 'Esconder' : 'Ver'),
+                  child: Text(_verPagas ? tr('Esconder') : tr('Ver')),
                 )),
             if (_verPagas)
               for (final i in pagas) _linhaPaga(context, i),
@@ -307,7 +308,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
-                'Nenhuma fixa com lançamento neste mês.',
+                tr('Nenhuma fixa com lançamento neste mês.'),
                 style: TextStyle(fontSize: 13, color: context.appTextSecondary),
               ),
             ),
@@ -444,7 +445,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
                   child: ocupado
                       ? const SizedBox(
                           width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(widget.receita ? 'Receber' : 'Pagar'),
+                      : Text(widget.receita ? tr('Receber') : tr('Pagar')),
                 ),
               ),
             ],

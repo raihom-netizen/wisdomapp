@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../services/course_analytics_service.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel moderno de métricas — visualizações, curtidas e gráfico de engajamento.
 class CourseAdminAnalyticsPanel extends StatelessWidget {
@@ -145,7 +146,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Controle de audiência',
+                      tr('Controle de audiência'),
                       style: TextStyle(
                         color: fg,
                         fontWeight: FontWeight.w900,
@@ -154,7 +155,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Quem assistiu, curtiu e a evolução dos últimos 7 dias',
+                      tr('Quem assistiu, curtiu e a evolução dos últimos 7 dias'),
                       style: TextStyle(
                         color: dark ? Colors.white54 : context.appTextSecondary,
                         fontSize: 12,
@@ -180,8 +181,8 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Não deu para ler a audiência — os números abaixo podem '
-                      'estar zerados por isso.\n$error',
+                      tr('Não deu para ler a audiência — os números abaixo podem '
+                      'estar zerados por isso.\n{0}', [error]),
                       style: TextStyle(
                         color: fg,
                         fontSize: 11.5,
@@ -199,7 +200,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   icon: Icons.visibility_rounded,
-                  label: 'Assistiram',
+                  label: tr('Assistiram'),
                   value: '$_totalViews',
                   color: const Color(0xFF3B82F6),
                 ),
@@ -208,7 +209,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   icon: Icons.thumb_up_alt_rounded,
-                  label: 'Curtidas',
+                  label: tr('Curtidas'),
                   value: '$_totalLikes',
                   color: const Color(0xFFFF0000),
                 ),
@@ -217,7 +218,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   icon: Icons.play_circle_rounded,
-                  label: 'Reproduções',
+                  label: tr('Reproduções'),
                   value: '$_totalPlays',
                   color: const Color(0xFFF59E0B),
                 ),
@@ -226,7 +227,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Atividade · 7 dias',
+            tr('Atividade · 7 dias'),
             style: TextStyle(
               color: fg,
               fontWeight: FontWeight.w800,
@@ -336,7 +337,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Top conteúdos por quem assistiu',
+            tr('Top conteúdos por quem assistiu'),
             style: TextStyle(
               color: fg,
               fontWeight: FontWeight.w800,
@@ -448,7 +449,7 @@ class CourseAdminAnalyticsPanel extends StatelessWidget {
           if (top.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Toque numa barra para ver quem assistiu / curtiu',
+              tr('Toque numa barra para ver quem assistiu / curtiu'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: fgA(0.4),
@@ -604,7 +605,7 @@ Future<void> showCourseViewersSheet(
                           ),
                         ),
                         Text(
-                          'Usuários que assistiram / curtiram',
+                          tr('Usuários que assistiram / curtiram'),
                           style: TextStyle(
                             color: sheetCtx.appTextSecondary,
                             fontSize: 12,
@@ -681,7 +682,7 @@ class _CourseViewersListState extends State<_CourseViewersList> {
                       color: Colors.orangeAccent, size: 36),
                   const SizedBox(height: 10),
                   Text(
-                    'Não deu para carregar quem assistiu.\n${AdminLoadGuard.mensagem(snap.error)}',
+                    tr('Não deu para carregar quem assistiu.\n{0}', [AdminLoadGuard.mensagem(snap.error)]),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: fgA(0.7),
@@ -692,7 +693,7 @@ class _CourseViewersListState extends State<_CourseViewersList> {
                   FilledButton.icon(
                     onPressed: _tentarDeNovo,
                     icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Tentar de novo'),
+                    label: Text(tr('Tentar de novo')),
                   ),
                 ],
               ),
@@ -710,7 +711,7 @@ class _CourseViewersListState extends State<_CourseViewersList> {
         if (rows.isEmpty) {
           return Center(
             child: Text(
-              'Ninguém assistiu este conteúdo ainda.',
+              tr('Ninguém assistiu este conteúdo ainda.'),
               style: TextStyle(
                 color: fgA(0.5),
                 fontWeight: FontWeight.w600,

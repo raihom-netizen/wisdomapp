@@ -13,6 +13,7 @@ import '../services/google_calendar_sync_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/firestore_web_guard.dart';
 import 'google_calendar_connect_sheet.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const Color _kGoogleAzul = Color(0xFF4285F4);
 const Color _kAppleCor = Color(0xFF1C1C1E);
@@ -189,7 +190,7 @@ class _ExternalCalendarIntegrationPanelState
         duration: Duration(seconds: retry != null ? 6 : 3),
         action: retry == null
             ? null
-            : SnackBarAction(label: 'Tentar de novo', onPressed: retry),
+            : SnackBarAction(label: tr('Tentar de novo'), onPressed: retry),
       ),
     );
   }
@@ -369,19 +370,19 @@ class _ExternalCalendarIntegrationPanelState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Trocar conta Google?'),
+        title: Text(tr('Trocar conta Google?')),
         content: Text(
           email != null && email.isNotEmpty
-              ? 'A conta $email será desvinculada. Ao conectar de novo, escolha outro Gmail.'
-              : 'Ao conectar, escolha qual Gmail usar.',
+              ? tr('A conta {0} será desvinculada. Ao conectar de novo, escolha outro Gmail.', [email])
+              : tr('Ao conectar, escolha qual Gmail usar.'),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Trocar')),
+              child: Text(tr('Trocar'))),
         ],
       ),
     );
@@ -692,7 +693,7 @@ class _ExternalCalendarIntegrationPanelState
         const SizedBox(height: 8),
         _botaoGrande(
           icone: Icons.link_off_rounded,
-          rotulo: 'Desconectar',
+          rotulo: tr('Desconectar'),
           fundo: _kVermelho,
           onTap: onDesconectar,
         ),
@@ -828,7 +829,7 @@ class _ExternalCalendarIntegrationPanelState
       children: [
         _cartao(
           tipo: _Calendario.google,
-          titulo: 'Google Agenda',
+          titulo: tr('Google Agenda'),
           descricao: _googleEnabled
               ? 'Seus compromissos vão e voltam entre o app e o Google.'
               : 'Gmail / Google — funciona na web, no Android e no iPhone.',
@@ -849,14 +850,14 @@ class _ExternalCalendarIntegrationPanelState
                   child: TextButton.icon(
                     onPressed: _changeGoogleAccount,
                     icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                    label: const Text('Trocar conta Google'),
+                    label: Text(tr('Trocar conta Google')),
                   ),
                 )
               : null,
         ),
         _cartao(
           tipo: _Calendario.apple,
-          titulo: 'Apple Calendário',
+          titulo: tr('Apple Calendário'),
           descricao: appleSuportado
               ? 'Calendário do iPhone/iPad (iCloud) — lê e grava no app Calendário.'
               : 'Calendário do iPhone/iPad (iCloud).',
@@ -877,7 +878,7 @@ class _ExternalCalendarIntegrationPanelState
             padding: EdgeInsets.only(bottom: widget.compact ? 4 : 8),
             child: _botaoGrande(
               icone: Icons.sync_rounded,
-              rotulo: _syncBusy ? 'Sincronizando…' : 'Sincronizar agora',
+              rotulo: _syncBusy ? tr('Sincronizando…') : tr('Sincronizar agora'),
               fundo: _kSyncA,
               carregando: _syncBusy,
               onTap: _syncBusy || _googleBusy || _appleBusy
@@ -889,7 +890,7 @@ class _ExternalCalendarIntegrationPanelState
           Padding(
             padding: const EdgeInsets.only(left: 4, right: 4, bottom: 4),
             child: Text(
-              'Também sincroniza sozinho à meia-noite e ao meio-dia.',
+              tr('Também sincroniza sozinho à meia-noite e ao meio-dia.'),
               style: TextStyle(fontSize: 11.5, color: context.appTextMuted),
             ),
           ),
@@ -979,8 +980,8 @@ class _TopoTelaCheia extends StatelessWidget {
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text(
-                  'Retornar',
+                label: Text(
+                  tr('Retornar'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ),
@@ -1067,10 +1068,10 @@ class _ConectarCalendarioPage extends StatelessWidget {
       body: Column(
         children: [
           _TopoTelaCheia(
-            titulo: google ? 'Conectar Google Agenda' : 'Conectar Apple Calendário',
+            titulo: google ? tr('Conectar Google Agenda') : tr('Conectar Apple Calendário'),
             subtitulo: google
-                ? 'Use a sua conta Gmail / Google'
-                : 'Calendário deste iPhone/iPad (iCloud)',
+                ? tr('Use a sua conta Gmail / Google')
+                : tr('Calendário deste iPhone/iPad (iCloud)'),
             cor: cor,
             tipo: tipo,
           ),
@@ -1079,7 +1080,7 @@ class _ConectarCalendarioPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
                 Text(
-                  'O que acontece ao conectar',
+                  tr('O que acontece ao conectar'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 17,
@@ -1131,8 +1132,8 @@ class _ConectarCalendarioPage extends StatelessWidget {
                     icon: const Icon(Icons.link_rounded),
                     label: Text(
                       google
-                          ? 'Conectar ao Google Agenda'
-                          : 'Conectar ao Apple Calendário',
+                          ? tr('Conectar ao Google Agenda')
+                          : tr('Conectar ao Apple Calendário'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1152,7 +1153,7 @@ class _ConectarCalendarioPage extends StatelessWidget {
                   ),
                   onPressed: () => Navigator.of(context).pop(false),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Retornar'),
+                  label: Text(tr('Retornar')),
                 ),
               ],
             ),
@@ -1256,8 +1257,8 @@ class _DesconectarCalendarioPageState
         children: [
           _TopoTelaCheia(
             titulo: google
-                ? 'Desconectar Google Agenda'
-                : 'Desconectar Apple Calendário',
+                ? tr('Desconectar Google Agenda')
+                : tr('Desconectar Apple Calendário'),
             subtitulo: google
                 ? (conta.isNotEmpty ? conta : 'Conta Google')
                 : 'Calendário deste iPhone/iPad',
@@ -1269,7 +1270,7 @@ class _DesconectarCalendarioPageState
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
                 Text(
-                  'O que acontece ao desconectar',
+                  tr('O que acontece ao desconectar'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 17,
@@ -1308,7 +1309,7 @@ class _DesconectarCalendarioPageState
                 if (google) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'E os eventos que já vieram do Google?',
+                    tr('E os eventos que já vieram do Google?'),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
@@ -1342,8 +1343,8 @@ class _DesconectarCalendarioPageState
                       _EscolhaDesconectar(removerImportados: google && _remover),
                     ),
                     icon: const Icon(Icons.link_off_rounded),
-                    label: const Text(
-                      'Desconectar',
+                    label: Text(
+                      tr('Desconectar'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5),
                     ),
                   ),
@@ -1358,7 +1359,7 @@ class _DesconectarCalendarioPageState
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Manter conectado e retornar'),
+                  label: Text(tr('Manter conectado e retornar')),
                 ),
               ],
             ),
@@ -1432,8 +1433,8 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'SINCRONIZAR CALENDÁRIOS',
+                    Text(
+                      tr('SINCRONIZAR CALENDÁRIOS'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1446,8 +1447,8 @@ class ExternalCalendarSyncCollapsedButton extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       statusLabel == null
-                          ? 'Toque para conectar Google · Apple'
-                          : 'Toque para sincronizar ou desconectar',
+                          ? tr('Toque para conectar Google · Apple')
+                          : tr('Toque para sincronizar ou desconectar'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1536,16 +1537,16 @@ class ExternalCalendarSyncScreen extends StatelessWidget {
                           TextButton.styleFrom(foregroundColor: Colors.white),
                       onPressed: () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.arrow_back_rounded),
-                      label: const Text(
-                        'Retornar',
+                      label: Text(
+                        tr('Retornar'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 8, top: 4),
                       child: Text(
-                        'Calendários conectados',
+                        tr('Calendários conectados'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
@@ -1556,7 +1557,7 @@ class ExternalCalendarSyncScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 8, top: 2),
                       child: Text(
-                        'Google Agenda e Apple Calendário',
+                        tr('Google Agenda e Apple Calendário'),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 13,

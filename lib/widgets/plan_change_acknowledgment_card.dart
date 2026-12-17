@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'plan_change_contract_sheet.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Aviso antes do pagamento: responsabilidade do usuário + termo completo.
 class PlanChangeAcknowledgmentCard extends StatelessWidget {
@@ -62,7 +63,7 @@ class PlanChangeAcknowledgmentCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Antes de mudar de plano',
+                    tr('Antes de mudar de plano'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
@@ -77,8 +78,8 @@ class PlanChangeAcknowledgmentCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'A contratação e a escolha do plano são de sua responsabilidade. Revise valor, período (mensal ou anual) e '
-              'benefícios do plano Premium antes de concluir o pagamento.',
+              tr('A contratação e a escolha do plano são de sua responsabilidade. Revise valor, período (mensal ou anual) e '
+              'benefícios do plano Premium antes de concluir o pagamento.'),
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
@@ -93,7 +94,7 @@ class PlanChangeAcknowledgmentCard extends StatelessWidget {
               onPressed: () => showPlanChangeContractBottomSheet(context),
               icon: Icon(Icons.article_outlined, size: 20, color: AppColors.primary.withValues(alpha: 0.9)),
               label: Text(
-                'Ler termo completo de contratação',
+                tr('Ler termo completo de contratação'),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary.withValues(alpha: 0.95),
@@ -111,8 +112,8 @@ class PlanChangeAcknowledgmentCard extends StatelessWidget {
                 onChanged: (v) => onAcceptedChanged(v ?? false),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                title: const Text(
-                  'Confirmo que li o aviso acima e aceito o termo de contratação e responsabilidade pela escolha do plano.',
+                title: Text(
+                  tr('Confirmo que li o aviso acima e aceito o termo de contratação e responsabilidade pela escolha do plano.'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.35),
                 ),
               ),

@@ -24,6 +24,7 @@ import 'notification_navigator.dart';
 import 'notification_sound_preferences.dart';
 import 'notification_soneca_service.dart';
 import 'scale_notifications_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// VAPID KEY para Push Web (PWA no celular ou navegador).
 /// Firebase Console → Project Settings → Cloud Messaging → Web configuration → Web Push certificates → Generate key pair → copiar chave pública.
@@ -167,7 +168,7 @@ class PushNotificationService {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title.isEmpty ? 'Raio ⚡' : 'Raio: $title',
+                      title.isEmpty ? tr('Raio ⚡') : tr('Raio: {0}', [title]),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -191,7 +192,7 @@ class PushNotificationService {
             ],
           ),
           action: SnackBarAction(
-            label: 'Abrir',
+            label: tr('Abrir'),
             textColor: const Color(0xFFF5B301),
             onPressed: () => NotificationNavigator.openRaioSeMensagem(d),
           ),
@@ -280,7 +281,7 @@ class PushNotificationService {
           behavior: SnackBarBehavior.floating,
           action: link != null
               ? SnackBarAction(
-                  label: 'Abrir',
+                  label: tr('Abrir'),
                   onPressed: () {
                     openNotificationLinkIfPresent(message);
                   },

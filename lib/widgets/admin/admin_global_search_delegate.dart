@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/admin_user_search.dart';
 import '../../utils/admin_users_pager.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 typedef AdminGlobalSearchSelect = void Function(
   String uid,
   String name,
@@ -45,7 +46,7 @@ class AdminGlobalSearchDelegate extends SearchDelegate<String?> {
     if (query.trim().length < 2) {
       return Center(
         child: Text(
-          'Digite pelo menos 2 caracteres',
+          tr('Digite pelo menos 2 caracteres'),
           style: TextStyle(color: AdminUi.apoioOf(context)),
         ),
       );
@@ -82,7 +83,7 @@ class AdminGlobalSearchDelegate extends SearchDelegate<String?> {
             children: [
               AdminErroCard(
                 erro: snap.error,
-                titulo: 'A busca falhou',
+                titulo: tr('A busca falhou'),
                 onTentar: () {
                   _futuro = null;
                   showSuggestions(context);
@@ -97,9 +98,9 @@ class AdminGlobalSearchDelegate extends SearchDelegate<String?> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Nenhum utilizador encontrado.\n'
+                tr('Nenhum utilizador encontrado.\n'
                 'A busca procura o INÍCIO do e-mail ou do nome '
-                '(ex.: «joao@», «Maria Sil»), CPF completo ou UID.',
+                '(ex.: «joao@», «Maria Sil»), CPF completo ou UID.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AdminUi.apoioOf(context)),
               ),

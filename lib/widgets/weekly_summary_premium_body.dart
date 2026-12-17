@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/weekly_summary_ui_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Corpo do resumo semanal — financeiro (WISDOMAPP).
 class WeeklySummaryPremiumBody extends StatelessWidget {
@@ -16,7 +17,7 @@ class WeeklySummaryPremiumBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Semana ${data.weekRangeLabel}',
+          tr('Semana {0}', [data.weekRangeLabel]),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 13,

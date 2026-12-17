@@ -3,6 +3,7 @@ import '../widgets/fast_text_field.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/br_masks.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela para o usuário que fez cadastro rápido completar seus dados (ex.: CPF) e poder usar login por CPF depois.
 class CompleteProfileScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Perfil atualizado. Você pode usar CPF para login quando quiser.'), backgroundColor: AppColors.success),
+        SnackBar(content: Text(tr('Perfil atualizado. Você pode usar CPF para login quando quiser.')), backgroundColor: AppColors.success),
       );
       Navigator.of(context).pop();
     } catch (e) {
@@ -62,9 +63,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
         ),
-        title: const Text('Completar meus dados'),
+        title: Text(tr('Completar meus dados')),
       ),
       body: SafeArea(
         top: false,
@@ -73,8 +74,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Se quiser, informe seu CPF para poder entrar também com CPF e senha depois.',
+            Text(
+              tr('Se quiser, informe seu CPF para poder entrar também com CPF e senha depois.'),
               style: TextStyle(fontSize: 15),
             ),
             const SizedBox(height: 24),
@@ -83,7 +84,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               inputFormatters: [CpfCnpjInputFormatter()],
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'CPF (opcional)',
+                labelText: tr('CPF (opcional)'),
                 hintText: '000.000.000-00',
                 prefixIcon: const Icon(Icons.badge_outlined),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -93,7 +94,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             FilledButton.icon(
               onPressed: _saving ? null : _save,
               icon: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.check_rounded),
-              label: Text(_saving ? 'Salvando...' : 'Concluir'),
+              label: Text(_saving ? tr('Salvando...') : tr('Concluir')),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -103,7 +104,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Deixar para depois'),
+              child: Text(tr('Deixar para depois')),
             ),
           ],
         ),

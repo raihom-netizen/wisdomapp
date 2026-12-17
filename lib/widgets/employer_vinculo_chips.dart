@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/shift_location.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Chips **Estado / Município / Particular** — mesmo padrão visual (lançamento expresso, pré-cadastro, incluir plantão).
 class EmployerVinculoChips {
@@ -81,7 +82,7 @@ class EmployerVinculoChips {
           child: _chip(
             dense: dense,
             selected: selected == EmployerType.state,
-            label: 'Estado',
+            label: tr('Estado'),
             icon: Icons.account_balance_rounded,
             accent: AppColors.vinculoEstado,
             onTap: () => onChanged(EmployerType.state),
@@ -92,7 +93,7 @@ class EmployerVinculoChips {
           child: _chip(
             dense: dense,
             selected: selected == EmployerType.municipality,
-            label: 'Município',
+            label: tr('Município'),
             icon: Icons.location_city_rounded,
             accent: AppColors.vinculoMunicipio,
             onTap: () => onChanged(EmployerType.municipality),
@@ -103,7 +104,7 @@ class EmployerVinculoChips {
           child: _chip(
             dense: dense,
             selected: selected == EmployerType.private,
-            label: 'Particular',
+            label: tr('Particular'),
             icon: Icons.person_rounded,
             accent: AppColors.vinculoParticular,
             onTap: () => onChanged(EmployerType.private),
@@ -124,7 +125,7 @@ class EmployerVinculoChips {
         final todos = Expanded(
           child: _chip(
             selected: filter == null,
-            label: 'Todos',
+            label: tr('Todos'),
             icon: Icons.layers_rounded,
             accent: context.isDarkMode ? AppColors.primary : _todosAccent,
             onTap: () => onChanged(null),
@@ -133,7 +134,7 @@ class EmployerVinculoChips {
         final estado = Expanded(
           child: _chip(
             selected: filter == EmployerType.state,
-            label: 'Estado',
+            label: tr('Estado'),
             icon: Icons.account_balance_rounded,
             accent: AppColors.vinculoEstado,
             onTap: () => onChanged(EmployerType.state),
@@ -142,7 +143,7 @@ class EmployerVinculoChips {
         final municipio = Expanded(
           child: _chip(
             selected: filter == EmployerType.municipality,
-            label: 'Município',
+            label: tr('Município'),
             icon: Icons.location_city_rounded,
             accent: AppColors.vinculoMunicipio,
             onTap: () => onChanged(EmployerType.municipality),
@@ -151,7 +152,7 @@ class EmployerVinculoChips {
         final particular = Expanded(
           child: _chip(
             selected: filter == EmployerType.private,
-            label: 'Particular',
+            label: tr('Particular'),
             icon: Icons.person_rounded,
             accent: AppColors.vinculoParticular,
             onTap: () => onChanged(EmployerType.private),

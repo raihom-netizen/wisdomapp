@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 /// Emblema WISDOMAPP — mesmo ícone dos apps (Android/iOS/PWA).
 class WisdomappEmblem extends StatelessWidget {
   const WisdomappEmblem({
@@ -96,7 +97,7 @@ class WisdomappEmblem extends StatelessWidget {
               colors: [goldLight, gold, goldDeep],
             ).createShader(bounds),
             child: Text(
-              'WISDOM',
+              tr('WISDOM'),
               style: GoogleFonts.playfairDisplay(
                 fontSize: wordmarkFs,
                 fontWeight: FontWeight.w800,
@@ -106,7 +107,7 @@ class WisdomappEmblem extends StatelessWidget {
             ),
           ),
           Text(
-            'APP',
+            tr('APP'),
             style: GoogleFonts.inter(
               fontSize: wordmarkFs * 0.42,
               fontWeight: FontWeight.w800,

@@ -30,6 +30,7 @@ import '../utils/keyboard_form_scaffold.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../assessor/raio_cartao.dart' show RaioAvatar, RaioFaixa;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Página de divulgação do WISDOMAPP (hero, módulos, planos e rodapé).
 class LandingScreen extends StatefulWidget {
@@ -228,16 +229,16 @@ class _LandingScreenState extends State<LandingScreen>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content:
-                  Text('Login expresso cancelado ou indisponível no momento.')),
+                  Text(tr('Login expresso cancelado ou indisponível no momento.'))),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Não foi possível concluir o login expresso.')),
+          SnackBar(
+              content: Text(tr('Não foi possível concluir o login expresso.'))),
         );
       }
     } finally {
@@ -462,7 +463,7 @@ class _LandingScreenState extends State<LandingScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Erro ao entrar com Google: ${AuthService.friendlyGoogleSignInError(e)}'),
+              tr('Erro ao entrar com Google: {0}', [AuthService.friendlyGoogleSignInError(e)])),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 5),
         ),
@@ -491,7 +492,7 @@ class _LandingScreenState extends State<LandingScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao entrar com a Apple: ${AuthService.friendlyAppleSignInError(e)}',
+            tr('Erro ao entrar com a Apple: {0}', [AuthService.friendlyAppleSignInError(e)]),
           ),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 5),
@@ -509,22 +510,22 @@ class _LandingScreenState extends State<LandingScreen>
     final pass = _passCtrl.text;
     if (email.isEmpty || pass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe e-mail e senha.')),
+        SnackBar(content: Text(tr('Informe e-mail e senha.'))),
       );
       return;
     }
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email) &&
         !email.contains(RegExp(r'^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$'))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Informe um e-mail válido (ex.: nome@dominio.com).')),
+        SnackBar(
+            content: Text(tr('Informe um e-mail válido (ex.: nome@dominio.com).'))),
       );
       return;
     }
     if (pass.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('A senha deve ter no mínimo 6 caracteres.')),
+        SnackBar(
+            content: Text(tr('A senha deve ter no mínimo 6 caracteres.'))),
       );
       return;
     }
@@ -582,7 +583,7 @@ class _LandingScreenState extends State<LandingScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text('Erro: ${AuthService.friendlyEmailPasswordSignInError(e)}'),
+              Text(tr('Erro: {0}', [AuthService.friendlyEmailPasswordSignInError(e)])),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 5),
         ),
@@ -602,21 +603,21 @@ class _LandingScreenState extends State<LandingScreen>
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Recuperar senha'),
+        title: Text(tr('Recuperar senha')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Informe seu CPF ou e-mail cadastrado. Enviaremos um link para redefinir sua senha.'),
+              Text(
+                  tr('Informe seu CPF ou e-mail cadastrado. Enviaremos um link para redefinir sua senha.')),
               const SizedBox(height: 16),
               TextField(
                 controller: ctrl,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'CPF ou E-mail',
+                decoration: InputDecoration(
+                  labelText: tr('CPF ou E-mail'),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -626,13 +627,13 @@ class _LandingScreenState extends State<LandingScreen>
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () async {
               final v = ctrl.text.trim();
               if (v.isEmpty) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Informe CPF ou e-mail.')));
+                    SnackBar(content: Text(tr('Informe CPF ou e-mail.'))));
                 return;
               }
               try {
@@ -648,7 +649,7 @@ class _LandingScreenState extends State<LandingScreen>
                 );
               }
             },
-            child: const Text('Enviar link'),
+            child: Text(tr('Enviar link')),
           ),
         ],
       ),
@@ -656,9 +657,9 @@ class _LandingScreenState extends State<LandingScreen>
     ctrl.dispose();
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Enviamos um e-mail para redefinir sua senha. Verifique sua caixa de entrada.')),
+                tr('Enviamos um e-mail para redefinir sua senha. Verifique sua caixa de entrada.'))),
       );
     }
   }
@@ -1347,7 +1348,7 @@ class _LandingScreenState extends State<LandingScreen>
                                   style: const TextStyle(
                                       color: Colors.white, fontSize: 15),
                                   decoration: InputDecoration(
-                                    labelText: 'E-mail',
+                                    labelText: tr('E-mail'),
                                     labelStyle: const TextStyle(
                                         color: Color(0xFF94A3B8)),
                                     prefixIcon: const Icon(Icons.email_outlined,
@@ -1380,7 +1381,7 @@ class _LandingScreenState extends State<LandingScreen>
                                   style: const TextStyle(
                                       color: Colors.white, fontSize: 15),
                                   decoration: InputDecoration(
-                                    labelText: 'Senha',
+                                    labelText: tr('Senha'),
                                     labelStyle: const TextStyle(
                                         color: Color(0xFF94A3B8)),
                                     prefixIcon: const Icon(
@@ -2081,13 +2082,13 @@ class _LandingScreenState extends State<LandingScreen>
               children: [
                 Image.asset('assets/images/icon_no_bg.png',
                     width: 46, height: 46, fit: BoxFit.contain),
-                const Text('WISDOMAPP',
+                Text(tr('WISDOMAPP'),
                     style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.2)),
-                const Text('Johnathan Tarley · Sabedoria financeira',
+                Text(tr('Johnathan Tarley · Sabedoria financeira'),
                     style: TextStyle(
                         color: _lpGold,
                         fontSize: 13,
@@ -2155,7 +2156,7 @@ class _LandingScreenState extends State<LandingScreen>
                 style: const TextStyle(
                     color: muted, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('WhatsApp (62) 9 9170-5247 · $email',
+            Text(tr('WhatsApp (62) 9 9170-5247 · {0}', [email]),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: muted, fontSize: 12)),
           ]),

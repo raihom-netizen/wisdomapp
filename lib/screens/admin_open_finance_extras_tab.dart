@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/admin_load_guard.dart';
 import '../widgets/admin/admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin: teto global de conexões + listagem de add-ons (Mercado Pago) por utilizador.
 class AdminOpenFinanceExtrasTab extends StatefulWidget {
@@ -113,7 +114,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Teto de $n conexão(ões) guardado. O app e as Cloud Functions passam a usar o valor (cache ~1 min).'),
+            content: Text(tr('Teto de {0} conexão(ões) guardado. O app e as Cloud Functions passam a usar o valor (cache ~1 min).', [n])),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -159,7 +160,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Teto de conexões (Open Finance)',
+                            tr('Teto de conexões (Open Finance)'),
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -168,10 +169,10 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Número máximo de bancos/cartões que um utilizador PRO pode ter ligado ao mesmo tempo, '
+                    Text(
+                      tr('Número máximo de bancos/cartões que um utilizador PRO pode ter ligado ao mesmo tempo, '
                       'somatório do que o plano inclui (geralmente 2) e das conexões extra pagas (até atingir este teto). '
-                      'O valor fica em app_config/pro_open_finance e é aplicado no app, no checkout MP e no webhook.',
+                      'O valor fica em app_config/pro_open_finance e é aplicado no app, no checkout MP e no webhook.'),
                       style: TextStyle(height: 1.4, fontSize: 13.5),
                     ),
                     const SizedBox(height: 16),
@@ -186,8 +187,8 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                             textInputAction: TextInputAction.done,
                             onTapOutside: (_) =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
-                            decoration: const InputDecoration(
-                              labelText: 'Máx. conexões simultâneas',
+                            decoration: InputDecoration(
+                              labelText: tr('Máx. conexões simultâneas'),
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -202,7 +203,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                 )
                               : const Icon(Icons.save),
-                          label: const Text('Guardar'),
+                          label: Text(tr('Guardar')),
                         ),
                       ],
                     ),
@@ -223,7 +224,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverToBoxAdapter(
             child: Text(
-              'Registos de conexão extra (pagas)',
+              tr('Registos de conexão extra (pagas)'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: context.appTextPrimary,
@@ -241,7 +242,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: AdminErroCard(
                     erro: snap.error,
-                    titulo: 'Não foi possível listar as conexões extras',
+                    titulo: tr('Não foi possível listar as conexões extras'),
                     onTentar: () =>
                         setState(() => _entitlementsStream = _novaEscuta()),
                   ),
@@ -260,7 +261,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                   padding: const EdgeInsets.all(24),
                   child: Center(
                     child: Text(
-                      'Ainda não há documentos de add-on. Após aprovar pagamentos (extra_bank_connection_*), eles surgem aqui.',
+                      tr('Ainda não há documentos de add-on. Após aprovar pagamentos (extra_bank_connection_*), eles surgem aqui.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.textMuted, height: 1.4),
                     ),
@@ -283,7 +284,7 @@ class _AdminOpenFinanceExtrasTabState extends State<AdminOpenFinanceExtrasTab> {
                     margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                     child: ListTile(
                       isThreeLine: true,
-                      title: Text('UID: $uid', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      title: Text(tr('UID: {0}', [uid]), maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: uid.isEmpty
                           ? Text(
                               'Plano: $planCode · MP: $payId\nVálido até: ${exp != null ? df.format(exp) : "—"}',

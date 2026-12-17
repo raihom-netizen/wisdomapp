@@ -15,6 +15,7 @@ import '../widgets/course_video/course_video_player_shell.dart';
 import '../widgets/course/course_yt_palette.dart';
 import '../widgets/course/curso_capa_automatica.dart';
 import '../widgets/course/descricao_rica.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 // Fundo/superfícies seguem o tema (claro = branco estilo YouTube; escuro = #0F0F0F)
 // via [CourseYt]. Só o player e a tela cheia continuam pretos.
@@ -139,8 +140,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   Future<void> _openCertificate() async {
     final keys = _keys.toList();
     if (!_progress.isCompleted(keys)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('O certificado sai quando todas as aulas estiverem concluídas.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('O certificado sai quando todas as aulas estiverem concluídas.')),
       ));
       return;
     }
@@ -250,7 +251,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     await _svc.setLessonDone(_courseId, l.key, done);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(done ? 'Aula marcada como concluída.' : 'Aula desmarcada.'),
+      content: Text(done ? tr('Aula marcada como concluída.') : tr('Aula desmarcada.')),
       duration: const Duration(seconds: 2),
     ));
   }
@@ -259,17 +260,17 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Recomeçar o curso?'),
-        content: const Text(
-            'O progresso das aulas deste curso será zerado neste e nos outros aparelhos.'),
+        title: Text(tr('Recomeçar o curso?')),
+        content: Text(
+            tr('O progresso das aulas deste curso será zerado neste e nos outros aparelhos.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Voltar'),
+            child: Text(tr('Voltar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Recomeçar'),
+            child: Text(tr('Recomeçar')),
           ),
         ],
       ),
@@ -332,7 +333,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         // para o início do app.
         automaticallyImplyLeading: false,
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
           icon: const Icon(Icons.arrow_back_rounded),
           color: fg,
           onPressed: () => courseScreenGoBack(context),
@@ -345,7 +346,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: _progress.liked ? 'Remover «Gostei»' : 'Gostei',
+            tooltip: _progress.liked ? tr('Remover «Gostei»') : tr('Gostei'),
             icon: Icon(
               _progress.liked
                   ? Icons.thumb_up_alt_rounded
@@ -355,12 +356,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             onPressed: () => _svc.toggleLike(_courseId, title: _title, type: 'curso'),
           ),
           IconButton(
-            tooltip: 'Compartilhar curso',
+            tooltip: tr('Compartilhar curso'),
             icon: const Icon(Icons.share_rounded),
             onPressed: _share,
           ),
           IconButton(
-            tooltip: 'Tela cheia',
+            tooltip: tr('Tela cheia'),
             icon: const Icon(Icons.fullscreen_rounded),
             onPressed: _openFullscreen,
           ),
@@ -372,11 +373,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               if (v == 'cert') _openCertificate();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'share', child: Text('Compartilhar curso')),
+              PopupMenuItem(value: 'share', child: Text(tr('Compartilhar curso'))),
               if (_progress.isCompleted(_keys))
-                const PopupMenuItem(
-                    value: 'cert', child: Text('Certificado de conclusão')),
-              const PopupMenuItem(value: 'reset', child: Text('Recomeçar o curso')),
+                PopupMenuItem(
+                    value: 'cert', child: Text(tr('Certificado de conclusão'))),
+              PopupMenuItem(value: 'reset', child: Text(tr('Recomeçar o curso'))),
             ],
           ),
         ],
@@ -476,11 +477,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         fit: BoxFit.cover,
         showPlayButton: false,
         light: false,
-        fallback: const ColoredBox(
+        fallback: ColoredBox(
           color: Colors.black,
           child: Center(
             child: Text(
-              'Vídeo indisponível no momento.',
+              tr('Vídeo indisponível no momento.'),
               style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700),
             ),
           ),
@@ -549,9 +550,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             runSpacing: 6,
             children: [
               if (completed)
-                const _Badge(label: 'CONCLUÍDO', color: _kGreen, icon: Icons.verified_rounded)
+                _Badge(label: tr('CONCLUÍDO'), color: _kGreen, icon: Icons.verified_rounded)
               else if (CourseLessons.isNew(widget.data))
-                const _Badge(label: 'NOVO', color: _kRed, icon: Icons.fiber_new_rounded),
+                _Badge(label: tr('NOVO'), color: _kRed, icon: Icons.fiber_new_rounded),
               _Badge(
                 label: '${keys.length} ${keys.length == 1 ? 'aula' : 'aulas'}',
                 color: const Color(0xFF3B82F6),
@@ -624,7 +625,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               const SizedBox(width: 8),
               IconButton.filledTonal(
-                tooltip: 'Tela cheia',
+                tooltip: tr('Tela cheia'),
                 onPressed: _openFullscreen,
                 style: IconButton.styleFrom(
                   backgroundColor: CourseYt.surfaceAlt(context),
@@ -649,8 +650,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.workspace_premium_rounded),
-                label: const Text(
-                  'Baixar certificado de conclusão',
+                label: Text(
+                  tr('Baixar certificado de conclusão'),
                   style: TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
@@ -676,7 +677,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 const Icon(Icons.playlist_play_rounded, color: _kRed),
                 const SizedBox(width: 6),
                 Text(
-                  'Aulas',
+                  tr('Aulas'),
                   style: TextStyle(
                     color: CourseYt.text(context),
                     fontWeight: FontWeight.w900,
@@ -685,7 +686,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  '${_progress.doneCount(_keys)} de ${_lessons.length} concluídas',
+                  tr('{0} de {1} concluídas', [_progress.doneCount(_keys), _lessons.length]),
                   style: TextStyle(
                     color: CourseYt.textSecondary(context),
                     fontSize: 11.5,
@@ -706,7 +707,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Este curso ainda não tem vídeo publicado.',
+                tr('Este curso ainda não tem vídeo publicado.'),
                 style: TextStyle(color: CourseYt.textSecondary(context)),
               ),
             )
@@ -740,7 +741,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   color: CourseYt.textSecondary(context), size: 18),
               const SizedBox(width: 6),
               Text(
-                'Sobre o curso',
+                tr('Sobre o curso'),
                 style: TextStyle(
                   color: CourseYt.text(context),
                   fontWeight: FontWeight.w900,
@@ -752,7 +753,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 TextButton(
                   onPressed: () => setState(() => _descExpanded = !_descExpanded),
                   style: TextButton.styleFrom(foregroundColor: _kRed),
-                  child: Text(_descExpanded ? 'Ver menos' : 'Ver tudo'),
+                  child: Text(_descExpanded ? tr('Ver menos') : tr('Ver tudo')),
                 ),
             ],
           ),
@@ -934,7 +935,7 @@ class _LessonTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: done ? 'Desmarcar concluída' : 'Marcar como concluída',
+                tooltip: done ? tr('Desmarcar concluída') : tr('Marcar como concluída'),
                 onPressed: onToggleDone,
                 icon: Icon(
                   done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
@@ -1082,7 +1083,7 @@ class _CourseFullscreenPlayerState extends State<CourseFullscreenPlayer> {
                     color: Colors.black54,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'Sair da tela cheia',
+                      tooltip: tr('Sair da tela cheia'),
                       color: Colors.white,
                       icon: const Icon(Icons.fullscreen_exit_rounded),
                       onPressed: () => Navigator.of(context).pop(),

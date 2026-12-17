@@ -54,6 +54,7 @@ import '../constants/finance_category_visuals.dart';
 import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
 import 'compromisso_form_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 /// Relatórios — Clean Premium (PADRAO_VISUAL_CLEAN_PREMIUM.md).
 /// Apenas filtro de período; abaixo aparecem os dados da consulta.
 /// Funções mantidas: Imprimir, Exportar PDF, Compartilhar (WhatsApp).
@@ -419,7 +420,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Período',
+                  tr('Período'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _reportOnSurface),
                 ),
               ),
@@ -427,33 +428,33 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Defina início e fim ou use um atalho. O conteúdo abaixo atualiza na hora. '
-            'Despesas e receitas usam a data do lançamento.',
+            tr('Defina início e fim ou use um atalho. O conteúdo abaixo atualiza na hora. '
+            'Despesas e receitas usam a data do lançamento.'),
             style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar, height: 1.35),
           ),
           const SizedBox(height: 12),
           Wrap(
             children: [
               _premiumChoiceChip(
-                label: 'Mês atual',
+                label: tr('Mês atual'),
                 selected: _matchesQuickMesAtual(),
                 onTap: () => _applyQuickReportPeriod('mes_atual'),
                 accent: const Color(0xFF0891B2),
               ),
               _premiumChoiceChip(
-                label: 'Mês anterior',
+                label: tr('Mês anterior'),
                 selected: _matchesQuickMesAnterior(),
                 onTap: () => _applyQuickReportPeriod('mes_ant'),
                 accent: const Color(0xFF6366F1),
               ),
               _premiumChoiceChip(
-                label: '7 dias',
+                label: tr('7 dias'),
                 selected: _matchesQuickUltimos7Dias(),
                 onTap: () => _applyQuickReportPeriod('semana'),
                 accent: const Color(0xFF059669),
               ),
               _premiumChoiceChip(
-                label: 'Ano',
+                label: tr('Ano'),
                 selected: _matchesQuickAno(),
                 onTap: () => _applyQuickReportPeriod('ano'),
                 accent: const Color(0xFFEA580C),
@@ -485,7 +486,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Center(
-                      child: Text('até', style: TextStyle(fontWeight: FontWeight.w600, color: _reportOnSurfaceVar)),
+                      child: Text(tr('até'), style: TextStyle(fontWeight: FontWeight.w600, color: _reportOnSurfaceVar)),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
@@ -527,7 +528,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('até', style: TextStyle(fontWeight: FontWeight.w600, color: _reportOnSurfaceVar)),
+                  Text(tr('até'), style: TextStyle(fontWeight: FontWeight.w600, color: _reportOnSurfaceVar)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: OutlinedButton.icon(
@@ -553,20 +554,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 20),
           Text(
-            'Tipo de relatório',
+            tr('Tipo de relatório'),
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _reportOnSurface),
           ),
           const SizedBox(height: 10),
           Wrap(
             children: [
               _premiumChoiceChip(
-                label: 'Despesas e Receitas',
+                label: tr('Despesas e Receitas'),
                 selected: _tipoRelatorio == _TipoRelatorio.despesasReceitas,
                 onTap: () => setState(() => _tipoRelatorio = _TipoRelatorio.despesasReceitas),
                 accent: AppColors.primary,
               ),
               _premiumChoiceChip(
-                label: 'Compromissos',
+                label: tr('Compromissos'),
                 selected: _tipoRelatorio == _TipoRelatorio.compromissos,
                 onTap: () => setState(() => _tipoRelatorio = _TipoRelatorio.compromissos),
                 accent: AppColors.accent,
@@ -576,26 +577,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
           if (_tipoRelatorio == _TipoRelatorio.produtividade) ...[
             const SizedBox(height: 16),
             Text(
-              'Filtro',
+              tr('Filtro'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 6),
             Wrap(
               children: [
                 _premiumChoiceChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   selected: _filtroProdutividade == 'todos',
                   onTap: () => setState(() => _filtroProdutividade = 'todos'),
                   accent: AppColors.primary,
                 ),
                 _premiumChoiceChip(
-                  label: 'Sem marcar folga',
+                  label: tr('Sem marcar folga'),
                   selected: _filtroProdutividade == 'sem_folga',
                   onTap: () => setState(() => _filtroProdutividade = 'sem_folga'),
                   accent: const Color(0xFFEA580C),
                 ),
                 _premiumChoiceChip(
-                  label: 'Usadas para folga',
+                  label: tr('Usadas para folga'),
                   selected: _filtroProdutividade == 'usadas_folga',
                   onTap: () => setState(() => _filtroProdutividade = 'usadas_folga'),
                   accent: AppColors.accent,
@@ -606,32 +607,32 @@ class _ReportsScreenState extends State<ReportsScreen> {
           if (_tipoRelatorio == _TipoRelatorio.bancoHoras) ...[
             const SizedBox(height: 16),
             Text(
-              'Vínculo',
+              tr('Vínculo'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 6),
             Wrap(
               children: [
                 _premiumChoiceChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   selected: _filtroVinculoBancoHoras == 'todos',
                   onTap: () => setState(() => _filtroVinculoBancoHoras = 'todos'),
                   accent: AppColors.primary,
                 ),
                 _premiumChoiceChip(
-                  label: 'Estado',
+                  label: tr('Estado'),
                   selected: _filtroVinculoBancoHoras == 'state',
                   onTap: () => setState(() => _filtroVinculoBancoHoras = 'state'),
                   accent: AppColors.deepBlue,
                 ),
                 _premiumChoiceChip(
-                  label: 'Município',
+                  label: tr('Município'),
                   selected: _filtroVinculoBancoHoras == 'municipality',
                   onTap: () => setState(() => _filtroVinculoBancoHoras = 'municipality'),
                   accent: AppColors.accent,
                 ),
                 _premiumChoiceChip(
-                  label: 'Particular',
+                  label: tr('Particular'),
                   selected: _filtroVinculoBancoHoras == 'private',
                   onTap: () => setState(() => _filtroVinculoBancoHoras = 'private'),
                   accent: const Color(0xFF9333EA),
@@ -640,26 +641,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Situação do plantão',
+              tr('Situação do plantão'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 6),
             Wrap(
               children: [
                 _premiumChoiceChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   selected: _filtroJaTiradoBancoHoras == 'todos',
                   onTap: () => setState(() => _filtroJaTiradoBancoHoras = 'todos'),
                   accent: AppColors.primary,
                 ),
                 _premiumChoiceChip(
-                  label: 'Já tirados',
+                  label: tr('Já tirados'),
                   selected: _filtroJaTiradoBancoHoras == 'ja_tirados',
                   onTap: () => setState(() => _filtroJaTiradoBancoHoras = 'ja_tirados'),
                   accent: AppColors.success,
                 ),
                 _premiumChoiceChip(
-                  label: 'A tirar',
+                  label: tr('A tirar'),
                   selected: _filtroJaTiradoBancoHoras == 'a_tirar',
                   onTap: () => setState(() => _filtroJaTiradoBancoHoras = 'a_tirar'),
                   accent: const Color(0xFF2563EB),
@@ -670,26 +671,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
           if (_tipoRelatorio == _TipoRelatorio.despesasReceitas) ...[
             const SizedBox(height: 16),
             Text(
-              'Despesas',
+              tr('Despesas'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 6),
             Wrap(
               children: [
                 _premiumChoiceChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   selected: _filtroDespesas == 'todos',
                   onTap: () => setState(() => _filtroDespesas = 'todos'),
                   accent: AppColors.primary,
                 ),
                 _premiumChoiceChip(
-                  label: 'Pagas',
+                  label: tr('Pagas'),
                   selected: _filtroDespesas == 'pagos',
                   onTap: () => setState(() => _filtroDespesas = 'pagos'),
                   accent: AppColors.success,
                 ),
                 _premiumChoiceChip(
-                  label: 'Pendentes',
+                  label: tr('Pendentes'),
                   selected: _filtroDespesas == 'pendentes',
                   onTap: () => setState(() => _filtroDespesas = 'pendentes'),
                   accent: const Color(0xFFF59E0B),
@@ -698,26 +699,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Receitas',
+              tr('Receitas'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _reportOnSurfaceVar),
             ),
             const SizedBox(height: 6),
             Wrap(
               children: [
                 _premiumChoiceChip(
-                  label: 'Todos',
+                  label: tr('Todos'),
                   selected: _filtroReceitas == 'todos',
                   onTap: () => setState(() => _filtroReceitas = 'todos'),
                   accent: AppColors.primary,
                 ),
                 _premiumChoiceChip(
-                  label: 'Pagas',
+                  label: tr('Pagas'),
                   selected: _filtroReceitas == 'recebidos',
                   onTap: () => setState(() => _filtroReceitas = 'recebidos'),
                   accent: AppColors.success,
                 ),
                 _premiumChoiceChip(
-                  label: 'Pendentes',
+                  label: tr('Pendentes'),
                   selected: _filtroReceitas == 'pendentes',
                   onTap: () => setState(() => _filtroReceitas = 'pendentes'),
                   accent: const Color(0xFFF59E0B),
@@ -1128,8 +1129,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
             _sectionTitle('Relatório de Compromissos'),
             const SizedBox(height: 8),
             Text(
-              '${DateTimeFormats.dateBR.format(_dateStart)} a ${DateTimeFormats.dateBR.format(_dateEnd)}'
-              ' · toque num card para abrir a lista',
+              tr('{0} a {1}'
+              ' · toque num card para abrir a lista', [DateTimeFormats.dateBR.format(_dateStart), DateTimeFormats.dateBR.format(_dateEnd)]),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13, color: _reportOnSurfaceVar),
@@ -1138,47 +1139,47 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ReportKpiGrid(cards: [
               ReportKpiCard(
                 icone: Icons.event_note_rounded,
-                rotulo: 'Compromissos',
+                rotulo: tr('Compromissos'),
                 valor: '${items.length}',
                 cores: ReportKpiCores.agenda,
                 detalhe: 'No período',
                 onTap: () => _abrirPreviaCompromissos(items,
-                    titulo: 'Compromissos do período',
+                    titulo: tr('Compromissos do período'),
                     cor: const Color(0xFF1D4ED8),
                     icone: Icons.event_note_rounded),
               ),
               ReportKpiCard(
                 icone: Icons.upcoming_rounded,
-                rotulo: 'Próximos',
+                rotulo: tr('Próximos'),
                 valor: '$nProximos',
                 cores: ReportKpiCores.acumulado,
                 detalhe: 'De hoje em diante',
                 onTap: () => _abrirPreviaCompromissos(items,
-                    titulo: 'Próximos compromissos',
+                    titulo: tr('Próximos compromissos'),
                     cor: AppColors.deepBlue,
                     icone: Icons.upcoming_rounded,
                     filtroInicial: 'Próximos'),
               ),
               ReportKpiCard(
                 icone: Icons.history_rounded,
-                rotulo: 'Já passaram',
+                rotulo: tr('Já passaram'),
                 valor: '$nPassados',
                 cores: ReportKpiCores.cinza,
                 detalhe: 'Antes de hoje',
                 onTap: () => _abrirPreviaCompromissos(items,
-                    titulo: 'Compromissos que já passaram',
+                    titulo: tr('Compromissos que já passaram'),
                     cor: const Color(0xFF334155),
                     icone: Icons.history_rounded,
                     filtroInicial: 'Já passaram'),
               ),
               ReportKpiCard(
                 icone: Icons.calendar_month_rounded,
-                rotulo: 'Dias com agenda',
+                rotulo: tr('Dias com agenda'),
                 valor: '$nDias',
                 cores: ReportKpiCores.ciano,
                 detalhe: qtd(comData.length),
                 onTap: () => _abrirPreviaCompromissos(items,
-                    titulo: 'Compromissos do período',
+                    titulo: tr('Compromissos do período'),
                     cor: const Color(0xFF0E7490),
                     icone: Icons.calendar_month_rounded),
               ),
@@ -1674,7 +1675,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     try {
       final triple = await _runWithPdfProgress<(Uint8List, String, bool)>(
-        message: 'A gerar o PDF…',
+        message: tr('A gerar o PDF…'),
         action: () => _montarPayloadPdfRelatorio(
           periodo: periodo,
           filenameBase: filenameBase,
@@ -1692,7 +1693,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Não foi possível gerar o PDF. Tente período menor ou verifique a rede.\n${friendlyMessage(e)}',
+              tr('Não foi possível gerar o PDF. Tente período menor ou verifique a rede.\n{0}', [friendlyMessage(e)]),
             ),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 8),
@@ -1804,7 +1805,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     // Copiar · WhatsApp · Compartilhar · PDF embaixo.
     await relatorioAbrirPreviaTexto(
       context,
-      titulo: 'Relatório',
+      titulo: tr('Relatório'),
       texto: text.trim(),
       assunto: subject,
       cor: AppColors.deepBlue,
@@ -1893,13 +1894,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                   }
                   return null;
                 }),
-                columns: const [
-                  DataColumn(label: Text('Data')),
-                  DataColumn(label: Text('Nº ocorrência')),
-                  DataColumn(label: Text('Natureza')),
-                  DataColumn(label: Text('Pontos')),
-                  DataColumn(label: Text('Status')),
-                  DataColumn(label: Text('Folga')),
+                columns: [
+                  DataColumn(label: Text(tr('Data'))),
+                  DataColumn(label: Text(tr('Nº ocorrência'))),
+                  DataColumn(label: Text(tr('Natureza'))),
+                  DataColumn(label: Text(tr('Pontos'))),
+                  DataColumn(label: Text(tr('Status'))),
+                  DataColumn(label: Text(tr('Folga'))),
                 ],
                 rows: sorted.map((e) {
                   final dt = _extractAnyDateDynamic(e['date']);
@@ -1984,7 +1985,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               const SizedBox(height: 6),
               Text(
-                'Grade Super Premium com todas as ocorrências do período e status da folga.',
+                tr('Grade Super Premium com todas as ocorrências do período e status da folga.'),
                 style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar, height: 1.3),
               ),
               const SizedBox(height: 14),
@@ -2046,7 +2047,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               const SizedBox(height: 6),
               Text(
-                'Inclui horas «pago»/extra, compromissos e plantões sem financeiro no painel.',
+                tr('Inclui horas «pago»/extra, compromissos e plantões sem financeiro no painel.'),
                 style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar, height: 1.3),
               ),
               const SizedBox(height: 12),
@@ -2088,7 +2089,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Mostrando até $_kBancoHorasMaxDocs plantões. Reduza o período ou os filtros para ver todos.',
+                            tr('Mostrando até {0} plantões. Reduza o período ou os filtros para ver todos.', [_kBancoHorasMaxDocs]),
                             style: TextStyle(fontSize: 12, color: Colors.orange.shade900),
                           ),
                         ),
@@ -2101,7 +2102,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
                     child: Text(
-                      'Nenhum plantão no período selecionado.',
+                      tr('Nenhum plantão no período selecionado.'),
                       style: TextStyle(fontSize: 14, color: _reportOnSurfaceVar, fontStyle: FontStyle.italic),
                     ),
                   ),
@@ -2218,7 +2219,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             _sectionTitle('Resumo do período'),
             const SizedBox(height: 4),
             Text(
-              'Toque num card para abrir a lista em tela cheia.',
+              tr('Toque num card para abrir a lista em tela cheia.'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: _reportOnSurfaceVar),
@@ -2227,13 +2228,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             ReportKpiGrid(cards: [
               ReportKpiCard(
                 icone: Icons.south_west_rounded,
-                rotulo: 'Receitas',
+                rotulo: tr('Receitas'),
                 valor: CurrencyFormats.formatBRL(totalReceitas),
                 cores: ReportKpiCores.receitas,
                 detalhe: qtd(incomeList.length),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Receitas do período',
+                  titulo: tr('Receitas do período'),
                   cor: const Color(0xFF16A34A),
                   icone: Icons.south_west_rounded,
                   selecionar: (d) =>
@@ -2242,13 +2243,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               ReportKpiCard(
                 icone: Icons.north_east_rounded,
-                rotulo: 'Despesas',
+                rotulo: tr('Despesas'),
                 valor: CurrencyFormats.formatBRL(totalDespesas),
                 cores: ReportKpiCores.despesas,
                 detalhe: qtd(expenseList.length),
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Despesas do período',
+                  titulo: tr('Despesas do período'),
                   cor: const Color(0xFFDC2626),
                   icone: Icons.north_east_rounded,
                   selecionar: (d) =>
@@ -2259,7 +2260,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 icone: saldoPeriodo >= 0
                     ? Icons.trending_up_rounded
                     : Icons.trending_down_rounded,
-                rotulo: 'Saldo no período',
+                rotulo: tr('Saldo no período'),
                 valor: CurrencyFormats.formatBRL(saldoPeriodo),
                 cores: saldoPeriodo >= 0
                     ? ReportKpiCores.saldoPositivo
@@ -2267,7 +2268,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 detalhe: 'Receitas − despesas',
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Lançamentos do período',
+                  titulo: tr('Lançamentos do período'),
                   cor: saldoPeriodo >= 0
                       ? const Color(0xFF0F766E)
                       : const Color(0xFFC2410C),
@@ -2277,13 +2278,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               ReportKpiCard(
                 icone: Icons.schedule_rounded,
-                rotulo: 'Pendentes',
+                rotulo: tr('Pendentes'),
                 valor: CurrencyFormats.formatBRL(totalPendentes),
                 cores: ReportKpiCores.pendentes,
                 detalhe: '${pendentes.length} a pagar/receber',
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Pendentes do período',
+                  titulo: tr('Pendentes do período'),
                   cor: const Color(0xFFD97706),
                   icone: Icons.schedule_rounded,
                   selecionar: (d) => [
@@ -2298,7 +2299,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               ReportKpiCard(
                 icone: Icons.donut_large_rounded,
-                rotulo: 'Por categoria',
+                rotulo: tr('Por categoria'),
                 valor: '$nCategorias ${nCategorias == 1 ? 'categoria' : 'categorias'}',
                 cores: ReportKpiCores.categorias,
                 detalhe: maiorCategoria == null
@@ -2306,7 +2307,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                     : 'Maior: $maiorCategoria',
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Por categoria',
+                  titulo: tr('Por categoria'),
                   cor: const Color(0xFF7C3AED),
                   icone: Icons.donut_large_rounded,
                   selecionar: todos,
@@ -2316,13 +2317,13 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               ReportKpiCard(
                 icone: Icons.account_balance_rounded,
-                rotulo: 'Saldo de abertura',
+                rotulo: tr('Saldo de abertura'),
                 valor: CurrencyFormats.formatBRL(saldoAbertura),
                 cores: ReportKpiCores.abertura,
                 detalhe: 'Antes de ${DateTimeFormats.dateBR.format(_dateStart)}',
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Lançamentos do período',
+                  titulo: tr('Lançamentos do período'),
                   cor: AppColors.deepBlue,
                   icone: Icons.account_balance_rounded,
                   selecionar: todos,
@@ -2330,7 +2331,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               ),
               ReportKpiCard(
                 icone: Icons.savings_rounded,
-                rotulo: 'Saldo (acum.)',
+                rotulo: tr('Saldo (acum.)'),
                 valor: CurrencyFormats.formatBRL(saldoAcumulado),
                 cores: saldoAcumulado >= 0
                     ? ReportKpiCores.acumulado
@@ -2338,7 +2339,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                 detalhe: 'Abertura + período',
                 onTap: () => _abrirPreviaLancamentos(
                   data,
-                  titulo: 'Lançamentos do período',
+                  titulo: tr('Lançamentos do período'),
                   cor: AppColors.deepBlue,
                   icone: Icons.savings_rounded,
                   selecionar: todos,
@@ -2644,7 +2645,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
                   child: Text(
-                    'Total ${CurrencyFormats.formatBRL(total)}',
+                    tr('Total {0}', [CurrencyFormats.formatBRL(total)]),
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 13.5,
@@ -2716,7 +2717,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           AcaoCard(
             icone: Icons.check_circle_rounded,
             cor: AppColors.success,
-            dica: income ? 'Confirmar recebimento' : 'Confirmar pagamento',
+            dica: income ? tr('Confirmar recebimento') : tr('Confirmar pagamento'),
             tamanho: 36,
             onPressed: () => _confirmarPagamentoTx(context, docId, onRefresh),
           ),
@@ -2724,7 +2725,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           AcaoCard(
             icone: Icons.attach_file_rounded,
             cor: AcaoCardCores.ver,
-            dica: 'Ver anexo',
+            dica: tr('Ver anexo'),
             tamanho: 36,
             onPressed: () => mostrarComprovanteReceipt(context, receipt),
           ),
@@ -2748,7 +2749,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final income = _txTipo(e) == 'income';
     return CompartilharItem.abrirPrevia(
       context,
-      titulo: income ? 'Receita' : 'Despesa',
+      titulo: income ? tr('Receita') : tr('Despesa'),
       texto: CompartilharItem.deFinanceiro(e, contaNome: conta),
       cor: income ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
       icone: Icons.receipt_long_rounded,
@@ -2793,7 +2794,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isIncome ? 'Recebimento confirmado.' : 'Pagamento confirmado.'),
+        content: Text(isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
         behavior: SnackBarBehavior.floating,
       ));
       onRefresh?.call();
@@ -2860,7 +2861,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final nome = desc.isNotEmpty ? desc : (category.isEmpty ? 'Lançamento' : category);
     final ok = await confirmarExclusaoPadrao(
       context,
-      titulo: type == 'income' ? 'Excluir receita?' : 'Excluir despesa?',
+      titulo: type == 'income' ? tr('Excluir receita?') : tr('Excluir despesa?'),
       mensagem: '$nome · ${CurrencyFormats.formatBRL(amount)}\n\n'
           '${pairId.isNotEmpty ? 'É uma transferência: as duas partes serão excluídas.\n\n' : ''}'
           'Esta ação não pode ser desfeita.',
@@ -2904,7 +2905,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           detalhes: '${category.isEmpty ? 'Categoria' : category} · ${CurrencyFormats.formatBRL(amount)}',
         )
         .catchError((_) {}));
-    messenger?.showSnackBar(const SnackBar(content: Text('Lançamento excluído.')));
+    messenger?.showSnackBar(SnackBar(content: Text(tr('Lançamento excluído.'))));
     return true;
   }
 
@@ -3229,7 +3230,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                           style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          'Status: $statusTxt',
+                          tr('Status: {0}', [statusTxt]),
                           style: TextStyle(
                             fontSize: 11,
                             color: statusTxt == 'A confirmar'
@@ -3341,7 +3342,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar plantão'),
+        title: Text(tr('Editar plantão')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -3349,9 +3350,9 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             children: [
               FastTextField(
                 controller: scaleNumberCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Número da escala',
-                  hintText: 'EX.: 123',
+                decoration: InputDecoration(
+                  labelText: tr('Número da escala'),
+                  hintText: tr('EX.: 123'),
                   border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.none,
@@ -3359,9 +3360,9 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
               const SizedBox(height: 16),
               FastTextField(
                 controller: observacoesCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Observações (máx. 20 caracteres)',
-                  hintText: 'Aceita acentos e caracteres especiais',
+                decoration: InputDecoration(
+                  labelText: tr('Observações (máx. 20 caracteres)'),
+                  hintText: tr('Aceita acentos e caracteres especiais'),
                   border: OutlineInputBorder(),
                   counterText: '',
                 ),
@@ -3374,10 +3375,10 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -3392,7 +3393,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       });
       if (context.mounted) {
         HapticFeedback.lightImpact();
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Plantão atualizado.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Plantão atualizado.'))));
         onRefresh?.call();
       }
     } catch (err) {
@@ -3418,16 +3419,16 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover plantão?'),
+        title: Text(tr('Remover plantão?')),
         content: Text(
-          'O plantão "$label" do dia $dateStr será excluído da escala. Esta ação não pode ser desfeita.\n\nDeseja continuar?',
+          tr('O plantão "{0}" do dia {1} será excluído da escala. Esta ação não pode ser desfeita.\n\nDeseja continuar?', [label, dateStr]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -3451,7 +3452,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         await _scales.doc(scaleId).delete();
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Plantão removido.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Plantão removido.'))));
         onRefresh?.call();
       }
     } catch (err) {
@@ -3496,7 +3497,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Valor total',
+          Text(tr('Valor total'),
               style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -3533,7 +3534,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Resumo do período',
+            tr('Resumo do período'),
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -3586,7 +3587,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           ),
           const Divider(height: 22),
           Text(
-            'Indicadores complementares',
+            tr('Indicadores complementares'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -3595,7 +3596,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           ),
           const SizedBox(height: 8),
           Text(
-            'Hora extra: horas em plantões marcados como «pago». Compromissos não usam financeiro no painel.',
+            tr('Hora extra: horas em plantões marcados como «pago». Compromissos não usam financeiro no painel.'),
             style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, height: 1.3),
           ),
           const SizedBox(height: 10),
@@ -3623,7 +3624,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           if (data['resumoBancoPdf'] is Map<String, dynamic>) ...[
             const Divider(height: 28),
             Text(
-              'Resumo alinhado ao PDF (realizadas / pendentes)',
+              tr('Resumo alinhado ao PDF (realizadas / pendentes)'),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -3635,7 +3636,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
           if (data['categoriasBanco'] is List && (data['categoriasBanco'] as List).isNotEmpty) ...[
             const Divider(height: 28),
             Text(
-              'Por categoria (escalas / compromissos e vínculos)',
+              tr('Por categoria (escalas / compromissos e vínculos)'),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -3705,15 +3706,15 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
             ),
             const SizedBox(height: 4),
             Text(
-              'Quantidade: ${c.qtdJaTirado} já tirados · ${c.qtdATirar} a tirar (total $qTot)',
+              tr('Quantidade: {0} já tirados · {1} a tirar (total {2})', [c.qtdJaTirado, c.qtdATirar, qTot]),
               style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, height: 1.3),
             ),
             Text(
-              'Horas: ${_fmtHorasUi(c.horasJaTirado)} h já · ${_fmtHorasUi(c.horasATirar)} h a tirar (total ${_fmtHorasUi(hTot)} h)',
+              tr('Horas: {0} h já · {1} h a tirar (total {2} h)', [_fmtHorasUi(c.horasJaTirado), _fmtHorasUi(c.horasATirar), _fmtHorasUi(hTot)]),
               style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, height: 1.3),
             ),
             Text(
-              'Valores: $vJa recebidos · $vP a receber',
+              tr('Valores: {0} recebidos · {1} a receber', [vJa, vP]),
               style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, height: 1.3),
             ),
           ],

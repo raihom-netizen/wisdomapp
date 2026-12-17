@@ -9,6 +9,7 @@ import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
 import 'finance_category_pie_panel.dart';
 import 'report_layout_responsive.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raios e sombras no estilo “Clean Premium” (referência: Gestão Yahweh — Relatório Financeiro).
 const double _kRadiusMd = 14.0;
@@ -260,7 +261,7 @@ class ReportFinanceEvolucaoLineChart extends StatelessWidget {
           border: Border.all(color: scheme.outlineVariant),
         ),
         child: Text(
-          'Sem movimentação no período para o gráfico de evolução.',
+          tr('Sem movimentação no período para o gráfico de evolução.'),
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
         ),
       );
@@ -305,7 +306,7 @@ class ReportFinanceEvolucaoLineChart extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Evolução no período',
+                      tr('Evolução no período'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -317,7 +318,7 @@ class ReportFinanceEvolucaoLineChart extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Receitas e despesas por dia ou por mês, conforme a duração do período.',
+                tr('Receitas e despesas por dia ou por mês, conforme a duração do período.'),
                 style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant, height: 1.3),
               ),
               const SizedBox(height: 12),
@@ -430,9 +431,9 @@ class ReportFinanceEvolucaoLineChart extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 spacing: 16,
                 runSpacing: 6,
-                children: const [
-                  _LegendDot(color: Color(0xFF16A34A), label: 'Receitas'),
-                  _LegendDot(color: Color(0xFFDC2626), label: 'Despesas'),
+                children: [
+                  _LegendDot(color: Color(0xFF16A34A), label: tr('Receitas')),
+                  _LegendDot(color: Color(0xFFDC2626), label: tr('Despesas')),
                 ],
               ),
             ],
@@ -507,7 +508,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Por conta (detalhe)',
+                  tr('Por conta (detalhe)'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -519,7 +520,7 @@ class ReportFinancePorContaPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Receitas creditadas e despesas debitadas em cada conta no período.',
+            tr('Receitas creditadas e despesas debitadas em cada conta no período.'),
             style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant, height: 1.3),
           ),
           const SizedBox(height: 12),
@@ -552,11 +553,11 @@ class ReportFinancePorContaPanel extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       color: scheme.onSurface,
                     ),
-                    columns: const [
-                      DataColumn(label: Text('Conta')),
-                      DataColumn(label: Text('Receitas'), numeric: true),
-                      DataColumn(label: Text('Despesas'), numeric: true),
-                      DataColumn(label: Text('Líquido'), numeric: true),
+                    columns: [
+                      DataColumn(label: Text(tr('Conta'))),
+                      DataColumn(label: Text(tr('Receitas')), numeric: true),
+                      DataColumn(label: Text(tr('Despesas')), numeric: true),
+                      DataColumn(label: Text(tr('Líquido')), numeric: true),
                     ],
                     rows: [
                       for (final m in slice)
@@ -742,7 +743,7 @@ class ReportFinanceBiCharts extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Receitas vs despesas (totais no período)',
+                    tr('Receitas vs despesas (totais no período)'),
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -767,13 +768,13 @@ class ReportFinanceBiCharts extends StatelessWidget {
                                 if (v.toInt() == 0) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 8),
-                                    child: Text('Receitas', style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
+                                    child: Text(tr('Receitas'), style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
                                   );
                                 }
                                 if (v.toInt() == 1) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 8),
-                                    child: Text('Despesas', style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
+                                    child: Text(tr('Despesas'), style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
                                   );
                                 }
                                 return const SizedBox();

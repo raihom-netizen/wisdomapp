@@ -12,6 +12,7 @@ import 'serie_exclusao_service.dart';
 import 'yearly_commitment_repeat_service.dart';
 import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/serie_exclusao_preview.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Escopo da exclusão de compromisso com repetição anual.
 enum AgendaYearlyDeleteScope {
@@ -51,7 +52,7 @@ Future<AgendaYearlyDeleteScope> askYearlyDeleteScope(
   final yearLabel = instanceYear != null ? ' de $instanceYear' : '';
   final choice = await mostrarEscolhaTelaCheia<AgendaYearlyDeleteScope>(
     context,
-    titulo: 'Excluir compromisso anual',
+    titulo: tr('Excluir compromisso anual'),
     subtitulo: '«$title»$yearLabel',
     icone: Icons.event_repeat_rounded,
     cor: const Color(0xFF7C3AED),
@@ -62,22 +63,22 @@ Future<AgendaYearlyDeleteScope> askYearlyDeleteScope(
       EscolhaOpcao(
         valor: AgendaYearlyDeleteScope.thisYearOnly,
         titulo: 'Só este ano${instanceYear != null ? ' ($instanceYear)' : ''}',
-        subtitulo: 'Os outros anos continuam na agenda.',
+        subtitulo: tr('Os outros anos continuam na agenda.'),
         icone: Icons.event_busy_rounded,
         cor: const Color(0xFF0EA5E9),
       ),
-      const EscolhaOpcao(
+      EscolhaOpcao(
         valor: AgendaYearlyDeleteScope.allYears,
-        titulo: 'Todos os anos',
-        subtitulo: 'Cancela a repetição: a série inteira sai da agenda.',
+        titulo: tr('Todos os anos'),
+        subtitulo: tr('Cancela a repetição: a série inteira sai da agenda.'),
         icone: Icons.delete_sweep_rounded,
         cor: Color(0xFFB91C1C),
         destaque: true,
       ),
-      const EscolhaOpcao(
+      EscolhaOpcao(
         valor: AgendaYearlyDeleteScope.cancel,
-        titulo: 'Cancelar',
-        subtitulo: 'Não excluir nada',
+        titulo: tr('Cancelar'),
+        subtitulo: tr('Não excluir nada'),
         icone: Icons.close_rounded,
         cor: Color(0xFF475569),
       ),
@@ -184,7 +185,7 @@ Future<int> deleteAgendaRemindersBatch({
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          n == 1 ? '1 item excluído.' : '$n itens excluídos.',
+          n == 1 ? tr('1 item excluído.') : tr('{0} itens excluídos.', [n]),
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -300,7 +301,7 @@ Future<bool?> excluirCompromissoComPrevia({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(ok ? 'Compromisso excluído.' : 'Erro ao excluir.'),
+          content: Text(ok ? tr('Compromisso excluído.') : tr('Erro ao excluir.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -329,7 +330,7 @@ Future<bool?> excluirCompromissoComPrevia({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(n == 1 ? '1 compromisso removido.' : '$n compromissos removidos.'),
+          content: Text(n == 1 ? tr('1 compromisso removido.') : tr('{0} compromissos removidos.', [n])),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -412,9 +413,9 @@ Future<bool> deleteAgendaReminder({
         );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Série anual removida (todos os anos, Agenda e Escalas).',
+                tr('Série anual removida (todos os anos, Agenda e Escalas).'),
               ),
               behavior: SnackBarBehavior.floating,
             ),
@@ -429,9 +430,9 @@ Future<bool> deleteAgendaReminder({
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Ocorrência deste ano removida (Agenda e calendário de Escalas).',
+              tr('Ocorrência deste ano removida (Agenda e calendário de Escalas).'),
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -453,7 +454,7 @@ Future<bool> deleteAgendaReminder({
 
   final ok = await confirmarTelaCheia(
     context,
-    titulo: 'Excluir da Agenda?',
+    titulo: tr('Excluir da Agenda?'),
     mensagem: isAudiencia
         ? 'A audiência e o espelho no calendário de Escalas serão removidos.'
         : 'O compromisso e o espelho no calendário de Escalas serão removidos.',
@@ -475,7 +476,7 @@ Future<bool> deleteAgendaReminder({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Compromisso excluído.'),
+          content: Text(tr('Compromisso excluído.')),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),

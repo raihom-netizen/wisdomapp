@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// O que o usuário escolheu antes de gerar o PDF financeiro.
 ///
@@ -101,24 +102,24 @@ class _FormatoSheetState extends State<_FormatoSheet> {
             ),
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+            label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 12),
           const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFDC2626)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Gerar PDF',
+            child: Text(tr('Gerar PDF'),
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
           ),
         ]),
         const SizedBox(height: 4),
-        Text('Escolha o formato do relatório.',
+        Text(tr('Escolha o formato do relatório.'),
             style: TextStyle(fontSize: 12.5, color: context.appTextSecondary)),
         const SizedBox(height: 14),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _opcao(
             valor: 'analitico',
-            titulo: 'Analítico',
+            titulo: tr('Analítico'),
             texto: 'Todos os lançamentos, dia a dia, com subtotal e totais.',
             icone: Icons.view_list_rounded,
             cores: const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
@@ -126,7 +127,7 @@ class _FormatoSheetState extends State<_FormatoSheet> {
           const SizedBox(width: 10),
           _opcao(
             valor: 'sintetico',
-            titulo: 'Sintético',
+            titulo: tr('Sintético'),
             texto: 'Resumo: totais por categoria e mês a mês, sem a lista.',
             icone: Icons.donut_large_rounded,
             cores: const [Color(0xFF0EA5E9), Color(0xFF0D9488)],
@@ -134,14 +135,14 @@ class _FormatoSheetState extends State<_FormatoSheet> {
         ]),
         if (widget.permitirEscolherTipo) ...[
           const SizedBox(height: 16),
-          Text('O que entra',
+          Text(tr('O que entra'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: context.appTextPrimary)),
           const SizedBox(height: 8),
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: '', label: Text('Tudo'), icon: Icon(Icons.swap_vert_rounded)),
-              ButtonSegment(value: 'receita', label: Text('Receitas'), icon: Icon(Icons.south_west_rounded)),
-              ButtonSegment(value: 'despesa', label: Text('Despesas'), icon: Icon(Icons.north_east_rounded)),
+            segments: [
+              ButtonSegment(value: '', label: Text(tr('Tudo')), icon: Icon(Icons.swap_vert_rounded)),
+              ButtonSegment(value: 'receita', label: Text(tr('Receitas')), icon: Icon(Icons.south_west_rounded)),
+              ButtonSegment(value: 'despesa', label: Text(tr('Despesas')), icon: Icon(Icons.north_east_rounded)),
             ],
             selected: {_soTipo},
             showSelectedIcon: false,

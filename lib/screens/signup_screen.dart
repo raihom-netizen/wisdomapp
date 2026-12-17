@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../utils/navigator_safe_pop.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -87,23 +88,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final pass = _passController.text;
     if (name.isEmpty || email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content:
-                Text('Nome e e-mail são obrigatórios para identificação.')),
+                Text(tr('Nome e e-mail são obrigatórios para identificação.'))),
       );
       return;
     }
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Informe um e-mail válido (ex.: nome@dominio.com).')),
+        SnackBar(
+            content: Text(tr('Informe um e-mail válido (ex.: nome@dominio.com).'))),
       );
       return;
     }
     if (pass.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('A senha deve ter no mínimo 6 caracteres.')),
+        SnackBar(
+            content: Text(tr('A senha deve ter no mínimo 6 caracteres.'))),
       );
       return;
     }
@@ -214,9 +215,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         // volta ao início em vez de não fazer nada.
                         onPressed: () => popOrGoHome(context),
                       ),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Cadastro rápido',
+                          tr('Cadastro rápido'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               color: Colors.white,
@@ -229,7 +230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Nome completo e e-mail. Depois você pode completar seus dados no app.',
+                    tr('Nome completo e e-mail. Depois você pode completar seus dados no app.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.6),
@@ -309,7 +310,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   borderRadius: BorderRadius.circular(16)),
                             ),
                             child: Text(
-                                _loading ? 'Criando conta...' : 'CRIAR CONTA',
+                                _loading ? tr('Criando conta...') : tr('CRIAR CONTA'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.8,
@@ -323,7 +324,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ? null
                               : () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: const Text('Já tenho conta – Entrar',
+                          label: Text(tr('Já tenho conta – Entrar'),
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
@@ -348,7 +349,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           size: 16),
                       const SizedBox(width: 6),
                       Text(
-                        'Seguro · Criptografado · Equipe Wisdom APP',
+                        tr('Seguro · Criptografado · Equipe Wisdom APP'),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.35),
                             fontSize: 11,

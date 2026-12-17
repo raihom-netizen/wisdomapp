@@ -29,6 +29,7 @@ import 'package:flutter/material.dart'
         ValueKey,
         Widget,
         WidgetBuilder;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Mesma assinatura do `showModalBottomSheet` do Flutter, com o botão **Voltar**
 /// no topo: nem todo mundo sabe que a janela fecha arrastando ou tocando fora.
@@ -112,7 +113,7 @@ class SheetComVoltar extends m.StatelessWidget {
               ),
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back_rounded, size: 20),
-              label: const Text('Voltar', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: Text(tr('Voltar'), style: TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),
         ),

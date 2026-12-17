@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../services/agenda_lixeira_service.dart';
 import '../services/compartilhar_item_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Lixeira da Agenda — tela moderna em tela cheia (padrão Controle Total).
 /// Compromissos excluídos ficam 30 dias: restaurar (volta com o mesmo id) ou
@@ -96,14 +97,14 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.delete_forever_rounded, color: Color(0xFFB91C1C), size: 34),
-        title: Text(n == 1 ? 'Excluir de vez?' : 'Excluir $n itens de vez?'),
-        content: const Text('Esta ação não pode ser desfeita: o compromisso não poderá mais ser restaurado.'),
+        title: Text(n == 1 ? tr('Excluir de vez?') : tr('Excluir {0} itens de vez?', [n])),
+        content: Text(tr('Esta ação não pode ser desfeita: o compromisso não poderá mais ser restaurado.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB91C1C)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir de vez'),
+            child: Text(tr('Excluir de vez')),
           ),
         ],
       ),
@@ -154,9 +155,9 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                     padding: EdgeInsets.zero,
                     children: [
                       PreviaCabecalho(
-                        titulo: 'Lixeira da Agenda',
-                        subtitulo: 'Compromissos excluídos ficam aqui por 30 dias — '
-                            'restaure ou exclua de vez.',
+                        titulo: tr('Lixeira da Agenda'),
+                        subtitulo: tr('Compromissos excluídos ficam aqui por 30 dias — '
+                            'restaure ou exclua de vez.'),
                         icone: Icons.delete_outline_rounded,
                         cor: _cor,
                         topo: topo,
@@ -174,7 +175,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                                 TextField(
                                   onChanged: (v) => setState(() => _busca = v),
                                   decoration: InputDecoration(
-                                    hintText: 'Buscar na lixeira…',
+                                    hintText: tr('Buscar na lixeira…'),
                                     prefixIcon: const Icon(Icons.search_rounded),
                                     isDense: true,
                                     filled: true,
@@ -222,7 +223,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: Text(
-                                        'Dica: pressione e segure um item para selecionar vários.',
+                                        tr('Dica: pressione e segure um item para selecionar vários.'),
                                         style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w700,
@@ -372,7 +373,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                     child: FilledButton.icon(
                       onPressed: _ocupado ? null : () => _restaurar([e]),
                       icon: const Icon(Icons.restore_rounded, size: 18),
-                      label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Restaurar')),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Restaurar'))),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF16A34A),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -384,7 +385,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
                     child: OutlinedButton.icon(
                       onPressed: _ocupado ? null : () => _excluirDeVez([e]),
                       icon: const Icon(Icons.delete_forever_rounded, size: 18),
-                      label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Excluir de vez')),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Excluir de vez'))),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFFB91C1C),
                         side: const BorderSide(color: Color(0xFFB91C1C)),
@@ -417,26 +418,26 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
         child: Row(children: [
           if (emSelecao)
             PreviaBotaoCor(
-              rotulo: 'Cancelar (${selecionados.length})',
+              rotulo: tr('Cancelar ({0})', [selecionados.length]),
               icone: Icons.close_rounded,
               cores: const [Color(0xFF475569), Color(0xFF64748B)],
               onTap: () => setState(_sel.clear),
             )
           else
             PreviaBotaoCor(
-              rotulo: 'Selecionar todos',
+              rotulo: tr('Selecionar todos'),
               icone: Icons.checklist_rounded,
               cores: const [Color(0xFF6D28D9), Color(0xFF8B5CF6)],
               onTap: () => setState(() => _sel.addAll(visiveis.map((e) => e.id))),
             ),
           PreviaBotaoCor(
-            rotulo: emSelecao ? 'Restaurar' : 'Restaurar tudo',
+            rotulo: emSelecao ? tr('Restaurar') : tr('Restaurar tudo'),
             icone: Icons.restore_rounded,
             cores: const [Color(0xFF15803D), Color(0xFF22C55E)],
             onTap: () => _restaurar(alvo),
           ),
           PreviaBotaoCor(
-            rotulo: emSelecao ? 'Excluir de vez' : 'Esvaziar',
+            rotulo: emSelecao ? tr('Excluir de vez') : tr('Esvaziar'),
             icone: Icons.delete_forever_rounded,
             cores: const [Color(0xFF991B1B), Color(0xFFEF4444)],
             onTap: () => _excluirDeVez(alvo),

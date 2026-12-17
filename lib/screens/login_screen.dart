@@ -17,6 +17,7 @@ import '../theme/theme_context.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../widgets/oauth_login_buttons.dart';
 import 'landing_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -138,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'Não foi possível restaurar o acesso: ${AuthService.friendlyGoogleSignInError(e)}'),
+                tr('Não foi possível restaurar o acesso: {0}', [AuthService.friendlyGoogleSignInError(e)])),
             duration: const Duration(seconds: 4),
           ),
         );
@@ -298,7 +299,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Continuar com digital / rosto',
+                      tr('Continuar com digital / rosto'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.97),
                         fontWeight: FontWeight.w900,
@@ -307,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Sessão guardada neste aparelho — também sem internet.',
+                      tr('Sessão guardada neste aparelho — também sem internet.'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.88),
                         fontSize: 12,
@@ -442,7 +443,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Erro ao entrar com Google: ${AuthService.friendlyGoogleSignInError(e)}'),
+              tr('Erro ao entrar com Google: {0}', [AuthService.friendlyGoogleSignInError(e)])),
           duration: const Duration(seconds: 5),
         ),
       );
@@ -473,7 +474,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Erro ao entrar com a Apple: ${AuthService.friendlyAppleSignInError(e)}',
+            tr('Erro ao entrar com a Apple: {0}', [AuthService.friendlyAppleSignInError(e)]),
           ),
           duration: const Duration(seconds: 5),
         ),
@@ -662,8 +663,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 6),
                           Text(
                             AuthService.isSignInWithAppleAvailable
-                                ? 'Entre com Google ou Apple para acessar sua conta.'
-                                : 'Entre com Google para acessar sua conta.',
+                                ? tr('Entre com Google ou Apple para acessar sua conta.')
+                                : tr('Entre com Google para acessar sua conta.'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
@@ -754,7 +755,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   const SizedBox(width: 10),
                                   Flexible(
                                     child: Text(
-                                      'Acesso por digital/facial no próximo login',
+                                      tr('Acesso por digital/facial no próximo login'),
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: nativePremium

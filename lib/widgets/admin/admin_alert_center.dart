@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Alerta clicável no Resumo — navega para Usuários com filtro aplicado.
 class AdminAlertItem {
@@ -49,7 +50,7 @@ class AdminAlertCenterPanel extends StatelessWidget {
                 size: 22, color: Colors.orange.shade800),
             const SizedBox(width: 8),
             Text(
-              'Centro de alertas',
+              tr('Centro de alertas'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,

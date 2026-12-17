@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Faixa de erro padrão do Financeiro: diz o que houve e tem «Tentar de novo».
 ///
@@ -76,7 +77,7 @@ class FinanceLoadErrorBox extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 20),
-            label: const Text('Tentar de novo'),
+            label: Text(tr('Tentar de novo')),
           ),
         ],
       ),

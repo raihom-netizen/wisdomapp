@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../constants/date_time_formats.dart';
 import '../theme/theme_context.dart';
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Converte texto dd/MM/yyyy → [DateTime] (só calendário).
 DateTime? parseBrDateInput(String raw) {
@@ -109,7 +110,7 @@ class BrDateTextField extends StatelessWidget {
       inputFormatters: [BrDateInputFormatter()],
       decoration: InputDecoration(
         labelText: labelText,
-        hintText: 'dd/mm/aaaa',
+        hintText: tr('dd/mm/aaaa'),
         prefixIcon: const Icon(Icons.calendar_today_rounded, size: 20),
         border: const OutlineInputBorder(),
         filled: true,
@@ -141,7 +142,7 @@ class BrTimeTextField extends StatelessWidget {
       inputFormatters: [BrTimeInputFormatter()],
       decoration: InputDecoration(
         labelText: labelText,
-        hintText: 'hh:mm:ss',
+        hintText: tr('hh:mm:ss'),
         prefixIcon: const Icon(Icons.schedule_rounded, size: 20),
         border: const OutlineInputBorder(),
         filled: true,

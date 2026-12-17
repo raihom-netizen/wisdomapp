@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/theme_context.dart';
 import '../utils/date_picker_a11y.dart' as cal;
 import 'br_datetime_input.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Período por dois campos NA PRÓPRIA TELA: data inicial e data final.
 ///
@@ -90,13 +91,13 @@ class _PeriodoCamposState extends State<PeriodoCampos> {
           onSubmitted: (_) => _tentarAplicar(avisar: true),
           decoration: InputDecoration(
             labelText: rotulo,
-            hintText: 'dd/mm/aaaa',
+            hintText: tr('dd/mm/aaaa'),
             isDense: true,
             filled: true,
             fillColor: ctx.appInputFill,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             suffixIcon: IconButton(
-              tooltip: 'Escolher no calendário',
+              tooltip: tr('Escolher no calendário'),
               icon: const Icon(Icons.calendar_month_rounded, size: 20),
               onPressed: () => _calendario(c),
             ),
@@ -123,7 +124,7 @@ class _PeriodoCamposState extends State<PeriodoCampos> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             ),
             onPressed: () => _tentarAplicar(avisar: true),
-            child: const Text('Aplicar'),
+            child: Text(tr('Aplicar')),
           ),
         ]),
         if (_erro != null)

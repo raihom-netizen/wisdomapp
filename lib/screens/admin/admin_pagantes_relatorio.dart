@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../theme/theme_context.dart';
 import '../../widgets/acoes_card.dart';
 import '../admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 // ── Utilitários (os mesmos da «Previsão & planos» do Controle Total) ────────
 final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
@@ -774,22 +775,22 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
           ListTile(
             leading:
                 const Icon(Icons.badge_rounded, color: AcaoCardCores.editar),
-            title: const Text('Editar nome'),
+            title: Text(tr('Editar nome')),
             onTap: () => Navigator.pop(ctx, 'nome'),
           ),
           ListTile(
             leading:
                 const Icon(Icons.event_rounded, color: AcaoCardCores.editar),
-            title: const Text('Editar vencimento'),
-            subtitle: a.podeMudarVencimento ? null : const Text('Só master'),
+            title: Text(tr('Editar vencimento')),
+            subtitle: a.podeMudarVencimento ? null : Text(tr('Só master')),
             enabled: a.podeMudarVencimento,
             onTap: () => Navigator.pop(ctx, 'vencimento'),
           ),
           ListTile(
             leading: const Icon(Icons.workspace_premium_rounded,
                 color: AcaoCardCores.editar),
-            title: const Text('Editar plano'),
-            subtitle: a.podeEditarPlano ? null : const Text('Sem permissão'),
+            title: Text(tr('Editar plano')),
+            subtitle: a.podeEditarPlano ? null : Text(tr('Sem permissão')),
             enabled: a.podeEditarPlano,
             onTap: () => Navigator.pop(ctx, 'plano'),
           ),
@@ -841,7 +842,7 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
         leading: TextButton.icon(
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Voltar'),
+          label: Text(tr('Voltar')),
         ),
         title: Text(widget.titulo, overflow: TextOverflow.ellipsis),
       ),
@@ -880,12 +881,12 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
                       controller: _busca,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Buscar por nome ou e-mail…',
+                        hintText: tr('Buscar por nome ou e-mail…'),
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _busca.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Limpar busca',
+                                tooltip: tr('Limpar busca'),
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: () => setState(_busca.clear),
                               ),
@@ -898,13 +899,13 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
                       const SizedBox(height: 8),
                       Wrap(spacing: 6, children: [
                         ChoiceChip(
-                          label: Text('Venceram ${j.descHist}'),
+                          label: Text(tr('Venceram {0}', [j.descHist])),
                           selected: !_vencidosTodos,
                           onSelected: (_) =>
                               setState(() => _vencidosTodos = false),
                         ),
                         ChoiceChip(
-                          label: const Text('Todos os vencidos'),
+                          label: Text(tr('Todos os vencidos')),
                           selected: _vencidosTodos,
                           onSelected: (_) =>
                               setState(() => _vencidosTodos = true),
@@ -939,7 +940,7 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text('Ninguém neste grupo.',
+                    child: Text(tr('Ninguém neste grupo.'),
                         style: TextStyle(color: context.appTextSecondary)),
                   ),
                 ),
@@ -1031,7 +1032,7 @@ class _PagantesPreviaPageState extends State<_PagantesPreviaPage> {
                         AcaoCard.editar(onPressed: () => _editar(l)),
                       if (a != null && a.podeExcluir)
                         AcaoCard.excluir(
-                            dica: 'Excluir usuário (só master)',
+                            dica: tr('Excluir usuário (só master)'),
                             onPressed: () => _excluir(l)),
                     ]),
                   ),

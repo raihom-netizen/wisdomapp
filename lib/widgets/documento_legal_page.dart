@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 
 /// Uma seção do documento (título, parágrafos, ícone e cor).
@@ -58,7 +59,7 @@ class DocumentoLegalPage extends StatelessWidget {
           onPressed: () => _voltar(context),
           style: TextButton.styleFrom(foregroundColor: Colors.white),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Retornar',
+          label: Text(tr('Retornar'),
               style: TextStyle(fontWeight: FontWeight.w800)),
         ),
         titleSpacing: 0,
@@ -110,7 +111,7 @@ class DocumentoLegalPage extends StatelessWidget {
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
               ),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Retornar'),
+              label: Text(tr('Retornar')),
             ),
           ),
         ),

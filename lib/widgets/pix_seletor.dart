@@ -4,6 +4,7 @@ import '../constants/finance_account_visuals.dart';
 import '../services/finance_pix_service.dart';
 import '../theme/theme_context.dart';
 import 'finance_bank_brand_thumb.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const _verdePix = Color(0xFF0D9488);
 
@@ -38,7 +39,7 @@ class PixEscolhidoFaixa extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Recebendo em ${opcao.conta.displayName}',
+            Text(tr('Recebendo em {0}', [opcao.conta.displayName]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: ctx.appTextPrimary)),
@@ -55,7 +56,7 @@ class PixEscolhidoFaixa extends StatelessWidget {
           ),
           onPressed: onTrocar,
           icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-          label: Text(total > 1 ? 'Trocar' : 'Ver'),
+          label: Text(total > 1 ? tr('Trocar') : tr('Ver')),
         ),
       ]),
     );
@@ -138,7 +139,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
         if (mounted) {
           setState(() => _salvando = false);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Não consegui gravar o padrão agora. Tente de novo.')));
+              .showSnackBar(SnackBar(content: Text(tr('Não consegui gravar o padrão agora. Tente de novo.'))));
         }
         return;
       }
@@ -159,7 +160,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         backgroundColor: _verdePix,
-        title: const Text('Receber com qual Pix?', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(tr('Receber com qual Pix?'), style: TextStyle(fontWeight: FontWeight.w900)),
         flexibleSpace: const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [Color(0xFF065F46), _verdePix, Color(0xFF14B8A6)]),
@@ -170,7 +171,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
         children: [
           Text(
-            'Toque na chave. A marcada com ★ PADRÃO DO APP é a que sai sozinha nas cobranças do Financeiro.',
+            tr('Toque na chave. A marcada com ★ PADRÃO DO APP é a que sai sozinha nas cobranças do Financeiro.'),
             style: TextStyle(fontSize: 12.5, color: ctx.appTextSecondary),
           ),
           const SizedBox(height: 12),
@@ -207,7 +208,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
                 ),
                 onPressed: _salvando ? null : () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Retornar'),
+                label: Text(tr('Retornar')),
               ),
             ),
             const SizedBox(width: 8),
@@ -218,7 +219,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: _salvando || _sel == null ? null : () => _usar(padrao: false),
-                child: const Text('Usar esta', style: TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(tr('Usar esta'), style: TextStyle(fontWeight: FontWeight.w900)),
               ),
             ),
             const SizedBox(width: 8),
@@ -234,7 +235,7 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
                 icon: _salvando
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.star_rounded, size: 18),
-                label: const Text('Usar e deixar padrão',
+                label: Text(tr('Usar e deixar padrão'),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w900)),
               ),
             ),
@@ -283,10 +284,10 @@ class _EscolherPixPageState extends State<_EscolherPixPage> {
                       style: TextStyle(fontWeight: FontWeight.w800, color: ctx.appTextPrimary)),
                   Wrap(spacing: 6, children: [
                     if (o.selecionadaSozinha)
-                      const Text('★ PADRÃO DO APP',
+                      Text(tr('★ PADRÃO DO APP'),
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFFD97706))),
                     if (o.padraoDaConta)
-                      Text('padrão do banco', style: TextStyle(fontSize: 11, color: ctx.appTextMuted)),
+                      Text(tr('padrão do banco'), style: TextStyle(fontSize: 11, color: ctx.appTextMuted)),
                   ]),
                 ]),
               ),

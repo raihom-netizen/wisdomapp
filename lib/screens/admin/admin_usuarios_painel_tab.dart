@@ -9,6 +9,7 @@ import '../../utils/admin_load_guard.dart';
 import '../../widgets/admin/admin_page_shell.dart';
 import '../../widgets/admin/admin_ui_kit.dart';
 import '../admin_usuarios_inteligencia_tab.dart' show openAdminUser360Preview;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Admin — **Usuários · Painel** (porte do Controle Total, 02/10/2026): um card
 /// por grupo (situação de pagamento, licença, uso em 30 dias, recém-cadastrados
@@ -282,7 +283,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
         padding: pad.copyWith(bottom: pad.bottom + 32),
         children: [
           AdminHero(
-            titulo: 'Usuários · Painel',
+            titulo: tr('Usuários · Painel'),
             subtitulo: geradoEm == null
                 ? 'Toque num card para ver quem é — com filtros completos.'
                 : 'Atualizado ${_fmtHora.format(geradoEm)}'
@@ -296,7 +297,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
             AdminErroCard(
               erro: erroMsg,
               onTentar: () => _carregar(forcar: true),
-              titulo: d == null ? 'Não foi possível carregar o painel' : 'Não deu para atualizar',
+              titulo: d == null ? tr('Não foi possível carregar o painel') : tr('Não deu para atualizar'),
             ),
           if (d == null && _carregando && _erro == null)
             const AdminCarregando(texto: 'Lendo cadastros, licenças e pagamentos…'),
@@ -326,10 +327,10 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
             style: TextStyle(fontSize: 12, color: context.isDarkMode ? AdminUi.ambar : const Color(0xFFB45309)),
           ),
         ),
-      AdminSecao(titulo: 'Base de cadastros', cor: AdminUi.azul, icone: Icons.people_alt_rounded),
+      AdminSecao(titulo: tr('Base de cadastros'), cor: AdminUi.azul, icone: Icons.people_alt_rounded),
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Titulares',
+          rotulo: tr('Titulares'),
           valor: '${n('titulares')}',
           sub: '${n('totalDocs')} perfis no banco · ${n('fantasmas')} sem e-mail',
           icone: Icons.people_alt_rounded,
@@ -337,7 +338,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
           onTap: () => _abrir('Todos os usuários', const _Preset()),
         ),
         AdminKpi(
-          rotulo: 'Novos hoje / 7 d',
+          rotulo: tr('Novos hoje / 7 d'),
           valor: '${n('novosHoje')} / ${n('novos7')}',
           sub: '${n('novos30')} em 30 dias',
           icone: Icons.person_add_alt_1_rounded,
@@ -345,7 +346,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
           onTap: () => _abrir('Novos 7 dias', const _Preset(cadastro: '7')),
         ),
         AdminKpi(
-          rotulo: 'Novos no mês',
+          rotulo: tr('Novos no mês'),
           valor: '${n('novosMes')}',
           sub: 'Mês anterior: ${n('novosMesAnterior')}',
           icone: Icons.calendar_month_rounded,
@@ -353,7 +354,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
           onTap: () => _abrir('Novos 30 dias', const _Preset(cadastro: '30')),
         ),
         AdminKpi(
-          rotulo: 'Abriram o app (7 / 30 d)',
+          rotulo: tr('Abriram o app (7 / 30 d)'),
           valor: '${n('ativos7')} / ${n('ativos30')}',
           sub: 'Pelo último acesso registrado',
           icone: Icons.touch_app_rounded,
@@ -361,7 +362,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
           onTap: _temAtividade ? () => _abrir('Usaram na semana', const _Preset(atividades: {'semana'})) : null,
         ),
       ]),
-      AdminSecao(titulo: 'Situação de pagamento', cor: AdminUi.verde, icone: Icons.payments_rounded),
+      AdminSecao(titulo: tr('Situação de pagamento'), cor: AdminUi.verde, icone: Icons.payments_rounded),
       AdminKpiGrid(children: [
         for (final e in _situacoes.entries)
           AdminKpi(
@@ -373,7 +374,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
             onTap: () => _abrir(e.value.$1, _Preset(situacoes: {e.key})),
           ),
       ]),
-      AdminSecao(titulo: 'Licença', cor: AdminUi.ambar, icone: Icons.workspace_premium_rounded),
+      AdminSecao(titulo: tr('Licença'), cor: AdminUi.ambar, icone: Icons.workspace_premium_rounded),
       AdminKpiGrid(children: [
         for (final e in _licencas.entries)
           AdminKpi(
@@ -385,7 +386,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
           ),
       ]),
       if (_temAtividade) ...[
-        AdminSecao(titulo: 'Uso nos últimos 30 dias', cor: AdminUi.roxo, icone: Icons.bolt_rounded),
+        AdminSecao(titulo: tr('Uso nos últimos 30 dias'), cor: AdminUi.roxo, icone: Icons.bolt_rounded),
         AdminKpiGrid(children: [
           for (final e in _atividades.entries)
             AdminKpi(
@@ -396,11 +397,11 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
               onTap: () => _abrir(e.value.$1, _Preset(atividades: {e.key})),
             ),
         ]),
-        AdminSecao(titulo: 'Recém-cadastrados', cor: AdminUi.teal, icone: Icons.rocket_launch_rounded),
+        AdminSecao(titulo: tr('Recém-cadastrados'), cor: AdminUi.teal, icone: Icons.rocket_launch_rounded),
         AdminKpiGrid(children: [
           for (final e in _cadastros.entries) ...[
             AdminKpi(
-              rotulo: '${e.value.$1} · usando',
+              rotulo: tr('{0} · usando', [e.value.$1]),
               valor: '${_conta((x) => (x.diasDeCadastro ?? 99999) <= e.value.$2 && x.diasAtivos > 0)}',
               sub: 'Cadastraram e já usaram',
               icone: Icons.rocket_launch_rounded,
@@ -409,7 +410,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
                   _Preset(cadastro: e.key, atividades: const {'real', 'pouco'})),
             ),
             AdminKpi(
-              rotulo: '${e.value.$1} · sem usar',
+              rotulo: tr('{0} · sem usar', [e.value.$1]),
               valor: '${_conta((x) => (x.diasDeCadastro ?? 99999) <= e.value.$2 && x.diasAtivos == 0)}',
               sub: 'Cadastraram e não usaram',
               icone: Icons.person_off_rounded,
@@ -421,7 +422,7 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
         ]),
       ],
       if (_modulos.isNotEmpty) ...[
-        AdminSecao(titulo: 'Por módulo', cor: AdminUi.rosa, icone: Icons.widgets_rounded),
+        AdminSecao(titulo: tr('Por módulo'), cor: AdminUi.rosa, icone: Icons.widgets_rounded),
         AdminKpiGrid(children: [
           for (final m in _modulos)
             AdminKpi(
@@ -434,9 +435,9 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
             ),
         ]),
       ],
-      AdminSecao(titulo: 'Receita (Mercado Pago)', cor: AdminUi.verde, icone: Icons.attach_money_rounded),
+      AdminSecao(titulo: tr('Receita (Mercado Pago)'), cor: AdminUi.verde, icone: Icons.attach_money_rounded),
       _receita(d),
-      AdminSecao(titulo: 'Novos cadastros por mês', cor: AdminUi.azul, icone: Icons.bar_chart_rounded),
+      AdminSecao(titulo: tr('Novos cadastros por mês'), cor: AdminUi.azul, icone: Icons.bar_chart_rounded),
       _graficoMensal(d),
     ];
   }
@@ -448,14 +449,14 @@ class _AdminUsuariosPainelTabState extends State<AdminUsuariosPainelTab> {
     return Column(children: [
       AdminKpiGrid(children: [
         AdminKpi(
-          rotulo: 'Receita do mês',
+          rotulo: tr('Receita do mês'),
           valor: _moeda.format(_num(mes['receita'])),
           sub: '${_num(mes['pagamentos']).toInt()} pagamento(s) · estornos ${_moeda.format(_num(mes['estornos']))}',
           icone: Icons.trending_up_rounded,
           cor: AdminUi.verde,
         ),
         AdminKpi(
-          rotulo: 'Líquido do mês',
+          rotulo: tr('Líquido do mês'),
           valor: _moeda.format(_num(mes['receitaLiquida'])),
           sub: 'Depois da taxa do Mercado Pago',
           icone: Icons.account_balance_wallet_rounded,
@@ -683,7 +684,7 @@ class _ListaUsuariosPageState extends State<_ListaUsuariosPage> {
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${l.length} usuário(s) copiados — cole no Excel.')));
+        .showSnackBar(SnackBar(content: Text(tr('{0} usuário(s) copiados — cole no Excel.', [l.length]))));
   }
 
   @override
@@ -697,7 +698,7 @@ class _ListaUsuariosPageState extends State<_ListaUsuariosPage> {
         title: Text('${widget.titulo} · ${l.length}'),
         actions: [
           IconButton(
-            tooltip: _mostrarFiltros ? 'Esconder filtros' : 'Mostrar filtros',
+            tooltip: _mostrarFiltros ? tr('Esconder filtros') : tr('Mostrar filtros'),
             onPressed: () => setState(() => _mostrarFiltros = !_mostrarFiltros),
             icon: Badge(
               isLabelVisible: ativosFiltros > 0,
@@ -706,7 +707,7 @@ class _ListaUsuariosPageState extends State<_ListaUsuariosPage> {
             ),
           ),
           IconButton(
-            tooltip: 'Copiar relatório (CSV)',
+            tooltip: tr('Copiar relatório (CSV)'),
             onPressed: l.isEmpty ? null : () => _copiar(l),
             icon: const Icon(Icons.copy_all_rounded),
           ),
@@ -728,14 +729,14 @@ class _ListaUsuariosPageState extends State<_ListaUsuariosPage> {
               value: _ordem,
               underline: const SizedBox.shrink(),
               items: [
-                if (widget.temAtividade) const DropdownMenuItem(value: 'dias', child: Text('Mais ativos')),
-                const DropdownMenuItem(value: 'acesso', child: Text('Último acesso')),
-                const DropdownMenuItem(value: 'cadastro', child: Text('Mais novos')),
-                const DropdownMenuItem(value: 'vence', child: Text('Vence primeiro')),
-                const DropdownMenuItem(value: 'pago', child: Text('Mais pagou')),
+                if (widget.temAtividade) DropdownMenuItem(value: 'dias', child: Text(tr('Mais ativos'))),
+                DropdownMenuItem(value: 'acesso', child: Text(tr('Último acesso'))),
+                DropdownMenuItem(value: 'cadastro', child: Text(tr('Mais novos'))),
+                DropdownMenuItem(value: 'vence', child: Text(tr('Vence primeiro'))),
+                DropdownMenuItem(value: 'pago', child: Text(tr('Mais pagou'))),
                 if (widget.modulos.isNotEmpty)
-                  const DropdownMenuItem(value: 'modulos', child: Text('Mais módulos')),
-                const DropdownMenuItem(value: 'nome', child: Text('Nome A–Z')),
+                  DropdownMenuItem(value: 'modulos', child: Text(tr('Mais módulos'))),
+                DropdownMenuItem(value: 'nome', child: Text(tr('Nome A–Z'))),
               ],
               onChanged: (v) => setState(() => _ordem = v ?? 'cadastro'),
             ),
@@ -784,7 +785,7 @@ class _ListaUsuariosPageState extends State<_ListaUsuariosPage> {
                       _lic = null;
                     }),
                     icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
-                    label: const Text('Limpar filtros'),
+                    label: Text(tr('Limpar filtros')),
                   ),
               ]),
             ),

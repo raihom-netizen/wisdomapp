@@ -21,6 +21,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/horas_extras_source_tab_bar.dart';
 import '../widgets/scale_rates_timeline_strip.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Configuração de horas extras / banco de horas: Goiás (padrão), CLT ou personalizado.
 class HorasExtrasConfigScreen extends StatefulWidget {
@@ -202,7 +203,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       if (mounted && !isPermissionDenied) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao carregar: $msg'),
+            content: Text(tr('Erro ao carregar: {0}', [msg])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -233,9 +234,9 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
     });
     _tabController.animateTo(1);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Padrão CLT aplicado. Ajuste salário ou hora fixa e toque em Salvar.',
+          tr('Padrão CLT aplicado. Ajuste salário ou hora fixa e toque em Salvar.'),
         ),
         backgroundColor: AppColors.success,
       ),
@@ -269,8 +270,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
           SnackBar(
             content: Text(
               period.effectiveFrom.isAfter(DateTime.now())
-                  ? 'Período agendado para ${DateTimeFormats.formatDateTimeSeconds(period.effectiveFrom)}.'
-                  : 'Período salvo na sua linha do tempo.',
+                  ? tr('Período agendado para {0}.', [DateTimeFormats.formatDateTimeSeconds(period.effectiveFrom)])
+                  : tr('Período salvo na sua linha do tempo.'),
             ),
           ),
         );
@@ -278,7 +279,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar período: $e')),
+          SnackBar(content: Text(tr('Erro ao salvar período: {0}', [e]))),
         );
       }
     }
@@ -314,9 +315,9 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       ScaleRatesService().invalidateMemory(widget.uid);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Configuração salva. Calculadora e plantões usam os novos valores.',
+            tr('Configuração salva. Calculadora e plantões usam os novos valores.'),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -325,7 +326,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar: $e'),
+            content: Text(tr('Erro ao salvar: {0}', [e])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -344,21 +345,21 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Teto de horas mensais',
+            Text(
+              tr('Teto de horas mensais'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
-              'Usado nas previsões (Meta) e nos alertas de Escalas. Padrão GO: 192 h.',
+              tr('Usado nas previsões (Meta) e nos alertas de Escalas. Padrão GO: 192 h.'),
               style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700),
             ),
             const SizedBox(height: 12),
             FastTextField(
               controller: _tetoHorasCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: false),
-              decoration: const InputDecoration(
-                labelText: 'Teto (horas/mês)',
+              decoration: InputDecoration(
+                labelText: tr('Teto (horas/mês)'),
                 hintText: '192',
                 suffixText: 'h',
                 border: OutlineInputBorder(),
@@ -395,7 +396,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                 ),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -404,7 +405,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Padrão Estado de Goiás (AC4)',
+                          tr('Padrão Estado de Goiás (AC4)'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -416,7 +417,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Tabela oficial com histórico de reajustes. O sistema aplica automaticamente o período vigente na data do plantão.',
+                    tr('Tabela oficial com histórico de reajustes. O sistema aplica automaticamente o período vigente na data do plantão.'),
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ],
@@ -425,7 +426,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
             const SizedBox(height: 16),
             ScaleRatesTimelineStrip(
               periods: sorted,
-              title: 'Linha do tempo — tabelas GO',
+              title: tr('Linha do tempo — tabelas GO'),
               readOnly: true,
             ),
             const SizedBox(height: 16),
@@ -456,7 +457,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Vigente agora: ${active.label}',
+                            tr('Vigente agora: {0}', [active.label]),
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                         ),
@@ -464,8 +465,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Dom diurno ${CurrencyFormats.formatBRL(rates.valueDiurno[0])}/h · '
-                      'noturno ${CurrencyFormats.formatBRL(rates.valueNoturno[0])}/h',
+                      tr('Dom diurno {0}/h · '
+                      'noturno {1}/h', [CurrencyFormats.formatBRL(rates.valueDiurno[0]), CurrencyFormats.formatBRL(rates.valueNoturno[0])]),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -516,7 +517,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                 ),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                 child: Row(
                   children: [
@@ -527,7 +528,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Ativar padrão sistema CLT',
+                            tr('Ativar padrão sistema CLT'),
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -536,7 +537,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'HE 50% dias úteis · 100% dom/feriado · noturno +20% · hora 52min30',
+                            tr('HE 50% dias úteis · 100% dom/feriado · noturno +20% · hora 52min30'),
                             style: TextStyle(color: Colors.white70, fontSize: 12),
                           ),
                         ],
@@ -558,15 +559,15 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Base de cálculo',
+                Text(
+                  tr('Base de cálculo'),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
                 BrlAmountTextField(
                   controller: _salaryCtrl,
                   decoration: InputDecoration(
-                    labelText: 'Salário bruto mensal',
+                    labelText: tr('Salário bruto mensal'),
                     prefixText: 'R\$ ',
                     border: const OutlineInputBorder(),
                     filled: true,
@@ -580,8 +581,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: false),
                   decoration: InputDecoration(
-                    labelText: 'Horas mensais contratadas',
-                    hintText: '220 (44h/sem) ou 180 (36h/sem)',
+                    labelText: tr('Horas mensais contratadas'),
+                    hintText: tr('220 (44h/sem) ou 180 (36h/sem)'),
                     border: const OutlineInputBorder(),
                     filled: true,
                     fillColor: context.appChipIdleBg,
@@ -592,9 +593,9 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                 BrlAmountTextField(
                   controller: _fixedHourCtrl,
                   decoration: InputDecoration(
-                    labelText: 'Ou valor fixo da hora cheia',
+                    labelText: tr('Ou valor fixo da hora cheia'),
                     prefixText: 'R\$ ',
-                    hintText: '0,00 = calcular pelo salário',
+                    hintText: tr('0,00 = calcular pelo salário'),
                     border: const OutlineInputBorder(),
                     filled: true,
                     fillColor: context.appChipIdleBg,
@@ -614,8 +615,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Regras legais (pré-configuradas)',
+                Text(
+                  tr('Regras legais (pré-configuradas)'),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
@@ -641,8 +642,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Valores calculados',
+                Text(
+                  tr('Valores calculados'),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
@@ -686,8 +687,8 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tabela vigente do sistema carregada. Salve para aplicar.'),
+      SnackBar(
+        content: Text(tr('Tabela vigente do sistema carregada. Salve para aplicar.')),
       ),
     );
   }
@@ -699,7 +700,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         FilledButton.tonalIcon(
           onPressed: _loadVigenteGoiasToPersonal,
           icon: const Icon(Icons.cloud_download_rounded),
-          label: const Text('Carregar padrão vigente do sistema'),
+          label: Text(tr('Carregar padrão vigente do sistema')),
           style: FilledButton.styleFrom(
             backgroundColor: context.isDarkMode
                 ? context.appAccentSurface(const Color(0xFF3B82F6), darkAlpha: 0.25)
@@ -715,7 +716,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         OutlinedButton.icon(
           onPressed: () => _openUserPeriodEditor(),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Criar novo padrão'),
+          label: Text(tr('Criar novo padrão')),
           style: OutlinedButton.styleFrom(
             foregroundColor: const Color(0xFF7C3AED),
             side: const BorderSide(color: Color(0xFF8B5CF6), width: 1.5),
@@ -726,7 +727,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
         const SizedBox(height: 12),
         ScaleRatesTimelineStrip(
           periods: _userPeriods,
-          title: 'Sua linha do tempo',
+          title: tr('Sua linha do tempo'),
           readOnly: false,
           onPeriodTap: (p) => _openUserPeriodEditor(existing: p),
         ),
@@ -741,22 +742,22 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Valores por dia (R\$/h)',
+                        tr('Valores por dia (R\$/h)'),
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     TextButton.icon(
                       onPressed: _applyGoiasDefaultsToPersonal,
                       icon: const Icon(Icons.restore_rounded, size: 18),
-                      label: const Text('Copiar base GO'),
+                      label: Text(tr('Copiar base GO')),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Ignora o padrão Goiás. Use a linha do tempo para vigência ou edite a tabela atual.',
+                  tr('Ignora o padrão Goiás. Use a linha do tempo para vigência ou edite a tabela atual.'),
                   style: TextStyle(fontSize: 12, color: context.appTextMuted),
                 ),
                 const SizedBox(height: 12),
@@ -777,7 +778,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                             controller: _diurnoControllers[i],
                             decoration: InputDecoration(
                               isDense: true,
-                              labelText: 'Diurno',
+                              labelText: tr('Diurno'),
                               prefixText: 'R\$ ',
                               border: const OutlineInputBorder(),
                               filled: true,
@@ -798,7 +799,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                             controller: _noturnoControllers[i],
                             decoration: InputDecoration(
                               isDense: true,
-                              labelText: 'Noturno',
+                              labelText: tr('Noturno'),
                               prefixText: 'R\$ ',
                               border: const OutlineInputBorder(),
                               filled: true,
@@ -830,13 +831,13 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Tipo de servidor', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(tr('Tipo de servidor'), style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'estadual', label: Text('Estadual')),
-                    ButtonSegment(value: 'municipal', label: Text('Municipal')),
-                    ButtonSegment(value: 'privado', label: Text('Empresa')),
+                  segments: [
+                    ButtonSegment(value: 'estadual', label: Text(tr('Estadual'))),
+                    ButtonSegment(value: 'municipal', label: Text(tr('Municipal'))),
+                    ButtonSegment(value: 'privado', label: Text(tr('Empresa'))),
                   ],
                   selected: {_serverType},
                   onSelectionChanged: (v) => setState(() => _serverType = v.first),
@@ -847,19 +848,19 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                     controller: _bonusPercentCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Bônus adicional (%)',
-                      hintText: 'Ex: 10',
+                    decoration: InputDecoration(
+                      labelText: tr('Bônus adicional (%)'),
+                      hintText: tr('Ex: 10'),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
                   BrlAmountTextField(
                     controller: _bonusPerHourCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Bônus fixo por hora',
+                    decoration: InputDecoration(
+                      labelText: tr('Bônus fixo por hora'),
                       prefixText: 'R\$ ',
-                      hintText: 'Ex: 5,00',
+                      hintText: tr('Ex: 5,00'),
                       filled: true,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -881,7 +882,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       backgroundColor:
           context.isDarkMode ? context.appScaffold : const Color(0xFFF0F4FA),
       appBar: AppBar(
-        title: const Text('Horas extras / Banco de horas'),
+        title: Text(tr('Horas extras / Banco de horas')),
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -911,7 +912,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Salvar', style: TextStyle(color: Colors.white)),
+                  : Text(tr('Salvar'), style: TextStyle(color: Colors.white)),
             ),
         ],
       ),
@@ -931,7 +932,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                 color: AppColors.error,
                 child: InkWell(
                   onTap: _retryAfterRefresh,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Row(
                       children: [
@@ -939,7 +940,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Licença atualizada. Toque para tentar novamente.',
+                            tr('Licença atualizada. Toque para tentar novamente.'),
                             style: TextStyle(color: Colors.white),
                           ),
                         ),
@@ -980,7 +981,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
                           ),
                         )
                       : const Icon(Icons.save_rounded),
-                  label: const Text('Salvar configuração'),
+                  label: Text(tr('Salvar configuração')),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

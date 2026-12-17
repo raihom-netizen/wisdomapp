@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../constants/pluggy_sync_schedule.dart';
 import '../theme/app_colors.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Mostra janela fixa (12h/23h) + última sync gravada em `users/{uid}.openFinanceLastScheduledSyncAt`.
 class PluggySyncScheduleBanner extends StatelessWidget {
@@ -41,7 +42,7 @@ class PluggySyncScheduleBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Sincronização: ${PluggySyncSchedule.slotsLabelBr}',
+                        tr('Sincronização: {0}', [PluggySyncSchedule.slotsLabelBr]),
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, height: 1.3),
                       ),
                       const SizedBox(height: 4),
@@ -51,7 +52,7 @@ class PluggySyncScheduleBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Última sincronização agendada no servidor: $last',
+                        tr('Última sincronização agendada no servidor: {0}', [last]),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted),
                       ),
                     ],

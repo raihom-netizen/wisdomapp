@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/theme_context.dart';
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Converte tempo + unidade para minutos (antecedência).
 int reminderToMinutes(int tempo, String unidade) {
@@ -57,16 +58,16 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           return AlertDialog(
-            title: const Text('Novo aviso'),
+            title: Text(tr('Novo aviso')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 FastTextField(
                   controller: tempoCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Tempo',
-                    hintText: 'Ex: 30',
+                  decoration: InputDecoration(
+                    labelText: tr('Tempo'),
+                    hintText: tr('Ex: 30'),
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (val) {
@@ -88,7 +89,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
               ElevatedButton(
                 onPressed: () {
                   String label;
@@ -106,7 +107,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
                   });
                   Navigator.pop(ctx);
                 },
-                child: const Text('Adicionar'),
+                child: Text(tr('Adicionar')),
               ),
             ],
           );
@@ -125,7 +126,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
             Icon(Icons.notifications_active_outlined, color: context.appDeepTitle, size: 22),
             const SizedBox(width: 10),
             Text(
-              'Lembretes de plantão',
+              tr('Lembretes de plantão'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.appDeepTitle),
             ),
           ],
@@ -154,7 +155,7 @@ class _ConfigurarLembretesState extends State<ConfigurarLembretes> {
         TextButton.icon(
           onPressed: _adicionarLembretePersonalizado,
           icon: const Icon(Icons.add_circle_outline, size: 20),
-          label: const Text('Personalizar outro aviso'),
+          label: Text(tr('Personalizar outro aviso')),
         ),
       ],
     );

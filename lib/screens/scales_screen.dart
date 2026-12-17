@@ -59,6 +59,7 @@ import '../services/scale_entry_agenda_edit.dart';
 import '../services/express_compromisso_agenda_sync.dart';
 import '../services/produtividade_scale_mirror_service.dart';
 import '../services/yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 bool _isSameDay(DateTime? a, DateTime b) =>
     a != null && a.year == b.year && a.month == b.month && a.day == b.day;
@@ -1029,7 +1030,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     // Padrão Clean Premium: faixa com ações; voltar e título do módulo ficam na barra do [HomeShell].
     final embeddedInShell = widget.onNavigateTo != null;
     final title = Text(
-      'Escalas • Compromissos • Serviços',
+      tr('Escalas • Compromissos • Serviços'),
       style: TextStyle(
         fontWeight: FontWeight.w800,
         fontSize: isNarrow ? (isVeryNarrow ? 14.5 : 16) : 19,
@@ -1046,7 +1047,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             icon: const Icon(Icons.arrow_back_rounded,
                 color: Colors.white, size: 24),
             onPressed: () => Navigator.of(context).maybePop(),
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
             style: IconButton.styleFrom(
                 minimumSize: const Size(44, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap),
@@ -1098,7 +1099,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ? _gerarPdfEscalas()
                               : mostrarAvisoSeLicencaInativa(
                                   context, widget.profile),
-                          tooltip: 'Exportar mês em PDF'),
+                          tooltip: tr('Exportar mês em PDF')),
                       const SizedBox(width: 6),
                       _topIconButton(
                           Icons.auto_awesome_rounded,
@@ -1107,10 +1108,10 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ? _gerarEscalaAutomatica(context)
                               : mostrarAvisoSeLicencaInativa(
                                   context, widget.profile),
-                          tooltip: 'Criar escalas automáticas'),
+                          tooltip: tr('Criar escalas automáticas')),
                       _topIconButton(Icons.calendar_month_rounded, Colors.white,
                           _irParaDataEspecifica,
-                          tooltip: 'Ir para data'),
+                          tooltip: tr('Ir para data')),
                       _topIconButton(
                           Icons.delete_sweep_rounded,
                           Colors.white70,
@@ -1118,7 +1119,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ? _showLimpezaDialog()
                               : mostrarAvisoSeLicencaInativa(
                                   context, widget.profile),
-                          tooltip: 'Limpar escalas'),
+                          tooltip: tr('Limpar escalas')),
                     ],
                   ),
                 ),
@@ -1138,7 +1139,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     () => widget.profile.hasActiveLicense
                         ? _gerarPdfEscalas()
                         : mostrarAvisoSeLicencaInativa(context, widget.profile),
-                    tooltip: 'Exportar mês em PDF'),
+                    tooltip: tr('Exportar mês em PDF')),
                 const SizedBox(width: 8),
                 _topIconButton(
                     Icons.auto_awesome_rounded,
@@ -1146,17 +1147,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     () => widget.profile.hasActiveLicense
                         ? _gerarEscalaAutomatica(context)
                         : mostrarAvisoSeLicencaInativa(context, widget.profile),
-                    tooltip: 'Criar escalas automáticas'),
+                    tooltip: tr('Criar escalas automáticas')),
                 _topIconButton(Icons.calendar_month_rounded, Colors.white,
                     _irParaDataEspecifica,
-                    tooltip: 'Ir para data'),
+                    tooltip: tr('Ir para data')),
                 _topIconButton(
                     Icons.delete_sweep_rounded,
                     Colors.white70,
                     () => widget.profile.hasActiveLicense
                         ? _showLimpezaDialog()
                         : mostrarAvisoSeLicencaInativa(context, widget.profile),
-                    tooltip: 'Limpar escalas'),
+                    tooltip: tr('Limpar escalas')),
               ],
             ),
     );
@@ -1340,7 +1341,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   color: GeminiTheme.primary, size: 24),
               const SizedBox(width: 10),
               Text(
-                'Ganhos por semana',
+                tr('Ganhos por semana'),
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -1377,7 +1378,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (v, meta) => Text(
-                        'Sem ${v.toInt()}',
+                        tr('Sem {0}', [v.toInt()]),
                         style: const TextStyle(
                             color: GeminiTheme.textMuted,
                             fontSize: 12,
@@ -1507,7 +1508,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Lista de plantões recorrentes',
+                          tr('Lista de plantões recorrentes'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1527,7 +1528,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Cadastre aqui…',
+                          tr('Cadastre aqui…'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.88),
                             fontWeight: FontWeight.w600,
@@ -1587,7 +1588,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             Icon(Icons.pie_chart_outline_rounded,
                 color: GeminiTheme.textMuted, size: 32),
             const SizedBox(width: 12),
-            Text('Sem dados para o gráfico',
+            Text(tr('Sem dados para o gráfico'),
                 style:
                     TextStyle(color: GeminiTheme.textMuted, fontSize: fsCorpo)),
           ],
@@ -1672,7 +1673,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   color: GeminiTheme.primary, size: 24),
               const SizedBox(width: 10),
               Text(
-                'Diurno x Noturno',
+                tr('Diurno x Noturno'),
                 style: TextStyle(
                     fontSize: fsTitulo,
                     fontWeight: FontWeight.w800,
@@ -1739,7 +1740,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno). Padrão GO: o dia civil encerra à meia-noite; até 23:59 no calendário; após 00:00 do dia seguinte (e na virada do mês, após 00:00 do dia 1º) no mês seguinte.',
+                    tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno). Padrão GO: o dia civil encerra à meia-noite; até 23:59 no calendário; após 00:00 do dia seguinte (e na virada do mês, após 00:00 do dia 1º) no mês seguinte.'),
                     style: TextStyle(
                         fontSize: fsInfo,
                         color: context.isDarkMode
@@ -1772,7 +1773,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     if (horasPrevisao > tetoHoras) {
       final excedeu = horasPrevisao - tetoHoras;
       return (
-        title: 'Acima do teto',
+        title: tr('Acima do teto'),
         value: 'Passou ${_formatHorasTetoDelta(excedeu)}',
         bg: const Color(0xFFFFEBEE),
         fg: const Color(0xFFC62828),
@@ -1780,7 +1781,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     }
     if (diff <= 0.05) {
       return (
-        title: 'Margem',
+        title: tr('Margem'),
         value: 'No teto',
         bg: const Color(0xFFE8F5E9),
         fg: const Color(0xFF2E7D32),
@@ -1789,7 +1790,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final h = _formatHorasTetoDelta(diff);
     final faltaLabel = diff >= 0.95 && diff < 1.05 ? 'Falta $h' : 'Faltam $h';
     return (
-      title: 'Margem',
+      title: tr('Margem'),
       value: faltaLabel,
       bg: const Color(0xFFE8F5E9),
       fg: const Color(0xFF1B5E20),
@@ -2000,7 +2001,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 children: [
                   _scaleTetoMetricPill(
                     context,
-                    title: 'Já tirou',
+                    title: tr('Já tirou'),
                     value: jaStr,
                     background: passouTeto
                         ? Colors.white.withValues(alpha: 0.92)
@@ -2009,7 +2010,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   ),
                   _scaleTetoMetricPill(
                     context,
-                    title: 'Previsão no mês',
+                    title: tr('Previsão no mês'),
                     value: prevStr,
                     background: passouTeto
                         ? Colors.deepOrange.shade50
@@ -2018,7 +2019,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   ),
                   _scaleTetoMetricPill(
                     context,
-                    title: 'Teto',
+                    title: tr('Teto'),
                     value: tetoStr,
                     background: passouTeto
                         ? Colors.red.shade50
@@ -2230,7 +2231,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Super premium · financeiro ativo',
+                              tr('Super premium · financeiro ativo'),
                               style: TextStyle(
                                 fontSize: fsTiny,
                                 fontWeight: FontWeight.w700,
@@ -2250,7 +2251,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          '${realizados.length} real. · ${CurrencyFormats.formatBRL(valReal)}',
+                          tr('{0} real. · {1}', [realizados.length, CurrencyFormats.formatBRL(valReal)]),
                           style: TextStyle(
                               fontSize: fsRow,
                               fontWeight: FontWeight.w700,
@@ -2270,7 +2271,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          '${pendentes.length} pend. · ${CurrencyFormats.formatBRL(valPend)}',
+                          tr('{0} pend. · {1}', [pendentes.length, CurrencyFormats.formatBRL(valPend)]),
                           style: TextStyle(
                               fontSize: fsRow,
                               fontWeight: FontWeight.w700,
@@ -2306,7 +2307,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'VALOR TOTAL',
+                                tr('VALOR TOTAL'),
                                 style: TextStyle(
                                   fontSize: fsTiny,
                                   fontWeight: FontWeight.w900,
@@ -2316,7 +2317,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Realizados + pendentes',
+                                tr('Realizados + pendentes'),
                                 style: TextStyle(
                                   fontSize: fsHint,
                                   fontWeight: FontWeight.w600,
@@ -2372,7 +2373,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 color: GeminiTheme.primary, size: 22),
             const SizedBox(width: 8),
             Text(
-              'Controle Estado · Município · Particular',
+              tr('Controle Estado · Município · Particular'),
               style: TextStyle(
                   fontSize: fsSec,
                   fontWeight: FontWeight.w800,
@@ -2474,7 +2475,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Totalizador',
+                                    tr('Totalizador'),
                                     style: TextStyle(
                                       fontSize: fsTiny,
                                       fontWeight: FontWeight.w900,
@@ -2484,7 +2485,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Estado + Município + Particular',
+                                    tr('Estado + Município + Particular'),
                                     style: TextStyle(
                                       fontSize: fsRow,
                                       fontWeight: FontWeight.w900,
@@ -2500,7 +2501,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Soma só dos vínculos com financeiro ativo no mês visível acima.',
+                          tr('Soma só dos vínculos com financeiro ativo no mês visível acima.'),
                           style: TextStyle(
                               fontSize: fsHint,
                               color: context.appTextSecondary,
@@ -2535,7 +2536,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text('Realizados',
+                                          Text(tr('Realizados'),
                                               style: TextStyle(
                                                   fontSize: fsCap,
                                                   fontWeight: FontWeight.w800,
@@ -2556,7 +2557,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                             ),
                                           ),
                                           Text(
-                                              '${totReal.length} plantão(ões) · toque p/ ver',
+                                              tr('{0} plantão(ões) · toque p/ ver', [totReal.length]),
                                               style: TextStyle(
                                                   fontSize: fsTiny,
                                                   color: context.appTextMuted)),
@@ -2587,7 +2588,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text('Pendentes',
+                                          Text(tr('Pendentes'),
                                               style: TextStyle(
                                                   fontSize: fsCap,
                                                   fontWeight: FontWeight.w800,
@@ -2609,7 +2610,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                             ),
                                           ),
                                           Text(
-                                              '${totPend.length} plantão(ões) · toque p/ ver',
+                                              tr('{0} plantão(ões) · toque p/ ver', [totPend.length]),
                                               style: TextStyle(
                                                   fontSize: fsTiny,
                                                   color: context.appTextMuted)),
@@ -2645,7 +2646,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'VALOR TOTAL DO MÊS',
+                                tr('VALOR TOTAL DO MÊS'),
                                 style: TextStyle(
                                   fontSize: fsTiny,
                                   fontWeight: FontWeight.w900,
@@ -2655,7 +2656,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Projeção (realizados + pendentes)',
+                                tr('Projeção (realizados + pendentes)'),
                                 style: TextStyle(
                                     fontSize: fsSub,
                                     fontWeight: FontWeight.w800,
@@ -2806,7 +2807,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Resumo feriados',
+                            tr('Resumo feriados'),
                             style: TextStyle(
                               fontSize: _scalesScreenFontSize(context, 10.5),
                               fontWeight: FontWeight.w900,
@@ -2816,7 +2817,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Feriados de $tituloMes',
+                            tr('Feriados de {0}', [tituloMes]),
                             style: TextStyle(
                               fontSize: fsTitulo,
                               fontWeight: FontWeight.w900,
@@ -2832,7 +2833,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 const SizedBox(height: 12),
                 if (feriados.isEmpty)
                   Text(
-                    'Sem feriados nacionais neste mês.',
+                    tr('Sem feriados nacionais neste mês.'),
                     style: TextStyle(
                       fontSize: fsCorpo,
                       color: context.appTextSecondary,
@@ -3224,7 +3225,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   children: [
                     if (entries.isNotEmpty) ...[
                       Text(
-                        'Resumo do dia',
+                        tr('Resumo do dia'),
                         style: TextStyle(
                           fontSize: fsResumoDiaHeader,
                           fontWeight: FontWeight.w900,
@@ -3249,7 +3250,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text('Até 23:59 (padrão GO)',
+                            child: Text(tr('Até 23:59 (padrão GO)'),
                                 style: TextStyle(
                                     fontSize: fs12,
                                     fontWeight: FontWeight.w600,
@@ -3268,7 +3269,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text('00h às 07h (próx. dia)',
+                            child: Text(tr('00h às 07h (próx. dia)'),
                                 style: TextStyle(
                                     fontSize: fs12,
                                     fontWeight: FontWeight.w600,
@@ -3311,8 +3312,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             Expanded(
                               child: Text(
                                 _isLastDayOfMonth(day) && split.de0007 > 0
-                                    ? 'O valor referente ao horário 00h00 às 07h ficará para o próximo mês.'
-                                    : 'Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).',
+                                    ? tr('O valor referente ao horário 00h00 às 07h ficará para o próximo mês.')
+                                    : tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).'),
                                 style: TextStyle(
                                     fontSize: fs11,
                                     color: _isLastDayOfMonth(day) &&
@@ -3487,8 +3488,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
               ),
             ],
           ),
-          child: const Text(
-            'HOJE',
+          child: Text(
+            tr('HOJE'),
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
@@ -3567,7 +3568,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Hoje',
+                    tr('Hoje'),
                     style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w800,
@@ -4163,7 +4164,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           child: FilledButton.icon(
             onPressed: () => _addScale(context, initialDate: day),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('ADICIONAR PLANTÃO',
+            label: Text(tr('ADICIONAR PLANTÃO'),
                 style:
                     TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
             style: FilledButton.styleFrom(
@@ -4195,7 +4196,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 size: 48, color: context.scGrey300Border),
             const SizedBox(height: 12),
             Text(
-              'Nenhum plantão agendado',
+              tr('Nenhum plantão agendado'),
               style: TextStyle(
                   color: Colors.grey.shade500, fontWeight: FontWeight.w600),
             ),
@@ -4318,7 +4319,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     color: AppColors.primary, size: 24),
                 const SizedBox(width: 10),
                 Text(
-                  'Resumo do mês detalhado',
+                  tr('Resumo do mês detalhado'),
                   style: TextStyle(
                       fontSize: fs18,
                       fontWeight: FontWeight.w800,
@@ -4347,7 +4348,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'TOTAL SERVIÇOS NO MÊS:',
+                    tr('TOTAL SERVIÇOS NO MÊS:'),
                     style: TextStyle(
                         fontSize: fs14,
                         fontWeight: FontWeight.w900,
@@ -4357,7 +4358,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   ),
                 ),
                 Text(
-                  '${z.total} SERVIÇOS',
+                  tr('{0} SERVIÇOS', [z.total]),
                   style: TextStyle(
                       fontSize: fs15,
                       fontWeight: FontWeight.w900,
@@ -4372,7 +4373,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   Icon(Icons.inbox_rounded,
                       size: 40, color: Colors.grey.shade400),
                   const SizedBox(height: 8),
-                  Text('Nenhum serviço em $mesAnoCal',
+                  Text(tr('Nenhum serviço em {0}', [mesAnoCal]),
                       style: TextStyle(
                           color: Colors.grey.shade500, fontSize: fs14)),
                 ],
@@ -4412,7 +4413,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Resumo do mês detalhado',
+                          tr('Resumo do mês detalhado'),
                           style: TextStyle(
                               fontSize: fs18,
                               fontWeight: FontWeight.w800,
@@ -4425,7 +4426,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               context, entries, monthName),
                           icon: const Icon(Icons.picture_as_pdf_rounded,
                               size: 18),
-                          label: const Text('Exportar PDF'),
+                          label: Text(tr('Exportar PDF')),
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.accent,
                             foregroundColor: Colors.white,
@@ -4442,7 +4443,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       onPressed: () =>
                           _exportarResumoMesPdf(context, entries, monthName),
                       icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
-                      label: const Text('Exportar PDF'),
+                      label: Text(tr('Exportar PDF')),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.accent,
                         foregroundColor: Colors.white,
@@ -4467,7 +4468,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            'Somente quantidades (valores em Estado / Município / Particular acima).',
+            tr('Somente quantidades (valores em Estado / Município / Particular acima).'),
             style: TextStyle(
                 fontSize: fs12, color: context.scGrey700, height: 1.35),
           ),
@@ -4484,7 +4485,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'TOTAL SERVIÇOS NO MÊS:',
+                  tr('TOTAL SERVIÇOS NO MÊS:'),
                   style: TextStyle(
                       fontSize: fs14,
                       fontWeight: FontWeight.w900,
@@ -4494,7 +4495,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 ),
               ),
               Text(
-                '${counts.total} SERVIÇOS',
+                tr('{0} SERVIÇOS', [counts.total]),
                 style: TextStyle(
                     fontSize: fs15,
                     fontWeight: FontWeight.w900,
@@ -4504,7 +4505,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Lista do mês: editar (nº escala e observações), remover.',
+            tr('Lista do mês: editar (nº escala e observações), remover.'),
             style: TextStyle(
                 fontSize: 12, color: Colors.grey.shade600, height: 1.3),
           ),
@@ -4555,7 +4556,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const PopScope(
+      builder: (ctx) => PopScope(
         canPop: false,
         child: Center(
           child: Card(
@@ -4566,7 +4567,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 children: [
                   CircularProgressIndicator(),
                   SizedBox(height: 14),
-                  Text('A gerar o PDF…'),
+                  Text(tr('A gerar o PDF…')),
                 ],
               ),
             ),
@@ -4701,7 +4702,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               padding: const EdgeInsets.all(10),
               minimumSize: const Size(48, 48),
             ),
-            tooltip: 'Editar',
+            tooltip: tr('Editar'),
           ),
           const SizedBox(width: 4),
           IconButton(
@@ -4712,7 +4713,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               padding: const EdgeInsets.all(10),
               minimumSize: const Size(48, 48),
             ),
-            tooltip: 'Excluir',
+            tooltip: tr('Excluir'),
           ),
         ],
       );
@@ -4726,8 +4727,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
         FilledButton.icon(
           onPressed: () => _editarItemNaEscalas(context, e),
           icon: const Icon(Icons.edit_rounded, size: 18),
-          label: const Text(
-            'Editar',
+          label: Text(
+            tr('Editar'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -4748,8 +4749,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
         OutlinedButton.icon(
           onPressed: () => _confirmarRemoverServicoResumo(context, e),
           icon: const Icon(Icons.delete_outline_rounded, size: 16),
-          label: const Text(
-            'Excluir',
+          label: Text(
+            tr('Excluir'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -4821,8 +4822,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
             .toList();
         setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Observações atualizadas.'),
+          SnackBar(
+            content: Text(tr('Observações atualizadas.')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -4896,7 +4897,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             ),
             const SizedBox(width: 6),
             Text(
-              'VALOR',
+              tr('VALOR'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
@@ -4959,7 +4960,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  jaOrd ? 'Já tirado' : 'A tirar',
+                  jaOrd ? tr('Já tirado') : tr('A tirar'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -5260,8 +5261,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
       await scaleRef.update(scalePlantaoFirestorePatch(edited));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nº escala e observações atualizados.'),
+          SnackBar(
+            content: Text(tr('Nº escala e observações atualizados.')),
           ),
         );
       }
@@ -5339,7 +5340,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isFolgaProd ? 'Remover folga?' : 'Remover serviço?'),
+        title: Text(isFolgaProd ? tr('Remover folga?') : tr('Remover serviço?')),
         content: Text(
           isFolgaProd
               ? 'Remover a folga de Produtividade do dia ${DateFormat('dd/MM/yyyy', 'pt_BR').format(e.date)}? '
@@ -5349,11 +5350,11 @@ class _ScalesScreenState extends State<ScalesScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -5396,7 +5397,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   Icons.arrow_back_rounded,
                   color: AppColors.primary,
                   size: 22,
-                  semanticLabel: 'Voltar',
+                  semanticLabel: tr('Voltar'),
                 ),
               ),
             ),
@@ -5409,8 +5410,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               foregroundColor: AppColors.primary,
             ),
-            child: const Text(
-              'Voltar',
+            child: Text(
+              tr('Voltar'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
@@ -5431,7 +5432,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   Icons.close_rounded,
                   size: 22,
                   color: ctx.appDeepTitle,
-                  semanticLabel: 'Fechar',
+                  semanticLabel: tr('Fechar'),
                 ),
               ),
             ),
@@ -5447,7 +5448,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     if (entries.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('Nenhum serviço em $titulo.'),
+            content: Text(tr('Nenhum serviço em {0}.', [titulo])),
             behavior: SnackBarBehavior.floating),
       );
       return;
@@ -5578,7 +5579,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(8)),
-                        child: Text(jaOrd ? 'Já tirado' : 'A tirar',
+                        child: Text(jaOrd ? tr('Já tirado') : tr('A tirar'),
                             style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
@@ -5633,7 +5634,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               icon:
                   Icon(Icons.edit_outlined, color: AppColors.primary, size: 22),
               onPressed: () => _editarItemNaEscalas(context, e),
-              tooltip: 'Editar',
+              tooltip: tr('Editar'),
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                 minimumSize: const Size(40, 40),
@@ -5648,7 +5649,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     await _confirmarRemoverServicoResumo(context, e);
                 if (deleted && context.mounted) onRemoved?.call();
               },
-              tooltip: 'Remover serviço',
+              tooltip: tr('Remover serviço'),
               style: IconButton.styleFrom(
                 backgroundColor: context.isDarkMode
                     ? context.appAccentSurface(Colors.red)
@@ -5717,7 +5718,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     children: [
                       if (e.isCompromisso)
                         Text(
-                          'Folga programada',
+                          tr('Folga programada'),
                           style: TextStyle(
                             fontSize: fsAux,
                             fontWeight: FontWeight.w800,
@@ -5744,7 +5745,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         ),
                       ] else
                         Text(
-                          'Valor fixo',
+                          tr('Valor fixo'),
                           style: TextStyle(
                             fontSize: fsAux,
                             fontWeight: FontWeight.w800,
@@ -5776,7 +5777,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ),
                           ),
                           child: Text(
-                            jaOrd ? 'Já tirado' : 'A tirar',
+                            jaOrd ? tr('Já tirado') : tr('A tirar'),
                             style: TextStyle(
                               fontSize: fsBadge,
                               fontWeight: FontWeight.w900,
@@ -5880,7 +5881,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               color: context.appTextSecondary,
                             ),
                             label: Text(
-                              'Voltar',
+                              tr('Voltar'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: _scalesScreenFontSize(ctx, 14),
@@ -5902,7 +5903,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                   const EdgeInsets.symmetric(horizontal: 12),
                             ),
                             child: Text(
-                              'Cancelar',
+                              tr('Cancelar'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: _scalesScreenFontSize(ctx, 14),
@@ -5994,7 +5995,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ultraCompact: isUltraCompact,
                             compact: isCompact,
                             icon: Icons.edit_note_rounded,
-                            label: 'Editar compromisso/plantão',
+                            label: tr('Editar compromisso/plantão'),
                             color: const Color(0xFF6366F1),
                             iconGradient: const [
                               Color(0xFF6366F1),
@@ -6026,7 +6027,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ultraCompact: isUltraCompact,
                             compact: isCompact,
                             icon: Icons.add_circle_rounded,
-                            label: 'Incluir plantão',
+                            label: tr('Incluir plantão'),
                             color: const Color(0xFF10B981),
                             iconGradient: const [
                               Color(0xFF10B981),
@@ -6048,7 +6049,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ultraCompact: isUltraCompact,
                             compact: isCompact,
                             icon: Icons.compare_arrows_rounded,
-                            label: 'Trocar plantão',
+                            label: tr('Trocar plantão'),
                             color: const Color(0xFF0EA5E9),
                             iconGradient: const [
                               Color(0xFF0EA5E9),
@@ -6098,7 +6099,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ultraCompact: isUltraCompact,
                             compact: isCompact,
                             icon: Icons.bolt_rounded,
-                            label: 'Plantão expresso',
+                            label: tr('Plantão expresso'),
                             color: const Color(0xFFF97316),
                             iconGradient: const [
                               Color(0xFFFB923C),
@@ -6133,7 +6134,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ultraCompact: isUltraCompact,
                             compact: isCompact,
                             icon: Icons.event_available_rounded,
-                            label: 'Compromisso particular',
+                            label: tr('Compromisso particular'),
                             color: const Color(0xFF14B8A6),
                             iconGradient: const [
                               Color(0xFF14B8A6),
@@ -6256,7 +6257,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        'Resumo do dia',
+                                        tr('Resumo do dia'),
                                         style: TextStyle(
                                             fontSize: fsResumoSecTitulo,
                                             fontWeight: FontWeight.w900,
@@ -6271,7 +6272,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 6),
                                     child: Text(
-                                      'Toque em um plantão para selecionar e usar Limpar ou Trocar nele.',
+                                      tr('Toque em um plantão para selecionar e usar Limpar ou Trocar nele.'),
                                       style: TextStyle(
                                           fontSize: fsResumoHint,
                                           color: Colors.grey.shade600,
@@ -6452,7 +6453,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                         .spaceBetween,
                                                 children: [
                                                   Text(
-                                                      'Até 23:59 (padrão GO)',
+                                                      tr('Até 23:59 (padrão GO)'),
                                                       style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
@@ -6477,7 +6478,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                         .spaceBetween,
                                                 children: [
                                                   Text(
-                                                      '00h às 07h (próx. dia)',
+                                                      tr('00h às 07h (próx. dia)'),
                                                       style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
@@ -6525,7 +6526,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                       const SizedBox(width: 8),
                                                       Expanded(
                                                         child: Text(
-                                                          'O valor referente ao horário 00h00 às 07h ficará para o próximo mês.',
+                                                          tr('O valor referente ao horário 00h00 às 07h ficará para o próximo mês.'),
                                                           style: TextStyle(
                                                               fontSize: 11,
                                                               color: Colors
@@ -6539,7 +6540,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                               ] else ...[
                                                 const SizedBox(height: 6),
                                                 Text(
-                                                  'Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).',
+                                                  tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).'),
                                                   style: TextStyle(
                                                       fontSize: 10,
                                                       color:
@@ -6553,7 +6554,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                   MainAxisAlignment
                                                       .spaceBetween,
                                               children: [
-                                                Text('Total do dia',
+                                                Text(tr('Total do dia'),
                                                     style: TextStyle(
                                                         fontWeight:
                                                             FontWeight.w800,
@@ -6673,7 +6674,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               ),
             ),
             child: Text(
-              'BOTÃO MÁGICO',
+              tr('BOTÃO MÁGICO'),
               textAlign: align,
               style: TextStyle(
                 fontSize: badgeFs,
@@ -6685,7 +6686,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           ),
           SizedBox(height: ultraCompact ? 5 : 6),
           Text(
-            'Período automático',
+            tr('Período automático'),
             textAlign: align,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -6699,7 +6700,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           ),
           const SizedBox(height: 3),
           Text(
-            'Ordinárias · extras · compromissos',
+            tr('Ordinárias · extras · compromissos'),
             textAlign: align,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -6900,18 +6901,18 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Limpar dia?'),
+        title: Text(tr('Limpar dia?')),
         content: Text(
             'Remover todos os lançamentos do dia ${DateFormat('dd/MM').format(day)}? '
             'Se houver folga de Produtividade, as ocorrências voltam a ficar disponíveis para marcar outra data.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(_, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(_, true),
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Limpar')),
+              child: Text(tr('Limpar'))),
         ],
       ),
     );
@@ -6929,7 +6930,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Dia limpo.')));
+          .showSnackBar(SnackBar(content: Text(tr('Dia limpo.'))));
       setState(() {});
     }
   }
@@ -6945,7 +6946,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(isFolgaProd ? 'Remover folga?' : 'Limpar plantão?'),
+        title: Text(isFolgaProd ? tr('Remover folga?') : tr('Limpar plantão?')),
         content: Text(
           isFolgaProd
               ? 'Remover a folga de Produtividade do dia ${DateFormat('dd/MM').format(entry.date)}? '
@@ -6955,11 +6956,11 @@ class _ScalesScreenState extends State<ScalesScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(_, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(_, true),
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Limpar')),
+              child: Text(tr('Limpar'))),
         ],
       ),
     );
@@ -6970,8 +6971,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(isFolgaProd
-              ? 'Folga removida. Ocorrências liberadas.'
-              : 'Plantão removido.'),
+              ? tr('Folga removida. Ocorrências liberadas.')
+              : tr('Plantão removido.')),
         ),
       );
       setState(() {});
@@ -6987,8 +6988,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
     if (entries.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(this.context).showSnackBar(
-          const SnackBar(
-              content: Text('Não há plantão/compromisso neste dia.')),
+          SnackBar(
+              content: Text(tr('Não há plantão/compromisso neste dia.'))),
         );
       }
       return null;
@@ -7010,7 +7011,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Escolha o item para editar',
+                tr('Escolha o item para editar'),
                 style: TextStyle(
                   fontSize: _scalesScreenFontSize(ctx, 17),
                   fontWeight: FontWeight.w900,
@@ -7102,9 +7103,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
           children: [
             Icon(Icons.layers_rounded, color: AppColors.accent, size: 26),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Folga · Produtividade',
+                tr('Folga · Produtividade'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
               ),
             ),
@@ -7116,9 +7117,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Data da folga: $dataStr\n\n'
+                tr('Data da folga: {0}\n\n'
                 'Este dia foi marcado no módulo Produtividade / Ocorrências. '
-                'A cor abaixo é a mesma exibida no calendário de Escalas.',
+                'A cor abaixo é a mesma exibida no calendário de Escalas.', [dataStr]),
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.38,
@@ -7141,7 +7142,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Cor no calendário: $cor',
+                      tr('Cor no calendário: {0}', [cor]),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -7152,7 +7153,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Para remover: use «Remover folga» aqui ou «Limpar data da folga» em Produtividade › Ocorrências.',
+                tr('Para remover: use «Remover folga» aqui ou «Limpar data da folga» em Produtividade › Ocorrências.'),
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.35,
@@ -7166,12 +7167,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'close'),
-            child: const Text('Fechar'),
+            child: Text(tr('Fechar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
             onPressed: () => Navigator.pop(ctx, 'remove'),
-            child: const Text('Remover folga'),
+            child: Text(tr('Remover folga')),
           ),
         ],
       ),
@@ -7180,20 +7181,20 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remover folga do calendário?'),
-        content: const Text(
-          'O dia será limpo no calendário de Escalas e as ocorrências vinculadas '
-          'voltam a ficar disponíveis para marcar folga noutra data.',
+        title: Text(tr('Remover folga do calendário?')),
+        content: Text(
+          tr('O dia será limpo no calendário de Escalas e as ocorrências vinculadas '
+          'voltam a ficar disponíveis para marcar folga noutra data.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -7206,9 +7207,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
     if (context.mounted) {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Folga removida. Calendário limpo e ocorrências liberadas.',
+            tr('Folga removida. Calendário limpo e ocorrências liberadas.'),
           ),
         ),
       );
@@ -7366,7 +7367,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
           Future<void> escolherCor() async {
             final picked = await mostrarSeletorDeCores(
               ctx,
-              titulo: 'Cor no calendário',
+              titulo: tr('Cor no calendário'),
               selecionadaHex: selectedColorHex,
             );
             if (picked != null && picked.isNotEmpty) {
@@ -7404,12 +7405,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       IconButton(
                         onPressed: () => Navigator.pop(ctx, false),
                         icon: const Icon(Icons.arrow_back_rounded),
-                        tooltip: 'Voltar',
+                        tooltip: tr('Voltar'),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Editar compromisso/plantão',
+                          tr('Editar compromisso/plantão'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
@@ -7427,9 +7428,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     textInputAction: TextInputAction.next,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Nome',
-                      hintText: 'NOME DO PLANTÃO/COMPROMISSO',
+                    decoration: InputDecoration(
+                      labelText: tr('Nome'),
+                      hintText: tr('NOME DO PLANTÃO/COMPROMISSO'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -7488,10 +7489,10 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
                       inputFormatters: [UpperCaseTextFormatter()],
-                      decoration: const InputDecoration(
-                        labelText: 'Nº Escala',
-                        hintText: 'EX.: 123456',
-                        helperText: 'Plantão ou compromisso na escala',
+                      decoration: InputDecoration(
+                        labelText: tr('Nº Escala'),
+                        hintText: tr('EX.: 123456'),
+                        helperText: tr('Plantão ou compromisso na escala'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -7505,7 +7506,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           maxLen: null,
                         ),
                         icon: const Icon(Icons.content_paste_rounded, size: 18),
-                        label: const Text('Colar nº escala'),
+                        label: Text(tr('Colar nº escala')),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 40),
                         ),
@@ -7515,7 +7516,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        'SEI e RAI deste item são editados no módulo Agenda.',
+                        tr('SEI e RAI deste item são editados no módulo Agenda.'),
                         style: TextStyle(
                           fontSize: 12.5,
                           color: context.appTextSecondary,
@@ -7536,9 +7537,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         FocusManager.instance.primaryFocus?.unfocus(),
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: [UpperCaseTextFormatter()],
-                    decoration: const InputDecoration(
-                      labelText: 'Observações',
-                      hintText: 'Detalhes do plantão/compromisso',
+                    decoration: InputDecoration(
+                      labelText: tr('Observações'),
+                      hintText: tr('Detalhes do plantão/compromisso'),
                       border: OutlineInputBorder(),
                       alignLabelWithHint: true,
                     ),
@@ -7553,7 +7554,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         maxLen: kScaleNotesMaxLength,
                       ),
                       icon: const Icon(Icons.content_paste_rounded, size: 18),
-                      label: const Text('Colar observação'),
+                      label: Text(tr('Colar observação')),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 40),
                       ),
@@ -7588,16 +7589,16 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Cor do lançamento',
+                            tr('Cor do lançamento'),
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                         FilledButton.tonalIcon(
                           onPressed: escolherCor,
                           icon: const Icon(Icons.palette_outlined, size: 18),
-                          label: const Text('Toque na cor para escolher'),
+                          label: Text(tr('Toque na cor para escolher')),
                         ),
                       ],
                     ),
@@ -7610,17 +7611,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       if (isCompromisso) semFinanceiro = true;
                     }),
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Compromisso particular'),
-                    subtitle: const Text('Sem valor financeiro'),
+                    title: Text(tr('Compromisso particular')),
+                    subtitle: Text(tr('Sem valor financeiro')),
                   ),
                   if (!isCompromisso)
                     SwitchListTile(
                       value: semFinanceiro,
                       onChanged: (v) => setModalState(() => semFinanceiro = v),
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Lançar como não financeiro'),
-                      subtitle: const Text(
-                          'Desativa cálculo de valor neste lançamento'),
+                      title: Text(tr('Lançar como não financeiro')),
+                      subtitle: Text(
+                          tr('Desativa cálculo de valor neste lançamento')),
                     ),
                   const SizedBox(height: 14),
                   Row(
@@ -7629,7 +7630,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => Navigator.pop(ctx, false),
                           icon: const Icon(Icons.close_rounded, size: 18),
-                          label: const Text('Cancelar'),
+                          label: Text(tr('Cancelar')),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -7637,7 +7638,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         child: FilledButton.icon(
                           onPressed: () => Navigator.pop(ctx, true),
                           icon: const Icon(Icons.save_rounded),
-                          label: const Text('Salvar'),
+                          label: Text(tr('Salvar')),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             backgroundColor: AppColors.primary,
@@ -7660,8 +7661,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final nome = nomeCtrl.text.trim().toUpperCase();
     if (nome.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Informe o nome do compromisso/plantão.')),
+        SnackBar(
+            content: Text(tr('Informe o nome do compromisso/plantão.'))),
       );
       return;
     }
@@ -7799,8 +7800,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Compromisso/plantão atualizado com sucesso.')),
+          SnackBar(
+              content: Text(tr('Compromisso/plantão atualizado com sucesso.'))),
         );
         setState(() {});
       }
@@ -7912,16 +7913,16 @@ class _ScalesScreenState extends State<ScalesScreen> {
             if (e.paid)
               ListTile(
                 leading: const Icon(Icons.pending_actions_rounded),
-                title: const Text('Marcar como pendente'),
-                subtitle: const Text('Volta a aparecer como pendente'),
+                title: Text(tr('Marcar como pendente')),
+                subtitle: Text(tr('Volta a aparecer como pendente')),
                 onTap: () async {
                   Navigator.pop(ctx);
                   if (e.id == null) return;
                   try {
                     await _scales.doc(e.id).update({'paid': false});
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text('Marcado como pendente.')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(tr('Marcado como pendente.'))));
                     }
                   } catch (err) {
                     if (mounted) {
@@ -7935,31 +7936,31 @@ class _ScalesScreenState extends State<ScalesScreen> {
             else if (e.isCompromisso)
               ListTile(
                 leading: const Icon(Icons.check_circle_outline),
-                title: const Text('Confirmar conclusão'),
-                subtitle: const Text('Marcar compromisso como realizado'),
+                title: Text(tr('Confirmar conclusão')),
+                subtitle: Text(tr('Marcar compromisso como realizado')),
                 onTap: () => _confirmarConclusao(ctx, e),
               )
             else if (podeConfirmarConclusao)
               ListTile(
                 leading: const Icon(Icons.check_circle_outline),
-                title: const Text('Confirmar conclusão'),
-                subtitle: const Text('Confirmar que o serviço foi realizado'),
+                title: Text(tr('Confirmar conclusão')),
+                subtitle: Text(tr('Confirmar que o serviço foi realizado')),
                 onTap: () => _confirmarConclusao(ctx, e),
               )
             else
               ListTile(
                 leading: Icon(Icons.lock_clock_rounded,
                     color: Colors.orange.shade700),
-                title: const Text('Confirmar conclusão'),
+                title: Text(tr('Confirmar conclusão')),
                 subtitle: Text(
                     'Disponível após o fim do turno (${DateFormat('dd/MM').format(fimTurno)} às ${DateFormat('HH:mm').format(fimTurno)})'),
                 enabled: false,
               ),
             ListTile(
               leading: const Icon(Icons.edit_calendar_rounded),
-              title: const Text('Editar compromisso/plantão'),
-              subtitle: const Text(
-                'Editar nome, data, horário, cor e observações',
+              title: Text(tr('Editar compromisso/plantão')),
+              subtitle: Text(
+                tr('Editar nome, data, horário, cor e observações'),
               ),
               onTap: () async {
                 Navigator.pop(ctx);
@@ -7968,7 +7969,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: const Text('Excluir',
+              title: Text(tr('Excluir'),
                   style: TextStyle(
                       color: Colors.red, fontWeight: FontWeight.w600)),
               onTap: () async {
@@ -7976,16 +7977,16 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: const Text('Excluir plantão?'),
+                    title: Text(tr('Excluir plantão?')),
                     content: Text(
                         '${e.label ?? 'Plantão'} em ${DateFormat('dd/MM').format(e.date)} será removido.'),
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(_, false),
-                          child: const Text('Cancelar')),
+                          child: Text(tr('Cancelar'))),
                       TextButton(
                           onPressed: () => Navigator.pop(_, true),
-                          child: const Text('Excluir',
+                          child: Text(tr('Excluir'),
                               style: TextStyle(color: Colors.red))),
                     ],
                   ),
@@ -7996,7 +7997,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     await _syncDeleteScaleEntry(e, dialogContext: context);
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Plantão excluído.')));
+                          SnackBar(content: Text(tr('Plantão excluído.'))));
                     }
                   } catch (err) {
                     if (mounted) {
@@ -8020,18 +8021,18 @@ class _ScalesScreenState extends State<ScalesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Confirmar conclusão'),
+        title: Text(tr('Confirmar conclusão')),
         content: Text(
           'Confirmar que o serviço "${e.label ?? 'Plantão'}" do dia ${DateFormat('dd/MM').format(e.date)} foi realizado?',
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(_, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton.icon(
             onPressed: () => Navigator.pop(_, true),
             icon: const Icon(Icons.check_circle_rounded, size: 20),
-            label: const Text('Sim, concluído'),
+            label: Text(tr('Sim, concluído')),
           ),
         ],
       ),
@@ -8041,8 +8042,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
     try {
       await _scales.doc(e.id).update({'paid': true});
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Serviço confirmado como realizado.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Serviço confirmado como realizado.'))));
       }
       setState(() {});
     } catch (err) {
@@ -8077,9 +8078,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
     if (!mounted) return;
 
     if (lotes.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
-            'Nenhum lançamento recente encontrado no botão mágico nos últimos 3 dias.'),
+            tr('Nenhum lançamento recente encontrado no botão mágico nos últimos 3 dias.')),
       ));
       return;
     }
@@ -8090,7 +8091,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setStateDialog) {
           return AlertDialog(
-            title: const Text('Remover últimos lançamentos'),
+            title: Text(tr('Remover últimos lançamentos')),
             content: SizedBox(
               width: 560,
               child: ConstrainedBox(
@@ -8103,7 +8104,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Selecione os lançamentos criados no botão mágico (somente últimos 3 dias).',
+                        tr('Selecione os lançamentos criados no botão mágico (somente últimos 3 dias).'),
                         style: TextStyle(
                           fontSize: 13,
                           color: context.scGrey700,
@@ -8189,7 +8190,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            'Período dos itens: $diaFaixa',
+                                            tr('Período dos itens: {0}', [diaFaixa]),
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: Colors.grey.shade600,
@@ -8231,7 +8232,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -8239,7 +8240,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     ? null
                     : () => Navigator.pop(ctx, true),
                 icon: const Icon(Icons.delete_sweep_rounded),
-                label: Text('Remover selecionados (${selecionados.length})'),
+                label: Text(tr('Remover selecionados ({0})', [selecionados.length])),
               ),
             ],
           );
@@ -8326,8 +8327,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
       }
       if (docs.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Nenhum lançamento encontrado para remover.')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(tr('Nenhum lançamento encontrado para remover.'))));
         }
         return;
       }
@@ -8355,9 +8356,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
       }
       if (mounted) {
         if (ficouPendente) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  'Alguns lançamentos ainda não foram removidos no servidor. Tente novamente.')));
+                  tr('Alguns lançamentos ainda não foram removidos no servidor. Tente novamente.'))));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
@@ -8383,13 +8384,13 @@ class _ScalesScreenState extends State<ScalesScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) {
           return AlertDialog(
-            title: const Text('Limpar por período'),
+            title: Text(tr('Limpar por período')),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Data inicial',
+                  Text(tr('Data inicial'),
                       style:
                           TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   const SizedBox(height: 6),
@@ -8410,7 +8411,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text('Data final',
+                  Text(tr('Data final'),
                       style:
                           TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   const SizedBox(height: 6),
@@ -8436,7 +8437,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancelar')),
+                  child: Text(tr('Cancelar'))),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: Colors.red),
                 onPressed: () async {
@@ -8445,28 +8446,28 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   final fim =
                       DateTime(dataFinal.year, dataFinal.month, dataFinal.day);
                   if (fim.isBefore(inicio)) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content: Text(
-                            'Data final deve ser igual ou posterior à data inicial.')));
+                            tr('Data final deve ser igual ou posterior à data inicial.'))));
                     return;
                   }
                   Navigator.pop(ctx);
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (c) => AlertDialog(
-                      title: const Text('Confirmar limpeza'),
+                      title: Text(tr('Confirmar limpeza')),
                       content: Text(
                         'Deseja realmente limpar o período de ${DateFormat('dd/MM/yyyy').format(inicio)} a ${DateFormat('dd/MM/yyyy').format(fim)}? Esta ação não pode ser desfeita.',
                       ),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(c, false),
-                            child: const Text('Cancelar')),
+                            child: Text(tr('Cancelar'))),
                         FilledButton(
                           style: FilledButton.styleFrom(
                               backgroundColor: Colors.red),
                           onPressed: () => Navigator.pop(c, true),
-                          child: const Text('Sim, limpar período'),
+                          child: Text(tr('Sim, limpar período')),
                         ),
                       ],
                     ),
@@ -8476,7 +8477,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         periodoInicio: inicio, periodoFim: fim);
                   }
                 },
-                child: const Text('Limpar período'),
+                child: Text(tr('Limpar período')),
               ),
             ],
           );
@@ -8576,8 +8577,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
       final docs = snap.docs;
       if (docs.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Nenhum lançamento encontrado para remover.')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(tr('Nenhum lançamento encontrado para remover.'))));
         }
         return;
       }
@@ -8599,13 +8600,13 @@ class _ScalesScreenState extends State<ScalesScreen> {
           .get(const GetOptions(source: Source.server));
       if (mounted) {
         if (check.docs.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  'Ainda existem lançamentos no período no banco. Tente remover novamente.')));
+                  tr('Ainda existem lançamentos no período no banco. Tente remover novamente.'))));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  '$msg Remoção concluída no banco e no calendário.')));
+                  tr('{0} Remoção concluída no banco e no calendário.', [msg]))));
         }
         _refreshCalendarView();
       }
@@ -9121,7 +9122,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       icon:
                                           const Icon(Icons.arrow_back_rounded),
                                       onPressed: () => Navigator.pop(ctx),
-                                      tooltip: 'Voltar',
+                                      tooltip: tr('Voltar'),
                                       style: IconButton.styleFrom(
                                         backgroundColor: ctx.isDarkMode
                                             ? ctx.appSurfaceHigh
@@ -9134,7 +9135,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         color: Colors.amber.shade700, size: 28),
                                     const SizedBox(width: 10),
                                     Expanded(
-                                      child: Text('Geração automática',
+                                      child: Text(tr('Geração automática'),
                                           style: TextStyle(
                                               fontSize: 22,
                                               fontWeight: FontWeight.bold,
@@ -9144,8 +9145,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                    'Gere plantões com valor (lista de plantões recorrentes) ou compromissos sem valor financeiro. '
-                                    'Compromissos em série também entram no Painel (em aberto) e no módulo Agenda.',
+                                    tr('Gere plantões com valor (lista de plantões recorrentes) ou compromissos sem valor financeiro. '
+                                    'Compromissos em série também entram no Painel (em aberto) e no módulo Agenda.'),
                                     style: TextStyle(
                                         fontSize: 13,
                                         color: ctx.isDarkMode
@@ -9176,12 +9177,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(Icons.category_rounded,
                                         size: 18, color: Color(0xFF4338CA)),
                                     SizedBox(width: 8),
-                                    Text('Tipo de geração',
+                                    Text(tr('Tipo de geração'),
                                         style: TextStyle(
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 0.2)),
@@ -9197,7 +9198,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           context: ctx,
                                           selected: !gerarComoCompromisso,
                                           label:
-                                              'Plantão (lista de plantões recorrentes)',
+                                              tr('Plantão (lista de plantões recorrentes)'),
                                           icon: Icons.bolt_rounded,
                                           onTap: () => setModalState(() =>
                                               gerarComoCompromisso = false),
@@ -9215,7 +9216,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: _magicGradientChoice(
                                           context: ctx,
                                           selected: gerarComoCompromisso,
-                                          label: 'Compromisso particular',
+                                          label: tr('Compromisso particular'),
                                           icon: Icons.event_note_rounded,
                                           onTap: () => setModalState(() {
                                             gerarComoCompromisso = true;
@@ -9240,7 +9241,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           context: ctx,
                                           selected: !gerarComoCompromisso,
                                           label:
-                                              'Plantão (lista de plantões recorrentes)',
+                                              tr('Plantão (lista de plantões recorrentes)'),
                                           icon: Icons.bolt_rounded,
                                           onTap: () => setModalState(() =>
                                               gerarComoCompromisso = false),
@@ -9257,7 +9258,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: _magicGradientChoice(
                                           context: ctx,
                                           selected: gerarComoCompromisso,
-                                          label: 'Compromisso particular',
+                                          label: tr('Compromisso particular'),
                                           icon: Icons.event_note_rounded,
                                           onTap: () => setModalState(() {
                                             gerarComoCompromisso = true;
@@ -9312,8 +9313,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     const SizedBox(width: 8),
                                     Text(
                                       gerarComoCompromisso
-                                          ? 'Compromisso'
-                                          : 'Plantão da lista de plantões recorrentes',
+                                          ? tr('Compromisso')
+                                          : tr('Plantão da lista de plantões recorrentes'),
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w900,
                                           letterSpacing: 0.2),
@@ -9322,8 +9323,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 if (gerarComoCompromisso) ...[
-                                  const Text(
-                                      'Compromisso particular: toque num ícone para preencher rápido — ou abra a lista completa.',
+                                  Text(
+                                      tr('Compromisso particular: toque num ícone para preencher rápido — ou abra a lista completa.'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 13)),
@@ -9360,7 +9361,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: FastTextField(
                                           controller: compromissoStartCtrl,
                                           decoration: InputDecoration(
-                                            labelText: 'Início',
+                                            labelText: tr('Início'),
                                             hintText: '08:00',
                                             border: const OutlineInputBorder(),
                                             isDense: true,
@@ -9368,7 +9369,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                               icon: const Icon(
                                                   Icons.access_time_rounded,
                                                   size: 22),
-                                              tooltip: 'Abrir relógio (24h)',
+                                              tooltip: tr('Abrir relógio (24h)'),
                                               onPressed: () async {
                                                 final parts =
                                                     compromissoStartCtrl.text
@@ -9457,7 +9458,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: FastTextField(
                                           controller: compromissoEndCtrl,
                                           decoration: InputDecoration(
-                                            labelText: 'Fim',
+                                            labelText: tr('Fim'),
                                             hintText: '18:00',
                                             border: const OutlineInputBorder(),
                                             isDense: true,
@@ -9465,7 +9466,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                               icon: const Icon(
                                                   Icons.access_time_rounded,
                                                   size: 22),
-                                              tooltip: 'Abrir relógio (24h)',
+                                              tooltip: tr('Abrir relógio (24h)'),
                                               onPressed: () async {
                                                 final parts = compromissoEndCtrl
                                                     .text
@@ -9557,12 +9558,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     controller: nomeCtrl,
                                     decoration: InputDecoration(
                                       labelText:
-                                          'Descrição — completa com horário',
-                                      hintText: 'EX: REUNIÃO, CULTO, FOLGA',
+                                          tr('Descrição — completa com horário'),
+                                      hintText: tr('EX: REUNIÃO, CULTO, FOLGA'),
                                       border: const OutlineInputBorder(),
                                       isDense: true,
                                       suffixIcon: IconButton(
-                                        tooltip: 'Escolher da lista',
+                                        tooltip: tr('Escolher da lista'),
                                         icon: const Icon(
                                           Icons.arrow_drop_down_circle_rounded,
                                           color: AppColors.primary,
@@ -9637,7 +9638,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     },
                                   ),
                                   const SizedBox(height: 8),
-                                  const Text('Cor no calendário',
+                                  Text(tr('Cor no calendário'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 12)),
@@ -9696,8 +9697,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     ),
                                   ),
                                 ] else ...[
-                                  const Text(
-                                      'Plantão (obrigatório para valor)',
+                                  Text(
+                                      tr('Plantão (obrigatório para valor)'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 6),
@@ -9735,8 +9736,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       },
                                       icon: Icons.add_rounded,
                                       label: locSelecionada != null
-                                          ? '${locSelecionada!.name} (lista de plantões recorrentes)'
-                                          : 'Selecionar na lista de plantões recorrentes ou criar novo',
+                                          ? tr('{0} (lista de plantões recorrentes)', [locSelecionada!.name])
+                                          : tr('Selecionar na lista de plantões recorrentes ou criar novo'),
                                       gradient: locSelecionada != null
                                           ? const [
                                               Color(0xFF059669),
@@ -9754,7 +9755,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 8),
                                       child: Text(
-                                          'Selecione um plantão acima para gerar com valor.',
+                                          tr('Selecione um plantão acima para gerar com valor.'),
                                           style: TextStyle(
                                               fontSize: 12,
                                               color: Colors.orange.shade700,
@@ -9784,7 +9785,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Text(
-                                              'Horário: ${locSelecionada!.startTime} às ${locSelecionada!.endTime}  (da lista de plantões recorrentes)',
+                                              tr('Horário: {0} às {1}  (da lista de plantões recorrentes)', [locSelecionada!.startTime, locSelecionada!.endTime]),
                                               style: TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w600,
@@ -9821,12 +9822,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(Icons.sync_alt_rounded,
                                         size: 18, color: Color(0xFF4338CA)),
                                     SizedBox(width: 8),
-                                    Text('Regime de escala',
+                                    Text(tr('Regime de escala'),
                                         style: TextStyle(
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 0.2)),
@@ -9889,7 +9890,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       },
                                       icon: Icons.edit_calendar_rounded,
                                       label:
-                                          'Dias: ${_resumoDiasExpediente(expedienteDiasSemana)}',
+                                          tr('Dias: {0}', [_resumoDiasExpediente(expedienteDiasSemana)]),
                                       accentGradient: const [
                                         Color(0xFF2563EB),
                                         Color(0xFF60A5FA),
@@ -9907,8 +9908,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         () => regime = 'Personalizado'),
                                     icon: Icons.tune_rounded,
                                     label: regime == 'Personalizado'
-                                        ? 'Personalizado (${customTrabalho}h trab / ${customFolga}h folga)'
-                                        : 'Personalizado (horas trab / folga)',
+                                        ? tr('Personalizado ({0}h trab / {1}h folga)', [customTrabalho, customFolga])
+                                        : tr('Personalizado (horas trab / folga)'),
                                     accentGradient: const [
                                       Color(0xFF7C3AED),
                                       Color(0xFFA78BFA),
@@ -9978,8 +9979,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                       Text(
                                                         regime ==
                                                                 'RepeteCadaNdias'
-                                                            ? 'Repete a cada $repetirACadaDiasState dias'
-                                                            : 'Repete a cada … dias',
+                                                            ? tr('Repete a cada {0} dias', [repetirACadaDiasState])
+                                                            : tr('Repete a cada … dias'),
                                                         style: const TextStyle(
                                                             color: Colors.white,
                                                             fontWeight:
@@ -10001,8 +10002,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                               BorderRadius
                                                                   .circular(8),
                                                         ),
-                                                        child: const Text(
-                                                            'PREMIUM',
+                                                        child: Text(
+                                                            tr('PREMIUM'),
                                                             style: TextStyle(
                                                                 fontSize: 10,
                                                                 fontWeight:
@@ -10015,7 +10016,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                   ),
                                                   const SizedBox(height: 4),
                                                   Text(
-                                                    'Plantão a cada N dias corridos a partir do dia inicial (ex.: 2, 3, 8…).',
+                                                    tr('Plantão a cada N dias corridos a partir do dia inicial (ex.: 2, 3, 8…).'),
                                                     style: TextStyle(
                                                         color: Colors.white
                                                             .withValues(
@@ -10059,7 +10060,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     ].map((n) {
                                       final sel = repetirACadaDiasState == n;
                                       return FilterChip(
-                                        label: Text('A cada $n'),
+                                        label: Text(tr('A cada {0}', [n])),
                                         selected: sel,
                                         onSelected: (_) {
                                           setModalState(() {
@@ -10079,8 +10080,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     keyboardType: TextInputType.number,
                                     decoration: InputDecoration(
                                       labelText:
-                                          'Outro intervalo (2 a 90 dias)',
-                                      hintText: 'Ex: 8',
+                                          tr('Outro intervalo (2 a 90 dias)'),
+                                      hintText: tr('Ex: 8'),
                                       border: const OutlineInputBorder(),
                                       isDense: true,
                                       prefixIcon: const Icon(
@@ -10110,8 +10111,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       Icons.calendar_view_week_rounded,
                                       size: 18),
                                   label: Text(regime == 'DiaSemana'
-                                      ? 'Personalizar dia da semana (${diasDaSemanaSelecionados.length} dia(s))'
-                                      : 'Personalizar dia da semana'),
+                                      ? tr('Personalizar dia da semana ({0} dia(s))', [diasDaSemanaSelecionados.length])
+                                      : tr('Personalizar dia da semana')),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: regime == 'DiaSemana'
                                         ? AppColors.primary
@@ -10127,8 +10128,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       Expanded(
                                           child: FastTextField(
                                         keyboardType: TextInputType.number,
-                                        decoration: const InputDecoration(
-                                            labelText: 'Trabalho (h)',
+                                        decoration: InputDecoration(
+                                            labelText: tr('Trabalho (h)'),
                                             border: OutlineInputBorder(),
                                             isDense: true),
                                         controller: customTrabCtrl,
@@ -10139,8 +10140,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       Expanded(
                                           child: FastTextField(
                                         keyboardType: TextInputType.number,
-                                        decoration: const InputDecoration(
-                                            labelText: 'Folga (h)',
+                                        decoration: InputDecoration(
+                                            labelText: tr('Folga (h)'),
                                             border: OutlineInputBorder(),
                                             isDense: true),
                                         controller: customFolgaCtrl,
@@ -10152,7 +10153,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 ],
                                 if (regime == 'DiaSemana') ...[
                                   const SizedBox(height: 12),
-                                  const Text('Dias da semana',
+                                  Text(tr('Dias da semana'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13)),
@@ -10191,13 +10192,13 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     }).toList(),
                                   ),
                                   const SizedBox(height: 10),
-                                  const Text('Horário',
+                                  Text(tr('Horário'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13)),
                                   const SizedBox(height: 6),
                                   Text(
-                                      'Clique no relógio ou digite no formato 24h (ex: 08:00, 22:30)',
+                                      tr('Clique no relógio ou digite no formato 24h (ex: 08:00, 22:30)'),
                                       style: TextStyle(
                                           fontSize: 11,
                                           color: ctx.scGrey600)),
@@ -10208,7 +10209,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: FastTextField(
                                           controller: diaSemanaStartCtrl,
                                           decoration: InputDecoration(
-                                            labelText: 'Hora início',
+                                            labelText: tr('Hora início'),
                                             hintText: '08:00',
                                             border: const OutlineInputBorder(),
                                             isDense: true,
@@ -10216,7 +10217,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                               icon: const Icon(
                                                   Icons.access_time_rounded,
                                                   size: 22),
-                                              tooltip: 'Abrir relógio (24h)',
+                                              tooltip: tr('Abrir relógio (24h)'),
                                               onPressed: () async {
                                                 final parts = diaSemanaStartCtrl
                                                     .text
@@ -10263,7 +10264,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         child: FastTextField(
                                           controller: diaSemanaEndCtrl,
                                           decoration: InputDecoration(
-                                            labelText: 'Hora fim',
+                                            labelText: tr('Hora fim'),
                                             hintText: '18:00',
                                             border: const OutlineInputBorder(),
                                             isDense: true,
@@ -10271,7 +10272,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                               icon: const Icon(
                                                   Icons.access_time_rounded,
                                                   size: 22),
-                                              tooltip: 'Abrir relógio (24h)',
+                                              tooltip: tr('Abrir relógio (24h)'),
                                               onPressed: () async {
                                                 final parts = diaSemanaEndCtrl
                                                     .text
@@ -10341,12 +10342,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(Icons.date_range_rounded,
                                         size: 18, color: Color(0xFFD97706)),
                                     SizedBox(width: 8),
-                                    Text('Dia inicial e período',
+                                    Text(tr('Dia inicial e período'),
                                         style: TextStyle(
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 0.2)),
@@ -10371,7 +10372,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                    'Período máximo: 24 meses a partir do mês atual.',
+                                    tr('Período máximo: 24 meses a partir do mês atual.'),
                                     style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.orange.shade700,
@@ -10385,7 +10386,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                              'Dia em que seu plantão começa',
+                                              tr('Dia em que seu plantão começa'),
                                               style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
@@ -10426,7 +10427,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text('Até quando gerar',
+                                          Text(tr('Até quando gerar'),
                                               style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
@@ -10487,8 +10488,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               icon: const Icon(Icons.auto_awesome_rounded),
                               label: Text((gerarComoCompromisso ||
                                       locSelecionada != null)
-                                  ? 'Gerar período'
-                                  : 'Selecione um plantão acima'),
+                                  ? tr('Gerar período')
+                                  : tr('Selecione um plantão acima')),
                               style: FilledButton.styleFrom(
                                 backgroundColor: (gerarComoCompromisso ||
                                         locSelecionada != null)
@@ -10530,17 +10531,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           ShiftLocation.baseNameFromFull(nome)
                                               .isEmpty) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    'Informe o nome do compromisso.')));
+                                                    tr('Informe o nome do compromisso.'))));
                                         return;
                                       }
                                       if (!gerarComoCompromisso &&
                                           locSelecionada == null) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                           content: Text(
-                                              'Selecione um plantão da lista de plantões recorrentes para gerar com valor.'),
+                                              tr('Selecione um plantão da lista de plantões recorrentes para gerar com valor.')),
                                           backgroundColor: Colors.orange,
                                         ));
                                         return;
@@ -10548,25 +10549,25 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       if (dataInicioPer == null ||
                                           dataFimPer == null) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    'Defina o período.')));
+                                                    tr('Defina o período.'))));
                                         return;
                                       }
                                       if (regime == 'DiaSemana' &&
                                           diasDaSemanaSelecionados.isEmpty) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    'Marque pelo menos um dia da semana em Personalizar dia da semana.')));
+                                                    tr('Marque pelo menos um dia da semana em Personalizar dia da semana.'))));
                                         return;
                                       }
                                       if (regime == 'Expediente' &&
                                           expedienteDiasSemana.isEmpty) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    'Marque pelo menos um dia de expediente.')));
+                                                    tr('Marque pelo menos um dia de expediente.'))));
                                         return;
                                       }
                                       if (regime == 'RepeteCadaNdias') {
@@ -10575,9 +10576,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                             repetirACadaDiasState;
                                         if (n < 2 || n > 90) {
                                           ScaffoldMessenger.of(context)
-                                              .showSnackBar(const SnackBar(
+                                              .showSnackBar(SnackBar(
                                             content: Text(
-                                                'Intervalo “a cada N dias”: use um número entre 2 e 90.'),
+                                                tr('Intervalo “a cada N dias”: use um número entre 2 e 90.')),
                                             backgroundColor: Colors.orange,
                                           ));
                                           return;
@@ -10591,9 +10592,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           ini.year, ini.month, ini.day);
                                       if (fimNorm.isBefore(iniNorm)) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                           content: Text(
-                                              'A data final deve ser igual ou posterior à data inicial.'),
+                                              tr('A data final deve ser igual ou posterior à data inicial.')),
                                         ));
                                         return;
                                       }
@@ -10605,9 +10606,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       if (fimNorm
                                           .isAfter(limiteAPartirDoInicio)) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                           content: Text(
-                                              'O período não pode ultrapassar 24 meses a partir da data inicial. Ajuste a data final.'),
+                                              tr('O período não pode ultrapassar 24 meses a partir da data inicial. Ajuste a data final.')),
                                           backgroundColor: Colors.orange,
                                         ));
                                         return;
@@ -10729,7 +10730,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text(
-                  'Não foi possível abrir a geração automática. Tente novamente. ($e)')),
+                  tr('Não foi possível abrir a geração automática. Tente novamente. ({0})', [e]))),
         );
       }
     }
@@ -10766,17 +10767,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Plantão para geração',
+                Text(tr('Plantão para geração'),
                     style:
                         TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 Text(
-                    'Escolha um plantão da lista de plantões recorrentes ou crie um novo (será salvo no banco de plantões).',
+                    tr('Escolha um plantão da lista de plantões recorrentes ou crie um novo (será salvo no banco de plantões).'),
                     style:
                         TextStyle(fontSize: 13, color: context.scGrey700)),
                 const SizedBox(height: 20),
                 if (_locations.isNotEmpty) ...[
-                  const Text('Lista de plantões recorrentes',
+                  Text(tr('Lista de plantões recorrentes'),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   ..._locations.map((loc) => ListTile(
@@ -10818,7 +10819,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     }
                   },
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Criar novo plantão (salva no banco)'),
+                  label: Text(tr('Criar novo plantão (salva no banco)')),
                 ),
               ],
             ),
@@ -11084,7 +11085,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
             children: [
               Icon(Icons.print_outlined, color: AppColors.primary),
               const SizedBox(width: 10),
-              const Text('Relatório de produtividade'),
+              Text(tr('Relatório de produtividade')),
             ],
           ),
           content: SingleChildScrollView(
@@ -11092,7 +11093,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Escolha o período para ver sua produtividade:',
+                Text(tr('Escolha o período para ver sua produtividade:'),
                     style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 16),
                 Row(
@@ -11112,9 +11113,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         label: Text(DateFormat('dd/MM/yy').format(dataInicio)),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text('até')),
+                        child: Text(tr('até'))),
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () async {
@@ -11136,10 +11137,10 @@ class _ScalesScreenState extends State<ScalesScreen> {
                 CheckboxListTile(
                   value: usarPadraoGoias,
                   onChanged: (v) => setState(() => usarPadraoGoias = v ?? true),
-                  title: const Text('Usar padrão Estado de Goiás',
+                  title: Text(tr('Usar padrão Estado de Goiás'),
                       style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text(
-                      'O mês encerra à meia-noite (00:00 do dia seguinte): até 23:59 no último dia; o trecho após 00:00 do 1º entra no mês seguinte. Padrão particular: desmarque.',
+                  subtitle: Text(
+                      tr('O mês encerra à meia-noite (00:00 do dia seguinte): até 23:59 no último dia; o trecho após 00:00 do 1º entra no mês seguinte. Padrão particular: desmarque.'),
                       style: TextStyle(fontSize: 12)),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
@@ -11150,11 +11151,11 @@ class _ScalesScreenState extends State<ScalesScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(tr('Cancelar'))),
             FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, true),
                 icon: const Icon(Icons.print_rounded),
-                label: const Text('Gerar PDF')),
+                label: Text(tr('Gerar PDF'))),
           ],
         ),
       ),
@@ -11415,14 +11416,14 @@ class _ScalesScreenState extends State<ScalesScreen> {
                   ),
                 ),
               ),
-              title: const Text(
-                'Configurar Plantão',
+              title: Text(
+                tr('Configurar Plantão'),
                 style:
                     TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
               ),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: 'Fechar',
+                tooltip: tr('Fechar'),
                 onPressed: () => Navigator.of(routeCtx).pop(),
               ),
             ),
@@ -11483,7 +11484,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       children: [
                         const SizedBox(height: 6),
                         Text(
-                            'Plantão com valor: busque na lista de plantões recorrentes. Compromisso particular: marque a opção abaixo e salve.',
+                            tr('Plantão com valor: busque na lista de plantões recorrentes. Compromisso particular: marque a opção abaixo e salve.'),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -11496,7 +11497,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                    'Nenhum plantão na lista de plantões recorrentes. Crie o primeiro para depois escolher aqui.',
+                                    tr('Nenhum plantão na lista de plantões recorrentes. Crie o primeiro para depois escolher aqui.'),
                                     style: TextStyle(
                                         fontSize: 13,
                                         color: context.scGrey700)),
@@ -11513,8 +11514,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     }
                                   },
                                   icon: const Icon(Icons.add_rounded),
-                                  label: const Text(
-                                      'Criar primeiro plantão na lista de plantões recorrentes'),
+                                  label: Text(
+                                      tr('Criar primeiro plantão na lista de plantões recorrentes')),
                                   style: OutlinedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 14),
@@ -11547,14 +11548,14 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       controller: scrollController,
                                       padding: const EdgeInsets.all(20),
                                       children: [
-                                        const Text(
-                                            'Buscar na lista de plantões recorrentes',
+                                        Text(
+                                            tr('Buscar na lista de plantões recorrentes'),
                                             style: TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.w700)),
                                         const SizedBox(height: 8),
                                         Text(
-                                            'Escolha um plantão para preencher os dados automaticamente. Depois, basta marcar a data.',
+                                            tr('Escolha um plantão para preencher os dados automaticamente. Depois, basta marcar a data.'),
                                             style: TextStyle(
                                                 fontSize: 13,
                                                 color: Colors.grey.shade600)),
@@ -11647,8 +11648,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 }
                               },
                               icon: const Icon(Icons.search_rounded, size: 20),
-                              label: const Text(
-                                  'Buscar na lista de plantões recorrentes'),
+                              label: Text(
+                                  tr('Buscar na lista de plantões recorrentes')),
                               style: OutlinedButton.styleFrom(
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 14),
@@ -11659,10 +11660,10 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           ),
                         const SizedBox(height: 4),
                         SwitchListTile(
-                          title: const Text(
-                              'Ativar controle financeiro das horas'),
-                          subtitle: const Text(
-                              'Ative para calcular e registrar o valor (Estado/Município: Padrão GO; Particular: valor combinado).'),
+                          title: Text(
+                              tr('Ativar controle financeiro das horas')),
+                          subtitle: Text(
+                              tr('Ative para calcular e registrar o valor (Estado/Município: Padrão GO; Particular: valor combinado).')),
                           value: controleFinanceiroAtivo,
                           onChanged: (v) =>
                               setModalState(() => controleFinanceiroAtivo = v),
@@ -11671,10 +11672,10 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         ),
                         if (controleFinanceiroAtivo && !isCompromisso) ...[
                           const SizedBox(height: 12),
-                          const Text('Vínculo',
+                          Text(tr('Vínculo'),
                               style: TextStyle(fontWeight: FontWeight.w600)),
                           Text(
-                              'Estado/Município: Padrão GO. Particular: vigilantes/serviço privado — informe valor.',
+                              tr('Estado/Município: Padrão GO. Particular: vigilantes/serviço privado — informe valor.'),
                               style: TextStyle(
                                   fontSize: 11, color: Colors.grey.shade600)),
                           const SizedBox(height: 12),
@@ -11725,13 +11726,13 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             !isCompromisso &&
                             employerTypeConfig == 'private') ...[
                           const SizedBox(height: 16),
-                          const Text('Tipo de Remuneração',
+                          Text(tr('Tipo de Remuneração'),
                               style: TextStyle(fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           Row(
                             children: [
                               ChoiceChip(
-                                label: const Text('Padrão GO (Hora)'),
+                                label: Text(tr('Padrão GO (Hora)')),
                                 selected: tipoCalculo == 'Padrão GO',
                                 onSelected: (_) => setModalState(
                                     () => tipoCalculo = 'Padrão GO'),
@@ -11745,7 +11746,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                               ),
                               const SizedBox(width: 10),
                               ChoiceChip(
-                                label: const Text('Personalizado (Dia)'),
+                                label: Text(tr('Personalizado (Dia)')),
                                 selected: tipoCalculo == 'Personalizado',
                                 onSelected: (_) => setModalState(
                                     () => tipoCalculo = 'Personalizado'),
@@ -11764,7 +11765,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             BrlAmountTextField(
                               controller: valorPersonalizadoCtrl,
                               decoration: InputDecoration(
-                                labelText: 'Valor total / diária (R\$)',
+                                labelText: tr('Valor total / diária (R\$)'),
                                 hintText: '0,00',
                                 filled: true,
                                 fillColor: ctx.scGrey50Bg,
@@ -11795,14 +11796,14 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                       '18:00');
                             }
                           }),
-                          title: const Text(
-                              'Compromisso particular (folga, sem valor)'),
+                          title: Text(
+                              tr('Compromisso particular (folga, sem valor)')),
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
                         ),
                         if (isCompromisso) ...[
                           const SizedBox(height: 12),
-                          const Text('Horário do compromisso',
+                          Text(tr('Horário do compromisso'),
                               style: TextStyle(fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           Row(
@@ -11866,17 +11867,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                              'Nome será exibido com o horário (ex: FOLGA 08:00 ÀS 18:00). Edite o texto abaixo.',
+                              tr('Nome será exibido com o horário (ex: FOLGA 08:00 ÀS 18:00). Edite o texto abaixo.'),
                               style: TextStyle(
                                   fontSize: 11, color: Colors.grey.shade600)),
                         ],
                         if (!isCompromisso) ...[
                           const SizedBox(height: 16),
-                          const Text('Dia e horário do plantão',
+                          Text(tr('Dia e horário do plantão'),
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
                           Text(
-                              'Toque na data para alterar (retroativa ou futura). O plantão será lançado na data escolhida.',
+                              tr('Toque na data para alterar (retroativa ou futura). O plantão será lançado na data escolhida.'),
                               style: TextStyle(
                                   fontSize: 12, color: Colors.grey.shade600)),
                           const SizedBox(height: 8),
@@ -12011,7 +12012,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Valor estimado desta frente:',
+                                  Text(tr('Valor estimado desta frente:'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w600)),
                                   Text(CurrencyFormats.formatBRL(valorEstimado),
@@ -12029,12 +12030,12 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           controller: nomeCtrl,
                           decoration: InputDecoration(
                             labelText: isCompromisso
-                                ? 'Nome (base) * — horário completa automaticamente'
-                                : 'Nome do Compromisso / Escala *',
+                                ? tr('Nome (base) * — horário completa automaticamente')
+                                : tr('Nome do Compromisso / Escala *'),
                             border: const OutlineInputBorder(),
                             hintText: isCompromisso
-                                ? 'EX: FOLGA, CULTO, REUNIÃO'
-                                : 'EX: PLANTÃO NOTURNO - GO',
+                                ? tr('EX: FOLGA, CULTO, REUNIÃO')
+                                : tr('EX: PLANTÃO NOTURNO - GO'),
                           ),
                           textCapitalization: TextCapitalization.characters,
                           inputFormatters: [UpperCaseTextFormatter()],
@@ -12057,8 +12058,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         ),
                         const SizedBox(height: 12),
                         const SizedBox(height: 14),
-                        const Text(
-                            'Cor no calendário (identifique lugar/tipo)',
+                        Text(
+                            tr('Cor no calendário (identifique lugar/tipo)'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w600, fontSize: 13)),
                         const SizedBox(height: 8),
@@ -12150,7 +12151,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(
-                                'Clique em "Buscar na lista de plantões recorrentes" e escolha um plantão para salvar com valor. Ou marque "Compromisso particular" para sem valor.',
+                                tr('Clique em "Buscar na lista de plantões recorrentes" e escolha um plantão para salvar com valor. Ou marque "Compromisso particular" para sem valor.'),
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.orange.shade700)),
@@ -12158,7 +12159,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                         if (selecionouPreCadastro || isCompromisso) ...[
                           const SizedBox(height: 8),
                           Text(
-                            'Lembretes usam o padrão de Configurações → Notificações.',
+                            tr('Lembretes usam o padrão de Configurações → Notificações.'),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Colors.grey.shade600,
@@ -12422,17 +12423,17 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                           barrierDismissible: false,
                                           builder: (dialogContext) =>
                                               AlertDialog(
-                                            title: const Row(
+                                            title: Row(
                                               children: [
                                                 Icon(Icons.check_circle_rounded,
                                                     color: AppColors.success,
                                                     size: 28),
                                                 SizedBox(width: 12),
-                                                Text('Plantão salvo'),
+                                                Text(tr('Plantão salvo')),
                                               ],
                                             ),
-                                            content: const Text(
-                                              'Plantão salvo na agenda e lista de plantões recorrentes atualizada. Na próxima vez, clique na data e escolha este plantão.',
+                                            content: Text(
+                                              tr('Plantão salvo na agenda e lista de plantões recorrentes atualizada. Na próxima vez, clique na data e escolha este plantão.'),
                                               style: TextStyle(height: 1.4),
                                             ),
                                             actions: [
@@ -12444,7 +12445,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                   }
                                                 },
                                                 child:
-                                                    const Text('Novo Plantão'),
+                                                    Text(tr('Novo Plantão')),
                                               ),
                                               FilledButton(
                                                 onPressed: () {
@@ -12453,7 +12454,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                                     Navigator.pop(ctx);
                                                   }
                                                 },
-                                                child: const Text('Finalizar'),
+                                                child: Text(tr('Finalizar')),
                                               ),
                                             ],
                                           ),
@@ -12469,7 +12470,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                     }
                                   }
                                 : null,
-                            child: const Text('Salvar na Agenda',
+                            child: Text(tr('Salvar na Agenda'),
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
@@ -12563,14 +12564,14 @@ class _ExpedienteDiasSemanaDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Dias de expediente'),
+      title: Text(tr('Dias de expediente')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Marque os dias em que há expediente. Se tiver folga em um dia da semana, desmarque esse dia.',
+              tr('Marque os dias em que há expediente. Se tiver folga em um dia da semana, desmarque esse dia.'),
               style: TextStyle(fontSize: 13, color: context.scGrey700),
             ),
             const SizedBox(height: 12),
@@ -12597,17 +12598,17 @@ class _ExpedienteDiasSemanaDialogState
       actions: [
         TextButton(
           onPressed: _padraoSegundaASexta,
-          child: const Text('Segunda a sexta'),
+          child: Text(tr('Segunda a sexta')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () {
             if (_sel.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Marque pelo menos um dia.')),
+                SnackBar(content: Text(tr('Marque pelo menos um dia.'))),
               );
               return;
             }
@@ -12756,7 +12757,7 @@ Widget _botaoMaisCores({
       onTap: () async {
         final escolhida = await mostrarSeletorDeCores(
           context,
-          titulo: 'Todas as cores',
+          titulo: tr('Todas as cores'),
           selecionadaHex: atual,
         );
         if (escolhida != null) {

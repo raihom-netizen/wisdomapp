@@ -5,6 +5,7 @@ import '../constants/currency_formats.dart';
 import '../theme/agenda_modern_ui.dart';
 import '../theme/theme_context.dart';
 import '../utils/agenda_finance_pending_utils.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cartão azul (receita) ou laranja (despesa) pendente — integrado à grid da Agenda.
 class AgendaFinancePendingItemCard extends StatelessWidget {
@@ -115,7 +116,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                isIncome ? 'RECEITA' : 'DESPESA',
+                                isIncome ? tr('RECEITA') : tr('DESPESA'),
                                 style: const TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
@@ -139,7 +140,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                         if (cat.isNotEmpty && desc.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'Categoria: $cat',
+                            tr('Categoria: {0}', [cat]),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -181,7 +182,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Pendente · Financeiro',
+                                tr('Pendente · Financeiro'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -195,7 +196,7 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Excluir',
+                    tooltip: tr('Excluir'),
                     icon: Icon(Icons.delete_outline_rounded, color: Colors.red.shade700),
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                     padding: EdgeInsets.zero,
@@ -207,8 +208,8 @@ class AgendaFinancePendingItemCard extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_rounded, size: 16),
-                label: const Text(
-                  'Editar',
+                label: Text(
+                  tr('Editar'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
                 ),
                 style: FilledButton.styleFrom(

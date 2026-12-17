@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'arrasta_e_volta.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botão verde «voltar ao topo» — mesmo visual e comportamento do Controle Total
 /// (Android, iOS e Web). Aparece depois de rolar [showAfter] px e anima até o topo.
@@ -104,7 +105,7 @@ class ScrollToTopButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Voltar ao topo',
+      label: tr('Voltar ao topo'),
       child: IgnorePointer(
         ignoring: !visible,
         child: AnimatedOpacity(

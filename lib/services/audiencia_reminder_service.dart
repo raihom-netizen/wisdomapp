@@ -9,6 +9,7 @@ import 'agenda_notification_reschedule_helper.dart';
 import 'agenda_reminder_edit_service.dart';
 import 'agenda_scale_mirror_service.dart';
 import 'audiencia_oficio_upload_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Salvar / editar audiências (módulo Agenda WISDOMAPP).
 class AudienciaReminderService {
@@ -67,7 +68,7 @@ class AudienciaReminderService {
       userDocId: userDocId,
       agendaId: docRef.id,
       type: AgendaMirrorType.audiencia,
-      label: 'Compromisso',
+      label: tr('Compromisso'),
       date: result.date,
       startHHmm: timeStr,
       endHHmm: endTimeStr,

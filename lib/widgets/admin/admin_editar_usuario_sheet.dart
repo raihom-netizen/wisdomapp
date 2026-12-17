@@ -5,6 +5,7 @@ import '../../services/functions_service.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import 'admin_suporte_acesso.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// «Editar usuário» do painel Admin (porte do Controle Total, 14/11/2026):
 /// trocar o nome, definir uma senha de suporte e mudar o vencimento da
@@ -91,16 +92,16 @@ class _EditarUsuario extends StatelessWidget {
     final novo = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Alterar nome'),
+        title: Text(tr('Alterar nome')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Nome completo', border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: tr('Nome completo'), border: OutlineInputBorder()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Retornar')),
-          FilledButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: const Text('Salvar')),
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Retornar'))),
+          FilledButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: Text(tr('Salvar'))),
         ],
       ),
     );
@@ -116,9 +117,9 @@ class _EditarUsuario extends StatelessWidget {
       context: context,
       builder: (d) => StatefulBuilder(
         builder: (d, set) => AlertDialog(
-          title: const Text('Definir senha'),
+          title: Text(tr('Definir senha')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Para ${email.isEmpty ? nome : email}. As sessões abertas dele são encerradas.',
+            Text(tr('Para {0}. As sessões abertas dele são encerradas.', [email.isEmpty ? nome : email]),
                 style: const TextStyle(fontSize: 12.5)),
             const SizedBox(height: 10),
             TextField(
@@ -126,7 +127,7 @@ class _EditarUsuario extends StatelessWidget {
               autofocus: true,
               obscureText: !ver,
               decoration: InputDecoration(
-                labelText: 'Nova senha (mín. 8)',
+                labelText: tr('Nova senha (mín. 8)'),
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   icon: Icon(ver ? Icons.visibility_off_rounded : Icons.visibility_rounded),
@@ -136,10 +137,10 @@ class _EditarUsuario extends StatelessWidget {
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(d), child: const Text('Retornar')),
+            TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Retornar'))),
             FilledButton(
               onPressed: () => Navigator.pop(d, ctrl.text),
-              child: const Text('Definir'),
+              child: Text(tr('Definir')),
             ),
           ],
         ),
@@ -149,7 +150,7 @@ class _EditarUsuario extends StatelessWidget {
     if (senha == null || !context.mounted) return;
     if (senha.length < 8) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('A senha precisa ter pelo menos 8 caracteres.')));
+          .showSnackBar(SnackBar(content: Text(tr('A senha precisa ter pelo menos 8 caracteres.'))));
       return;
     }
     await _rodar(context, () => FunctionsService().adminSetUserPassword(uid: uid, password: senha),
@@ -180,12 +181,12 @@ class _EditarUsuario extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Retornar', style: TextStyle(fontWeight: FontWeight.w900)),
+            label: Text(tr('Retornar'), style: TextStyle(fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Editar usuário', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              Text(tr('Editar usuário'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               Text(email.isEmpty ? nome : email,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: context.appTextSecondary)),
             ]),
@@ -195,21 +196,21 @@ class _EditarUsuario extends StatelessWidget {
         _opcao(context,
             icone: Icons.badge_rounded,
             cor: const Color(0xFF7C3AED),
-            titulo: 'Alterar nome',
+            titulo: tr('Alterar nome'),
             texto: nome.isEmpty ? 'Sem nome no cadastro' : nome,
             onTap: () => _trocarNome(context)),
         const SizedBox(height: 8),
         _opcao(context,
             icone: Icons.password_rounded,
             cor: const Color(0xFF0EA5E9),
-            titulo: 'Definir senha',
+            titulo: tr('Definir senha'),
             texto: master ? 'Senha de suporte; encerra as sessões abertas' : 'Só o master',
             onTap: master ? () => _definirSenha(context) : null),
         const SizedBox(height: 8),
         _opcao(context,
             icone: Icons.event_available_rounded,
             cor: const Color(0xFF16A34A),
-            titulo: 'Vencimento da licença',
+            titulo: tr('Vencimento da licença'),
             texto: master ? 'Atual: $venc' : 'Só o master · atual: $venc',
             onTap: master ? () => _vencimento(context) : null),
         const SizedBox(height: 8),
@@ -217,7 +218,7 @@ class _EditarUsuario extends StatelessWidget {
         _opcao(context,
             icone: Icons.support_agent_rounded,
             cor: const Color(0xFFDB2777),
-            titulo: 'Entrar como suporte',
+            titulo: tr('Entrar como suporte'),
             texto: master ? 'Entra na conta dele sem mudar a senha; fica registrado' : 'Só o master',
             onTap: master
                 ? () {

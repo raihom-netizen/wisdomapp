@@ -20,6 +20,7 @@ import '../utils/connectivity_offline.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../screens/locations_screen.dart';
 import '../services/express_compromisso_agenda_sync.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Bottom sheet para selecionar plantão pré-cadastrado ou criar novo.
 class SelecaoPlantaoSheet extends StatefulWidget {
@@ -558,13 +559,13 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
   Future<void> _salvarNaEscala() async {
     if (_selectedKeys.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione ao menos um plantão ou compromisso.')),
+        SnackBar(content: Text(tr('Selecione ao menos um plantão ou compromisso.'))),
       );
       return;
     }
     if (widget.trocar && _selectedKeys.length != 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Na troca, selecione apenas um item do pré-cadastro.')),
+        SnackBar(content: Text(tr('Na troca, selecione apenas um item do pré-cadastro.'))),
       );
       return;
     }
@@ -780,7 +781,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
     } catch (e) {
       if (mounted) {
         final msg = e.toString().split('\n').first;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao salvar: $msg')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Erro ao salvar: {0}', [msg]))));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -836,7 +837,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
         backgroundColor: const Color(0xFF1A237E),
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Retornar',
+          tooltip: tr('Retornar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context, false),
           style: IconButton.styleFrom(
@@ -845,7 +846,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
           ),
         ),
         title: Text(
-          widget.trocar ? 'Trocar plantão' : 'Escalas',
+          widget.trocar ? tr('Trocar plantão') : tr('Escalas'),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         centerTitle: true,
@@ -862,7 +863,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        'Marque um ou vários plantões; o valor com financeiro ativo aparece na linha e no total. Toque em INSERIR para lançar.',
+                        tr('Marque um ou vários plantões; o valor com financeiro ativo aparece na linha e no total. Toque em INSERIR para lançar.'),
                         style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade800, height: 1.35),
                       ),
                     ),
@@ -894,7 +895,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        'No calendário: marque um dia ou vários no mês; os itens abaixo serão lançados em todas as datas selecionadas.',
+                        tr('No calendário: marque um dia ou vários no mês; os itens abaixo serão lançados em todas as datas selecionadas.'),
                         style: TextStyle(fontSize: 11, color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, height: 1.3),
                       ),
                     ),
@@ -902,8 +903,8 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                     const SizedBox(height: 12),
                     _premiumExpressoButton(
                       icon: Icons.auto_awesome_rounded,
-                      label: 'Período automático',
-                      subtitle: 'Ordinárias · extras · compromissos',
+                      label: tr('Período automático'),
+                      subtitle: tr('Ordinárias · extras · compromissos'),
                       titleFontSize: 15,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 14),
@@ -921,8 +922,8 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                     children: [
                       _premiumExpressoButton(
                         icon: Icons.bolt_rounded,
-                        label: 'Plantão expresso',
-                        subtitle: 'Com valor financeiro',
+                        label: tr('Plantão expresso'),
+                        subtitle: tr('Com valor financeiro'),
                         gradient: const [
                           Color(0xFFF97316),
                           Color(0xFFFFB648),
@@ -945,8 +946,8 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                       const SizedBox(height: 10),
                       _premiumExpressoButton(
                         icon: Icons.event_note_rounded,
-                        label: 'Compromisso particular',
-                        subtitle: 'Sem valor financeiro',
+                        label: tr('Compromisso particular'),
+                        subtitle: tr('Sem valor financeiro'),
                         gradient: const [
                           Color(0xFF00897B),
                           Color(0xFF004D40),
@@ -969,8 +970,8 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                       const SizedBox(height: 10),
                       _premiumExpressoButton(
                         icon: Icons.playlist_add_check_rounded,
-                        label: 'Lista de plantões recorrentes',
-                        subtitle: 'Cadastre aqui',
+                        label: tr('Lista de plantões recorrentes'),
+                        subtitle: tr('Cadastre aqui'),
                         gradient: const [
                           Color(0xFF5B21B6),
                           Color(0xFF7C3AED),
@@ -984,7 +985,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
 
                   if (_locationsCache.isNotEmpty) ...[
                     Text(
-                      'Filtrar por vínculo',
+                      tr('Filtrar por vínculo'),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade800),
                     ),
                     const SizedBox(height: 8),
@@ -1003,7 +1004,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                           Icon(Icons.event_note_rounded, size: 44, color: Colors.grey.shade400),
                           const SizedBox(height: 10),
                           Text(
-                            'Nenhum plantão no pré-cadastro. Use «Lista de plantões recorrentes» acima para cadastrar. O lançamento expresso não grava no pré-cadastro.',
+                            tr('Nenhum plantão no pré-cadastro. Use «Lista de plantões recorrentes» acima para cadastrar. O lançamento expresso não grava no pré-cadastro.'),
                             style: TextStyle(color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, fontSize: 14, height: 1.35),
                             textAlign: TextAlign.center,
                           ),
@@ -1018,7 +1019,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                           Icon(Icons.filter_alt_off_rounded, size: 40, color: Colors.grey.shade400),
                           const SizedBox(height: 10),
                           Text(
-                            'Nenhum plantão com este vínculo. Escolha outro filtro ou cadastre em «Lista de plantões recorrentes».',
+                            tr('Nenhum plantão com este vínculo. Escolha outro filtro ou cadastre em «Lista de plantões recorrentes».'),
                             style: TextStyle(color: context.isDarkMode ? context.appTextMuted : Colors.grey.shade600, fontSize: 13.5, height: 1.35),
                             textAlign: TextAlign.center,
                           ),
@@ -1059,7 +1060,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Total selecionado (financeiro ativo)',
+                                  tr('Total selecionado (financeiro ativo)'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -1072,7 +1073,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 4),
                                     child: Text(
-                                      '${_daysSorted.length} dias no calendário — cada data usa horas/valor conforme o dia da semana.',
+                                      tr('{0} dias no calendário — cada data usa horas/valor conforme o dia da semana.', [_daysSorted.length]),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: context.isDarkMode
@@ -1138,8 +1139,8 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
                             ),
                             minimumSize: const Size.fromHeight(48),
                           ),
-                          child: const Text(
-                            'Cancelar',
+                          child: Text(
+                            tr('Cancelar'),
                             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                         ),

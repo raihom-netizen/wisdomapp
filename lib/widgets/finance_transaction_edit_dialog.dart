@@ -41,6 +41,7 @@ import 'finance_premium_ui.dart';
 import 'finance_transfer_bottom_sheet.dart';
 import 'goal_deposit_ui.dart';
 import 'finance/regra_categoria_previa.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 typedef FinanceTxEditOnSaved = void Function(
   String docId,
@@ -63,7 +64,7 @@ Future<void> _copyWholeField(
   await Clipboard.setData(ClipboardData(text: text));
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copiado.'), duration: Duration(seconds: 1)),
+      SnackBar(content: Text(tr('Copiado.')), duration: Duration(seconds: 1)),
     );
   }
 }
@@ -397,8 +398,8 @@ Future<bool> showFinanceTransactionEditDialog({
                         Expanded(
                           child: Text(
                             type == 'income'
-                                ? 'Editar Receita'
-                                : 'Editar Despesa',
+                                ? tr('Editar Receita')
+                                : tr('Editar Despesa'),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -441,7 +442,7 @@ Future<bool> showFinanceTransactionEditDialog({
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Valor',
+                                  tr('Valor'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 12.5,
@@ -484,7 +485,7 @@ Future<bool> showFinanceTransactionEditDialog({
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              'Categoria',
+                              tr('Categoria'),
                               style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
@@ -597,11 +598,11 @@ Future<bool> showFinanceTransactionEditDialog({
                             FastTextField(
                               controller: catCtrl,
                               decoration: InputDecoration(
-                                labelText: 'Nome da categoria',
+                                labelText: tr('Nome da categoria'),
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 suffixIcon: IconButton(
-                                  tooltip: 'Copiar',
+                                  tooltip: tr('Copiar'),
                                   icon: const Icon(Icons.copy_rounded,
                                       size: 18),
                                   color: AppColors.primary,
@@ -619,9 +620,9 @@ Future<bool> showFinanceTransactionEditDialog({
                           FastTextField(
                               controller: descCtrl,
                               decoration: InputDecoration(
-                                labelText: 'Descrição',
+                                labelText: tr('Descrição'),
                                 suffixIcon: IconButton(
-                                  tooltip: 'Copiar',
+                                  tooltip: tr('Copiar'),
                                   icon: const Icon(Icons.copy_rounded,
                                       size: 18),
                                   color: AppColors.primary,
@@ -635,8 +636,8 @@ Future<bool> showFinanceTransactionEditDialog({
                           SizedBox(height: 10),
                           Text(
                             fromOpenFinance
-                                ? 'Data e horário (Open Finance)'
-                                : 'Data e horário do lançamento',
+                                ? tr('Data e horário (Open Finance)')
+                                : tr('Data e horário do lançamento'),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -727,7 +728,7 @@ Future<bool> showFinanceTransactionEditDialog({
                           ),
                           SizedBox(height: 12),
                           Text(
-                            'Status',
+                            tr('Status'),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -797,7 +798,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Mostrar no calendário',
+                                          tr('Mostrar no calendário'),
                                           style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w800,
@@ -805,7 +806,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                           ),
                                         ),
                                         Text(
-                                          'Agenda/Escala',
+                                          tr('Agenda/Escala'),
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             color: context.appTextSecondary,
@@ -867,12 +868,12 @@ Future<bool> showFinanceTransactionEditDialog({
                                             () => calendarColorHex = picked);
                                       }
                                     },
-                                    child: const SizedBox(
+                                    child: SizedBox(
                                       height: 44,
                                       width: double.infinity,
                                       child: Center(
                                         child: Text(
-                                          'Cor no calendário',
+                                          tr('Cor no calendário'),
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w900,
@@ -887,13 +888,13 @@ Future<bool> showFinanceTransactionEditDialog({
                             ],
                           ],
                           SizedBox(height: 12),
-                          Text('Conta',
+                          Text(tr('Conta'),
                               style: TextStyle(
                                   fontWeight: FontWeight.w700, fontSize: 13)),
                           SizedBox(height: 6),
                           if (financeAccounts.isEmpty)
                             Text(
-                              'Cadastre ao menos uma conta em Financeiro → Bancos e cartões.',
+                              tr('Cadastre ao menos uma conta em Financeiro → Bancos e cartões.'),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.appTextSecondary,
@@ -905,16 +906,16 @@ Future<bool> showFinanceTransactionEditDialog({
                               initialValue: selectedFinanceAccountId,
                               decoration: financePremiumDropdownDecoration(
                               context,
-                              label: 'Conta do lançamento',
+                              label: tr('Conta do lançamento'),
                                 prefixIcon: Icons.account_balance_rounded,
                                 accent: editAccent,
                               ),
                               items: [
                                 if (type == 'income')
-                                  const DropdownMenuItem<String?>(
+                                  DropdownMenuItem<String?>(
                                     value: null,
                                     child:
-                                        Text('Sem conta vinculada (opcional)'),
+                                        Text(tr('Sem conta vinculada (opcional)')),
                                   ),
                                 ...financeAccounts.map(
                                   (a) => DropdownMenuItem<String?>(
@@ -935,7 +936,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                 if (orphan)
                                   DropdownMenuItem<String?>(
                                       value: rawAid,
-                                      child: Text('Manter vínculo antigo')),
+                                      child: Text(tr('Manter vínculo antigo'))),
                               ],
                               onChanged: (v) => setState(() {
                                 selectedFinanceAccountId = v;
@@ -985,8 +986,8 @@ Future<bool> showFinanceTransactionEditDialog({
                                     SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        'Lançamento vinculado à meta «${metaEdit.goalTitle}». '
-                                        'Ao salvar, o depósito na meta será atualizado.',
+                                        tr('Lançamento vinculado à meta «{0}». '
+                                        'Ao salvar, o depósito na meta será atualizado.', [metaEdit.goalTitle]),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -1004,7 +1005,7 @@ Future<bool> showFinanceTransactionEditDialog({
                           if (showComprovante) ...[
                             SizedBox(height: 16),
                             const Divider(),
-                            Text('Comprovante',
+                            Text(tr('Comprovante'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700, fontSize: 14)),
                             SizedBox(height: 8),
@@ -1015,7 +1016,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                     child: OutlinedButton.icon(
                                       icon: Icon(Icons.visibility_rounded,
                                           size: 18),
-                                      label: Text('Ver anexo'),
+                                      label: Text(tr('Ver anexo')),
                                       onPressed: () async {
                                         if (!hasExistingReceiptLink) return;
                                         await Navigator.of(context).push(
@@ -1040,7 +1041,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                   OutlinedButton.icon(
                                     icon: Icon(Icons.delete_outline_rounded,
                                         size: 18),
-                                    label: Text('Remover'),
+                                    label: Text(tr('Remover')),
                                     style: OutlinedButton.styleFrom(
                                         foregroundColor: Colors.red),
                                     onPressed: () => setState(() {
@@ -1059,8 +1060,8 @@ Future<bool> showFinanceTransactionEditDialog({
                               ),
                               label: Text(
                                 hasExistingReceipt || hasNewReceipt
-                                    ? 'Trocar comprovante'
-                                    : 'Anexar comprovante',
+                                    ? tr('Trocar comprovante')
+                                    : tr('Anexar comprovante'),
                               ),
                               onPressed: () async {
                                 final picked = await ReceiptAttachmentUtils
@@ -1085,7 +1086,7 @@ Future<bool> showFinanceTransactionEditDialog({
                       alignment: Alignment.center,
                       child: TextButton.icon(
                         icon: Icon(Icons.delete_outline_rounded, size: 20),
-                        label: Text('Excluir lançamento'),
+                        label: Text(tr('Excluir lançamento')),
                         style: TextButton.styleFrom(
                           foregroundColor: const Color(0xFFEF4444),
                         ),
@@ -1138,7 +1139,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                 : '';
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                  content: Text('Lançamento excluído.$extra')),
+                                  content: Text(tr('Lançamento excluído.{0}', [extra]))),
                             );
                           }
                         },
@@ -1179,7 +1180,7 @@ Future<bool> showFinanceTransactionEditDialog({
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14)),
                             ),
-                            child: Text('Cancelar',
+                            child: Text(tr('Cancelar'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     color: editAccent)),
@@ -1208,9 +1209,9 @@ Future<bool> showFinanceTransactionEditDialog({
                                             .trim()
                                             .isEmpty)) {
                                   ScaffoldMessenger.of(ctx).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content: Text(
-                                            'Selecione a conta da despesa.')),
+                                            tr('Selecione a conta da despesa.'))),
                                   );
                                   return;
                                 }
@@ -1225,7 +1226,7 @@ Future<bool> showFinanceTransactionEditDialog({
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14)),
                               ),
-                              child: Text('Salvar',
+                              child: Text(tr('Salvar'),
                                   style:
                                       TextStyle(fontWeight: FontWeight.w900)),
                             ),
@@ -1341,7 +1342,7 @@ Future<bool> showFinanceTransactionEditDialog({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Erro ao anexar comprovante: $e')));
+              SnackBar(content: Text(tr('Erro ao anexar comprovante: {0}', [e]))));
         }
       }
     }
@@ -1397,7 +1398,7 @@ Future<bool> showFinanceTransactionEditDialog({
     if (context.mounted) {
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Lançamento atualizado.')));
+          content: Text(tr('Lançamento atualizado.'))));
     }
     // Categoria trocada num lançamento que veio do banco/Mercado Pago:
     // prévia «Aplicar aos próximos de …?» (regra aprendida).

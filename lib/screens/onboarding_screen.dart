@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_logo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String _kOnboardingDone = 'onboarding_done';
 
@@ -87,7 +88,7 @@ class _OnboardingPageViewState extends State<_OnboardingPageView> {
               const AppLogo(height: 56),
               const SizedBox(height: 8),
               Text(
-                'WISDOMAPP',
+                tr('WISDOMAPP'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -180,14 +181,14 @@ class _OnboardingPageViewState extends State<_OnboardingPageView> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    child: Text(_current < _pages.length - 1 ? 'Próximo' : 'Começar'),
+                    child: Text(_current < _pages.length - 1 ? tr('Próximo') : tr('Começar')),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: _finish,
-                child: Text('Pular', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14)),
+                child: Text(tr('Pular'), style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14)),
               ),
               const SizedBox(height: 24),
             ],

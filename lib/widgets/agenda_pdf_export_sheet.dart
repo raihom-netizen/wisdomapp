@@ -4,6 +4,7 @@ import '../services/relatorio_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'modern_pdf_export_button.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Opções escolhidas no sheet de exportação PDF da Agenda.
 class AgendaPdfExportOptions {
@@ -207,7 +208,7 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Exportar PDF da Agenda',
+                      tr('Exportar PDF da Agenda'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -219,7 +220,7 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Conteúdo',
+                tr('Conteúdo'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -233,21 +234,21 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                 children: [
                   _filterChip(
                     value: AgendaPdfContentFilter.financeiro,
-                    label: 'Financeiro',
+                    label: tr('Financeiro'),
                     icon: Icons.payments_outlined,
                     accent: AppColors.logoOrange,
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
                     value: AgendaPdfContentFilter.particular,
-                    label: 'Particular',
+                    label: tr('Particular'),
                     icon: Icons.event_rounded,
                     accent: AppColors.accent,
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
                     value: AgendaPdfContentFilter.todos,
-                    label: 'Todos',
+                    label: tr('Todos'),
                     icon: Icons.grid_view_rounded,
                     accent: AppColors.primary,
                   ),
@@ -255,7 +256,7 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Período',
+                tr('Período'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -276,8 +277,8 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
                 child: SwitchListTile.adaptive(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                  title: const Text(
-                    'Mês visível no calendário',
+                  title: Text(
+                    tr('Mês visível no calendário'),
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                   subtitle: Text(
@@ -328,7 +329,7 @@ class _AgendaPdfExportSheetState extends State<AgendaPdfExportSheet> {
               const SizedBox(height: 18),
               ModernPdfExportButton(
                 onPressed: _confirm,
-                label: 'Gerar PDF',
+                label: tr('Gerar PDF'),
                 subtitle: RelatorioService.agendaPdfFilterLabel(_filter),
               ),
             ],

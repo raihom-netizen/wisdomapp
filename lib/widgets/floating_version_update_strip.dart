@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../services/version_check_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_update_launcher.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Faixa flutuante compacta: aviso de nova versão com link (Play Store / TestFlight / recarga web).
 /// Só aparece quando o admin grava `forceUpdate: true` no servidor.
@@ -79,8 +80,8 @@ class FloatingVersionUpdateStrip extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
-                              'Nova versão disponível',
+                            Text(
+                              tr('Nova versão disponível'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w900,
@@ -110,7 +111,7 @@ class FloatingVersionUpdateStrip extends StatelessWidget {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('Mais tarde',
+                        child: Text(tr('Mais tarde'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w900, fontSize: 12)),
                       ),

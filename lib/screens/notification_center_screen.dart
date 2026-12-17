@@ -18,6 +18,7 @@ import '../utils/finance_transactions_hub.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../widgets/compromisso_contact_chips.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abas legadas (deep link de push). A UI moderna usa só Todos / Financeiro /
 /// Compromissos — o WisdomApp não tem Plantões nem Audiências.
@@ -136,8 +137,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(itens.length == 1
-            ? '1 aviso marcado como lido.'
-            : '${itens.length} avisos marcados como lidos.'),
+            ? tr('1 aviso marcado como lido.')
+            : tr('{0} avisos marcados como lidos.', [itens.length])),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -280,7 +281,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                 ),
               const SizedBox(height: 16),
               Text(
-                'Este aviso sai sozinho da central 24 h depois do horário.',
+                tr('Este aviso sai sozinho da central 24 h depois do horário.'),
                 style: TextStyle(fontSize: 12, color: ctx.appTextMuted),
               ),
             ],
@@ -368,16 +369,16 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           ),
         ),
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Avisos',
+        title: Text(tr('Avisos'),
             style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2)),
       ),
       body: uid.isEmpty
           ? Center(
-              child: Text('Entre na sua conta para ver os avisos.',
+              child: Text(tr('Entre na sua conta para ver os avisos.'),
                   style: TextStyle(color: context.appTextMuted)),
             )
           : StreamBuilder<NotificationCenterSnapshot>(
@@ -432,7 +433,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Somem sozinhos 24 h depois do horário.',
+                              tr('Somem sozinhos 24 h depois do horário.'),
                               style: TextStyle(
                                   fontSize: 12, color: context.appTextMuted),
                             ),
@@ -442,7 +443,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                 ? null
                                 : () => _marcarTodosComoLidos(visiveis),
                             icon: const Icon(Icons.done_all_rounded, size: 18),
-                            label: const Text('Marcar todos como lidos'),
+                            label: Text(tr('Marcar todos como lidos')),
                           ),
                         ],
                       ),
@@ -590,13 +591,13 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   size: 40, color: Color(0xFF059669)),
             ),
             const SizedBox(height: 14),
-            Text('Tudo em dia!',
+            Text(tr('Tudo em dia!'),
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
                     color: context.appTextPrimary)),
             const SizedBox(height: 4),
-            Text('Nenhum aviso por aqui.',
+            Text(tr('Nenhum aviso por aqui.'),
                 style: TextStyle(color: context.appTextMuted)),
           ],
         ),
@@ -752,7 +753,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                 children: [
                                   _Acao(
                                     icone: Icons.visibility_rounded,
-                                    rotulo: 'Ver',
+                                    rotulo: tr('Ver'),
                                     cor: context.appTextSecondary,
                                     onTap: () => _ver(e),
                                   ),
@@ -762,8 +763,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                           ? Icons.call_received_rounded
                                           : Icons.payments_rounded,
                                       rotulo: e.financeType == 'income'
-                                          ? 'Receber'
-                                          : 'Pagar',
+                                          ? tr('Receber')
+                                          : tr('Pagar'),
                                       cor: v.cor,
                                       destaque: true,
                                       onTap: () => _pagarOuReceber(e),
@@ -771,14 +772,14 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                                   if (comp && e.sourceType == 'reminder')
                                     _Acao(
                                       icone: Icons.check_circle_rounded,
-                                      rotulo: 'Concluir',
+                                      rotulo: tr('Concluir'),
                                       cor: const Color(0xFF059669),
                                       destaque: true,
                                       onTap: () => _concluir(e),
                                     ),
                                   _Acao(
                                     icone: Icons.close_rounded,
-                                    rotulo: 'Dispensar',
+                                    rotulo: tr('Dispensar'),
                                     cor: context.appTextMuted,
                                     onTap: () => _dispensar(e),
                                   ),

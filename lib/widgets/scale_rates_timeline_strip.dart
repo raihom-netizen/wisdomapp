@@ -4,6 +4,7 @@ import '../constants/date_time_formats.dart';
 import '../models/scale_rates_period.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Linha do tempo de períodos de vigência (Goiás global ou personalizado do usuário).
 class ScaleRatesTimelineStrip extends StatelessWidget {
@@ -79,8 +80,8 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
         ),
         child: Text(
           readOnly
-              ? 'Nenhum período cadastrado ainda.'
-              : 'Toque em "Criar novo padrão" para iniciar sua linha do tempo.',
+              ? tr('Nenhum período cadastrado ainda.')
+              : tr('Toque em "Criar novo padrão" para iniciar sua linha do tempo.'),
           style: TextStyle(
             color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade700,
             fontSize: 13,
@@ -196,7 +197,7 @@ class ScaleRatesTimelineStrip extends StatelessWidget {
                 if (!readOnly && onPeriodTap != null)
                   IconButton(
                     icon: const Icon(Icons.edit_rounded, size: 20),
-                    tooltip: 'Editar período',
+                    tooltip: tr('Editar período'),
                     onPressed: () => onPeriodTap!(p),
                   ),
               ],

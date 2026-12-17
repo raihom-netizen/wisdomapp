@@ -10,6 +10,7 @@ import '../utils/scale_entry_sei_ocorrencia.dart';
 import '../utils/uppercase_text_input_formatter.dart';
 import 'agenda_form_footer_actions.dart';
 import 'fast_text_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Edição do **nº do plantão** e observações (módulo Escalas).
 /// SEI e RAI ficam em Audiências/Compromissos (módulo Agenda).
@@ -22,9 +23,9 @@ class ScalePlantaoEditDialog {
   }) {
     if (entry.isAgendaMirror) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'SEI e RAI deste compromisso são editados no módulo Agenda.',
+            tr('SEI e RAI deste compromisso são editados no módulo Agenda.'),
           ),
         ),
       );
@@ -75,7 +76,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
     if (raw.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nada para colar.')),
+          SnackBar(content: Text(tr('Nada para colar.'))),
         );
       }
       return;
@@ -119,7 +120,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
       );
 
   Widget _pasteSuffix(VoidCallback onPaste) => IconButton(
-        tooltip: 'Colar',
+        tooltip: tr('Colar'),
         icon: const Icon(Icons.content_paste_rounded, size: 20),
         color: AppColors.primary,
         onPressed: onPaste,
@@ -227,8 +228,8 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
   Widget _scaleCard() => _premiumFieldCard(
         icon: Icons.tag_rounded,
         iconColor: AppColors.primary,
-        title: 'Nº Escala',
-        subtitle: 'Plantão ou compromisso incluído na escala',
+        title: tr('Nº Escala'),
+        subtitle: tr('Plantão ou compromisso incluído na escala'),
         field: FastTextField(
           controller: _scaleCtrl,
           textCapitalization: TextCapitalization.characters,
@@ -238,7 +239,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
             standaloneFullPageForm: true,
           ),
           decoration: _fieldDecoration(
-            label: 'Número',
+            label: tr('Número'),
             hint: 'EX.: 123456',
             suffix: _pasteSuffix(
               () => _pasteInto(_scaleCtrl),
@@ -250,9 +251,9 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
   Widget _notesCard() => _premiumFieldCard(
         icon: Icons.notes_rounded,
         iconColor: AppColors.accent,
-        title: 'Observações',
+        title: tr('Observações'),
         subtitle:
-            'Até $kScaleNotesMaxLength caracteres (ideal para observações detalhadas)',
+            tr('Até {0} caracteres (ideal para observações detalhadas)', [kScaleNotesMaxLength]),
         field: FastTextField(
           controller: _notesCtrl,
           minLines: 4,
@@ -267,7 +268,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
           ),
           kind: FastTextFieldKind.prose,
           decoration: _fieldDecoration(
-            label: 'Anotações',
+            label: tr('Anotações'),
             hint: 'DETALHES DO PLANTÃO',
             suffix: _pasteSuffix(
               () => _pasteInto(_notesCtrl, maxLen: kScaleNotesMaxLength),
@@ -302,12 +303,12 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
             ),
           ),
         ),
-        title: const Text(
-          'Editar nº escala',
+        title: Text(
+          tr('Editar nº escala'),
           style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
           style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -380,8 +381,8 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Número do plantão ou compromisso na escala (com ou sem financeiro). '
-                                'Compromissos usam Nº Ocorrência e processo (SEI) no módulo Agenda.',
+                                tr('Número do plantão ou compromisso na escala (com ou sem financeiro). '
+                                'Compromissos usam Nº Ocorrência e processo (SEI) no módulo Agenda.'),
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   height: 1.4,

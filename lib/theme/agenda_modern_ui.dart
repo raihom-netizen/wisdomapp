@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Urgência visual: 🔴 urgente · 🟡 hoje · 🔵 informativo · 🟢 concluído
 enum AgendaUrgencyTier {
@@ -46,28 +47,28 @@ class AgendaModernUI {
             tier: tier,
             color: const Color(0xFFDC2626),
             icon: Icons.priority_high_rounded,
-            label: 'Urgente',
+            label: tr('Urgente'),
             emoji: '🔴',
           ),
         AgendaUrgencyTier.today => AgendaUrgencyStyle(
             tier: tier,
             color: const Color(0xFFEAB308),
             icon: Icons.today_rounded,
-            label: 'Hoje',
+            label: tr('Hoje'),
             emoji: '🟡',
           ),
         AgendaUrgencyTier.info => AgendaUrgencyStyle(
             tier: tier,
             color: const Color(0xFF2563EB),
             icon: Icons.info_outline_rounded,
-            label: 'Informativo',
+            label: tr('Informativo'),
             emoji: '🔵',
           ),
         AgendaUrgencyTier.completed => AgendaUrgencyStyle(
             tier: tier,
             color: const Color(0xFF16A34A),
             icon: Icons.check_circle_rounded,
-            label: 'Concluído',
+            label: tr('Concluído'),
             emoji: '🟢',
           ),
       };
@@ -116,17 +117,17 @@ class AgendaModernUI {
       switch (s) {
         AgendaAudienciaVisualStatus.confirmada => (
             color: const Color(0xFF16A34A),
-            label: 'Confirmada',
+            label: tr('Confirmada'),
             icon: Icons.check_circle_rounded,
           ),
         AgendaAudienciaVisualStatus.pendente => (
             color: const Color(0xFFEAB308),
-            label: 'Pendente',
+            label: tr('Pendente'),
             icon: Icons.schedule_rounded,
           ),
         AgendaAudienciaVisualStatus.cancelada => (
             color: const Color(0xFFDC2626),
-            label: 'Cancelada',
+            label: tr('Cancelada'),
             icon: Icons.cancel_rounded,
           ),
       };

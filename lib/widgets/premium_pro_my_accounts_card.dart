@@ -10,6 +10,7 @@ import 'bank_card_widget.dart';
 import 'pluggy_sync_schedule_banner.dart';
 import 'premium_pro_value_copy.dart';
 import 'keyed_stream_builder.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Bloco "Minhas contas" (Open Finance) no módulo Financeiro — Premium PRO.
 class PremiumProMyAccountsCard extends StatelessWidget {
@@ -63,7 +64,7 @@ class PremiumProMyAccountsCard extends StatelessWidget {
                 listSection = Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    'Nenhuma conta conectada. Toque em Adicionar para escolher seu banco.',
+                    tr('Nenhuma conta conectada. Toque em Adicionar para escolher seu banco.'),
                     style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                   ),
                 );
@@ -102,7 +103,7 @@ class PremiumProMyAccountsCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Minhas contas · Open Finance · $lim',
+                        tr('Minhas contas · Open Finance · {0}', [lim]),
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                     ),
@@ -120,7 +121,7 @@ class PremiumProMyAccountsCard extends StatelessWidget {
                                 ),
                               ),
                       icon: const Icon(Icons.add_rounded, size: 20),
-                      label: Text(full ? 'Limite' : 'Adicionar'),
+                      label: Text(full ? tr('Limite') : tr('Adicionar')),
                     ),
                   ],
                 ),
@@ -128,7 +129,7 @@ class PremiumProMyAccountsCard extends StatelessWidget {
                 const PremiumProDiferencialChips(),
                 const SizedBox(height: 10),
                 Text(
-                  'Após conectar: compra aparece no app, categorização automática e controle sem esforço.',
+                  tr('Após conectar: compra aparece no app, categorização automática e controle sem esforço.'),
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.35),
                 ),
                 const SizedBox(height: 10),

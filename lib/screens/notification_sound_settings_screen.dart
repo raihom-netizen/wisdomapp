@@ -12,6 +12,7 @@ import '../services/notification_audio_player.dart';
 import '../services/notification_sound_catalog.dart';
 import '../services/notification_sound_preferences.dart';
 import '../services/scale_notifications_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela Premium de Configurações > Sons das notificações.
 ///
@@ -236,7 +237,7 @@ class _NotificationSoundSettingsScreenState
           ? context.appScaffold
           : const Color(0xFFF1F5F9),
       appBar: AppBar(
-        title: const Text('Sons das notificações'),
+        title: Text(tr('Sons das notificações')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -295,12 +296,12 @@ class _NotificationSoundSettingsScreenState
                 color: Colors.white, size: 22),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Sons personalizados — Super Premium',
+                  tr('Sons personalizados — Super Premium'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -309,7 +310,7 @@ class _NotificationSoundSettingsScreenState
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Escolha música ou grave sua própria voz para cada tipo de notificação.',
+                  tr('Escolha música ou grave sua própria voz para cada tipo de notificação.'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 12.5,
@@ -381,7 +382,7 @@ class _NotificationSoundSettingsScreenState
                 ),
                 if (pref.isCustom)
                   IconButton(
-                    tooltip: 'Tocar prévia',
+                    tooltip: tr('Tocar prévia'),
                     icon: Icon(Icons.play_circle_rounded,
                         color: color, size: 30),
                     onPressed: () => _preview(pref),
@@ -396,7 +397,7 @@ class _NotificationSoundSettingsScreenState
             if (pref.mode == NotificationSoundMode.systemDefault ||
                 pref.mode == NotificationSoundMode.customAudio) ...[
               Text(
-                'Som tocado',
+                tr('Som tocado'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -412,7 +413,7 @@ class _NotificationSoundSettingsScreenState
                     cat: cat,
                     pref: pref,
                     mode: NotificationSoundMode.systemDefault,
-                    label: 'Padrão do sistema',
+                    label: tr('Padrão do sistema'),
                     icon: Icons.smartphone_rounded,
                   ),
                   _appBundledChip(cat: cat, pref: pref),
@@ -442,8 +443,8 @@ class _NotificationSoundSettingsScreenState
                       icon: const Icon(Icons.folder_open_rounded, size: 18),
                       label: Text(
                         pref.isCustom
-                            ? 'Trocar áudio'
-                            : 'Selecionar áudio (MP3/WAV/M4A)',
+                            ? tr('Trocar áudio')
+                            : tr('Selecionar áudio (MP3/WAV/M4A)'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -459,7 +460,7 @@ class _NotificationSoundSettingsScreenState
                   if (pref.isCustom) ...[
                     const SizedBox(width: 8),
                     IconButton(
-                      tooltip: 'Remover',
+                      tooltip: tr('Remover'),
                       icon: Icon(Icons.delete_outline_rounded,
                           color: AppColors.error),
                       onPressed: () => _clear(cat),
@@ -469,7 +470,7 @@ class _NotificationSoundSettingsScreenState
               ),
               const SizedBox(height: 6),
               Text(
-                'Dica: para usar sua voz, grave em qualquer app de gravador do celular (.m4a) e selecione aqui.',
+                tr('Dica: para usar sua voz, grave em qualquer app de gravador do celular (.m4a) e selecione aqui.'),
                 style: TextStyle(
                   fontSize: 11,
                   color: context.isDarkMode
@@ -499,8 +500,8 @@ class _NotificationSoundSettingsScreenState
         Expanded(
           child: _DeliveryModeButton(
             icon: Icons.volume_up_rounded,
-            title: 'Áudio',
-            subtitle: 'com som',
+            title: tr('Áudio'),
+            subtitle: tr('com som'),
             selected: isAudio,
             color: const Color(0xFF7C3AED),
             onTap: () async {
@@ -514,8 +515,8 @@ class _NotificationSoundSettingsScreenState
         Expanded(
           child: _DeliveryModeButton(
             icon: Icons.vibration_rounded,
-            title: 'Vibrar',
-            subtitle: 'sem som',
+            title: tr('Vibrar'),
+            subtitle: tr('sem som'),
             selected: isVibrate,
             color: const Color(0xFFB45309),
             onTap: () => _setMode(cat, NotificationSoundMode.vibrateOnly),
@@ -525,7 +526,7 @@ class _NotificationSoundSettingsScreenState
         Expanded(
           child: _DeliveryModeButton(
             icon: Icons.notifications_off_rounded,
-            title: 'Só push',
+            title: tr('Só push'),
             subtitle: 'silencioso',
             selected: isSilent,
             color: const Color(0xFF334155),
@@ -633,10 +634,10 @@ class _NotificationSoundSettingsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
+            children: [
               Icon(Icons.info_outline_rounded, color: Color(0xFFB45309), size: 18),
               SizedBox(width: 6),
-              Text('Como funciona o som personalizado',
+              Text(tr('Como funciona o som personalizado'),
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: Color(0xFFB45309),
@@ -644,12 +645,12 @@ class _NotificationSoundSettingsScreenState
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            '• Áudio — com som (padrão do sistema, banco do app ou seu arquivo) + vibração.\n'
+          Text(
+            tr('• Áudio — com som (padrão do sistema, banco do app ou seu arquivo) + vibração.\n'
             '• Vibrar — só vibração, sem som. Útil em reuniões presenciais.\n'
             '• Só push — silencioso, sem som e sem vibração: só popup/badge.\n'
             '• Com o app fechado o tom é o do canal (padrão do sistema) — limitação técnica do Android.\n'
-            '• Cada categoria tem seu próprio modo; "Todas as categorias" funciona como atalho.',
+            '• Cada categoria tem seu próprio modo; "Todas as categorias" funciona como atalho.'),
             style: TextStyle(fontSize: 12.5, color: Color(0xFF7C2D12), height: 1.35),
           ),
         ],
@@ -811,7 +812,7 @@ class _BundledSoundBottomSheet extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Banco do app — ${category.shortName}',
+                    tr('Banco do app — {0}', [category.shortName]),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
@@ -823,7 +824,7 @@ class _BundledSoundBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Escolha um toque pré-instalado. Funciona sem internet.',
+              tr('Escolha um toque pré-instalado. Funciona sem internet.'),
               style: TextStyle(
                 fontSize: 12,
                 color: context.isDarkMode
@@ -833,7 +834,7 @@ class _BundledSoundBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              'Toque na linha para ouvir e aplicar. Use ▶ só para ouvir.',
+              tr('Toque na linha para ouvir e aplicar. Use ▶ só para ouvir.'),
               style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
             ),
             const SizedBox(height: 10),
@@ -907,7 +908,7 @@ class _BundledSheetPlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Só ouvir',
+      message: tr('Só ouvir'),
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),

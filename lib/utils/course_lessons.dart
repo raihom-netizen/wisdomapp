@@ -3,6 +3,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import 'course_media_url_resolver.dart';
 import 'youtube_url_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Uma aula do curso — o vídeo do YouTube e/ou cada MP4 enviado pelo admin.
 class CourseLesson {
@@ -57,7 +58,7 @@ class CourseLessons {
       out.add(CourseLesson(
         key: 'yt:$yt',
         index: 0,
-        title: total > 1 ? 'Aula 1 · vídeo principal' : 'Vídeo do curso',
+        title: total > 1 ? tr('Aula 1 · vídeo principal') : tr('Vídeo do curso'),
         youtubeId: yt,
       ));
     }
@@ -154,7 +155,7 @@ class CourseLessons {
               ? 'mp4:${entries[i].storagePath}'
               : 'mp4:$i',
           index: i,
-          title: entries.length > 1 ? 'Aula ${i + 1}' : 'Vídeo do curso',
+          title: entries.length > 1 ? tr('Aula {0}', [i + 1]) : tr('Vídeo do curso'),
           mp4Url: entries[i].url,
           storagePath: entries[i].storagePath,
           posterUrl: entries[i].posterUrl,

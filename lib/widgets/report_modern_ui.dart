@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais do módulo Relatórios — modelo do Controle Total
 /// (`report_modern_ui.dart`), com as cores da marca WISDOMAPP (azul-marinho e
@@ -289,7 +290,7 @@ class _ReportGradeCardsState<T> extends State<ReportGradeCards<T>> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => _limite += widget.lote),
                   icon: const Icon(Icons.expand_more_rounded, size: 20),
-                  label: Text('Carregar mais ($resto restantes)'),
+                  label: Text(tr('Carregar mais ({0} restantes)', [resto])),
                 ),
               ),
             ),

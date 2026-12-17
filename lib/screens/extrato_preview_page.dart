@@ -4,6 +4,7 @@ import '../constants/currency_formats.dart';
 import '../theme/theme_context.dart';
 import '../utils/extrato_import.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Limite da descrição — o mesmo da ficha do lançamento no Controle Total.
 const int kExtratoDescricaoMax = 500;
@@ -108,7 +109,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                _lote.fatura ? 'Fatura lida' : 'Extrato lido',
+                _lote.fatura ? tr('Fatura lida') : tr('Extrato lido'),
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
@@ -123,7 +124,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
               _lote.fatura ? Icons.account_balance_rounded : Icons.credit_card_rounded,
               size: 18,
             ),
-            label: Text(_lote.fatura ? 'É extrato' : 'É fatura'),
+            label: Text(_lote.fatura ? tr('É extrato') : tr('É fatura')),
           ),
         ],
       ),
@@ -144,7 +145,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Lançamentos ($total)',
+                      tr('Lançamentos ({0})', [total]),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -154,7 +155,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                     TextButton(
                       onPressed: _gravando ? null : _alternarTodos,
                       child: Text(
-                        _marcados.length == total ? 'Desmarcar todos' : 'Marcar todos',
+                        _marcados.length == total ? tr('Desmarcar todos') : tr('Marcar todos'),
                       ),
                     ),
                   ],
@@ -238,7 +239,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
           if (r.totalReceitas > 0) ...[
             const SizedBox(height: 8),
             Text(
-              '+ ${_money(r.totalReceitas)} em ${r.receitas} receita(s)',
+              tr('+ {0} em {1} receita(s)', [_money(r.totalReceitas), r.receitas]),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.95),
                 fontSize: 13,
@@ -283,7 +284,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Por categoria',
+            tr('Por categoria'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -350,7 +351,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
           }),
           if (grupos.length > 8)
             Text(
-              '… e mais ${grupos.length - 8} categoria(s).',
+              tr('… e mais {0} categoria(s).', [grupos.length - 8]),
               style: TextStyle(fontSize: 12, color: ctx.appTextMuted),
             ),
         ],
@@ -481,7 +482,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Editar',
+                  tooltip: tr('Editar'),
                   visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.edit_rounded, size: 18, color: ctx.appTextMuted),
                   onPressed: _gravando ? null : () => _editarLinha(i),
@@ -552,7 +553,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                   side: BorderSide(color: ctx.appChipIdleBorder),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
             ),
             const SizedBox(width: 12),
@@ -665,7 +666,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
       if (!mounted) return;
       setState(() => _gravando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não deu para gravar: $e')),
+        SnackBar(content: Text(tr('Não deu para gravar: {0}', [e]))),
       );
     }
   }
@@ -728,7 +729,7 @@ class _EscolherCategoriaSheetState extends State<_EscolherCategoriaSheet> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: widget.receita ? 'Categoria da receita' : 'Categoria da despesa',
+                  hintText: widget.receita ? tr('Categoria da receita') : tr('Categoria da despesa'),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -794,13 +795,13 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Editar lançamento',
+            Text(tr('Editar lançamento'),
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: ctx.appTextPrimary)),
             const SizedBox(height: 14),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.trending_down_rounded)),
-                ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.trending_up_rounded)),
+              segments: [
+                ButtonSegment(value: false, label: Text(tr('Despesa')), icon: Icon(Icons.trending_down_rounded)),
+                ButtonSegment(value: true, label: Text(tr('Receita')), icon: Icon(Icons.trending_up_rounded)),
               ],
               selected: {_receita},
               onSelectionChanged: (s) => setState(() => _receita = s.first),
@@ -810,8 +811,8 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
               controller: _descricao,
               maxLength: kExtratoDescricaoMax,
               style: TextStyle(color: ctx.appTextPrimary),
-              decoration: const InputDecoration(
-                labelText: 'Descrição',
+              decoration: InputDecoration(
+                labelText: tr('Descrição'),
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
@@ -822,8 +823,8 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: CurrencyFormats.brlInputFormatters,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                labelText: 'Valor',
+              decoration: InputDecoration(
+                labelText: tr('Valor'),
                 prefixText: 'R\$ ',
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -842,8 +843,8 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
                 if (d != null && mounted) setState(() => _data = d);
               },
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Data',
+                decoration: InputDecoration(
+                  labelText: tr('Data'),
                   prefixIcon: Icon(Icons.event_rounded, size: 20),
                   border: OutlineInputBorder(),
                   isDense: true,
@@ -858,7 +859,7 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
+                  child: Text(tr('Cancelar')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -876,7 +877,7 @@ class _EditarLinhaSheetState extends State<_EditarLinhaSheet> {
                               credito: _receita,
                             ),
                           ),
-                  child: const Text('Aplicar'),
+                  child: Text(tr('Aplicar')),
                 ),
               ),
             ]),

@@ -16,6 +16,7 @@ import '../course_media_preview.dart';
 import 'course_comments_section.dart';
 import 'course_video_controller.dart';
 import 'course_video_player_shell.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Abre vídeo de curso com UI estilo YouTube (player + lista relacionada).
 Future<void> openCourseVideoFromData(
@@ -253,7 +254,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
             surfaceTintColor: Colors.transparent,
             automaticallyImplyLeading: false,
             leading: IconButton(
-              tooltip: 'Voltar',
+              tooltip: tr('Voltar'),
               icon: const Icon(Icons.arrow_back_rounded),
               color: CourseYt.text(context),
               // Sem tela anterior (link direto/recarga na web): vai ao início
@@ -275,12 +276,12 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
             ),
             actions: [
               IconButton(
-                tooltip: 'Compartilhar',
+                tooltip: tr('Compartilhar'),
                 icon: const Icon(Icons.share_rounded),
                 onPressed: _shareCurrent,
               ),
               IconButton(
-                tooltip: 'Tela cheia',
+                tooltip: tr('Tela cheia'),
                 icon: const Icon(Icons.fullscreen_rounded),
                 onPressed: _openFullscreen,
               ),
@@ -401,8 +402,8 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                             ),
                             Text(
                               _youtubeId != null
-                                  ? 'YouTube · até 4K'
-                                  : 'HD · MP4',
+                                  ? tr('YouTube · até 4K')
+                                  : tr('HD · MP4'),
                               style: TextStyle(
                                 color: CourseYt.textMuted(context),
                                 fontSize: 11,
@@ -419,8 +420,8 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                           color: const Color(0xFFFF0000),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Text(
-                          'Wisdom',
+                        child: Text(
+                          tr('Wisdom'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -439,7 +440,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                           Icon(Icons.hd_rounded, size: 16, color: _accent),
                           const SizedBox(width: 4),
                           Text(
-                            'Qualidade até 4K no player',
+                            tr('Qualidade até 4K no player'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -480,7 +481,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _descExpanded ? 'Mostrar menos' : 'Mostrar mais',
+                              _descExpanded ? tr('Mostrar menos') : tr('Mostrar mais'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -516,7 +517,7 @@ class _CourseVideoWatchScreenState extends State<CourseVideoWatchScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Text(
-                  'Próximos vídeos',
+                  tr('Próximos vídeos'),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
@@ -606,7 +607,7 @@ class _RelatedVideoTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      type == 'dica' ? 'Dica Wisdom' : 'Wisdom Cursos',
+                      type == 'dica' ? tr('Dica Wisdom') : tr('Wisdom Cursos'),
                       style: TextStyle(
                         color: CourseYt.textMuted(context),
                         fontSize: 11,
@@ -617,21 +618,21 @@ class _RelatedVideoTile extends StatelessWidget {
                 ),
               ),
               PopupMenuButton<String>(
-                tooltip: 'Mais opções',
+                tooltip: tr('Mais opções'),
                 icon: Icon(Icons.more_vert_rounded,
                     color: CourseYt.textMuted(context), size: 20),
                 onSelected: (v) {
                   if (v == 'play') onTap();
                   if (v == 'share') CourseShare.share(context, data);
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'play',
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.play_arrow_rounded),
-                      title: Text('Assistir agora'),
+                      title: Text(tr('Assistir agora')),
                     ),
                   ),
                   PopupMenuItem(
@@ -640,7 +641,7 @@ class _RelatedVideoTile extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.share_rounded),
-                      title: Text('Compartilhar'),
+                      title: Text(tr('Compartilhar')),
                     ),
                   ),
                 ],
@@ -698,7 +699,7 @@ class _SpeedControlBarState extends State<_SpeedControlBar> {
     widget.controller.setPlaybackRate(s);
     if (!widget.controller.hasTarget && s != 1.0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Velocidade ${_speedLabel(s)} — vale quando o vídeo tocar.'),
+        content: Text(tr('Velocidade {0} — vale quando o vídeo tocar.', [_speedLabel(s)])),
         duration: const Duration(seconds: 2),
       ));
     }
@@ -725,7 +726,7 @@ class _SpeedControlBarState extends State<_SpeedControlBar> {
           Icon(Icons.speed_rounded, size: 16, color: widget.accent),
           const SizedBox(width: 6),
           Text(
-            'Velocidade:',
+            tr('Velocidade:'),
             style: TextStyle(
               color: CourseYt.textSecondary(context),
               fontSize: 11,
@@ -803,7 +804,7 @@ class _VideoPickerSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Escolha o vídeo · $title',
+            tr('Escolha o vídeo · {0}', [title]),
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 15,

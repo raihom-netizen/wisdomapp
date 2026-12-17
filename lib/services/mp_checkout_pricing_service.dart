@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../constants/premium_pro_limits.dart';
 import '../utils/finance_shared_stream.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Preços reais do checkout Mercado Pago (PIX/cartão), lidos de
 /// `app_config/mp_checkout_prices` (leitura pública). O painel Admin pode
@@ -179,15 +180,15 @@ class MpCheckoutPricingSnapshot {
     return [
       (
         code: 'premium_monthly',
-        title: 'Premium',
+        title: tr('Premium'),
         price: '$pm/mês',
-        subtitle: 'Finanças, metas, escalas, comprovantes e relatórios',
+        subtitle: tr('Finanças, metas, escalas, comprovantes e relatórios'),
       ),
       (
         code: 'premium_annual',
-        title: 'Premium Anual',
+        title: tr('Premium Anual'),
         price: '$eq/mês ($pa/ano)',
-        subtitle: 'Melhor custo-benefício — no cartão, até 6x no checkout',
+        subtitle: tr('Melhor custo-benefício — no cartão, até 6x no checkout'),
       ),
     ];
   }

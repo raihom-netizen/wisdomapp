@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Sincronização da fila `agendaAlerts` **no servidor** — o app não lê centenas
 /// de reminders/scales nem grava lotes no Firestore (mantém o cliente rápido).
@@ -32,7 +33,7 @@ class AgendaServerSyncService {
   /// Botão «Reorganizar fila» — força rebuild completo no servidor.
   static Future<AgendaServerSyncResult> requestFullRebuild(String uid) async {
     if (uid.isEmpty) {
-      return const AgendaServerSyncResult(ok: false, message: 'Usuário não logado.');
+      return AgendaServerSyncResult(ok: false, message: tr('Usuário não logado.'));
     }
     final r = await _call(uid: uid, full: true, markLogin: false);
     return r ?? const AgendaServerSyncResult(ok: false);
@@ -90,9 +91,9 @@ class AgendaServerSyncService {
         message: e.message ?? 'Erro ao sincronizar no servidor.',
       );
     } catch (_) {
-      return const AgendaServerSyncResult(
+      return AgendaServerSyncResult(
         ok: false,
-        message: 'Não foi possível contactar o servidor.',
+        message: tr('Não foi possível contactar o servidor.'),
       );
     }
   }

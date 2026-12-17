@@ -13,6 +13,7 @@ import 'agenda_scale_mirror_service.dart';
 import 'apple_calendar_sync_service.dart';
 import 'google_calendar_sync_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Persistência compartilhada entre Agenda e edição de espelhos em Escalas.
 class AgendaReminderEditService {
@@ -440,7 +441,7 @@ class AgendaReminderEditService {
       userDocId: userDocId,
       agendaId: doc.id,
       type: AgendaMirrorType.audiencia,
-      label: 'Compromisso',
+      label: tr('Compromisso'),
       date: result.date,
       startHHmm: timeStrSave,
       endHHmm: endTimeStrSave,

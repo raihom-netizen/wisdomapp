@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Atalhos do «Saldos por conta» num card moderno e colorido — port do
 /// Controle Total: **Cadastrar bancos**, **Cadastrar categorias** e
@@ -66,14 +67,14 @@ class FinanceContasHubCard extends StatelessWidget {
                     child: const Icon(Icons.qr_code_2_rounded, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Gerar Pix',
+                        Text(tr('Gerar Pix'),
                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
                         SizedBox(height: 2),
-                        Text('QR Code e copia e cola com a sua chave · WhatsApp e Telegram',
+                        Text(tr('QR Code e copia e cola com a sua chave · WhatsApp e Telegram'),
                             style: TextStyle(color: Colors.white70, fontSize: 12)),
                       ],
                     ),

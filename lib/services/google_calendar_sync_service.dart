@@ -17,6 +17,7 @@ import 'google_calendar_token_store.dart';
 import 'google_calendar_oauth_return.dart';
 import 'agenda_scale_mirror_service.dart';
 import 'yearly_commitment_repeat_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Evento do Google Calendar exibido na Agenda (editável quando integração ativa).
 class GoogleCalendarEventItem {
@@ -84,7 +85,7 @@ class GoogleCalendarEnableResult {
         ok: false,
         needsInteractiveAuth: true,
         email: preferredEmail,
-        message: 'Autorize o Google Calendar para continuar.',
+        message: tr('Autorize o Google Calendar para continuar.'),
       );
 }
 

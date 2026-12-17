@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'fast_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class PainelNotificacoes extends StatefulWidget {
   const PainelNotificacoes({super.key});
@@ -27,9 +28,9 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
       
       _tituloCtrl.clear();
       _mensagemCtrl.clear();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('🚀 Notificação enviada para a fila de disparo!')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('🚀 Notificação enviada para a fila de disparo!'))));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('❌ Erro ao disparar: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro ao disparar: {0}', [e]))));
     } finally {
       setState(() => _enviando = false);
     }
@@ -43,7 +44,7 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('NOTIFICAÇÕES PUSH', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          Text(tr('NOTIFICAÇÕES PUSH'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           const SizedBox(height: 20),
           _buildField('Título do Aviso', _tituloCtrl),
           const SizedBox(height: 15),
@@ -54,7 +55,7 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
             child: ElevatedButton.icon(
               onPressed: _enviando ? null : _dispararNotificacao,
               icon: const Icon(Icons.send, color: Colors.white),
-              label: Text(_enviando ? 'ENVIANDO...' : 'DISPARAR PARA TODOS', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              label: Text(_enviando ? tr('ENVIANDO...') : tr('DISPARAR PARA TODOS'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orangeAccent,
                 padding: const EdgeInsets.symmetric(vertical: 18),

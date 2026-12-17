@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/theme_context.dart';
 
 import '../constants/finance_category_visuals.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Linha de ícones rápidos (estilo Compromissos): um toque preenche categoria + descrição sugerida.
 class FinanceQuickCategoryRow extends StatelessWidget {
@@ -26,7 +27,7 @@ class FinanceQuickCategoryRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Atalhos',
+          tr('Atalhos'),
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w700,

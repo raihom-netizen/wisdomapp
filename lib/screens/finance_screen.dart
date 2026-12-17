@@ -106,6 +106,7 @@ import '../utils/finance_pdf_linhas.dart';
 import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class FinanceScreen extends StatefulWidget {
   final String uid;
@@ -453,8 +454,8 @@ class _FinanceScreenState extends State<FinanceScreen>
     await _onRetryLoadTransactions();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Buscando de novo no servidor…'),
+      SnackBar(
+        content: Text(tr('Buscando de novo no servidor…')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -1097,8 +1098,8 @@ class _FinanceScreenState extends State<FinanceScreen>
           // Com erro o toque não fazia nada: agora avisa e tenta de novo.
           onTap: snap.hasError
               ? () {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Faturas não carregaram. Tentando de novo…'),
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(tr('Faturas não carregaram. Tentando de novo…')),
                     duration: Duration(seconds: 2),
                   ));
                   unawaited(_onRetryLoadTransactions());
@@ -1679,7 +1680,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível salvar a nova ordem: $e')),
+        SnackBar(content: Text(tr('Não foi possível salvar a nova ordem: {0}', [e]))),
       );
     }
   }
@@ -1705,13 +1706,13 @@ class _FinanceScreenState extends State<FinanceScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Opções do painel de contas',
+            Text(tr('Opções do painel de contas'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Ocultar contas com saldo zero'),
-              subtitle: const Text('No período atual, no carrossel de contas.'),
+              title: Text(tr('Ocultar contas com saldo zero')),
+              subtitle: Text(tr('No período atual, no carrossel de contas.')),
               value: _stripHideZeroBalances,
               onChanged: widget.profile.hasActiveLicense
                   ? (v) async {
@@ -1725,7 +1726,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             ),
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Fechar')),
+                child: Text(tr('Fechar'))),
           ],
         ),
       ),
@@ -2116,7 +2117,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(
             content:
-                Text('Não foi possível carregar mais: ${friendlyMessage(e)}'),
+                Text(tr('Não foi possível carregar mais: {0}', [friendlyMessage(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -2510,7 +2511,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (docs.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nenhum lançamento para exportar.')),
+          SnackBar(content: Text(tr('Nenhum lançamento para exportar.'))),
         );
       }
       return;
@@ -2527,7 +2528,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (resolved.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nenhum lançamento para exportar.')),
+          SnackBar(content: Text(tr('Nenhum lançamento para exportar.'))),
         );
       }
       return;
@@ -2537,7 +2538,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Exportação limitada a $kFinancePdfCsvExportMaxDocs lançamentos. Reduza o período ou os filtros.',
+              tr('Exportação limitada a {0} lançamentos. Reduza o período ou os filtros.', [kFinancePdfCsvExportMaxDocs]),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -2569,7 +2570,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     try {
       final (bytes, filenameBase, heavyExport) = showProgressOverlay
           ? await _runWithBlockingDialog(
-              message: 'Gerando PDF…\nAguarde um instante.',
+              message: tr('Gerando PDF…\nAguarde um instante.'),
               action: () => _buildFinancePdfBytes(
                 docs: resolved,
                 saldoAbertura: saldoAbertura,
@@ -2595,9 +2596,9 @@ class _FinanceScreenState extends State<FinanceScreen>
       if (bytes.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                  'O PDF ficou vazio — verifique filtros ou tente novamente.'),
+                  tr('O PDF ficou vazio — verifique filtros ou tente novamente.')),
               backgroundColor: AppColors.error,
             ),
           );
@@ -2616,7 +2617,7 @@ class _FinanceScreenState extends State<FinanceScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro ao exportar PDF: ${friendlyMessage(e)}'),
+              content: Text(tr('Erro ao exportar PDF: {0}', [friendlyMessage(e)])),
               backgroundColor: AppColors.error),
         );
       }
@@ -2640,7 +2641,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (docs.isEmpty) {
       if (sheetContext.mounted) {
         ScaffoldMessenger.of(sheetContext).showSnackBar(
-            const SnackBar(content: Text('Nenhum lançamento para exportar.')));
+            SnackBar(content: Text(tr('Nenhum lançamento para exportar.'))));
       }
       return;
     }
@@ -2669,7 +2670,7 @@ class _FinanceScreenState extends State<FinanceScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro ao exportar PDF: ${friendlyMessage(e)}'),
+              content: Text(tr('Erro ao exportar PDF: {0}', [friendlyMessage(e)])),
               backgroundColor: AppColors.error),
         );
       }
@@ -2757,7 +2758,7 @@ class _FinanceScreenState extends State<FinanceScreen>
       // Um único overlay: busca Firestore + geração PDF (evita 2.ª fase «Gerando PDF…» a ficar pendente na Web se as fontes ou o save atrasarem).
       final (bytes, filenameBase, _) = await _runWithBlockingDialog(
         message:
-            'A preparar o PDF…\nPeríodo da tela: ${_formatPeriodLabelForExport(f, tEnd)}. Filtros de status, tipo, categoria, pesquisa e conta aplicados.',
+            tr('A preparar o PDF…\nPeríodo da tela: {0}. Filtros de status, tipo, categoria, pesquisa e conta aplicados.', [_formatPeriodLabelForExport(f, tEnd)]),
         action: () async {
           final saldoAbertura = await _loadSaldoAberturaFor(f);
           final allDocs = await firestoreQueryCollectDocumentsBatched(
@@ -2777,7 +2778,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Exportação limitada a $kFinancePdfCsvExportMaxDocs lançamentos. Reduza o período ou os filtros.',
+                    tr('Exportação limitada a {0} lançamentos. Reduza o período ou os filtros.', [kFinancePdfCsvExportMaxDocs]),
                   ),
                   backgroundColor: AppColors.error,
                 ),
@@ -2788,9 +2789,9 @@ class _FinanceScreenState extends State<FinanceScreen>
           if (docs.isEmpty) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                      'Nenhum lançamento para o PDF: ajuste o período ou os filtros da tela.'),
+                      tr('Nenhum lançamento para o PDF: ajuste o período ou os filtros da tela.')),
                 ),
               );
             }
@@ -2831,7 +2832,7 @@ class _FinanceScreenState extends State<FinanceScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro ao preparar o PDF: ${friendlyMessage(e)}'),
+              content: Text(tr('Erro ao preparar o PDF: {0}', [friendlyMessage(e)])),
               backgroundColor: AppColors.error),
         );
       }
@@ -2871,7 +2872,7 @@ class _FinanceScreenState extends State<FinanceScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Exportação CSV limitada a $kFinancePdfCsvExportMaxDocs lançamentos. Reduza o período ou os filtros.',
+                tr('Exportação CSV limitada a {0} lançamentos. Reduza o período ou os filtros.', [kFinancePdfCsvExportMaxDocs]),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -2881,8 +2882,8 @@ class _FinanceScreenState extends State<FinanceScreen>
       }
       if (docs.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Nenhum lançamento para exportar.')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(tr('Nenhum lançamento para exportar.'))));
         }
         return;
       }
@@ -2897,13 +2898,13 @@ class _FinanceScreenState extends State<FinanceScreen>
       );
       await FinanceExportCsv.saveOrShare('$base.csv', csv);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('CSV gerado. Escolha onde salvar ou compartilhar.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('CSV gerado. Escolha onde salvar ou compartilhar.'))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Erro CSV: ${friendlyMessage(e)}'),
+            content: Text(tr('Erro CSV: {0}', [friendlyMessage(e)])),
             backgroundColor: AppColors.error));
       }
     }
@@ -3000,9 +3001,9 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (firestoreUserDocIdStrictFromSession().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content:
-              Text('Sessão a carregar — aguarde um instante e toque de novo.'),
+              Text(tr('Sessão a carregar — aguarde um instante e toque de novo.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -3026,11 +3027,11 @@ class _FinanceScreenState extends State<FinanceScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              n > 1 ? '$n lançamentos guardados.' : 'Lançamento guardado.'),
+              n > 1 ? tr('{0} lançamentos guardados.', [n]) : tr('Lançamento guardado.')),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
-            label: 'Desfazer',
+            label: tr('Desfazer'),
             onPressed: () async {
               await FinanceService.deleteTransactionsByDocumentIds(
                 uid: firestoreUserDocIdForAppShell(widget.uid),
@@ -3230,9 +3231,9 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (_financeAccounts.length < 2) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Cadastre ao menos duas contas para transferir valores.')),
+                  tr('Cadastre ao menos duas contas para transferir valores.'))),
         );
       }
       return;
@@ -3431,7 +3432,7 @@ class _FinanceScreenState extends State<FinanceScreen>
       ));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
-            isIncome ? 'Recebimento confirmado.' : 'Pagamento confirmado.'),
+            isIncome ? tr('Recebimento confirmado.') : tr('Pagamento confirmado.')),
         behavior: SnackBarBehavior.floating,
       ));
       return true;
@@ -3566,17 +3567,17 @@ class _FinanceScreenState extends State<FinanceScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir lançamento?'),
-        content: const Text('Esta ação não pode ser desfeita.'),
+        title: Text(tr('Excluir lançamento?')),
+        content: Text(tr('Esta ação não pode ser desfeita.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFEF4444)),
-              child: const Text('Excluir')),
+              child: Text(tr('Excluir'))),
         ],
       ),
     );
@@ -3682,7 +3683,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         .catchError((_) {}));
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Lançamento excluído.')));
+          .showSnackBar(SnackBar(content: Text(tr('Lançamento excluído.'))));
     }
     return true;
   }
@@ -3748,7 +3749,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     if (context.mounted) {
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$deleted lançamento(s) excluído(s).')));
+          SnackBar(content: Text(tr('{0} lançamento(s) excluído(s).', [deleted]))));
     }
   }
 
@@ -4108,7 +4109,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     return Padding(
       padding: const EdgeInsets.only(left: 2, right: 10),
       child: Tooltip(
-        message: 'Cadastrar banco ou cartão',
+        message: tr('Cadastrar banco ou cartão'),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -4147,7 +4148,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Cadastrar banco',
+                    tr('Cadastrar banco'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,
@@ -4157,7 +4158,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'conta, cartão ou cofre',
+                    tr('conta, cartão ou cofre'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,
@@ -4588,7 +4589,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Saldos por conta',
+                      tr('Saldos por conta'),
                       style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -4599,7 +4600,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          'A lista mostra os lançamentos em páginas — use «Carregar mais do servidor» para ver mais linhas. Os saldos por conta são atualizados com todos os movimentos pagos do período.',
+                          tr('A lista mostra os lançamentos em páginas — use «Carregar mais do servidor» para ver mais linhas. Os saldos por conta são atualizados com todos os movimentos pagos do período.'),
                           style: TextStyle(
                               fontSize: 11,
                               height: 1.3,
@@ -4643,7 +4644,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'sem conta',
+                                  tr('sem conta'),
                                   style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       fontSize: 12,
@@ -4712,7 +4713,7 @@ class _FinanceScreenState extends State<FinanceScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            'Toque em Todas as contas ou num banco/cartão para ver gráficos e lançamentos. Segure e arraste um banco para reordenar — Todas as contas fica sempre primeiro.',
+            tr('Toque em Todas as contas ou num banco/cartão para ver gráficos e lançamentos. Segure e arraste um banco para reordenar — Todas as contas fica sempre primeiro.'),
             style: TextStyle(
                 fontSize: 12,
                 color: context.appTextMuted,
@@ -4742,7 +4743,7 @@ class _FinanceScreenState extends State<FinanceScreen>
           else if (_financeAccounts.isEmpty && _financeAccountsErro != null)
             FinanceLoadErrorBox(
               error: _financeAccountsErro,
-              message: 'Não foi possível carregar seus bancos e cartões.',
+              message: tr('Não foi possível carregar seus bancos e cartões.'),
               onRetry: _retryFinanceAccounts,
             )
           else if (_financeAccounts.isEmpty)
@@ -4760,8 +4761,8 @@ class _FinanceScreenState extends State<FinanceScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Cadastre suas contas para ver o saldo de cada uma neste período.',
+                  Text(
+                    tr('Cadastre suas contas para ver o saldo de cada uma neste período.'),
                     style: TextStyle(fontSize: 13, height: 1.35),
                   ),
                   const SizedBox(height: 10),
@@ -4780,7 +4781,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                         : () => mostrarAvisoSeLicencaInativa(
                             context, widget.profile),
                     icon: const Icon(Icons.playlist_add_rounded),
-                    label: const Text('Cadastrar agora'),
+                    label: Text(tr('Cadastrar agora')),
                   ),
                 ],
               ),
@@ -4822,7 +4823,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                     header: _financeAccountMiniCard(
                       context,
                       selected: _financeAccountFilterId == null,
-                      title: 'Todas as contas',
+                      title: tr('Todas as contas'),
                       // Com filtro de conta ativo, este número passa a ser o
                       // saldo da conta filtrada — «Todas as contas» com R$ 0,00
                       // parecia dinheiro sumido. Filtrado, vira o atalho.
@@ -4904,9 +4905,9 @@ class _FinanceScreenState extends State<FinanceScreen>
                           ? _financeAccountMiniCard(
                               context,
                               selected: false,
-                              title: '${a.displayName} · Cartão',
+                              title: tr('{0} · Cartão', [a.displayName]),
                               subtitle:
-                                  'Fatura ${CurrencyFormats.formatBRL(faturaCombo)}',
+                                  tr('Fatura {0}', [CurrencyFormats.formatBRL(faturaCombo)]),
                               gradient: [
                                 Color.lerp(vis.gradient.first, Colors.black,
                                     0.35)!,
@@ -4985,7 +4986,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 ActionChip(
                   avatar: Icon(Icons.filter_alt_off_rounded,
                       size: 18, color: AppColors.primary),
-                  label: const Text('Ver todas as contas'),
+                  label: Text(tr('Ver todas as contas')),
                   onPressed: () => _applyFinanceAccountFilter(null),
                 ),
               ],
@@ -5233,7 +5234,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 if (meia) {
                   return _meiaPendente(
                     context,
-                    titulo: 'Receitas pendentes',
+                    titulo: tr('Receitas pendentes'),
                     icone: Icons.schedule_rounded,
                     cores: const [Color(0xFF64748B), Color(0xFF475569)],
                     total: 0,
@@ -5284,7 +5285,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             if (meia) {
               return _meiaPendente(
                 context,
-                titulo: 'Receitas pendentes',
+                titulo: tr('Receitas pendentes'),
                 icone: Icons.south_west_rounded,
                 cores: const [Color(0xFF38BDF8), Color(0xFF0284C7)],
                 total: total,
@@ -5337,7 +5338,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Receitas pendentes',
+                              tr('Receitas pendentes'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
@@ -5346,7 +5347,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${list.length} lançamento(s) em aberto · Toque para ver',
+                              tr('{0} lançamento(s) em aberto · Toque para ver', [list.length]),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -5410,7 +5411,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 if (meia) {
                   return _meiaPendente(
                     context,
-                    titulo: 'Despesas pendentes',
+                    titulo: tr('Despesas pendentes'),
                     icone: Icons.schedule_rounded,
                     cores: const [Color(0xFF64748B), Color(0xFF475569)],
                     total: 0,
@@ -5459,7 +5460,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             if (meia) {
               return _meiaPendente(
                 context,
-                titulo: 'Despesas pendentes',
+                titulo: tr('Despesas pendentes'),
                 icone: Icons.north_east_rounded,
                 cores: const [Color(0xFFFB923C), Color(0xFFEA580C)],
                 total: total,
@@ -5512,7 +5513,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Despesas pendentes',
+                              tr('Despesas pendentes'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
@@ -5521,7 +5522,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${list.length} lançamento(s) em aberto · Toque para ver',
+                              tr('{0} lançamento(s) em aberto · Toque para ver', [list.length]),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -5578,7 +5579,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Dica do dia',
+                Text(tr('Dica do dia'),
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -5620,7 +5621,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             excluirContas: _creditCardAccountIds,
             margem: const EdgeInsets.only(bottom: 14),
           ),
-          title: 'Receitas pendentes',
+          title: tr('Receitas pendentes'),
           iconColor: AppColors.financeReceita,
           list: list,
           scrollController: scrollController,
@@ -5741,7 +5742,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert_rounded),
                 padding: EdgeInsets.zero,
-                tooltip: 'Ações do lançamento',
+                tooltip: tr('Ações do lançamento'),
                 onSelected: (v) {
                   if (v == 'edit') {
                     _editTx(context, docId, e, 'income',
@@ -5756,34 +5757,34 @@ class _FinanceScreenState extends State<FinanceScreen>
                     });
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'edit',
                       child: Row(children: [
                         Icon(Icons.edit_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Editar')
+                        Text(tr('Editar'))
                       ])),
                   if (hasReceiptView)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                         value: 'view',
                         child: Row(children: [
                           Icon(Icons.visibility_rounded, size: 20),
                           SizedBox(width: 8),
-                          Text('Ver anexo')
+                          Text(tr('Ver anexo'))
                         ])),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'attach',
                       child: Row(children: [
                         Icon(Icons.attach_file_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Anexar comprovante')
+                        Text(tr('Anexar comprovante'))
                       ])),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'delete',
                       child: Row(children: [
                         Icon(Icons.delete_outline_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Excluir')
+                        Text(tr('Excluir'))
                       ])),
                 ],
               ),
@@ -5842,7 +5843,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                     if (ok) onPendingRemoved?.call(docId);
                   },
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Excluir',
+                  label: Text(tr('Excluir'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: OutlinedButton.styleFrom(
@@ -5902,7 +5903,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             excluirContas: _creditCardAccountIds,
             margem: const EdgeInsets.only(bottom: 14),
           ),
-          title: 'Despesas pendentes',
+          title: tr('Despesas pendentes'),
           iconColor: AppColors.financeDespesa,
           list: list,
           scrollController: scrollController,
@@ -6023,7 +6024,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert_rounded),
                 padding: EdgeInsets.zero,
-                tooltip: 'Ações do lançamento',
+                tooltip: tr('Ações do lançamento'),
                 onSelected: (v) {
                   if (v == 'edit') {
                     _editTx(context, docId, e, 'expense',
@@ -6038,34 +6039,34 @@ class _FinanceScreenState extends State<FinanceScreen>
                     });
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'edit',
                       child: Row(children: [
                         Icon(Icons.edit_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Editar')
+                        Text(tr('Editar'))
                       ])),
                   if (hasReceiptView)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                         value: 'view',
                         child: Row(children: [
                           Icon(Icons.visibility_rounded, size: 20),
                           SizedBox(width: 8),
-                          Text('Ver anexo')
+                          Text(tr('Ver anexo'))
                         ])),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'attach',
                       child: Row(children: [
                         Icon(Icons.attach_file_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Anexar comprovante')
+                        Text(tr('Anexar comprovante'))
                       ])),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                       value: 'delete',
                       child: Row(children: [
                         Icon(Icons.delete_outline_rounded, size: 20),
                         SizedBox(width: 8),
-                        Text('Excluir')
+                        Text(tr('Excluir'))
                       ])),
                 ],
               ),
@@ -6108,7 +6109,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                     if (ok) onPendingRemoved?.call(docId);
                   },
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Excluir',
+                  label: Text(tr('Excluir'),
                       style:
                           TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: OutlinedButton.styleFrom(
@@ -6169,12 +6170,12 @@ class _FinanceScreenState extends State<FinanceScreen>
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Comprovante enviado e vinculado.')));
+            SnackBar(content: Text(tr('Comprovante enviado e vinculado.'))));
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
       }
     }
   }
@@ -6256,7 +6257,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ? () => _addTx(context, 'income')
         : () => mostrarAvisoSeLicencaInativa(context, widget.profile);
     return Semantics(
-      label: 'Registrar nova receita',
+      label: tr('Registrar nova receita'),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -6298,7 +6299,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Receita',
+                        tr('Receita'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -6327,7 +6328,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ? () => _addTx(context, 'expense')
         : () => mostrarAvisoSeLicencaInativa(context, widget.profile);
     return Semantics(
-      label: 'Registrar nova despesa',
+      label: tr('Registrar nova despesa'),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -6365,7 +6366,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Despesa',
+                        tr('Despesa'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -6405,7 +6406,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     final fontSize = dense ? 12.5 : 14.0;
     final radius = BorderRadius.circular(16);
     return Semantics(
-      label: 'Abrir despesas fixas',
+      label: tr('Abrir despesas fixas'),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -6453,7 +6454,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          'Despesas fixas',
+                          tr('Despesas fixas'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -6493,7 +6494,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     final fontSize = dense ? 12.5 : 14.0;
     final radius = BorderRadius.circular(16);
     return Semantics(
-      label: 'Abrir receitas fixas',
+      label: tr('Abrir receitas fixas'),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -6541,7 +6542,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          'Receitas fixas',
+                          tr('Receitas fixas'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -6569,7 +6570,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     final padV = dense ? 10.0 : 12.0;
     final fontSize = dense ? 12.5 : 13.5;
     return Semantics(
-      label: 'Transferência entre contas',
+      label: tr('Transferência entre contas'),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -6605,7 +6606,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Transferência',
+                      tr('Transferência'),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           color: Colors.white,
@@ -6759,7 +6760,7 @@ class _FinanceScreenState extends State<FinanceScreen>
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Onde foi o dinheiro (despesas)',
+                  tr('Onde foi o dinheiro (despesas)'),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
@@ -6776,7 +6777,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                   minimumSize: const Size(48, 40),
                   tapTargetSize: MaterialTapTargetSize.padded,
                 ),
-                child: const Text('Veja mais'),
+                child: Text(tr('Veja mais')),
               ),
             ],
           ),
@@ -6883,8 +6884,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                           Expanded(
                             child: Text(
                               pctExp != null
-                                  ? 'Despesas fixas (cadastro): ${CurrencyFormats.formatBRL(monthlyExp)}/mês · ${pctExp.toStringAsFixed(0)}% das receitas deste período na tela.'
-                                  : 'Despesas fixas (cadastro): ${CurrencyFormats.formatBRL(monthlyExp)}/mês. Adicione receitas no período para ver o percentual.',
+                                  ? tr('Despesas fixas (cadastro): {0}/mês · {1}% das receitas deste período na tela.', [CurrencyFormats.formatBRL(monthlyExp), pctExp.toStringAsFixed(0)])
+                                  : tr('Despesas fixas (cadastro): {0}/mês. Adicione receitas no período para ver o percentual.', [CurrencyFormats.formatBRL(monthlyExp)]),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.4,
@@ -6919,8 +6920,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                           Expanded(
                             child: Text(
                               pctInc != null
-                                  ? 'Receitas fixas (cadastro): ${CurrencyFormats.formatBRL(monthlyInc)}/mês · ${pctInc.toStringAsFixed(0)}% das receitas deste período na tela.'
-                                  : 'Receitas fixas (cadastro): ${CurrencyFormats.formatBRL(monthlyInc)}/mês.',
+                                  ? tr('Receitas fixas (cadastro): {0}/mês · {1}% das receitas deste período na tela.', [CurrencyFormats.formatBRL(monthlyInc), pctInc.toStringAsFixed(0)])
+                                  : tr('Receitas fixas (cadastro): {0}/mês.', [CurrencyFormats.formatBRL(monthlyInc)]),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.4,
@@ -6957,8 +6958,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                 child: TextButton.icon(
                   onPressed: () => setState(() {}),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text(
-                      'Comparativo com o período anterior indisponível — Tentar de novo'),
+                  label: Text(
+                      tr('Comparativo com o período anterior indisponível — Tentar de novo')),
                 ),
               );
             }
@@ -7062,7 +7063,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             children: [
               Expanded(
                 child: Text(
-                  'Resumo do período',
+                  tr('Resumo do período'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15,
@@ -7072,7 +7073,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 ),
               ),
               IconButton.filledTonal(
-                tooltip: 'Exportar PDF (padrão premium)',
+                tooltip: tr('Exportar PDF (padrão premium)'),
                 onPressed: widget.profile.hasActiveLicense
                     ? () => unawaited(_openFinancialReportsPremiumSheet())
                     : () =>
@@ -7091,7 +7092,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             runSpacing: 8,
             children: [
               _FinanceKpiCard(
-                title: 'Saldo de abertura',
+                title: tr('Saldo de abertura'),
                 value: CurrencyFormats.formatBRL(saldoAbertura),
                 color: saldoAbertura >= 0
                     ? AppColors.saldoPositive
@@ -7099,7 +7100,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 icon: Icons.account_balance_rounded,
               ),
               _FinanceKpiCard(
-                title: 'Receitas',
+                title: tr('Receitas'),
                 value: CurrencyFormats.formatBRL(totalIncome),
                 color: AppColors.financeReceita,
                 icon: Icons.arrow_downward,
@@ -7110,7 +7111,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 ),
               ),
               _FinanceKpiCard(
-                title: 'Despesas',
+                title: tr('Despesas'),
                 value: CurrencyFormats.formatBRL(totalExpense),
                 color: AppColors.financeDespesa,
                 icon: Icons.arrow_upward,
@@ -7121,7 +7122,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                 ),
               ),
               _FinanceKpiCard(
-                title: 'Saldo (acum.)',
+                title: tr('Saldo (acum.)'),
                 value: CurrencyFormats.formatBRL(saldoAcumulado),
                 color: saldoAcumulado >= 0
                     ? AppColors.saldoPositive
@@ -7292,11 +7293,11 @@ class _FinanceScreenState extends State<FinanceScreen>
         Row(children: [
           const Icon(Icons.trending_up_rounded, size: 15, color: cor),
           const SizedBox(width: 5),
-          const Text('Investimentos',
+          Text(tr('Investimentos'),
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: cor, letterSpacing: 0.3)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('CDB, Tesouro, poupança — rendimento automático',
+            child: Text(tr('CDB, Tesouro, poupança — rendimento automático'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
@@ -7432,7 +7433,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                             ),
                           ],
                         ),
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(
                               vertical: 13, horizontal: 12),
                           child: Row(
@@ -7444,7 +7445,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                               SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  'Lançamento inteligente (texto / SMS)',
+                                  tr('Lançamento inteligente (texto / SMS)'),
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   style: TextStyle(
@@ -7537,8 +7538,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                   Expanded(
                                     child: Text(
                                       _filtrosPainelAberto
-                                          ? 'Recolher filtros'
-                                          : 'Filtros e pesquisa',
+                                          ? tr('Recolher filtros')
+                                          : tr('Filtros e pesquisa'),
                                       style: TextStyle(
                                           fontWeight:
                                               FontWeight.w800,
@@ -7567,7 +7568,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                       const SizedBox(width: 6),
                       Tooltip(
                         message:
-                            'Modo compacto (mais espaço para a lista)',
+                            tr('Modo compacto (mais espaço para a lista)'),
                         child: IconButton.filledTonal(
                           onPressed: () => setState(() {
                             _topoExpandido = false;
@@ -7623,7 +7624,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                       .withValues(alpha: 0.95)),
                               const SizedBox(width: 8),
                               Text(
-                                'Período',
+                                tr('Período'),
                                 style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w900,
@@ -7784,16 +7785,16 @@ class _FinanceScreenState extends State<FinanceScreen>
                             _financeFilterDropdownDecoration(
                                 'Status do lançamento',
                                 Icons.filter_list_rounded),
-                        label: 'Status do lançamento',
-                        options: const [
+                        label: tr('Status do lançamento'),
+                        options: [
                           LightFilterOption(
                               value: 'all',
-                              label: 'Todos os status'),
+                              label: tr('Todos os status')),
                           LightFilterOption(
-                              value: 'paid', label: 'Pago'),
+                              value: 'paid', label: tr('Pago')),
                           LightFilterOption(
                               value: 'pending',
-                              label: 'Pendente'),
+                              label: tr('Pendente')),
                         ],
                         onChanged: (v) {
                           setState(() {
@@ -7824,22 +7825,22 @@ class _FinanceScreenState extends State<FinanceScreen>
                                 'acct-$accountValue-${_financeAccounts.length}'),
                             value: accountValue,
                             enabled: !loadingAccounts,
-                            label: 'Conta (banco ou cartão)',
+                            label: tr('Conta (banco ou cartão)'),
                             decoration:
                                 _financeFilterDropdownDecoration(
                                     'Conta (banco ou cartão)',
                                     Icons
                                         .account_balance_rounded),
                             options: [
-                              const LightFilterOption<String?>(
+                              LightFilterOption<String?>(
                                 value: null,
-                                label: 'Todas as contas',
+                                label: tr('Todas as contas'),
                               ),
                               if (loadingAccounts)
-                                const LightFilterOption<String?>(
+                                LightFilterOption<String?>(
                                   enabled: false,
                                   value: '__loading__',
-                                  label: 'A carregar contas…',
+                                  label: tr('A carregar contas…'),
                                 )
                               else
                                 ..._financeAccounts.map(
@@ -7862,7 +7863,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                         _financeAccounts.isEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Sem contas cadastradas. Use Bancos e cartões para criar contas e filtrar por banco aqui.',
+                        tr('Sem contas cadastradas. Use Bancos e cartões para criar contas e filtrar por banco aqui.'),
                         style: TextStyle(
                             fontSize: 11.5,
                             color: context.appTextMuted,
@@ -7873,21 +7874,21 @@ class _FinanceScreenState extends State<FinanceScreen>
                     RepaintBoundary(
                       child: LightFilterPicker<String>(
                         value: _typeFilter,
-                        label: 'Tipo de lançamento',
+                        label: tr('Tipo de lançamento'),
                         decoration:
                             _financeFilterDropdownDecoration(
                                 'Tipo de lançamento',
                                 Icons.swap_vert_rounded),
-                        options: const [
+                        options: [
                           LightFilterOption(
                               value: 'all',
-                              label: 'Receitas e despesas'),
+                              label: tr('Receitas e despesas')),
                           LightFilterOption(
                               value: 'income',
-                              label: 'Só receitas'),
+                              label: tr('Só receitas')),
                           LightFilterOption(
                               value: 'expense',
-                              label: 'Só despesas'),
+                              label: tr('Só despesas')),
                         ],
                         onChanged: (v) {
                           setState(() {
@@ -7947,7 +7948,7 @@ class _FinanceScreenState extends State<FinanceScreen>
           children: [
             _cardAcoes(
               context,
-              titulo: 'Lançar',
+              titulo: tr('Lançar'),
               icone: Icons.add_circle_outline_rounded,
               cor: const Color(0xFF16A34A),
               esquerda: _buildPremiumReceitaButton(context, dense: true),
@@ -7955,7 +7956,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             ),
             _cardAcoes(
               context,
-              titulo: 'Fixas',
+              titulo: tr('Fixas'),
               icone: Icons.event_repeat_rounded,
               cor: const Color(0xFF2563EB),
               esquerda: _buildDespesasFixasButtonCompact(context, dense: true),
@@ -7963,7 +7964,7 @@ class _FinanceScreenState extends State<FinanceScreen>
             ),
             _cardAcoes(
               context,
-              titulo: 'Pendentes',
+              titulo: tr('Pendentes'),
               icone: Icons.schedule_rounded,
               cor: const Color(0xFFEA580C),
               esquerda: _buildReceitasPendentesBand(context, meia: true),
@@ -7971,13 +7972,13 @@ class _FinanceScreenState extends State<FinanceScreen>
             ),
             _cardAcoes(
               context,
-              titulo: 'Movimentar',
+              titulo: tr('Movimentar'),
               icone: Icons.swap_horiz_rounded,
               cor: const Color(0xFF7C3AED),
               esquerda: _buildTransferenciaButton(context, dense: true),
               direita: _botaoCompacto(
                 context,
-                rotulo: 'Por mensagem',
+                rotulo: tr('Por mensagem'),
                 icone: Icons.sms_outlined,
                 cores: const [AppColors.deepBlueDark, AppColors.primary],
                 onTap: widget.profile.hasActiveLicense
@@ -8023,10 +8024,10 @@ class _FinanceScreenState extends State<FinanceScreen>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Filtros',
+                        Text(tr('Filtros'),
                             style: TextStyle(
                                 fontWeight: FontWeight.w900, fontSize: 13.5, color: context.appTextPrimary)),
-                        Text('Período, status, conta e categoria',
+                        Text(tr('Período, status, conta e categoria'),
                             style: TextStyle(fontSize: 11, color: context.appTextSecondary)),
                       ]),
                     ),
@@ -8095,8 +8096,8 @@ class _FinanceScreenState extends State<FinanceScreen>
         ),
       ),
       const SizedBox(height: 12),
-      const Text(
-        'A ligar a sua conta…',
+      Text(
+        tr('A ligar a sua conta…'),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
@@ -8105,7 +8106,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         child: OutlinedButton.icon(
           onPressed: () => unawaited(_onRetryLoadTransactions()),
           icon: const Icon(Icons.refresh_rounded, size: 18),
-          label: const Text('Tentar novamente'),
+          label: Text(tr('Tentar novamente')),
         ),
       ),
     ],
@@ -8167,8 +8168,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                           size: 48,
                                           color: Colors.orange.shade700),
                                       const SizedBox(height: 16),
-                                      const Text(
-                                        'Erro ao carregar lançamentos.',
+                                      Text(
+                                        tr('Erro ao carregar lançamentos.'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                             fontSize: 16,
@@ -8176,8 +8177,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Os seus dados não foram apagados. Isto costuma ser rede, sessão ou índice Firestore em construção. '
-                                        'Use "Filtro Todos" (estado) e o botão de tentar de novo. Bancos, cartões e categorias continuam disponíveis acima.',
+                                        tr('Os seus dados não foram apagados. Isto costuma ser rede, sessão ou índice Firestore em construção. '
+                                        'Use "Filtro Todos" (estado) e o botão de tentar de novo. Bancos, cartões e categorias continuam disponíveis acima.'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                             fontSize: 13,
@@ -8211,8 +8212,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                             childrenPadding:
                                                 const EdgeInsets.fromLTRB(
                                                     12, 0, 12, 12),
-                                            title: const Text(
-                                              'Mostrar detalhe técnico (para o suporte)',
+                                            title: Text(
+                                              tr('Mostrar detalhe técnico (para o suporte)'),
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600),
@@ -8246,21 +8247,21 @@ class _FinanceScreenState extends State<FinanceScreen>
                                             }),
                                             icon: const Icon(
                                                 Icons.filter_list_rounded),
-                                            label: const Text('Filtro Todos'),
+                                            label: Text(tr('Filtro Todos')),
                                           ),
                                           FilledButton.icon(
                                             onPressed: _onRetryLoadTransactions,
                                             icon: const Icon(
                                                 Icons.refresh_rounded),
                                             label:
-                                                const Text('Tentar novamente'),
+                                                Text(tr('Tentar novamente')),
                                           ),
                                           OutlinedButton.icon(
                                             onPressed: _onClearCacheAndRetry,
                                             icon: const Icon(Icons
                                                 .cleaning_services_rounded),
-                                            label: const Text(
-                                                'Limpar cache e tentar'),
+                                            label: Text(
+                                                tr('Limpar cache e tentar')),
                                           ),
                                         ],
                                       ),
@@ -8417,7 +8418,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                               color: Colors.grey.shade400),
                                           const SizedBox(height: 16),
                                           Text(
-                                            'Nenhum lançamento no período.',
+                                            tr('Nenhum lançamento no período.'),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                                 fontSize: 16,
@@ -8427,7 +8428,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
-                                            'Adicione sua primeira receita ou despesa para começar.',
+                                            tr('Adicione sua primeira receita ou despesa para começar.'),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                                 fontSize: 14,
@@ -8444,7 +8445,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                 icon: const Icon(
                                                     Icons.add_rounded,
                                                     size: 20),
-                                                label: const Text('Receita'),
+                                                label: Text(tr('Receita')),
                                                 onPressed: widget.profile
                                                         .hasActiveLicense
                                                     ? () => _addTx(
@@ -8462,7 +8463,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                 icon: const Icon(
                                                     Icons.remove_rounded,
                                                     size: 20),
-                                                label: const Text('Despesa'),
+                                                label: Text(tr('Despesa')),
                                                 onPressed: widget.profile
                                                         .hasActiveLicense
                                                     ? () => _addTx(
@@ -8577,7 +8578,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
-                                              'A sincronizar lançamentos… $_mainPeriodLoadedCount',
+                                              tr('A sincronizar lançamentos… {0}', [_mainPeriodLoadedCount]),
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                   fontSize: 12,
@@ -8679,8 +8680,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                             24, 16, 24, 8),
                                         child: Text(
                                           _gridListTypeFilter == 'income'
-                                              ? 'Nenhuma receita no período com os filtros atuais.'
-                                              : 'Nenhuma despesa no período com os filtros atuais.',
+                                              ? tr('Nenhuma receita no período com os filtros atuais.')
+                                              : tr('Nenhuma despesa no período com os filtros atuais.'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                               fontSize: 14,
@@ -8714,8 +8715,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                 Expanded(
                                                   child: Text(
                                                     hasMoreTx
-                                                        ? '${docsVisible.length} de ${gridDocs.length} lançamentos'
-                                                        : '${gridDocs.length} lançamento(s)',
+                                                        ? tr('{0} de {1} lançamentos', [docsVisible.length, gridDocs.length])
+                                                        : tr('{0} lançamento(s)', [gridDocs.length]),
                                                     style: TextStyle(
                                                         fontSize: 13,
                                                         fontWeight:
@@ -8727,7 +8728,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                 if (!_gridSelectionMode) ...[
                                                   IconButton.filledTonal(
                                                     tooltip:
-                                                        'Lista em tela cheia com filtros',
+                                                        tr('Lista em tela cheia com filtros'),
                                                     onPressed: () =>
                                                         _openFullscreenLancamentos(
                                                             context),
@@ -8768,7 +8769,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                         Icons.checklist_rounded,
                                                         size: 20),
                                                     label: Text(
-                                                      'Selecionar',
+                                                      tr('Selecionar'),
                                                       style: TextStyle(
                                                         fontWeight:
                                                             FontWeight.w800,
@@ -8805,7 +8806,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                               style:
                                                                   _financeToolbarTonalFilledStyle(),
                                                               child: Text(
-                                                                'Cancelar',
+                                                                tr('Cancelar'),
                                                                 style:
                                                                     TextStyle(
                                                                   fontWeight:
@@ -8841,9 +8842,9 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                                   ScaffoldMessenger.of(
                                                                           context)
                                                                       .showSnackBar(
-                                                                    const SnackBar(
+                                                                    SnackBar(
                                                                         content:
-                                                                            Text('Nenhum pendente na lista visível.')),
+                                                                            Text(tr('Nenhum pendente na lista visível.'))),
                                                                   );
                                                                   return;
                                                                 }
@@ -8854,8 +8855,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                                         pending);
                                                                 });
                                                               },
-                                                              child: const Text(
-                                                                  'Sel. pendentes'),
+                                                              child: Text(
+                                                                  tr('Sel. pendentes')),
                                                             ),
                                                             if (pendingToConfirm
                                                                 .isNotEmpty)
@@ -8885,7 +8886,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                                         .done_all_rounded,
                                                                     size: 20),
                                                                 label: Text(
-                                                                    'Confirmar (${pendingToConfirm.length})'),
+                                                                    tr('Confirmar ({0})', [pendingToConfirm.length])),
                                                                 style: FilledButton
                                                                     .styleFrom(
                                                                   backgroundColor:
@@ -8910,7 +8911,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                                     () async {
                                                                   final confirm = await confirmarExclusaoPadrao(
   context,
-  titulo: 'Excluir selecionados?',
+  titulo: tr('Excluir selecionados?'),
   mensagem: '${_gridSelectedIds.length} lançamento(s) serão excluídos. Esta ação não pode ser desfeita.',
 );
                                                                   if (confirm ==
@@ -8936,7 +8937,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                                         .delete_outline_rounded,
                                                                     size: 20),
                                                                 label: Text(
-                                                                    'Excluir (${_gridSelectedIds.length})'),
+                                                                    tr('Excluir ({0})', [_gridSelectedIds.length])),
                                                                 style: FilledButton
                                                                     .styleFrom(
                                                                   backgroundColor:
@@ -9031,7 +9032,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                               icon: const Icon(
                                                   Icons.expand_more_rounded),
                                               label: Text(
-                                                  'Carregar mais (${docs.length - docsVisible.length} restantes)'),
+                                                  tr('Carregar mais ({0} restantes)', [docs.length - docsVisible.length])),
                                               style:
                                                   _financeToolbarTonalFilledStyle(
                                                 padding:
@@ -9069,8 +9070,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                                       .cloud_download_outlined),
                                               label: Text(
                                                 _mainPeriodLoadingMore
-                                                    ? 'A carregar…'
-                                                    : 'Carregar mais do servidor ($_kMainPeriodFirestorePageSize por pedido)',
+                                                    ? tr('A carregar…')
+                                                    : tr('Carregar mais do servidor ({0} por pedido)', [_kMainPeriodFirestorePageSize]),
                                               ),
                                               style:
                                                   _financeToolbarTonalFilledStyle(
@@ -9264,7 +9265,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
                                     overflow: TextOverflow.ellipsis),
                                 if (_items.isNotEmpty)
                                   Text(
-                                      'Total: ${CurrencyFormats.formatBRL(_totalValue)}',
+                                      tr('Total: {0}', [CurrencyFormats.formatBRL(_totalValue)]),
                                       style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
@@ -9302,7 +9303,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
                                 overflow: TextOverflow.ellipsis),
                             if (_items.isNotEmpty)
                               Text(
-                                  'Total: ${CurrencyFormats.formatBRL(_totalValue)}',
+                                  tr('Total: {0}', [CurrencyFormats.formatBRL(_totalValue)]),
                                   style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -9426,7 +9427,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
           style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.padded),
-          child: const Text('Todos'),
+          child: Text(tr('Todos')),
         ),
       if (widget.onConfirmBatch != null && _selectedIds.isNotEmpty)
         FilledButton.icon(
@@ -9485,8 +9486,8 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
                         strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.delete_outline_rounded, size: 20),
             label: Text(_deletingBatch
-                ? 'Excluindo...'
-                : 'Excluir (${_selectedIds.length})'),
+                ? tr('Excluindo...')
+                : tr('Excluir ({0})', [_selectedIds.length])),
             style: FilledButton.styleFrom(
                 backgroundColor: AppColors.error,
                 minimumSize: const Size(48, 48),
@@ -9948,13 +9949,13 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: exportar,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 11),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 20),
                   SizedBox(width: 8),
                   Flexible(
-                    child: Text('Exportar PDF · analítico ou sintético',
+                    child: Text(tr('Exportar PDF · analítico ou sintético'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
                   ),
@@ -10373,8 +10374,8 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                               ),
                               child: FastTextField(
                                 controller: _searchCtrl,
-                                decoration: const InputDecoration(
-                                  hintText: 'Pesquisar categoria ou descrição…',
+                                decoration: InputDecoration(
+                                  hintText: tr('Pesquisar categoria ou descrição…'),
                                   border: InputBorder.none,
                                   prefixIcon: Icon(Icons.search_rounded,
                                       color: AppColors.primary),
@@ -10404,7 +10405,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                'Status dos lançamentos',
+                                tr('Status dos lançamentos'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: 12,
@@ -10417,7 +10418,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                               runSpacing: 8,
                               children: [
                                 FilterChip(
-                                  label: const Text('Todos'),
+                                  label: Text(tr('Todos')),
                                   selected: _statusLocal == 'all',
                                   onSelected: (_) => setState(() {
                                     _statusLocal = 'all';
@@ -10431,7 +10432,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                   checkmarkColor: _accentColor,
                                 ),
                                 FilterChip(
-                                  label: const Text('Pago'),
+                                  label: Text(tr('Pago')),
                                   selected: _statusLocal == 'paid',
                                   onSelected: (_) => setState(() {
                                     _statusLocal = 'paid';
@@ -10445,7 +10446,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                   checkmarkColor: _accentColor,
                                 ),
                                 FilterChip(
-                                  label: const Text('Pendente'),
+                                  label: Text(tr('Pendente')),
                                   selected: _statusLocal == 'pending',
                                   onSelected: (_) => setState(() {
                                     _statusLocal = 'pending';
@@ -10465,7 +10466,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  'Tipo na lista (saldo)',
+                                  tr('Tipo na lista (saldo)'),
                                   style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 12,
@@ -10478,7 +10479,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                 runSpacing: 8,
                                 children: [
                                   FilterChip(
-                                    label: const Text('Receitas e despesas'),
+                                    label: Text(tr('Receitas e despesas')),
                                     selected: _typeRowFilter.isEmpty,
                                     onSelected: (_) =>
                                         setState(() => _typeRowFilter = ''),
@@ -10487,7 +10488,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                     checkmarkColor: _accentColor,
                                   ),
                                   FilterChip(
-                                    label: const Text('Só receitas'),
+                                    label: Text(tr('Só receitas')),
                                     selected: _typeRowFilter == 'income',
                                     onSelected: (_) => setState(
                                         () => _typeRowFilter = 'income'),
@@ -10496,7 +10497,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                     checkmarkColor: AppColors.financeReceita,
                                   ),
                                   FilterChip(
-                                    label: const Text('Só despesas'),
+                                    label: Text(tr('Só despesas')),
                                     selected: _typeRowFilter == 'expense',
                                     onSelected: (_) => setState(
                                         () => _typeRowFilter = 'expense'),
@@ -10533,7 +10534,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Categoria',
+                                        Text(tr('Categoria'),
                                             style: TextStyle(
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 12)),
@@ -10577,7 +10578,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                       backgroundColor:
                                           _accentColor.withValues(alpha: 0.12),
                                     ),
-                                    child: const Text('Escolher'),
+                                    child: Text(tr('Escolher')),
                                   ),
                                 ],
                               ),
@@ -10677,7 +10678,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                 children: [
                                   const Icon(Icons.sort_rounded, size: 18),
                                   const SizedBox(width: 8),
-                                  const Text('Ordenar',
+                                  Text(tr('Ordenar'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700)),
                                   const SizedBox(width: 10),
@@ -10686,23 +10687,23 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                       child: DropdownButton<String>(
                                         value: _sortMode,
                                         isExpanded: true,
-                                        items: const [
+                                        items: [
                                           DropdownMenuItem(
                                               value: 'amount_desc',
                                               child: Text(
-                                                  'Valor (maior > menor)')),
+                                                  tr('Valor (maior > menor)'))),
                                           DropdownMenuItem(
                                               value: 'amount_asc',
                                               child: Text(
-                                                  'Valor (menor > maior)')),
+                                                  tr('Valor (menor > maior)'))),
                                           DropdownMenuItem(
                                               value: 'date_desc',
                                               child:
-                                                  Text('Data (mais recente)')),
+                                                  Text(tr('Data (mais recente)'))),
                                           DropdownMenuItem(
                                               value: 'date_asc',
                                               child:
-                                                  Text('Data (mais antiga)')),
+                                                  Text(tr('Data (mais antiga)'))),
                                         ],
                                         onChanged: (v) {
                                           if (v != null) {
@@ -10732,15 +10733,15 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Filtro rápido (clique na barra da categoria)',
+                                  Text(
+                                    tr('Filtro rápido (clique na barra da categoria)'),
                                     style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800),
                                   ),
                                   const SizedBox(height: 8),
                                   if (allCategoryTotals.isEmpty)
-                                    const Text('Sem categorias no período.')
+                                    Text(tr('Sem categorias no período.'))
                                   else
                                     ...clickableCatEntries.map((entry) {
                                       final selected =
@@ -10856,8 +10857,8 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                           : expenseCategoryTotals),
                             ),
                             const SizedBox(height: 10),
-                            const Text(
-                              'Lançamentos',
+                            Text(
+                              tr('Lançamentos'),
                               style: TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.w900),
                             ),
@@ -10871,8 +10872,8 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                   border: Border.all(
                                       color: context.appChipIdleBorder),
                                 ),
-                                child: const Text(
-                                    'Sem lançamentos para este preview.'),
+                                child: Text(
+                                    tr('Sem lançamentos para este preview.')),
                               )
                             else
                               ...rowsVisible.map((r) {
@@ -10928,7 +10929,7 @@ class FinanceInsightSheetState extends State<FinanceInsightSheet>
                                   }),
                                   icon: const Icon(Icons.expand_more_rounded),
                                   label: Text(
-                                      'Carregar mais (${rowsVisible.length}/${rows.length})'),
+                                      tr('Carregar mais ({0}/{1})', [rowsVisible.length, rows.length])),
                                 ),
                               ),
                             const SizedBox(height: 8),
@@ -11285,7 +11286,7 @@ class _FinanceReportsPremiumSheetState
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(Icons.arrow_back_rounded,
                         size: 20, color: AppColors.primary),
-                    label: const Text('Voltar'),
+                    label: Text(tr('Voltar')),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       visualDensity: VisualDensity.compact,
@@ -11301,7 +11302,7 @@ class _FinanceReportsPremiumSheetState
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                     ),
-                    child: const Text('Cancelar',
+                    child: Text(tr('Cancelar'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 15)),
                   ),
@@ -11338,11 +11339,11 @@ class _FinanceReportsPremiumSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Relatórios financeiros',
+                        Text(tr('Relatórios financeiros'),
                             style: TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.w900)),
                         Text(
-                          'Escolha o período e, se quiser, filtre por categoria. O PDF usa o mesmo filtro Pago/Pendente/Todos da tela.',
+                          tr('Escolha o período e, se quiser, filtre por categoria. O PDF usa o mesmo filtro Pago/Pendente/Todos da tela.'),
                           style: TextStyle(
                               fontSize: 13,
                               color: context.isDarkMode
@@ -11356,7 +11357,7 @@ class _FinanceReportsPremiumSheetState
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Período do relatório',
+              Text(tr('Período do relatório'),
                   style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -11386,7 +11387,7 @@ class _FinanceReportsPremiumSheetState
                         },
                         icon: const Icon(Icons.event_rounded, size: 18),
                         label: Text(
-                            'De ${DateTimeFormats.dateBR.format(_cFrom)}',
+                            tr('De {0}', [DateTimeFormats.dateBR.format(_cFrom)]),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
                       ),
@@ -11407,7 +11408,7 @@ class _FinanceReportsPremiumSheetState
                         icon:
                             const Icon(Icons.event_available_rounded, size: 18),
                         label: Text(
-                            'Até ${DateTimeFormats.dateBR.format(_cTo)}',
+                            tr('Até {0}', [DateTimeFormats.dateBR.format(_cTo)]),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
                       ),
@@ -11434,7 +11435,7 @@ class _FinanceReportsPremiumSheetState
                 ),
               ),
               const SizedBox(height: 22),
-              Text('Categoria',
+              Text(tr('Categoria'),
                   style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -11476,13 +11477,13 @@ class _FinanceReportsPremiumSheetState
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 12),
                     ),
-                    hint: const Text('Todas as categorias'),
+                    hint: Text(tr('Todas as categorias')),
                     items: [
-                      const DropdownMenuItem<String?>(
-                          value: null, child: Text('Todas as categorias')),
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(tr('Todas as categorias'))),
                       DropdownMenuItem<String?>(
                           value: widget.semCategoriaToken,
-                          child: const Text('Sem categoria')),
+                          child: Text(tr('Sem categoria'))),
                       ...sorted.map((c) => DropdownMenuItem<String?>(
                           value: c,
                           child: Text(c, overflow: TextOverflow.ellipsis))),
@@ -11492,7 +11493,7 @@ class _FinanceReportsPremiumSheetState
                 },
               ),
               const SizedBox(height: 18),
-              Text('Resumo antes de exportar',
+              Text(tr('Resumo antes de exportar'),
                   style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 14,
@@ -11579,7 +11580,7 @@ class _FinanceReportsPremiumSheetState
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Será salvo como: $fname.pdf (e $fname.csv)',
+                          tr('Será salvo como: {0}.pdf (e {1}.csv)', [fname, fname]),
                           style: TextStyle(
                               fontSize: 12,
                               color: context.appTextMuted,
@@ -11592,7 +11593,7 @@ class _FinanceReportsPremiumSheetState
               ),
               const SizedBox(height: 20),
               Text(
-                'PDF: Extrato Financeiro (layout moderno — logo WISDOMAPP).',
+                tr('PDF: Extrato Financeiro (layout moderno — logo WISDOMAPP).'),
                 style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -11609,7 +11610,7 @@ class _FinanceReportsPremiumSheetState
                   ));
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-                label: const Text('Gerar PDF'),
+                label: Text(tr('Gerar PDF')),
                 style: FilledButton.styleFrom(
                   backgroundColor: _FinanceScreenState._kPdfActionOrange,
                   foregroundColor: Colors.white,
@@ -11629,7 +11630,7 @@ class _FinanceReportsPremiumSheetState
                   ));
                 },
                 icon: const Icon(Icons.table_chart_rounded, size: 20),
-                label: const Text('Exportar CSV (mesmas colunas do PDF)'),
+                label: Text(tr('Exportar CSV (mesmas colunas do PDF)')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -11788,21 +11789,21 @@ class _PremiumSaldoPeriodoCard extends StatelessWidget {
           ),
           _metricLine(
             context,
-            label: 'Receitas',
+            label: tr('Receitas'),
             value: CurrencyFormats.formatBRL(income),
             accent: AppColors.financeReceita,
             icon: Icons.south_west_rounded,
           ),
           _metricLine(
             context,
-            label: 'Despesas',
+            label: tr('Despesas'),
             value: CurrencyFormats.formatBRL(expense),
             accent: AppColors.financeDespesa,
             icon: Icons.north_east_rounded,
           ),
           _metricLine(
             context,
-            label: 'Saldo',
+            label: tr('Saldo'),
             value: CurrencyFormats.formatBRL(balance),
             accent: balance >= 0
                 ? AppColors.saldoPositive
@@ -11923,7 +11924,7 @@ class _PremiumSaldoPeriodoCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Saldo e fluxo · comparativo',
+                              tr('Saldo e fluxo · comparativo'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
@@ -11933,7 +11934,7 @@ class _PremiumSaldoPeriodoCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Mesma duração do período selecionado na tela (anterior imediatamente antes).',
+                              tr('Mesma duração do período selecionado na tela (anterior imediatamente antes).'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 height: 1.35,
@@ -12122,7 +12123,7 @@ class _WhereMoneyExpenseCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      '$pctLabel das despesas',
+                      tr('{0} das despesas', [pctLabel]),
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -12130,7 +12131,7 @@ class _WhereMoneyExpenseCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      'Gráficos',
+                      tr('Gráficos'),
                       style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -12194,7 +12195,7 @@ class _FinanceKpiCard extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(height: 6),
             Text(
-              'Toque para detalhar',
+              tr('Toque para detalhar'),
               style: TextStyle(
                   fontSize: 11,
                   color: context.appTextMuted,
@@ -12248,7 +12249,7 @@ Widget buildFinancePreviewTopBar(BuildContext ctx) {
                 Icons.close_rounded,
                 size: 22,
                 color: ctx.appDeepTitle,
-                semanticLabel: 'Fechar',
+                semanticLabel: tr('Fechar'),
               ),
             ),
           ),

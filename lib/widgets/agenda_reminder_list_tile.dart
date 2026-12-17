@@ -7,6 +7,7 @@ import '../theme/theme_context.dart';
 import '../utils/anexo_viewer_helper.dart';
 import '../utils/url_launcher_helper.dart';
 import '../screens/reminder_detail_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Mesmo visual da lista de compromissos/audiências da tela Início (sheet e cards).
 class AgendaReminderListTile extends StatelessWidget {
@@ -94,14 +95,14 @@ class AgendaReminderListTile extends StatelessWidget {
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                                 content: Text(
-                                    'Não foi possível abrir o link da sala.')),
+                                    tr('Não foi possível abrir o link da sala.'))),
                           );
                         }
                       }
                     },
-                    tooltip: 'Abrir link da sala',
+                    tooltip: tr('Abrir link da sala'),
                   ),
                 IconButton(
                   icon: const Icon(Icons.visibility_rounded, size: 22),
@@ -116,12 +117,12 @@ class AgendaReminderListTile extends StatelessWidget {
                       ),
                     );
                   },
-                  tooltip: 'Ver detalhes',
+                  tooltip: tr('Ver detalhes'),
                 ),
                 IconButton(
                   icon: const Icon(Icons.edit_outlined, size: 22),
                   onPressed: onEdit,
-                  tooltip: 'Editar',
+                  tooltip: tr('Editar'),
                 ),
                 if (hasOficio)
                   IconButton(
@@ -138,7 +139,7 @@ class AgendaReminderListTile extends StatelessWidget {
                             : (data['oficioFileName'] ?? 'Ofício').toString(),
                       );
                     },
-                    tooltip: 'Ver anexo',
+                    tooltip: tr('Ver anexo'),
                   ),
               ],
             ),

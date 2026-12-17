@@ -13,6 +13,7 @@ import 'categorias_rosca_moderna.dart';
 import '../utils/finance_fora_dos_totais.dart';
 import 'finance_barras_duplas.dart';
 import '../screens/finance_pessoas_empresas_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel de gráficos do Financeiro.
 ///
@@ -231,7 +232,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
                   child: const Icon(Icons.insights_rounded, size: 18, color: Colors.white),
                 ),
                 const SizedBox(width: 10),
-                const Text('Gráficos do período',
+                Text(tr('Gráficos do período'),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white)),
               ]),
               const SizedBox(height: 10),
@@ -272,12 +273,12 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
                     textStyle: const TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 12),
                   ),
-                  segments: const [
-                    ButtonSegment(value: _Lado.todos, label: Text('Todos')),
+                  segments: [
+                    ButtonSegment(value: _Lado.todos, label: Text(tr('Todos'))),
                     ButtonSegment(
-                        value: _Lado.receitas, label: Text('Receitas')),
+                        value: _Lado.receitas, label: Text(tr('Receitas'))),
                     ButtonSegment(
-                        value: _Lado.despesas, label: Text('Despesas')),
+                        value: _Lado.despesas, label: Text(tr('Despesas'))),
                   ],
                   selected: {_lado},
                   showSelectedIcon: false,
@@ -356,7 +357,7 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
             receita: _lado == _Lado.receitas,
           ),
           icon: const Icon(Icons.open_in_new_rounded, size: 18),
-          label: const Text('Abrir painel · filtro, lançamentos e PDF',
+          label: Text(tr('Abrir painel · filtro, lançamentos e PDF'),
               style: TextStyle(fontWeight: FontWeight.w800)),
         ),
       ],

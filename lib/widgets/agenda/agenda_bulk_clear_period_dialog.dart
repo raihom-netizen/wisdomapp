@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../theme/theme_context.dart';
 import '../date_time_field.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Diálogo direto: data inicial + data final (digitar ou calendário).
 /// Retorna o intervalo escolhido; a confirmação com quantidade fica no passo seguinte.
@@ -57,12 +58,12 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Limpar por período',
+                                tr('Limpar por período'),
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w900,
@@ -71,7 +72,7 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Digite ou escolha data inicial e final',
+                                tr('Digite ou escolha data inicial e final'),
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontWeight: FontWeight.w600,
@@ -85,7 +86,7 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                           onPressed: () => Navigator.pop(ctx),
                           icon: const Icon(Icons.close_rounded,
                               color: Colors.white),
-                          tooltip: 'Fechar',
+                          tooltip: tr('Fechar'),
                         ),
                       ],
                     ),
@@ -95,7 +96,7 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                     child: Column(
                       children: [
                         DateFieldWithCalendarOrManual(
-                          label: 'Data inicial',
+                          label: tr('Data inicial'),
                           value: dataInicial,
                           firstDate: DateTime(2020, 1, 1),
                           lastDate: DateTime(2035, 12, 31),
@@ -111,7 +112,7 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                         ),
                         const SizedBox(height: 14),
                         DateFieldWithCalendarOrManual(
-                          label: 'Data final',
+                          label: tr('Data final'),
                           value: dataFinal,
                           firstDate: dataInicial,
                           lastDate: DateTime(2035, 12, 31),
@@ -165,8 +166,8 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
-                              'Cancelar',
+                            child: Text(
+                              tr('Cancelar'),
                               style: TextStyle(fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -187,9 +188,9 @@ Future<DateTimeRange?> showAgendaBulkClearPeriodDialog(
                               );
                               if (fim.isBefore(inicio)) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Data final deve ser igual ou posterior à inicial.',
+                                      tr('Data final deve ser igual ou posterior à inicial.'),
                                     ),
                                   ),
                                 );

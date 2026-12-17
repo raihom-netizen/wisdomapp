@@ -7,6 +7,7 @@ import '../../services/admin_audit_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Histórico de auditoria + notas internas + renovar 1 ano na ficha 360°.
 class AdminUser360ExtrasPanel extends StatefulWidget {
@@ -71,18 +72,18 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Renovar 1 ano?'),
+        title: Text(tr('Renovar 1 ano?')),
         content: Text(
-          'Prorroga a licença de ${widget.userEmail} em 365 dias a partir da data atual de vencimento (ou de hoje, se já venceu).',
+          tr('Prorroga a licença de {0} em 365 dias a partir da data atual de vencimento (ou de hoje, se já venceu).', [widget.userEmail]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Renovar 1 ano'),
+            child: Text(tr('Renovar 1 ano')),
           ),
         ],
       ),
@@ -99,14 +100,14 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Licença renovada por 1 ano.')),
+          SnackBar(content: Text(tr('Licença renovada por 1 ano.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Falha: $e'),
+            content: Text(tr('Falha: {0}', [e])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -124,7 +125,7 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
           .saveNote(widget.uid, _notesCtrl.text);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nota interna guardada.')),
+          SnackBar(content: Text(tr('Nota interna guardada.'))),
         );
       }
     } finally {
@@ -150,14 +151,14 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.autorenew_rounded),
-              label: Text(_renewing ? 'A renovar…' : 'Renovar 1 ano'),
+              label: Text(_renewing ? tr('A renovar…') : tr('Renovar 1 ano')),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 48),
               ),
             ),
           ),
         Text(
-          'Notas internas (só admin)',
+          tr('Notas internas (só admin)'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -200,13 +201,13 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
             child: FilledButton.icon(
               onPressed: _savingNote ? null : _saveNote,
               icon: const Icon(Icons.save_rounded, size: 18),
-              label: Text(_savingNote ? 'A guardar…' : 'Guardar nota'),
+              label: Text(_savingNote ? tr('A guardar…') : tr('Guardar nota')),
             ),
           ),
         ],
         const SizedBox(height: 20),
         Text(
-          'Histórico administrativo',
+          tr('Histórico administrativo'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -228,7 +229,7 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
                   ),
                   TextButton(
                     onPressed: () => setState(_bindStreams),
-                    child: const Text('Tentar de novo'),
+                    child: Text(tr('Tentar de novo')),
                   ),
                 ],
               );
@@ -242,7 +243,7 @@ class _AdminUser360ExtrasPanelState extends State<AdminUser360ExtrasPanel> {
             final entries = snap.data ?? [];
             if (entries.isEmpty) {
               return Text(
-                'Sem registos de auditoria para este utilizador.',
+                tr('Sem registos de auditoria para este utilizador.'),
                 style: TextStyle(fontSize: 12, color: context.isDarkMode ? context.appTextSecondary : Colors.grey.shade600),
               );
             }

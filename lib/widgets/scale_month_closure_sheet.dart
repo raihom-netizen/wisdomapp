@@ -17,6 +17,7 @@ import '../theme/theme_context.dart';
 import '../utils/firestore_user_doc_id.dart';
 import '../utils/premium_upgrade.dart';
 import '../utils/scale_closure_summary.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 const String _kDefaultIncomeCategory = 'Receita (Escalas)';
 
@@ -128,7 +129,7 @@ class ScaleMonthClosureInviteCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Fechamento do período · receitas',
+                      tr('Fechamento do período · receitas'),
                       style: TextStyle(
                         fontSize: fsTitle,
                         fontWeight: FontWeight.w900,
@@ -152,8 +153,8 @@ class ScaleMonthClosureInviteCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 withValue == 0
-                    ? 'Nenhum plantão com financeiro ativo e valor realizado neste intervalo. Toque para revisar outro período ou detalhes.'
-                    : '${summary.totalRealizados} plantão(ões) realizado(s) no totalizador · toque para marcar vínculos e lançar receita(s) no Financeiro.',
+                    ? tr('Nenhum plantão com financeiro ativo e valor realizado neste intervalo. Toque para revisar outro período ou detalhes.')
+                    : tr('{0} plantão(ões) realizado(s) no totalizador · toque para marcar vínculos e lançar receita(s) no Financeiro.', [summary.totalRealizados]),
                 style: TextStyle(
                     fontSize: 11,
                     height: 1.35,
@@ -429,9 +430,9 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
         .toList();
     if (lines.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Selecione ao menos uma linha com valor realizado ou pendente.')),
+                tr('Selecione ao menos uma linha com valor realizado ou pendente.'))),
       );
       return;
     }
@@ -439,7 +440,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
       final desc = _descriptionCtrlByType[line.typeKey]?.text.trim() ?? '';
       if (desc.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Preencha a descrição para ${line.label}.')),
+          SnackBar(content: Text(tr('Preencha a descrição para {0}.', [line.label]))),
         );
         return;
       }
@@ -584,8 +585,8 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                   Expanded(
                     child: Text(
                       _step == 0
-                          ? 'Fechamento & receitas'
-                          : 'Confirmar lançamentos',
+                          ? tr('Fechamento & receitas')
+                          : tr('Confirmar lançamentos'),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w900),
                     ),
@@ -627,14 +628,14 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
       const SizedBox(height: 14),
       if (!widget.allowEditPeriodFromSource)
         Text(
-          'Período (filtro atual): ${widget.periodLabelHint}',
+          tr('Período (filtro atual): {0}', [widget.periodLabelHint]),
           style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: GeminiTheme.textMuted),
         )
       else ...[
-        Text('Período do fechamento',
+        Text(tr('Período do fechamento'),
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -651,9 +652,9 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                 label: Text(DateFormat('dd/MM/yyyy').format(_periodStart)),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text('até', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(tr('até'), style: TextStyle(fontWeight: FontWeight.w600)),
             ),
             Expanded(
               child: OutlinedButton.icon(
@@ -674,7 +675,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                   : Colors.grey.shade600)),
       const SizedBox(height: 16),
       Text(
-        'Marque uma ou mais linhas (várias ao mesmo tempo). Cada vínculo gera um lançamento separado no passo seguinte.',
+        tr('Marque uma ou mais linhas (várias ao mesmo tempo). Cada vínculo gera um lançamento separado no passo seguinte.'),
         style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -702,8 +703,8 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
         icon: const Icon(Icons.arrow_forward_rounded),
         label: Text(
           _selected.length <= 1
-              ? 'Lançar receita'
-              : 'Lançar ${_selected.length} receitas',
+              ? tr('Lançar receita')
+              : tr('Lançar {0} receitas', [_selected.length]),
         ),
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -813,7 +814,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${line.countReal} serviço(s) realizado(s) · ${hd}h diurnas · ${hn}h noturnas',
+                        tr('{0} serviço(s) realizado(s) · {1}h diurnas · {2}h noturnas', [line.countReal, hd, hn]),
                         style: TextStyle(
                             fontSize: 12,
                             color: context.appTextSecondary,
@@ -823,7 +824,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                       if (line.countPend > 0) ...[
                         const SizedBox(height: 4),
                         Text(
-                          '${line.countPend} pendente(s) · ${CurrencyFormats.formatBRL(line.valuePend)}',
+                          tr('{0} pendente(s) · {1}', [line.countPend, CurrencyFormats.formatBRL(line.valuePend)]),
                           style: TextStyle(
                               fontSize: 12,
                               color: AppColors.financePendente,
@@ -832,7 +833,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                       ],
                       const SizedBox(height: 8),
                       Text(
-                        'Realizado: ${CurrencyFormats.formatBRL(line.valueReal)}',
+                        tr('Realizado: {0}', [CurrencyFormats.formatBRL(line.valueReal)]),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
@@ -843,7 +844,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                       if (line.valuePend > 0.001) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'A receber (pendente): ${CurrencyFormats.formatBRL(line.valuePend)}',
+                          tr('A receber (pendente): {0}', [CurrencyFormats.formatBRL(line.valuePend)]),
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -854,7 +855,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            'Sem valor neste período para lançar.',
+                            tr('Sem valor neste período para lançar.'),
                             style: TextStyle(
                                 fontSize: 11,
                                 color: dark
@@ -949,7 +950,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${l.label} · banco de horas',
+                        tr('{0} · banco de horas', [l.label]),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -971,8 +972,8 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                       ),
                       Text(
                         st == 'paid'
-                            ? 'Valor já realizado no período'
-                            : 'Valor ainda pendente (a receber)',
+                            ? tr('Valor já realizado no período')
+                            : tr('Valor ainda pendente (a receber)'),
                         style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -985,7 +986,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Situação deste lançamento',
+              tr('Situação deste lançamento'),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -997,14 +998,14 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                 ButtonSegment<String>(
                   value: 'paid',
                   enabled: l.valueReal > 0.001,
-                  label: const Text('Recebido'),
+                  label: Text(tr('Recebido')),
                   icon:
                       const Icon(Icons.check_circle_outline_rounded, size: 18),
                 ),
                 ButtonSegment<String>(
                   value: 'pending',
                   enabled: l.valuePend > 0.001,
-                  label: const Text('Pendente'),
+                  label: Text(tr('Pendente')),
                   icon: const Icon(Icons.schedule_rounded, size: 18),
                 ),
               ],
@@ -1026,7 +1027,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Anti-duplicação: $dedupPreview',
+              tr('Anti-duplicação: {0}', [dedupPreview]),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1039,7 +1040,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
             FastTextField(
               controller: catC,
               decoration: InputDecoration(
-                labelText: 'Categoria',
+                labelText: tr('Categoria'),
                 filled: true,
                 fillColor: dark ? context.appInputFill : Colors.white,
                 border:
@@ -1058,7 +1059,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: 'Descrição / histórico',
+                labelText: tr('Descrição / histórico'),
                 alignLabelWithHint: true,
                 filled: true,
                 fillColor: dark ? context.appInputFill : Colors.white,
@@ -1077,7 +1078,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: Text('Data (${l.label})',
+                title: Text(tr('Data ({0})', [l.label]),
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 13)),
                 subtitle: Text(
@@ -1115,11 +1116,11 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
           setState(() => _step = 0);
         },
         icon: const Icon(Icons.arrow_back_rounded),
-        label: const Text('Voltar'),
+        label: Text(tr('Voltar')),
       ),
       Text(
-        'Cada vínculo vira um lançamento separado. Em cada cartão escolha Recebido (valor já realizado) ou Pendente (valor a receber). '
-        'A anti-duplicação distingue realizado e pendente para o mesmo período.',
+        tr('Cada vínculo vira um lançamento separado. Em cada cartão escolha Recebido (valor já realizado) ou Pendente (valor a receber). '
+        'A anti-duplicação distingue realizado e pendente para o mesmo período.'),
         style: TextStyle(
             fontSize: 12,
             color: context.appTextSecondary,
@@ -1137,7 +1138,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                 color: context.isDarkMode
                     ? AppColors.primary
                     : AppColors.deepBlue),
-            label: const Text('Recebido em todas'),
+            label: Text(tr('Recebido em todas')),
             onPressed: lines.every((l) => l.valueReal <= 0.001)
                 ? null
                 : () {
@@ -1157,7 +1158,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
           ActionChip(
             avatar: Icon(Icons.schedule_rounded,
                 size: 18, color: AppColors.financePendente),
-            label: const Text('Pendente em todas'),
+            label: Text(tr('Pendente em todas')),
             onPressed: lines.every((l) => l.valuePend <= 0.001)
                 ? null
                 : () {
@@ -1179,9 +1180,9 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
       const SizedBox(height: 10),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Mesma data em todas as linhas'),
+        title: Text(tr('Mesma data em todas as linhas')),
         subtitle: Text(
-          'Desligue para escolher uma data por vínculo.',
+          tr('Desligue para escolher uma data por vínculo.'),
           style: TextStyle(
               fontSize: 11,
               color: context.isDarkMode
@@ -1203,7 +1204,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
       if (_syncPaymentDatesAcrossLines) ...[
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Data do lançamento (todas as linhas)',
+          title: Text(tr('Data do lançamento (todas as linhas)'),
               style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text(
             _paymentDate != null
@@ -1218,7 +1219,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
         ),
       ] else
         Text(
-          'Datas por vínculo: use o botão no cartão de cada linha.',
+          tr('Datas por vínculo: use o botão no cartão de cada linha.'),
           style: TextStyle(
               fontSize: 12,
               color: context.isDarkMode
@@ -1226,7 +1227,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                   : Colors.grey.shade700),
         ),
       const SizedBox(height: 16),
-      Text('Conta (depósito / destino)',
+      Text(tr('Conta (depósito / destino)'),
           style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
@@ -1241,13 +1242,13 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
         )
       else if (_accounts.isEmpty)
         Text(
-          'Cadastre uma conta em Financeiro para vincular o depósito.',
+          tr('Cadastre uma conta em Financeiro para vincular o depósito.'),
           style: TextStyle(fontSize: 12, color: Colors.orange.shade900),
         )
       else
         InputDecorator(
-          decoration: const InputDecoration(
-            labelText: 'Conta',
+          decoration: InputDecoration(
+            labelText: tr('Conta'),
             border: OutlineInputBorder(),
           ),
           child: DropdownButtonHideUnderline(
@@ -1269,7 +1270,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
           ),
         ),
       const SizedBox(height: 8),
-      Text('Categoria e descrição por vínculo',
+      Text(tr('Categoria e descrição por vínculo'),
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
       ...lines.map((l) => _buildLineEditorCard(l)),
@@ -1292,11 +1293,11 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Valor total (linhas)',
+                Text(tr('Valor total (linhas)'),
                     style:
                         TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                 Text(
-                  '${lines.length} lançamento(s)',
+                  tr('{0} lançamento(s)', [lines.length]),
                   style: TextStyle(
                       fontSize: 12,
                       color: context.appTextMuted,
@@ -1328,7 +1329,7 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
                     strokeWidth: 2, color: Colors.white),
               )
             : const Icon(Icons.savings_rounded),
-        label: Text(_saving ? 'Salvando…' : 'Gerar lançamento(s) de receita'),
+        label: Text(_saving ? tr('Salvando…') : tr('Gerar lançamento(s) de receita')),
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
           backgroundColor: AppColors.deepBlue,

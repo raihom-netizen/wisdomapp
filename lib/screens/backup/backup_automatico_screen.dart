@@ -6,6 +6,7 @@ import '../../services/backup_destino.dart';
 import '../../theme/theme_context.dart';
 import '../../widgets/backup_ui.dart';
 import 'backup_exportar_screen.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Backup automático em tela cheia: liga/desliga, frequência, horário,
 /// destino (pasta do aparelho / Google Drive), último backup e «Fazer agora».
@@ -94,8 +95,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         content: Text(_ativo
-            ? 'Backup automático ligado: ${descreverFrequencia(_cfgAtual)}.'
-            : 'Backup automático desligado.'),
+            ? tr('Backup automático ligado: {0}.', [descreverFrequencia(_cfgAtual)])
+            : tr('Backup automático desligado.')),
       ));
       Navigator.of(context).maybePop(true);
     } catch (e) {
@@ -144,9 +145,9 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
         children: [
           BackupTopo(
             chaveRetornar: const ValueKey('backup_auto_retornar'),
-            titulo: 'Backup automático',
-            subtitulo: 'O app faz a cópia sozinho, no dia e na hora que você '
-                'escolher.',
+            titulo: tr('Backup automático'),
+            subtitulo: tr('O app faz a cópia sozinho, no dia e na hora que você '
+                'escolher.'),
             icone: Icons.schedule_rounded,
             gradiente: const [Color(0xFF0D9488), Color(0xFF22D3EE)],
           ),
@@ -183,8 +184,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   children: [
                     Text(
                       ultimo == null
-                          ? 'Nenhum backup feito ainda'
-                          : 'Último backup: ${formatarDataHoraBackup(ultimo)}',
+                          ? tr('Nenhum backup feito ainda')
+                          : tr('Último backup: {0}', [formatarDataHoraBackup(ultimo)]),
                       key: const ValueKey('backup_auto_ultimo'),
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w900),
@@ -217,7 +218,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
             contentPadding: EdgeInsets.zero,
             value: _ativo,
             onChanged: (v) => setState(() => _ativo = v),
-            title: const Text('Ativar backup automático',
+            title: Text(tr('Ativar backup automático'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
             subtitle: Text(_ativo ? descreverFrequencia(_cfgAtual) : 'Desligado',
                 style: TextStyle(color: context.appTextSecondary)),
@@ -238,8 +239,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   key: const ValueKey('backup_auto_diario'),
                   icone: Icons.today_rounded,
                   gradiente: kGradBackupAzul,
-                  titulo: 'Diário',
-                  subtitulo: 'Uma cópia por dia, no horário escolhido.',
+                  titulo: tr('Diário'),
+                  subtitulo: tr('Uma cópia por dia, no horário escolhido.'),
                   selecionado: _frequencia == 'daily',
                   onTap: () => setState(() => _frequencia = 'daily'),
                 ),
@@ -247,8 +248,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   key: const ValueKey('backup_auto_semanal'),
                   icone: Icons.date_range_rounded,
                   gradiente: kGradBackupRoxo,
-                  titulo: 'Semanal',
-                  subtitulo: 'Nos dias da semana que você marcar.',
+                  titulo: tr('Semanal'),
+                  subtitulo: tr('Nos dias da semana que você marcar.'),
                   selecionado: _frequencia == 'weekly',
                   onTap: () => setState(() => _frequencia = 'weekly'),
                   rodape: _frequencia == 'weekly'
@@ -279,8 +280,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                     children: [
                       const Icon(Icons.access_time_rounded),
                       const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text('A partir de',
+                      Expanded(
+                        child: Text(tr('A partir de'),
                             style: TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w700)),
                       ),
@@ -303,8 +304,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'O backup roda quando o app estiver aberto depois desse '
-                  'horário — no máximo uma vez por período.',
+                  tr('O backup roda quando o app estiver aberto depois desse '
+                  'horário — no máximo uma vez por período.'),
                   style: TextStyle(fontSize: 12, color: context.appTextMuted),
                 ),
                 const SizedBox(height: 16),
@@ -313,7 +314,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                   key: const ValueKey('backup_auto_destino_pasta'),
                   icone: Icons.folder_rounded,
                   gradiente: kGradBackupLaranja,
-                  titulo: kIsWeb ? 'Downloads do computador' : 'Pasta do aparelho',
+                  titulo: kIsWeb ? tr('Downloads do computador') : tr('Pasta do aparelho'),
                   subtitulo: _textoPasta,
                   selecionado: _destino == DestinoBackup.pasta,
                   onTap: () => setState(() => _destino = DestinoBackup.pasta),
@@ -326,8 +327,8 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                             onPressed: _escolherPasta,
                             icon: const Icon(Icons.drive_folder_upload_rounded),
                             label: Text(_pasta == null
-                                ? 'Escolher pasta'
-                                : 'Trocar pasta'),
+                                ? tr('Escolher pasta')
+                                : tr('Trocar pasta')),
                           ),
                         )
                       : null,
@@ -337,9 +338,9 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                     key: const ValueKey('backup_auto_destino_drive'),
                     icone: Icons.add_to_drive_rounded,
                     gradiente: kGradBackupDrive,
-                    titulo: 'Google Drive',
-                    subtitulo: 'Na hora marcada aparece o aviso «Fazer agora»: '
-                        'um toque abre o compartilhamento e você escolhe «Drive».',
+                    titulo: tr('Google Drive'),
+                    subtitulo: tr('Na hora marcada aparece o aviso «Fazer agora»: '
+                        'um toque abre o compartilhamento e você escolhe «Drive».'),
                     selecionado: _destino == DestinoBackup.drive,
                     onTap: () => setState(() => _destino = DestinoBackup.drive),
                   )
@@ -357,7 +358,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
         const SizedBox(height: 20),
         BackupBotao(
           key: const ValueKey('backup_auto_salvar'),
-          rotulo: _salvando ? 'Salvando…' : 'Salvar',
+          rotulo: _salvando ? tr('Salvando…') : tr('Salvar'),
           icone: Icons.check_rounded,
           gradiente: const [Color(0xFF0D9488), Color(0xFF22D3EE)],
           onPressed: _salvando ? null : _salvar,
@@ -365,7 +366,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
         const SizedBox(height: 12),
         BackupBotaoContorno(
           key: const ValueKey('backup_auto_fazer_agora'),
-          rotulo: 'Fazer backup agora',
+          rotulo: tr('Fazer backup agora'),
           icone: Icons.cloud_upload_rounded,
           onPressed: _fazerAgora,
         ),

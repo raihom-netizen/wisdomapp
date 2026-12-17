@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/user_backup_format.dart';
 import '../services/user_backup_service.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Peças visuais das telas de backup (exportar, automático, restaurar).
 
@@ -161,7 +162,7 @@ class BackupTopo extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14)),
             ),
             icon: const Icon(Icons.arrow_back_rounded, size: 20),
-            label: const Text('Retornar',
+            label: Text(tr('Retornar'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
           ),
           const SizedBox(height: 16),
@@ -522,7 +523,7 @@ class BackupProgressoPainel extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         Text(
-          p == null ? 'Preparando…' : '${p.rotulo} · ${p.etapa} de ${p.total}',
+          p == null ? tr('Preparando…') : tr('{0} · {1} de {2}', [p.rotulo, p.etapa, p.total]),
           key: const ValueKey('backup_progresso_texto'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: context.appTextSecondary),
@@ -553,7 +554,7 @@ class BackupProgressoPainel extends StatelessWidget {
         const SizedBox(height: 20),
         BackupBotaoContorno(
           key: const ValueKey('backup_cancelar'),
-          rotulo: 'Cancelar',
+          rotulo: tr('Cancelar'),
           icone: Icons.close_rounded,
           onPressed: onCancelar,
         ),

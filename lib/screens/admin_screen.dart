@@ -102,6 +102,7 @@ import '../widgets/admin/admin_page_shell.dart';
 import '../utils/firestore_reliable_read.dart';
 import '../utils/firestore_retry.dart';
 import '../utils/firestore_web_guard.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 // Modo escuro do admin: no claro devolvem exatamente a cor original.
 /// Texto principal (claro = [light]).
@@ -134,9 +135,9 @@ void _adminAvisarFalhaCarga(
 ) {
   ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
     duration: const Duration(seconds: 8),
-    content: Text('Não deu para carregar $oQue: ${AdminLoadGuard.mensagem(erro)}'),
+    content: Text(tr('Não deu para carregar {0}: {1}', [oQue, AdminLoadGuard.mensagem(erro)])),
     action: SnackBarAction(
-      label: 'Tentar de novo',
+      label: tr('Tentar de novo'),
       onPressed: () => unawaited(tentarDeNovo()),
     ),
   ));
@@ -294,8 +295,8 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     if (!_adminPermissions.canAccessMenuItem(_adminCapability, item)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sem permissão para este módulo do painel.'),
+        SnackBar(
+          content: Text(tr('Sem permissão para este módulo do painel.')),
         ),
       );
       return;
@@ -303,8 +304,8 @@ class _AdminScreenState extends State<AdminScreen> {
     if (item == AdminMenuItem.mercadopago &&
         !_adminPermissions.canAccessMercadoPago(_adminCapability)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sem permissão para Mercado Pago (nível financeiro).'),
+        SnackBar(
+          content: Text(tr('Sem permissão para Mercado Pago (nível financeiro).')),
         ),
       );
       return;
@@ -426,9 +427,9 @@ class _AdminScreenState extends State<AdminScreen> {
       _partnershipsBound = false;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Convênios não carregaram: ${AdminLoadGuard.mensagem(e)}'),
+        content: Text(tr('Convênios não carregaram: {0}', [AdminLoadGuard.mensagem(e)])),
         action: SnackBarAction(
-          label: 'Tentar de novo',
+          label: tr('Tentar de novo'),
           onPressed: _ensurePartnershipsCatalog,
         ),
       ));
@@ -673,7 +674,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final canEdit = _adminPermissions.canBulkActions(_adminCapability);
     if (!canEdit) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sem permissão para ações em lote.')),
+        SnackBar(content: Text(tr('Sem permissão para ações em lote.'))),
       );
       return;
     }
@@ -692,7 +693,7 @@ class _AdminScreenState extends State<AdminScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text('Prorrogado +30 dias para $ok/${uids.length}.')),
+                content: Text(tr('Prorrogado +30 dias para {0}/{1}.', [ok, uids.length]))),
           );
         }
         break;
@@ -723,8 +724,8 @@ class _AdminScreenState extends State<AdminScreen> {
   void _selectAllFilteredUsers() {
     if (_visibleFilteredUids.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Nenhum usuário visível com os filtros atuais.')),
+        SnackBar(
+            content: Text(tr('Nenhum usuário visível com os filtros atuais.'))),
       );
       return;
     }
@@ -737,7 +738,7 @@ class _AdminScreenState extends State<AdminScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${_bulkSelectedUids.length} usuário(s) selecionado(s) conforme filtros.',
+          tr('{0} usuário(s) selecionado(s) conforme filtros.', [_bulkSelectedUids.length]),
         ),
       ),
     );
@@ -746,7 +747,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Future<void> _bulkRemoveUsers(List<String> uids) async {
     if (!_canRemoveUser) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sem permissão para remover usuários.')),
+        SnackBar(content: Text(tr('Sem permissão para remover usuários.'))),
       );
       return;
     }
@@ -757,18 +758,18 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text('Remover ${targets.length} usuário(s)?'),
-        content: const Text(
-          'Os utilizadores perdem acesso ao app. Pode reativá-los depois (filtro Removidos).',
+        title: Text(tr('Remover {0} usuário(s)?', [targets.length])),
+        content: Text(
+          tr('Os utilizadores perdem acesso ao app. Pode reativá-los depois (filtro Removidos).'),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -790,15 +791,15 @@ class _AdminScreenState extends State<AdminScreen> {
     if (!mounted) return;
     setState(_bulkSelectedUids.clear);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Removidos: $success de ${targets.length}.')),
+      SnackBar(content: Text(tr('Removidos: {0} de {1}.', [success, targets.length]))),
     );
   }
 
   Future<void> _bulkExcluirUsuariosTotal(List<String> uids) async {
     if (!_canDeletePermanent) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Somente super admin pode excluir permanentemente.')),
+        SnackBar(
+            content: Text(tr('Somente super admin pode excluir permanentemente.'))),
       );
       return;
     }
@@ -811,8 +812,8 @@ class _AdminScreenState extends State<AdminScreen> {
         scrollable: true,
         title: Text(
           targets.length == 1
-              ? 'Excluir usuário permanentemente?'
-              : 'Excluir ${targets.length} usuários permanentemente?',
+              ? tr('Excluir usuário permanentemente?')
+              : tr('Excluir {0} usuários permanentemente?', [targets.length]),
         ),
         content: Text(
           targets.length == 1
@@ -825,12 +826,12 @@ class _AdminScreenState extends State<AdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sim, excluir'),
+            child: Text(tr('Sim, excluir')),
           ),
         ],
       ),
@@ -841,7 +842,7 @@ class _AdminScreenState extends State<AdminScreen> {
     messenger.showSnackBar(
       SnackBar(
           content: Text(
-              'Iniciando exclusão total de ${targets.length} usuário(s)...')),
+              tr('Iniciando exclusão total de {0} usuário(s)...', [targets.length]))),
     );
     var success = 0;
     var fail = 0;
@@ -867,7 +868,7 @@ class _AdminScreenState extends State<AdminScreen> {
     messenger.showSnackBar(
       SnackBar(
         content:
-            Text('Exclusão total concluída. Sucesso: $success • Falhas: $fail'),
+            Text(tr('Exclusão total concluída. Sucesso: {0} • Falhas: {1}', [success, fail])),
         backgroundColor: fail == 0 ? AppColors.success : Colors.orange.shade700,
       ),
     );
@@ -880,7 +881,7 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text('Push em lote (${uids.length})'),
+        title: Text(tr('Push em lote ({0})', [uids.length])),
         content: KeyboardAwareDialogScrollBody(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -888,14 +889,14 @@ class _AdminScreenState extends State<AdminScreen> {
               FastTextField(
                 controller: titleCtrl,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Título'),
+                decoration: InputDecoration(labelText: tr('Título')),
               ),
               const SizedBox(height: 8),
               FastTextField(
                 controller: bodyCtrl,
                 kind: FastTextFieldKind.prose,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Mensagem'),
+                decoration: InputDecoration(labelText: tr('Mensagem')),
               ),
             ],
           ),
@@ -903,11 +904,11 @@ class _AdminScreenState extends State<AdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Enviar'),
+            child: Text(tr('Enviar')),
           ),
         ],
       ),
@@ -943,7 +944,7 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Notificações criadas: $sent.')),
+        SnackBar(content: Text(tr('Notificações criadas: {0}.', [sent]))),
       );
     }
   }
@@ -975,36 +976,36 @@ class _AdminScreenState extends State<AdminScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           scrollable: true,
-          title: const Text('Exportação programada (CSV)'),
+          title: Text(tr('Exportação programada (CSV)')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Guarda preferência no servidor. O envio automático por e-mail '
-                'será ativado numa próxima atualização da Cloud Function.',
+              Text(
+                tr('Guarda preferência no servidor. O envio automático por e-mail '
+                'será ativado numa próxima atualização da Cloud Function.'),
                 style: TextStyle(fontSize: 12, height: 1.35),
               ),
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Ativar'),
+                title: Text(tr('Ativar')),
                 value: enabled,
                 onChanged: (v) => setDlg(() => enabled = v),
               ),
               FastTextField(
                 controller: emailCtrl,
                 kind: FastTextFieldKind.email,
-                decoration: const InputDecoration(labelText: 'E-mail destino'),
+                decoration: InputDecoration(labelText: tr('E-mail destino')),
               ),
               const SizedBox(height: 8),
               LightFilterPicker<String>(
                 value: frequency,
-                label: 'Frequência',
-                options: const [
-                  LightFilterOption(value: 'daily', label: 'Diária'),
-                  LightFilterOption(value: 'weekly', label: 'Semanal'),
-                  LightFilterOption(value: 'monthly', label: 'Mensal'),
+                label: tr('Frequência'),
+                options: [
+                  LightFilterOption(value: 'daily', label: tr('Diária')),
+                  LightFilterOption(value: 'weekly', label: tr('Semanal')),
+                  LightFilterOption(value: 'monthly', label: tr('Mensal')),
                 ],
                 onChanged: (v) => setDlg(() => frequency = v),
               ),
@@ -1013,7 +1014,7 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               onPressed: () async {
@@ -1029,7 +1030,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 } catch (e) {
                   if (ctx.mounted) {
                     ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                      content: Text('Não salvou: ${AdminLoadGuard.mensagem(e)}'),
+                      content: Text(tr('Não salvou: {0}', [AdminLoadGuard.mensagem(e)])),
                       backgroundColor: AppColors.error,
                     ));
                   }
@@ -1037,7 +1038,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 }
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar'),
+              child: Text(tr('Guardar')),
             ),
           ],
         ),
@@ -1621,7 +1622,7 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (dlgCtx) => AlertDialog(
         scrollable: true,
-        title: Text(doc == null ? 'Novo Download' : 'Editar Download'),
+        title: Text(doc == null ? tr('Novo Download') : tr('Editar Download')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1632,14 +1633,14 @@ class _AdminScreenState extends State<AdminScreen> {
                   onSubmitted: (v) => FocusScope.of(dlgCtx).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(labelText: 'Título')),
+                  decoration: InputDecoration(labelText: tr('Título'))),
               FastTextField(
                   controller: subtitleCtrl,
                   textInputAction: TextInputAction.next,
                   onSubmitted: (v) => FocusScope.of(dlgCtx).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(labelText: 'Descrição')),
+                  decoration: InputDecoration(labelText: tr('Descrição'))),
               FastTextField(
                   controller: urlCtrl,
                   keyboardType: TextInputType.url,
@@ -1647,29 +1648,29 @@ class _AdminScreenState extends State<AdminScreen> {
                   onSubmitted: (v) => FocusScope.of(dlgCtx).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(labelText: 'URL')),
+                  decoration: InputDecoration(labelText: tr('URL'))),
               FastTextField(
                   controller: iconCtrl,
                   textInputAction: TextInputAction.next,
                   onSubmitted: (v) => FocusScope.of(dlgCtx).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                      labelText: 'Ícone (android/ios/web)')),
+                  decoration: InputDecoration(
+                      labelText: tr('Ícone (android/ios/web)'))),
               FastTextField(
                   controller: orderCtrl,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(labelText: 'Ordem')),
+                  decoration: InputDecoration(labelText: tr('Ordem'))),
             ],
           ),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () async {
               final data = {
@@ -1689,7 +1690,7 @@ class _AdminScreenState extends State<AdminScreen> {
               }
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -1727,8 +1728,8 @@ class _AdminScreenState extends State<AdminScreen> {
             _selectedItem == _adminHomeMenuItem && _isFullAdmin
                 ? 'Painel Admin'
                 : _isPartner
-                    ? 'Painel ${AppBrand.idealizerName} · ${_breadcrumbLabel(_selectedItem)}'
-                    : 'Painel Admin · ${_breadcrumbLabel(_selectedItem)}',
+                    ? tr('Painel {0} · {1}', [AppBrand.idealizerName, _breadcrumbLabel(_selectedItem)])
+                    : tr('Painel Admin · {0}', [_breadcrumbLabel(_selectedItem)]),
             style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -1767,27 +1768,27 @@ class _AdminScreenState extends State<AdminScreen> {
               IconButton(
                 icon: const Icon(Icons.search_rounded),
                 onPressed: _openAdminGlobalSearch,
-                tooltip: 'Busca global',
+                tooltip: tr('Busca global'),
               ),
             if (_isFullAdmin && _selectedItem != AdminMenuItem.resumo)
               IconButton(
                 icon: const Icon(Icons.dashboard_rounded),
                 onPressed: () =>
                     setState(() => _selectedItem = AdminMenuItem.resumo),
-                tooltip: 'Ir ao Resumo',
+                tooltip: tr('Ir ao Resumo'),
               ),
             if (_isPartner && _selectedItem != AdminMenuItem.resumo)
               IconButton(
                 icon: const Icon(Icons.dashboard_rounded),
                 onPressed: () =>
                     setState(() => _selectedItem = _adminHomeMenuItem),
-                tooltip: 'Ir ao Resumo',
+                tooltip: tr('Ir ao Resumo'),
               ),
             if (isMobile)
               IconButton(
                 icon: const Icon(Icons.home_rounded),
                 onPressed: () => _exitAdminToApp(context),
-                tooltip: 'Voltar ao aplicativo',
+                tooltip: tr('Voltar ao aplicativo'),
               ),
             if ((_isFullAdmin || _isPartner) && _alertCount > 0)
               IconButton(
@@ -1796,7 +1797,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: const Icon(Icons.notifications_active_rounded),
                 ),
                 onPressed: () => _navigateFromAlert('licencas_vencidas'),
-                tooltip: '$_alertCount licenças vencendo ou vencidas',
+                tooltip: tr('{0} licenças vencendo ou vencidas', [_alertCount]),
               ),
           ],
         ),
@@ -1957,7 +1958,7 @@ class _AdminScreenState extends State<AdminScreen> {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Integração automática a bancos está descontinuada nesta versão. Os planos ativos são Premium e Premium ASSEGO (convênios).',
+          tr('Integração automática a bancos está descontinuada nesta versão. Os planos ativos são Premium e Premium ASSEGO (convênios).'),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: brandBlue,
@@ -1984,7 +1985,7 @@ class _AdminScreenState extends State<AdminScreen> {
             child: OutlinedButton.icon(
               onPressed: () => _exitAdminToApp(context),
               icon: const Icon(Icons.arrow_back_rounded, size: 20),
-              label: const Text('Voltar ao aplicativo'),
+              label: Text(tr('Voltar ao aplicativo')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: BorderSide(color: AppColors.primary.withOpacity(0.6)),
@@ -2013,7 +2014,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 Icon(Icons.admin_panel_settings_rounded,
                     size: 18, color: AppColors.primary),
                 const SizedBox(width: 10),
-                Text('Admin',
+                Text(tr('Admin'),
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -2060,7 +2061,7 @@ class _AdminScreenState extends State<AdminScreen> {
             onPressed: () =>
                 setState(() => _selectedItem = _adminHomeMenuItem),
             icon: const Icon(Icons.home_rounded, size: 18),
-            label: const Text('Voltar ao início do painel'),
+            label: Text(tr('Voltar ao início do painel')),
           ),
         ),
       ],
@@ -2251,10 +2252,10 @@ class _AdminScreenState extends State<AdminScreen> {
             children: [
               Expanded(
                 child: SegmentedButton<int>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: 0,
-                      label: Text('Lista'),
+                      label: Text(tr('Lista')),
                       icon: Icon(Icons.list_rounded, size: 18),
                     ),
                     ButtonSegment(
@@ -2270,8 +2271,8 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
               IconButton(
                 tooltip: _bulkSelectMode
-                    ? 'Desativar seleção em lote'
-                    : 'Seleção em lote',
+                    ? tr('Desativar seleção em lote')
+                    : tr('Seleção em lote'),
                 onPressed: () => setState(() {
                   _bulkSelectMode = !_bulkSelectMode;
                   if (!_bulkSelectMode) _bulkSelectedUids.clear();
@@ -2287,8 +2288,8 @@ class _AdminScreenState extends State<AdminScreen> {
                   onPressed: _selectAllFilteredUsers,
                   child: Text(
                     _visibleFilteredUids.isEmpty
-                        ? 'Selecionar todos'
-                        : 'Selecionar todos (${_visibleFilteredUids.length})',
+                        ? tr('Selecionar todos')
+                        : tr('Selecionar todos ({0})', [_visibleFilteredUids.length]),
                   ),
                 ),
             ],
@@ -2309,8 +2310,8 @@ class _AdminScreenState extends State<AdminScreen> {
                     _handleBulkAction('compare');
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Selecione exatamente 2 para comparar.'),
+                      SnackBar(
+                        content: Text(tr('Selecione exatamente 2 para comparar.')),
                       ),
                     );
                   }
@@ -2428,7 +2429,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           // Antes sumia calado; agora avisa com «Tentar de novo».
                           return AdminErroCard(
                             erro: snap.error,
-                            titulo: 'Os indicadores de usuários não carregaram',
+                            titulo: tr('Os indicadores de usuários não carregaram'),
                             onTentar: _reloadResumoStats,
                           );
                         }
@@ -2479,7 +2480,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   Icon(Icons.filter_list_rounded,
                                       size: 20, color: AppColors.primary),
                                   const SizedBox(width: 8),
-                                  Text('Filtros',
+                                  Text(tr('Filtros'),
                                       style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w800,
@@ -2489,7 +2490,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   TextButton.icon(
                                     icon: const Icon(Icons.clear_all_rounded,
                                         size: 18),
-                                    label: const Text('Limpar filtros'),
+                                    label: Text(tr('Limpar filtros')),
                                     onPressed: _clearUserFilters,
                                   ),
                                 ],
@@ -2504,7 +2505,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     ?.unfocus(),
                                 decoration: InputDecoration(
                                   hintText:
-                                      'Buscar por nome, e-mail, UID ou CPF...',
+                                      tr('Buscar por nome, e-mail, UID ou CPF...'),
                                   prefixIcon: const Icon(Icons.search_rounded),
                                   isDense: true,
                                   contentPadding: const EdgeInsets.symmetric(
@@ -2538,24 +2539,24 @@ class _AdminScreenState extends State<AdminScreen> {
                                 children: [
                                   _filterDropdown<String>(
                                     value: _userFilterStatus,
-                                    label: 'Status',
+                                    label: tr('Status'),
                                     minWidth: narrowFilters
                                         ? constraints.maxWidth - 24
                                         : 180,
-                                    options: const [
+                                    options: [
                                       LightFilterOption(
-                                          value: 'todos', label: 'Todos'),
+                                          value: 'todos', label: tr('Todos')),
                                       LightFilterOption(
                                           value: 'ativos',
-                                          label: 'Ativos (licença válida)'),
+                                          label: tr('Ativos (licença válida)')),
                                       LightFilterOption(
-                                          value: 'vencidos', label: 'Vencidos'),
+                                          value: 'vencidos', label: tr('Vencidos')),
                                       LightFilterOption(
                                           value: 'removidos',
-                                          label: 'Removidos'),
+                                          label: tr('Removidos')),
                                       LightFilterOption(
                                           value: 'ultimos_10',
-                                          label: 'Últimos 10 cadastros'),
+                                          label: tr('Últimos 10 cadastros')),
                                     ],
                                     onChanged: (v) =>
                                         _onUserManualFilterChanged(() {
@@ -2570,7 +2571,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   _filterDropdown<String>(
                                     value: _userFilterPlan,
-                                    label: 'Plano',
+                                    label: tr('Plano'),
                                     minWidth: narrowFilters
                                         ? constraints.maxWidth - 24
                                         : 180,
@@ -2586,28 +2587,28 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   _filterDropdown<String>(
                                     value: _userFilterVencimento,
-                                    label: 'Vencimento',
+                                    label: tr('Vencimento'),
                                     minWidth: narrowFilters
                                         ? constraints.maxWidth - 24
                                         : 180,
-                                    options: const [
+                                    options: [
                                       LightFilterOption(
-                                          value: 'todos', label: 'Todos'),
+                                          value: 'todos', label: tr('Todos')),
                                       LightFilterOption(
                                           value: 'ativa',
-                                          label: 'Licença ativa'),
+                                          label: tr('Licença ativa')),
                                       LightFilterOption(
                                           value: 'vence_7',
-                                          label: 'Vence em 7 dias'),
+                                          label: tr('Vence em 7 dias')),
                                       LightFilterOption(
                                           value: 'vence_15',
-                                          label: 'Vence em 15 dias'),
+                                          label: tr('Vence em 15 dias')),
                                       LightFilterOption(
                                           value: 'vence_30',
-                                          label: 'Vence em 30 dias'),
+                                          label: tr('Vence em 30 dias')),
                                       LightFilterOption(
                                           value: 'vencida',
-                                          label: 'Já vencida'),
+                                          label: tr('Já vencida')),
                                     ],
                                     onChanged: (v) =>
                                         _onUserManualFilterChanged(() =>
@@ -2616,21 +2617,21 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   _filterDropdown<String>(
                                     value: _userSortOrder,
-                                    label: 'Ordenar por',
+                                    label: tr('Ordenar por'),
                                     minWidth: narrowFilters
                                         ? constraints.maxWidth - 24
                                         : 160,
-                                    options: const [
+                                    options: [
                                       LightFilterOption(
-                                          value: 'nome', label: 'Nome'),
+                                          value: 'nome', label: tr('Nome')),
                                       LightFilterOption(
                                           value: 'vencimento',
-                                          label: 'Vencimento'),
+                                          label: tr('Vencimento')),
                                       LightFilterOption(
-                                          value: 'plano', label: 'Plano'),
+                                          value: 'plano', label: tr('Plano')),
                                       LightFilterOption(
                                           value: 'cadastro',
-                                          label: 'Data de cadastro'),
+                                          label: tr('Data de cadastro')),
                                     ],
                                     onChanged: (v) {
                                       if (_userFilterStatus == 'ultimos_10')
@@ -2648,7 +2649,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                           CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text('Data de cadastro',
+                                        Text(tr('Data de cadastro'),
                                             style: TextStyle(
                                                 fontSize: 11,
                                                 color: AdminUi.apoioOf(
@@ -2731,8 +2732,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                                     null;
                                                 _userFilterCadastroFim = null;
                                               }),
-                                              child: const Text(
-                                                  'Limpar período',
+                                              child: Text(
+                                                  tr('Limpar período'),
                                                   style:
                                                       TextStyle(fontSize: 11)),
                                             ),
@@ -2769,8 +2770,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
-                                          'Exibindo sempre os $_ultimosCadastrosLimit cadastros '
-                                          'mais recentes (respeita busca e demais filtros).',
+                                          tr('Exibindo sempre os {0} cadastros '
+                                          'mais recentes (respeita busca e demais filtros).', [_ultimosCadastrosLimit]),
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -2809,7 +2810,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 return _usersListStateSliver(
                   child: AdminErroCard(
                     erro: pager.error,
-                    titulo: 'Erro ao carregar usuários',
+                    titulo: tr('Erro ao carregar usuários'),
                     onTentar: () => unawaited(_usersPager.reload()),
                   ),
                 );
@@ -2846,8 +2847,8 @@ class _AdminScreenState extends State<AdminScreen> {
                             const SizedBox(height: 12),
                             Text(
                               docs.isEmpty
-                                  ? 'Nenhum usuário.'
-                                  : 'Nenhum usuário corresponde aos filtros.',
+                                  ? tr('Nenhum usuário.')
+                                  : tr('Nenhum usuário corresponde aos filtros.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   fontSize: 14,
@@ -2858,7 +2859,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               TextButton.icon(
                                 icon: const Icon(Icons.clear_all_rounded,
                                     size: 18),
-                                label: const Text('Limpar filtros'),
+                                label: Text(tr('Limpar filtros')),
                                 onPressed: _clearUserFilters,
                               ),
                             ],
@@ -2894,9 +2895,9 @@ class _AdminScreenState extends State<AdminScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
-                                  'Os filtros valem para os usuários já carregados. '
+                                  tr('Os filtros valem para os usuários já carregados. '
                                   'A busca por nome/e-mail/CPF também procura no servidor. '
-                                  'Use «Carregar mais» ou Exportar CSV para ver todos.',
+                                  'Use «Carregar mais» ou Exportar CSV para ver todos.'),
                                   style: TextStyle(
                                       fontSize: 12,
                                       color: AdminUi.apoioOf(context)),
@@ -2912,7 +2913,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                 padding: const EdgeInsets.only(top: 8),
                                 child: AdminErroCard(
                                   erro: _usersServerSearchError,
-                                  titulo: 'A busca no servidor falhou',
+                                  titulo: tr('A busca no servidor falhou'),
                                   onTentar: () => unawaited(_runUsersServerSearch()),
                                 ),
                               ),
@@ -2959,7 +2960,7 @@ class _AdminScreenState extends State<AdminScreen> {
     if (pager.error != null && pager.docs.isNotEmpty) {
       return AdminErroCard(
         erro: pager.error,
-        titulo: 'Não deu para carregar mais usuários',
+        titulo: tr('Não deu para carregar mais usuários'),
         onTentar: () => unawaited(_usersPager.loadMore()),
       );
     }
@@ -2974,7 +2975,7 @@ class _AdminScreenState extends State<AdminScreen> {
     if (!pager.hasMore) {
       return Center(
         child: Text(
-          'Fim da lista (${pager.docs.length} usuário(s)).',
+          tr('Fim da lista ({0} usuário(s)).', [pager.docs.length]),
           style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
         ),
       );
@@ -2983,7 +2984,7 @@ class _AdminScreenState extends State<AdminScreen> {
       child: OutlinedButton.icon(
         onPressed: () => unawaited(_usersPager.loadMore()),
         icon: const Icon(Icons.expand_more_rounded, size: 18),
-        label: Text('Carregar mais (+${pager.pageSize})'),
+        label: Text(tr('Carregar mais (+{0})', [pager.pageSize])),
       ),
     );
   }
@@ -3014,22 +3015,22 @@ class _AdminScreenState extends State<AdminScreen> {
       children: [
         TextButton.icon(
           icon: const Icon(Icons.download_rounded, size: 20),
-          label: const Text('Exportar usuários (CSV)'),
+          label: Text(tr('Exportar usuários (CSV)')),
           onPressed: () => _exportUsersCsv(),
         ),
         TextButton.icon(
           icon: const Icon(Icons.schedule_send_rounded, size: 20),
-          label: const Text('Exportação programada'),
+          label: Text(tr('Exportação programada')),
           onPressed: _openScheduledExportPrefs,
         ),
         TextButton.icon(
           icon: const Icon(Icons.upload_file_rounded, size: 20),
-          label: const Text('Importar ASSEGO (CSV)'),
+          label: Text(tr('Importar ASSEGO (CSV)')),
           onPressed: () => _importAssegoCsv(),
         ),
         TextButton.icon(
           icon: const Icon(Icons.autorenew_rounded, size: 20),
-          label: const Text('Prorrogar ASSEGO +1 ano'),
+          label: Text(tr('Prorrogar ASSEGO +1 ano')),
           onPressed: () => _renewAssegoLicenses(),
         ),
       ],
@@ -3068,7 +3069,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (bytes == null || bytes.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arquivo vazio ou inválido.')),
+          SnackBar(content: Text(tr('Arquivo vazio ou inválido.'))),
         );
         return;
       }
@@ -3077,15 +3078,15 @@ class _AdminScreenState extends State<AdminScreen> {
       if (emails.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Nenhum e-mail válido encontrado no CSV.')),
+          SnackBar(
+              content: Text(tr('Nenhum e-mail válido encontrado no CSV.'))),
         );
         return;
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('Importando ${emails.length} e-mail(s) ASSEGO...')),
+            content: Text(tr('Importando {0} e-mail(s) ASSEGO...', [emails.length]))),
       );
       final res = await FunctionsService().upsertAssegoMembers(emails: emails);
       if (!mounted) return;
@@ -3094,7 +3095,7 @@ class _AdminScreenState extends State<AdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'ASSEGO: $imported e-mail(s) importado(s), $updatedUsers usuário(s) atualizado(s) com licença anual.',
+            tr('ASSEGO: {0} e-mail(s) importado(s), {1} usuário(s) atualizado(s) com licença anual.', [imported, updatedUsers]),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -3104,7 +3105,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('Erro ao importar CSV ASSEGO: $e'),
+            content: Text(tr('Erro ao importar CSV ASSEGO: {0}', [e])),
             backgroundColor: AppColors.error),
       );
     }
@@ -3115,18 +3116,18 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Prorrogar licenças ASSEGO'),
-        content: const Text(
-          'Deseja prorrogar automaticamente +1 ano para todos os usuários premium_assego?',
+        title: Text(tr('Prorrogar licenças ASSEGO')),
+        content: Text(
+          tr('Deseja prorrogar automaticamente +1 ano para todos os usuários premium_assego?'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Prorrogar'),
+            child: Text(tr('Prorrogar')),
           ),
         ],
       ),
@@ -3140,7 +3141,7 @@ class _AdminScreenState extends State<AdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'ASSEGO: $renewed/$total licença(s) prorrogada(s) em +1 ano.'),
+              tr('ASSEGO: {0}/{1} licença(s) prorrogada(s) em +1 ano.', [renewed, total])),
           backgroundColor: AppColors.success,
         ),
       );
@@ -3149,7 +3150,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('Erro ao prorrogar ASSEGO: $e'),
+            content: Text(tr('Erro ao prorrogar ASSEGO: {0}', [e])),
             backgroundColor: AppColors.error),
       );
     }
@@ -3183,13 +3184,13 @@ class _AdminScreenState extends State<AdminScreen> {
         if (!mounted) return;
         if (!ok) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Exportação cancelada.')),
+            SnackBar(content: Text(tr('Exportação cancelada.'))),
           );
           return;
         }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${rows.length - 1} utilizador(es) exportado(s).'),
+            content: Text(tr('{0} utilizador(es) exportado(s).', [rows.length - 1])),
           ),
         );
         return;
@@ -3205,9 +3206,9 @@ class _AdminScreenState extends State<AdminScreen> {
         docs = snap.docs;
         if (snap.docs.length >= csvLimit && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Exportados até 5.000 usuários. Use os filtros (app/plan) para refinar.')),
+                    tr('Exportados até 5.000 usuários. Use os filtros (app/plan) para refinar.'))),
           );
         }
       }
@@ -3233,21 +3234,21 @@ class _AdminScreenState extends State<AdminScreen> {
       if (!mounted) return;
       if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Exportação cancelada.')),
+          SnackBar(content: Text(tr('Exportação cancelada.'))),
         );
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${filtered.length} usuário(s) no CSV. Salve na pasta desejada (Downloads / computador).',
+            tr('{0} usuário(s) no CSV. Salve na pasta desejada (Downloads / computador).', [filtered.length]),
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro ao exportar: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro ao exportar: {0}', [e]))));
       }
     }
   }
@@ -3446,7 +3447,7 @@ class _AdminScreenState extends State<AdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Plano alterado para ${UserProfile.planDisplayLabelForFirestorePlan(newPlan.trim().toLowerCase())}.',
+            tr('Plano alterado para {0}.', [UserProfile.planDisplayLabelForFirestorePlan(newPlan.trim().toLowerCase())]),
           ),
         ),
       );
@@ -3761,9 +3762,9 @@ class _AdminScreenState extends State<AdminScreen> {
     Future<void> alterarPerfil(String newRole) async {
       if (newRole == role) return;
       if (!_isMaster || newRole == 'master') {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Só o master altera o papel. Master é só o '
-                'e-mail dos donos.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Só o master altera o papel. Master é só o '
+                'e-mail dos donos.'))));
         return;
       }
       final beforeMap = <String, dynamic>{'role': role};
@@ -3868,7 +3869,7 @@ class _AdminScreenState extends State<AdminScreen> {
     // `ctSuporteEntrar` confere o e-mail verificado e registra a entrada).
     final podeSuporte = _isMaster && !isRemoved && !isSelf && email.isNotEmpty;
     Widget suporteButton() => Tooltip(
-          message: 'Entrar como suporte (sem mexer na senha do usuário)',
+          message: tr('Entrar como suporte (sem mexer na senha do usuário)'),
           child: IconButton.filled(
             onPressed: () => entrarComoSuporte(context,
                 uid: uid, nome: name, email: email, master: _isMaster),
@@ -3881,7 +3882,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         );
     Widget notifButton() => Tooltip(
-          message: 'Diagnóstico de notificações',
+          message: tr('Diagnóstico de notificações'),
           child: IconButton.filled(
             onPressed: () => abrirDiagnosticoNotificacoes(context,
                 uid: uid,
@@ -3899,7 +3900,7 @@ class _AdminScreenState extends State<AdminScreen> {
     Widget build360Button({bool iconOnly = false}) {
       if (iconOnly) {
         return Tooltip(
-          message: 'WISDOMAPP 360° — uso, plano, convênio e pagamentos',
+          message: tr('WISDOMAPP 360° — uso, plano, convênio e pagamentos'),
           child: IconButton.filled(
             onPressed: open360,
             style: IconButton.styleFrom(
@@ -3912,7 +3913,7 @@ class _AdminScreenState extends State<AdminScreen> {
         );
       }
       return Tooltip(
-        message: 'Visão 360° — uso, plano, convênio e pagamentos',
+        message: tr('Visão 360° — uso, plano, convênio e pagamentos'),
         child: FilledButton.icon(
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.deepBlue,
@@ -4006,7 +4007,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                             .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6)),
                                     child: Text(
-                                        role == 'admin' ? 'Admin' : 'Master',
+                                        role == 'admin' ? tr('Admin') : tr('Master'),
                                         style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
@@ -4036,8 +4037,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                         color: Colors.indigo.shade800),
                                     label: Text(
                                       partnershipName.isNotEmpty
-                                          ? 'Convênio: $partnershipName ($partnershipId)'
-                                          : 'Convênio: $partnershipId',
+                                          ? tr('Convênio: {0} ({1})', [partnershipName, partnershipId])
+                                          : tr('Convênio: {0}', [partnershipId]),
                                       style: TextStyle(
                                           fontSize: 11,
                                           color: context.isDarkMode
@@ -4075,7 +4076,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     icon: const Icon(
                                         Icons.edit_calendar_rounded,
                                         size: 16),
-                                    label: const Text('Editar venc.',
+                                    label: Text(tr('Editar venc.'),
                                         style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600)),
@@ -4122,7 +4123,7 @@ _userCardServerChips(uid),
                                 borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.date_range, size: 18),
-                          label: const Text('+15 dias'),
+                          label: Text(tr('+15 dias')),
                           onPressed: () async {
                             final beforeMap = licenseExpiresAt != null
                                 ? <String, dynamic>{
@@ -4145,9 +4146,9 @@ _userCardServerChips(uid),
                                 detalhes: name.isEmpty ? uid : name);
                             if (context.mounted)
                               ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                       content: Text(
-                                          'Prazo prorrogado em 15 dias.')));
+                                          tr('Prazo prorrogado em 15 dias.'))));
                           },
                         ),
                       if (!isRemoved) ...[
@@ -4157,13 +4158,13 @@ _userCardServerChips(uid),
                               ? 'admin'
                               : 'user',
                           isExpanded: false,
-                          hint: const Text('Perfil',
+                          hint: Text(tr('Perfil'),
                               style: TextStyle(fontSize: 11)),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
-                                value: 'user', child: Text('Usuário')),
+                                value: 'user', child: Text(tr('Usuário'))),
                             DropdownMenuItem(
-                                value: 'admin', child: Text('Admin')),
+                                value: 'admin', child: Text(tr('Admin'))),
                           ],
                           onChanged: (String? newRole) async {
                             if (newRole == null) return;
@@ -4212,7 +4213,7 @@ _userCardServerChips(uid),
                                 borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.person_add_rounded, size: 18),
-                          label: const Text('Reativar'),
+                          label: Text(tr('Reativar')),
                           onPressed: () async {
                             await BillingService().reativarUsuario(uid);
                             unawaited(_usersPager.refreshOne(uid));
@@ -4227,9 +4228,9 @@ _userCardServerChips(uid),
                                 detalhes: name.isEmpty ? uid : name);
                             if (context.mounted)
                               ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                       content: Text(
-                                          'Usuário reativado. Altere o plano para dar acesso.')));
+                                          tr('Usuário reativado. Altere o plano para dar acesso.'))));
                           },
                         ),
                       if (!isRemoved && !isSelf)
@@ -4241,7 +4242,7 @@ _userCardServerChips(uid),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.edit_rounded, size: 18),
-                          label: const Text('Editar'),
+                          label: Text(tr('Editar')),
                           // Nome, senha e vencimento (igual ao Controle Total).
                           onPressed: () async {
                             final mudou = await showAdminEditarUsuario(
@@ -4267,7 +4268,7 @@ _userCardServerChips(uid),
                           ),
                           icon:
                               const Icon(Icons.person_remove_rounded, size: 18),
-                          label: const Text('Remover'),
+                          label: Text(tr('Remover')),
                           onPressed: () =>
                               _confirmRemoverUsuario(context, uid, name, email),
                         ),
@@ -4283,7 +4284,7 @@ _userCardServerChips(uid),
                           ),
                           icon: const Icon(Icons.delete_forever_rounded,
                               size: 18),
-                          label: const Text('Excluir total'),
+                          label: Text(tr('Excluir total')),
                           onPressed: () => _confirmExcluirUsuarioTotal(
                               context, uid, name, email),
                         ),
@@ -4315,7 +4316,7 @@ _userCardServerChips(uid),
                                         .withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6)),
                                 child: Text(
-                                    role == 'admin' ? 'Admin' : 'Master',
+                                    role == 'admin' ? tr('Admin') : tr('Master'),
                                     style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
@@ -4344,8 +4345,8 @@ _userCardServerChips(uid),
                                     size: 16, color: Colors.indigo.shade800),
                                 label: Text(
                                   partnershipName.isNotEmpty
-                                      ? 'Convênio: $partnershipName ($partnershipId)'
-                                      : 'Convênio: $partnershipId',
+                                      ? tr('Convênio: {0} ({1})', [partnershipName, partnershipId])
+                                      : tr('Convênio: {0}', [partnershipId]),
                                   style: TextStyle(
                                       fontSize: 11,
                                       color: context.isDarkMode
@@ -4381,7 +4382,7 @@ _userCardServerChips(uid),
                                 onPressed: editVencimento,
                                 icon: const Icon(Icons.edit_calendar_rounded,
                                     size: 16),
-                                label: const Text('Editar venc.',
+                                label: Text(tr('Editar venc.'),
                                     style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600)),
@@ -4435,7 +4436,7 @@ _userCardServerChips(uid),
                               borderRadius: BorderRadius.circular(12)),
                         ),
                         icon: const Icon(Icons.date_range, size: 18),
-                        label: const Text('+15 dias'),
+                        label: Text(tr('+15 dias')),
                         onPressed: () async {
                           final beforeMap = licenseExpiresAt != null
                               ? <String, dynamic>{
@@ -4457,9 +4458,9 @@ _userCardServerChips(uid),
                               detalhes: name.isEmpty ? uid : name);
                           if (context.mounted)
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                     content:
-                                        Text('Prazo prorrogado em 15 dias.')));
+                                        Text(tr('Prazo prorrogado em 15 dias.'))));
                         },
                       ),
                     ),
@@ -4470,10 +4471,10 @@ _userCardServerChips(uid),
                           ? 'admin'
                           : 'user',
                       hint:
-                          const Text('Perfil', style: TextStyle(fontSize: 11)),
-                      items: const [
-                        DropdownMenuItem(value: 'user', child: Text('Usuário')),
-                        DropdownMenuItem(value: 'admin', child: Text('Admin')),
+                          Text(tr('Perfil'), style: TextStyle(fontSize: 11)),
+                      items: [
+                        DropdownMenuItem(value: 'user', child: Text(tr('Usuário'))),
+                        DropdownMenuItem(value: 'admin', child: Text(tr('Admin'))),
                       ],
                       onChanged: (String? newRole) async {
                         if (newRole == null) return;
@@ -4521,7 +4522,7 @@ _userCardServerChips(uid),
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.person_add_rounded, size: 18),
-                      label: const Text('Reativar'),
+                      label: Text(tr('Reativar')),
                       onPressed: () async {
                         await BillingService().reativarUsuario(uid);
                             unawaited(_usersPager.refreshOne(uid));
@@ -4534,9 +4535,9 @@ _userCardServerChips(uid),
                             acao: 'Reativou usuário',
                             detalhes: name.isEmpty ? uid : name);
                         if (context.mounted)
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                               content: Text(
-                                  'Usuário reativado. Altere o plano para dar acesso.')));
+                                  tr('Usuário reativado. Altere o plano para dar acesso.'))));
                       },
                     ),
                   if (!isRemoved && !isSelf)
@@ -4548,7 +4549,7 @@ _userCardServerChips(uid),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.edit_rounded, size: 18),
-                      label: const Text('Editar'),
+                      label: Text(tr('Editar')),
                       // Nome, senha e vencimento (igual ao Controle Total).
                       onPressed: () async {
                         final mudou = await showAdminEditarUsuario(
@@ -4573,7 +4574,7 @@ _userCardServerChips(uid),
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.person_remove_rounded, size: 18),
-                      label: const Text('Remover'),
+                      label: Text(tr('Remover')),
                       onPressed: () =>
                           _confirmRemoverUsuario(context, uid, name, email),
                     ),
@@ -4588,7 +4589,7 @@ _userCardServerChips(uid),
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.delete_forever_rounded, size: 18),
-                      label: const Text('Excluir total'),
+                      label: Text(tr('Excluir total')),
                       onPressed: () => _confirmExcluirUsuarioTotal(
                           context, uid, name, email),
                     ),
@@ -4627,18 +4628,18 @@ _userCardServerChips(uid),
                 color: _dkText(context, Colors.grey.shade800),
                 height: 1.35)),
         const SizedBox(height: 16),
-        Text('Usuário',
+        Text(tr('Usuário'),
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
                 color: _dkSub(context, Colors.grey.shade700))),
         const SizedBox(height: 8),
         if (n.isNotEmpty)
-          Text('Nome: $n',
+          Text(tr('Nome: {0}', [n]),
               style:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         if (n.isEmpty)
-          Text('Nome: (não informado)',
+          Text(tr('Nome: (não informado)'),
               style: TextStyle(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
@@ -4650,7 +4651,7 @@ _userCardServerChips(uid),
                   fontSize: 14,
                   color: _dkText(context, Colors.grey.shade800))),
         if (e.isEmpty)
-          Text('E-mail: (não informado)',
+          Text(tr('E-mail: (não informado)'),
               style: TextStyle(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
@@ -4670,7 +4671,7 @@ _userCardServerChips(uid),
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Remover usuário?'),
+        title: Text(tr('Remover usuário?')),
         content: SingleChildScrollView(
           child: _adminConfirmUserBody(
             intro:
@@ -4683,11 +4684,11 @@ _userCardServerChips(uid),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remover'),
+            child: Text(tr('Remover')),
           ),
         ],
       ),
@@ -4705,9 +4706,9 @@ _userCardServerChips(uid),
         .saveLog(modulo: 'Admin', acao: 'Removeu usuário', detalhes: logLabel);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Usuário removido. Ele pode ser reativado na lista (filtro Removidos).')),
+                tr('Usuário removido. Ele pode ser reativado na lista (filtro Removidos).'))),
       );
     }
   }
@@ -4716,8 +4717,8 @@ _userCardServerChips(uid),
       BuildContext context, String targetUid, String name, String email) async {
     if (!_canDeletePermanent) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Somente super admin pode excluir permanentemente.'),
+        SnackBar(
+          content: Text(tr('Somente super admin pode excluir permanentemente.')),
         ),
       );
       return;
@@ -4726,7 +4727,7 @@ _userCardServerChips(uid),
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Excluir usuário permanentemente?'),
+        title: Text(tr('Excluir usuário permanentemente?')),
         content: SingleChildScrollView(
           child: _adminConfirmUserBody(
             intro: 'Deseja realmente remover este usuário de forma total? '
@@ -4740,12 +4741,12 @@ _userCardServerChips(uid),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sim, excluir'),
+            child: Text(tr('Sim, excluir')),
           ),
         ],
       ),
@@ -4774,7 +4775,7 @@ _userCardServerChips(uid),
           modulo: 'Admin', acao: 'Excluiu usuário TOTAL', detalhes: logLabel);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Usuário excluído permanentemente.')));
+            SnackBar(content: Text(tr('Usuário excluído permanentemente.'))));
       }
     } on FirebaseFunctionsException catch (e) {
       if (!context.mounted) return;
@@ -4783,7 +4784,7 @@ _userCardServerChips(uid),
           : (e.details?.toString() ?? e.code);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Falha ao excluir: $detail'),
+          content: Text(tr('Falha ao excluir: {0}', [detail])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4792,7 +4793,7 @@ _userCardServerChips(uid),
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                'Falha ao excluir total: ${AdminLoadGuard.mensagem(e)}'),
+                tr('Falha ao excluir total: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error),
       );
     }
@@ -4805,8 +4806,8 @@ _userCardServerChips(uid),
     if (users.isEmpty) return;
     if (!_canDeletePermanent) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Somente super admin pode excluir permanentemente.'),
+        SnackBar(
+          content: Text(tr('Somente super admin pode excluir permanentemente.')),
         ),
       );
       return;
@@ -4817,8 +4818,8 @@ _userCardServerChips(uid),
         scrollable: true,
         title: Text(
           users.length == 1
-              ? 'Excluir usuário permanentemente?'
-              : 'Excluir ${users.length} usuários permanentemente?',
+              ? tr('Excluir usuário permanentemente?')
+              : tr('Excluir {0} usuários permanentemente?', [users.length]),
         ),
         content: Text(
           users.length == 1
@@ -4830,12 +4831,12 @@ _userCardServerChips(uid),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sim, excluir'),
+            child: Text(tr('Sim, excluir')),
           ),
         ],
       ),
@@ -4845,7 +4846,7 @@ _userCardServerChips(uid),
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       SnackBar(
-          content: Text('Iniciando exclusão de ${users.length} usuário(s)...')),
+          content: Text(tr('Iniciando exclusão de {0} usuário(s)...', [users.length]))),
     );
     var success = 0;
     var fail = 0;
@@ -4866,7 +4867,7 @@ _userCardServerChips(uid),
     if (!context.mounted) return;
     messenger.showSnackBar(
       SnackBar(
-        content: Text('Exclusão concluída. Sucesso: $success • Falhas: $fail'),
+        content: Text(tr('Exclusão concluída. Sucesso: {0} • Falhas: {1}', [success, fail])),
         backgroundColor: fail == 0 ? AppColors.success : Colors.orange.shade700,
       ),
     );
@@ -4925,8 +4926,8 @@ _userCardServerChips(uid),
           SnackBar(
             content: Text(
               forceUpdate
-                  ? 'Release ${AppVersion.releaseTag} gravado. Usuários em build antigo verão aviso com link para atualizar.'
-                  : 'Aviso de nova versão desativado (forceUpdate: false).',
+                  ? tr('Release {0} gravado. Usuários em build antigo verão aviso com link para atualizar.', [AppVersion.releaseTag])
+                  : tr('Aviso de nova versão desativado (forceUpdate: false).'),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -4939,7 +4940,7 @@ _userCardServerChips(uid),
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -4987,16 +4988,16 @@ _userCardServerChips(uid),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Versão no servidor',
+                          Text(
+                            tr('Versão no servidor'),
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Gravar release ${AppVersion.releaseTag} (${AppVersion.internalLabel}) e avisar usuários em build antigo (faixa com link — Play Store no Android, TestFlight no iPhone). '
+                            tr('Gravar release {0} ({1}) e avisar usuários em build antigo (faixa com link — Play Store no Android, TestFlight no iPhone). '
                             'O deploy publica o site mas não dispara aviso — só este botão. '
-                            'Usuários já na versão atual não veem nada. Para cancelar avisos, use "Desativar aviso".',
+                            'Usuários já na versão atual não veem nada. Para cancelar avisos, use "Desativar aviso".', [AppVersion.releaseTag, AppVersion.internalLabel]),
                             style: TextStyle(
                                 fontSize: 13,
                                 color: _dkSub(context, Colors.grey.shade700)),
@@ -5013,7 +5014,7 @@ _userCardServerChips(uid),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   decoration: InputDecoration(
-                    labelText: 'URL Google Play (opcional)',
+                    labelText: tr('URL Google Play (opcional)'),
                     hintText:
                         'https://play.google.com/store/apps/details?id=com.wisdomapp.app',
                     border: OutlineInputBorder(
@@ -5025,7 +5026,7 @@ _userCardServerChips(uid),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Android abre a Play Store ao atualizar. Não use link direto de APK.',
+                  tr('Android abre a Play Store ao atualizar. Não use link direto de APK.'),
                   style: TextStyle(
                       fontSize: 11, color: AdminUi.apoioOf(context)),
                 ),
@@ -5038,7 +5039,7 @@ _userCardServerChips(uid),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   decoration: InputDecoration(
-                    labelText: 'Mensagem de melhorias (mostrada no aviso)',
+                    labelText: tr('Mensagem de melhorias (mostrada no aviso)'),
                     hintText: kMensagemAtualizacaoPadrao,
                     alignLabelWithHint: true,
                     border: OutlineInputBorder(
@@ -5048,8 +5049,8 @@ _userCardServerChips(uid),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Use emojis e quebras de linha. É o texto que aparece na folha '
-                  '«Atualização disponível» (iPhone/Android).',
+                  tr('Use emojis e quebras de linha. É o texto que aparece na folha '
+                  '«Atualização disponível» (iPhone/Android).'),
                   style: TextStyle(
                       fontSize: 11, color: AdminUi.apoioOf(context)),
                 ),
@@ -5092,14 +5093,14 @@ _userCardServerChips(uid),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(
                               ligado
-                                  ? 'Aviso LIGADO · release $tag'
-                                  : 'Aviso desligado — ninguém está sendo avisado',
+                                  ? tr('Aviso LIGADO · release {0}', [tag])
+                                  : tr('Aviso desligado — ninguém está sendo avisado'),
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: cor),
                             ),
                             if (ligado && quandoTxt != null)
-                              Text('Liberado em $quandoTxt',
+                              Text(tr('Liberado em {0}', [quandoTxt]),
                                   style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context))),
-                            Text('Este painel está na ${AppVersion.releaseTag}',
+                            Text(tr('Este painel está na {0}', [AppVersion.releaseTag]),
                                 style: TextStyle(fontSize: 11.5, color: AdminUi.apoioOf(context))),
                           ]),
                         ),
@@ -5121,8 +5122,8 @@ _userCardServerChips(uid),
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.cloud_upload_rounded, size: 20),
                     label: Text(_pushingVersion
-                        ? 'Gravando...'
-                        : 'Subir versão e avisar usuários'),
+                        ? tr('Gravando...')
+                        : tr('Subir versão e avisar usuários')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(
@@ -5145,8 +5146,8 @@ _userCardServerChips(uid),
                         : const Icon(Icons.notifications_off_outlined,
                             size: 18),
                     label: Text(_clearingForceUpdate
-                        ? 'Desativando...'
-                        : 'Desativar aviso de versão'),
+                        ? tr('Desativando...')
+                        : tr('Desativar aviso de versão')),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -5155,22 +5156,22 @@ _userCardServerChips(uid),
                     context: context,
                     builder: (ctx) => AlertDialog(
                       scrollable: true,
-                      title: Text('Release ${AppVersion.releaseTag}'),
-                      content: const SingleChildScrollView(
+                      title: Text(tr('Release {0}', [AppVersion.releaseTag])),
+                      content: SingleChildScrollView(
                         child: Text(
-                          'Melhorias contínuas: painel admin premium, filtros de período, alertas de licenças, relatórios e acessibilidade no iPhone e iPad.',
+                          tr('Melhorias contínuas: painel admin premium, filtros de período, alertas de licenças, relatórios e acessibilidade no iPhone e iPad.'),
                           style: TextStyle(height: 1.4),
                         ),
                       ),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(ctx),
-                            child: const Text('Fechar')),
+                            child: Text(tr('Fechar'))),
                       ],
                     ),
                   ),
                   icon: const Icon(Icons.new_releases_rounded, size: 18),
-                  label: const Text('Ver novidades'),
+                  label: Text(tr('Ver novidades')),
                 ),
               ],
             );
@@ -5199,7 +5200,7 @@ _userCardServerChips(uid),
         children: [
           Icon(Icons.date_range_rounded, size: 20, color: brandBlue),
           const SizedBox(width: 10),
-          Text('Período:',
+          Text(tr('Período:'),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -5209,11 +5210,11 @@ _userCardServerChips(uid),
             Expanded(
               child: LightFilterPicker<int>(
                 value: _resumoPeriodDays,
-                label: 'Período',
-                options: const [
-                  LightFilterOption(value: 7, label: 'Últimos 7 dias'),
-                  LightFilterOption(value: 30, label: 'Últimos 30 dias'),
-                  LightFilterOption(value: 90, label: 'Últimos 90 dias'),
+                label: tr('Período'),
+                options: [
+                  LightFilterOption(value: 7, label: tr('Últimos 7 dias')),
+                  LightFilterOption(value: 30, label: tr('Últimos 30 dias')),
+                  LightFilterOption(value: 90, label: tr('Últimos 90 dias')),
                 ],
                 onChanged: (v) {
                   setState(() {
@@ -5234,8 +5235,8 @@ _userCardServerChips(uid),
                   label: Text(d == 7
                       ? '7 dias'
                       : d == 30
-                          ? '30 dias'
-                          : '90 dias'),
+                          ? tr('30 dias')
+                          : tr('90 dias')),
                   selected: selected,
                   onSelected: (v) {
                     if (v)
@@ -5295,7 +5296,7 @@ _userCardServerChips(uid),
             children: [
               Expanded(
                 child: Text(
-                  'Versão: v${AppVersion.current} · ${AppVersion.internalLabel}',
+                  tr('Versão: v{0} · {1}', [AppVersion.current, AppVersion.internalLabel]),
                   style: TextStyle(
                       fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
@@ -5379,7 +5380,7 @@ _userCardServerChips(uid),
                             size: 48, color: Colors.orange.shade700),
                         const SizedBox(height: 12),
                         Text(
-                            'Erro ao carregar: ${_formatAdminResumoError(snap.error!)}',
+                            tr('Erro ao carregar: {0}', [_formatAdminResumoError(snap.error!)]),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 color: _dkSub(context, Colors.grey.shade700),
@@ -5388,7 +5389,7 @@ _userCardServerChips(uid),
                         FilledButton.icon(
                           onPressed: _reloadResumoStats,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Tentar novamente'),
+                          label: Text(tr('Tentar novamente')),
                         ),
                       ],
                     ),
@@ -5411,8 +5412,8 @@ _userCardServerChips(uid),
                     if (_statsFalhas.isNotEmpty) ...[
                       AdminErroCard(
                         erro: _statsFalhas.join('\n'),
-                        titulo: 'Parte do Resumo não carregou '
-                            '(os números abaixo podem estar incompletos)',
+                        titulo: tr('Parte do Resumo não carregou '
+                            '(os números abaixo podem estar incompletos)'),
                         onTentar: _reloadResumoStats,
                       ),
                       const SizedBox(height: 12),
@@ -5428,21 +5429,21 @@ _userCardServerChips(uid),
                             children: [
                               if (stats.licensesExpired > 0)
                                 Text(
-                                    '${stats.licensesExpired} licença(s) vencida(s).',
+                                    tr('{0} licença(s) vencida(s).', [stats.licensesExpired]),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 14,
                                         color: Colors.orange.shade900)),
                               if (stats.licensesExpiring7d > 0)
                                 Text(
-                                    '${stats.licensesExpiring7d} licença(s) vencendo em até 7 dias.',
+                                    tr('{0} licença(s) vencendo em até 7 dias.', [stats.licensesExpiring7d]),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 13,
                                         color: Colors.orange.shade800)),
                               const SizedBox(height: 6),
                               Text(
-                                  'Acesse Usuários para prorrogar ou editar vencimento.',
+                                  tr('Acesse Usuários para prorrogar ou editar vencimento.'),
                                   style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.orange.shade700)),
@@ -5488,7 +5489,7 @@ _userCardServerChips(uid),
                                                 AdminMenuItem.usuarios),
                                         icon: const Icon(Icons.people_rounded,
                                             size: 18),
-                                        label: const Text('Usuários'),
+                                        label: Text(tr('Usuários')),
                                         style: FilledButton.styleFrom(
                                           backgroundColor:
                                               Colors.orange.shade100,
@@ -5513,7 +5514,7 @@ _userCardServerChips(uid),
                                               AdminMenuItem.usuarios),
                                       icon: const Icon(Icons.people_rounded,
                                           size: 18),
-                                      label: const Text('Ir para Usuários'),
+                                      label: Text(tr('Ir para Usuários')),
                                       style: FilledButton.styleFrom(
                                         backgroundColor: Colors.orange.shade100,
                                         foregroundColor: Colors.orange.shade900,
@@ -5537,16 +5538,16 @@ _userCardServerChips(uid),
                       items: [
                         AdminAlertItem(
                           id: 'licencas_vencidas',
-                          title: 'Licenças vencidas',
-                          subtitle: 'Utilizadores com licença expirada',
+                          title: tr('Licenças vencidas'),
+                          subtitle: tr('Utilizadores com licença expirada'),
                           icon: Icons.event_busy_rounded,
                           color: Colors.red.shade700,
                           count: stats.licensesExpired,
                         ),
                         AdminAlertItem(
                           id: 'licencas_vencendo_7',
-                          title: 'Vencem em 7 dias',
-                          subtitle: 'Renovar antes do bloqueio',
+                          title: tr('Vencem em 7 dias'),
+                          subtitle: tr('Renovar antes do bloqueio'),
                           icon: Icons.schedule_rounded,
                           color: Colors.orange.shade800,
                           count: stats.licensesExpiring7d,
@@ -5574,25 +5575,25 @@ _userCardServerChips(uid),
                     const SizedBox(height: 20),
                     _AdminSectionTitle(
                         icon: Icons.people_rounded,
-                        title: 'Indicadores da base'),
+                        title: tr('Indicadores da base')),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 12,
                       runSpacing: 12,
                       children: [
                         _MetricCard(
-                            label: 'Usuários',
+                            label: tr('Usuários'),
                             value: '${stats.totalUsers}',
                             color: brandBlue,
                             icon: Icons.person_rounded),
                         _MetricCard(
-                            label: 'Premium',
+                            label: tr('Premium'),
                             value: '${stats.totalPremiums}',
                             color: brandTeal,
                             icon: Icons.star_rounded),
                         ...partnershipMetrics.map(
                           (m) => _MetricCard(
-                            label: 'Convênio ${m.partnershipName}',
+                            label: tr('Convênio {0}', [m.partnershipName]),
                             value: '${m.userCount}',
                             subValue: 'Toque para ver e editar usuários',
                             color: brandBlue,
@@ -5606,7 +5607,7 @@ _userCardServerChips(uid),
                           ),
                         ),
                         _MetricCard(
-                            label: 'Com convênio (vínculo)',
+                            label: tr('Com convênio (vínculo)'),
                             value: '${stats.totalUsersWithPartnership}',
                             subValue: 'Campo partnershipId preenchido',
                             color: const Color(0xFF6366F1),
@@ -5620,29 +5621,29 @@ _userCardServerChips(uid),
                                   partnershipName: 'Todos',
                                 )),
                         _MetricCard(
-                            label: 'Admins',
+                            label: tr('Admins'),
                             value: '${stats.totalAdmins}',
                             color: brandTeal,
                             icon: Icons.admin_panel_settings_rounded),
                         _MetricCard(
-                            label: 'Licenças vencidas',
+                            label: tr('Licenças vencidas'),
                             value: '${stats.licensesExpired}',
                             subValue: 'Campo licenseExpiresAt antes de hoje',
                             color: const Color(0xFFEA580C),
                             icon: Icons.event_busy_rounded),
                         _MetricCard(
-                            label: 'Licenças (≤7 dias)',
+                            label: tr('Licenças (≤7 dias)'),
                             value: '${stats.licensesExpiring7d}',
                             subValue: 'Vencem na próxima semana',
                             color: const Color(0xFFF59E0B),
                             icon: Icons.schedule_rounded),
                         _MetricCard(
-                            label: 'Transações (${_resumoPeriodDays}d)',
+                            label: tr('Transações ({0}d)', [_resumoPeriodDays]),
                             value: '${stats.txCount30d}',
                             color: brandBlue,
                             icon: Icons.receipt_long_rounded),
                         _MetricCard(
-                            label: 'Volume (${_resumoPeriodDays}d)',
+                            label: tr('Volume ({0}d)', [_resumoPeriodDays]),
                             value: CurrencyFormats.formatBRL(stats.txValue30d),
                             subValue: stats.txResumoAviso,
                             color: brandTeal,
@@ -5676,28 +5677,28 @@ _userCardServerChips(uid),
                     const SizedBox(height: 24),
                     _AdminSectionTitle(
                         icon: Icons.payment_rounded,
-                        title: 'Financeiro (Mercado Pago)'),
+                        title: tr('Financeiro (Mercado Pago)')),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 12,
                       runSpacing: 12,
                       children: [
                         _MetricCard(
-                            label: 'PIX (Líquido MP)',
+                            label: tr('PIX (Líquido MP)'),
                             value: CurrencyFormats.formatBRL(stats.pixLiquido),
                             subValue:
                                 'Bruto: ${CurrencyFormats.formatBRL(stats.pixBruto)}',
                             color: const Color(0xFF34D399),
                             icon: Icons.qr_code_2_rounded),
                         _MetricCard(
-                            label: 'Cartão (Líquido MP)',
+                            label: tr('Cartão (Líquido MP)'),
                             value: CurrencyFormats.formatBRL(stats.cardLiquido),
                             subValue:
                                 'Bruto: ${CurrencyFormats.formatBRL(stats.cardBruto)}',
                             color: const Color(0xFFA78BFA),
                             icon: Icons.credit_card_rounded),
                         _MetricCard(
-                            label: 'Lucro Total Real',
+                            label: tr('Lucro Total Real'),
                             value: CurrencyFormats.formatBRL(
                                 stats.pixLiquido + stats.cardLiquido),
                             subValue: 'Descontando todas as taxas',
@@ -5705,7 +5706,7 @@ _userCardServerChips(uid),
                             highlight: true,
                             icon: Icons.savings_rounded),
                         _MetricCard(
-                          label: 'Conversão Premium',
+                          label: tr('Conversão Premium'),
                           value: '${stats.premiumMp}',
                           subValue:
                               '${stats.legacyMp + stats.premiumMp == 0 ? 0 : ((stats.premiumMp / (stats.legacyMp + stats.premiumMp)) * 100).round()}% da base',
@@ -5717,7 +5718,7 @@ _userCardServerChips(uid),
                     const SizedBox(height: 24),
                     _AdminSectionTitle(
                         icon: Icons.calendar_month_rounded,
-                        title: 'Recebimentos (Mercado Pago — PIX/cartão)'),
+                        title: tr('Recebimentos (Mercado Pago — PIX/cartão)')),
                     const SizedBox(height: 12),
                     _RecebimentosResumoWidget(
                       brandBlue: brandBlue,
@@ -5726,7 +5727,7 @@ _userCardServerChips(uid),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'O período personalizado abaixo abre nos últimos $_resumoPeriodDays dias (mesmo filtro do resumo).',
+                      tr('O período personalizado abaixo abre nos últimos {0} dias (mesmo filtro do resumo).', [_resumoPeriodDays]),
                       style: TextStyle(
                           fontSize: 12, color: AdminUi.apoioOf(context)),
                     ),
@@ -5734,7 +5735,7 @@ _userCardServerChips(uid),
                     RepaintBoundary(
                       child: AdminMpRevenueLineChart(
                         title:
-                            'Mercado Pago — bruto vs líquido ($_resumoPeriodDays dias)',
+                            tr('Mercado Pago — bruto vs líquido ({0} dias)', [_resumoPeriodDays]),
                         brutoBuckets: stats.mpRevenueBrutoByBucket,
                         liquidoBuckets: stats.mpRevenueLiquidoByBucket,
                         labels: stats.mpRevenueBucketLabels,
@@ -5743,13 +5744,13 @@ _userCardServerChips(uid),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Horizonte de vencimento: contagem atual por faixa (próximos 90 dias; não é série histórica).',
+                      tr('Horizonte de vencimento: contagem atual por faixa (próximos 90 dias; não é série histórica).'),
                       style: TextStyle(
                           fontSize: 12, color: AdminUi.apoioOf(context)),
                     ),
                     const SizedBox(height: 8),
                     AppBarChart(
-                      title: 'Licenças — vencimentos nos próximos 90 dias',
+                      title: tr('Licenças — vencimentos nos próximos 90 dias'),
                       values: stats.licenseExpiryHorizonCounts
                           .map((e) => e.toDouble())
                           .toList(),
@@ -5760,7 +5761,7 @@ _userCardServerChips(uid),
                     const SizedBox(height: 24),
                     _AdminSectionTitle(
                         icon: Icons.receipt_long_rounded,
-                        title: 'Últimas transações'),
+                        title: tr('Últimas transações')),
                     const SizedBox(height: 12),
                     _UltimasTransacoesTable(
                       payments: stats.lastPayments,
@@ -5772,7 +5773,7 @@ _userCardServerChips(uid),
                     const SizedBox(height: 24),
                     _AdminSectionTitle(
                         icon: Icons.people_outline_rounded,
-                        title: 'Últimos usuários'),
+                        title: tr('Últimos usuários')),
                     const SizedBox(height: 12),
                     Container(
                       decoration: BoxDecoration(
@@ -5796,7 +5797,7 @@ _userCardServerChips(uid),
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Cadastros recentes',
+                                  tr('Cadastros recentes'),
                                   style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -5807,7 +5808,7 @@ _userCardServerChips(uid),
                                       _selectedItem = AdminMenuItem.usuarios),
                                   icon: const Icon(Icons.arrow_forward_rounded,
                                       size: 18),
-                                  label: const Text('Ver todos'),
+                                  label: Text(tr('Ver todos')),
                                   style: TextButton.styleFrom(
                                       foregroundColor: AppColors.primary),
                                 ),
@@ -5927,10 +5928,10 @@ _userCardServerChips(uid),
                 parent: BouncingScrollPhysics(),
               ),
               children: [
-                const ModuleHeaderPremium(
-                  title: 'Relatórios',
+                ModuleHeaderPremium(
+                  title: tr('Relatórios'),
                   icon: Icons.bar_chart_rounded,
-                  subtitle: 'Receita por período (Mercado Pago) e exportação.',
+                  subtitle: tr('Receita por período (Mercado Pago) e exportação.'),
                 ),
                 const SizedBox(height: 24),
                 const AdminCarregando(texto: 'Somando os recebimentos…'),
@@ -5944,10 +5945,10 @@ _userCardServerChips(uid),
                 parent: BouncingScrollPhysics(),
               ),
               children: [
-                const ModuleHeaderPremium(
-                  title: 'Relatórios',
+                ModuleHeaderPremium(
+                  title: tr('Relatórios'),
                   icon: Icons.bar_chart_rounded,
-                  subtitle: 'Receita por período (Mercado Pago) e exportação.',
+                  subtitle: tr('Receita por período (Mercado Pago) e exportação.'),
                 ),
                 const SizedBox(height: 12),
                 AdminErroCard(
@@ -5969,10 +5970,10 @@ _userCardServerChips(uid),
               parent: BouncingScrollPhysics(),
             ),
             children: [
-              const ModuleHeaderPremium(
-                title: 'Relatórios',
+              ModuleHeaderPremium(
+                title: tr('Relatórios'),
                 icon: Icons.bar_chart_rounded,
-                subtitle: 'Receita por período (Mercado Pago) e exportação.',
+                subtitle: tr('Receita por período (Mercado Pago) e exportação.'),
               ),
               const SizedBox(height: 20),
               Wrap(
@@ -5980,22 +5981,22 @@ _userCardServerChips(uid),
                 runSpacing: 12,
                 children: [
                   _MetricCard(
-                      label: 'Receita 30 dias',
+                      label: tr('Receita 30 dias'),
                       value: CurrencyFormats.formatBRL(total30),
                       color: brandBlue,
                       icon: Icons.trending_up_rounded),
                   _MetricCard(
-                      label: 'Receita 90 dias',
+                      label: tr('Receita 90 dias'),
                       value: CurrencyFormats.formatBRL(total90),
                       color: brandTeal,
                       icon: Icons.calendar_month_rounded),
                   _MetricCard(
-                      label: 'PIX (30d)',
+                      label: tr('PIX (30d)'),
                       value: CurrencyFormats.formatBRL(pix30),
                       color: const Color(0xFF34D399),
                       icon: Icons.qr_code_2_rounded),
                   _MetricCard(
-                      label: 'Cartão (30d)',
+                      label: tr('Cartão (30d)'),
                       value: CurrencyFormats.formatBRL(card30),
                       color: const Color(0xFFA78BFA),
                       icon: Icons.credit_card_rounded),
@@ -6004,7 +6005,7 @@ _userCardServerChips(uid),
               const SizedBox(height: 20),
               OutlinedButton.icon(
                 icon: const Icon(Icons.download_rounded),
-                label: const Text('Exportar recebimentos (CSV)'),
+                label: Text(tr('Exportar recebimentos (CSV)')),
                 onPressed: () => _exportRelatorioReceitaCsv(rows),
               ),
               if (snap.hasError) ...[
@@ -6099,7 +6100,7 @@ _userCardServerChips(uid),
     if (rows.isEmpty) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Nenhum dado para exportar.')));
+            SnackBar(content: Text(tr('Nenhum dado para exportar.'))));
       return;
     }
     final sb = StringBuffer('data;valor;método;id\n');
@@ -6116,11 +6117,11 @@ _userCardServerChips(uid),
               'Relatório recebimentos ${DateFormat('yyyy-MM-dd').format(DateTime.now())}');
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Exportação compartilhada.')));
+            SnackBar(content: Text(tr('Exportação compartilhada.'))));
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
     }
   }
 
@@ -6135,17 +6136,17 @@ _userCardServerChips(uid),
       ),
       padding: _adminListPadding(context),
       children: [
-        const ModuleHeaderPremium(
-            title: 'Downloads públicos',
+        ModuleHeaderPremium(
+            title: tr('Downloads públicos'),
             icon: Icons.download_rounded,
-            subtitle: 'Gerencie links e versões.'),
+            subtitle: tr('Gerencie links e versões.')),
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
             onPressed: () => _openDownloadEditor(),
             icon: const Icon(Icons.add),
-            label: const Text('Novo download'),
+            label: Text(tr('Novo download')),
           ),
         ),
         const SizedBox(height: 12),
@@ -6190,8 +6191,8 @@ _userCardServerChips(uid),
                 ),
                 child: ListTile(
                   leading: Icon(Icons.download),
-                  title: Text('Sem downloads publicados'),
-                  subtitle: Text('Cadastre um link para começar.'),
+                  title: Text(tr('Sem downloads publicados')),
+                  subtitle: Text(tr('Cadastre um link para começar.')),
                 ),
               );
             }
@@ -6273,10 +6274,10 @@ _userCardServerChips(uid),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AdminPageShell.listPadding(context, top: 8),
         children: [
-          const ModuleHeaderPremium(
-            title: 'Recebimentos',
+          ModuleHeaderPremium(
+            title: tr('Recebimentos'),
             icon: Icons.receipt_long_rounded,
-            subtitle: 'Gráficos e transações Mercado Pago — somente leitura.',
+            subtitle: tr('Gráficos e transações Mercado Pago — somente leitura.'),
           ),
           const SizedBox(height: 16),
           _RecebimentosPixSection(key: _mpPixSectionKey),
@@ -6350,7 +6351,7 @@ _userCardServerChips(uid),
             ),
             borderRadius: BorderRadius.circular(18),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.table_chart_rounded, color: Colors.white, size: 28),
               SizedBox(width: 12),
@@ -6359,7 +6360,7 @@ _userCardServerChips(uid),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tabela vigente (espelho)',
+                      tr('Tabela vigente (espelho)'),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
@@ -6368,7 +6369,7 @@ _userCardServerChips(uid),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Valores do período ativo agora. Para reajuste futuro use "Agendar reajuste".',
+                      tr('Valores do período ativo agora. Para reajuste futuro use "Agendar reajuste".'),
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.35,
@@ -6416,11 +6417,11 @@ _userCardServerChips(uid),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Versão do app',
+                Text(tr('Versão do app'),
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 Text(
-                    '${AppVersion.internalLabel} — Atualização pelo deploy (syncAppVersion grava version, buildNumber, versionCode).',
+                    tr('{0} — Atualização pelo deploy (syncAppVersion grava version, buildNumber, versionCode).', [AppVersion.internalLabel]),
                     style: TextStyle(
                         fontSize: 13,
                         color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -6516,7 +6517,7 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Valores da escala salvos.')),
+        SnackBar(content: Text(tr('Valores da escala salvos.'))),
       );
     }
   }
@@ -6539,7 +6540,7 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Período noturno (24h)',
+          Text(tr('Período noturno (24h)'),
               style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Row(
@@ -6553,8 +6554,8 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
                   onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Início (ex: 22:00)',
+                  decoration: InputDecoration(
+                    labelText: tr('Início (ex: 22:00)'),
                     isDense: true,
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -6570,8 +6571,8 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
                   textInputAction: TextInputAction.done,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    labelText: 'Fim (ex: 05:00)',
+                  decoration: InputDecoration(
+                    labelText: tr('Fim (ex: 05:00)'),
                     isDense: true,
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -6581,21 +6582,21 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Valor hora por dia da semana (R\$)',
+          Text(tr('Valor hora por dia da semana (R\$)'),
               style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
-              columns: const [
+              columns: [
                 DataColumn(
-                    label: Text('Dia',
+                    label: Text(tr('Dia'),
                         style: TextStyle(fontWeight: FontWeight.w700))),
                 DataColumn(
-                    label: Text('Diurno (R\$/h)',
+                    label: Text(tr('Diurno (R\$/h)'),
                         style: TextStyle(fontWeight: FontWeight.w700))),
                 DataColumn(
-                    label: Text('Noturno (R\$/h)',
+                    label: Text(tr('Noturno (R\$/h)'),
                         style: TextStyle(fontWeight: FontWeight.w700))),
               ],
               rows: List.generate(7, (i) {
@@ -6649,7 +6650,7 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
               FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.save_rounded),
-                label: const Text('Salvar valores da escala'),
+                label: Text(tr('Salvar valores da escala')),
                 style:
                     FilledButton.styleFrom(backgroundColor: widget.brandTeal),
               ),
@@ -6659,14 +6660,14 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
                       .setGlobalRates(ScaleRates.defaultRates);
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                           content: Text(
-                              'Padrão Goiás (AC4) restaurado no servidor.')),
+                              tr('Padrão Goiás (AC4) restaurado no servidor.'))),
                     );
                   }
                 },
                 icon: const Icon(Icons.restore),
-                label: const Text('Restaurar padrão Goiás (AC4)'),
+                label: Text(tr('Restaurar padrão Goiás (AC4)')),
                 style:
                     FilledButton.styleFrom(backgroundColor: widget.brandBlue),
               ),
@@ -6675,7 +6676,7 @@ class _AdminScaleRatesEditorState extends State<_AdminScaleRatesEditor> {
                   await _save();
                 },
                 icon: const Icon(Icons.cloud_upload_rounded),
-                label: const Text('Garantir padrão no servidor'),
+                label: Text(tr('Garantir padrão no servidor')),
                 style:
                     FilledButton.styleFrom(backgroundColor: widget.brandBlue),
               ),
@@ -6729,8 +6730,8 @@ class _AdminResumoHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Painel executivo',
+                Text(
+                  tr('Painel executivo'),
                   style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
@@ -6739,7 +6740,7 @@ class _AdminResumoHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Base, licenças, armazenamento estimado e receitas Mercado Pago.',
+                  tr('Base, licenças, armazenamento estimado e receitas Mercado Pago.'),
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9), fontSize: 13),
                 ),
@@ -6754,7 +6755,7 @@ class _AdminResumoHeader extends StatelessWidget {
                         Border.all(color: Colors.white.withValues(alpha: 0.25)),
                   ),
                   child: Text(
-                    'App em produção: ${AppVersion.internalLabel}',
+                    tr('App em produção: {0}', [AppVersion.internalLabel]),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.95),
                       fontSize: 11,
@@ -6803,19 +6804,19 @@ class _AdminResumoQuickActions extends StatelessWidget {
       OutlinedButton.icon(
         onPressed: () => onRefresh(),
         icon: const Icon(Icons.refresh_rounded, size: 20),
-        label: const Text('Atualizar dados'),
+        label: Text(tr('Atualizar dados')),
         style: outlineStyle,
       ),
       FilledButton.tonalIcon(
         onPressed: onUsuarios,
         icon: const Icon(Icons.people_rounded, size: 20),
-        label: const Text('Usuários'),
+        label: Text(tr('Usuários')),
         style: btnStyle,
       ),
       FilledButton.tonalIcon(
         onPressed: onMercadoPago,
         icon: const Icon(Icons.payment_rounded, size: 20),
-        label: const Text('Mercado Pago'),
+        label: Text(tr('Mercado Pago')),
         style: btnStyle,
       ),
     ];
@@ -6964,7 +6965,7 @@ class _MetricCard extends StatelessWidget {
                 Icon(Icons.touch_app_rounded, size: 14, color: color),
                 const SizedBox(width: 4),
                 Text(
-                  'Abrir',
+                  tr('Abrir'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -7159,7 +7160,7 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
     final accessToken = _accessTokenCtrl.text.trim();
     if (accessToken.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Access Token é obrigatório.')));
+          SnackBar(content: Text(tr('Access Token é obrigatório.'))));
       return;
     }
     setState(() => _saving = true);
@@ -7174,15 +7175,15 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Credenciais Mercado Pago salvas. Checkout e webhook usarão esses valores.')),
+                  tr('Credenciais Mercado Pago salvas. Checkout e webhook usarão esses valores.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro ao salvar: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro ao salvar: {0}', [e]))));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -7202,11 +7203,11 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          const ModuleHeaderPremium(
-            title: 'Mercado Pago',
+          ModuleHeaderPremium(
+            title: tr('Mercado Pago'),
             icon: Icons.payment_rounded,
             subtitle:
-                'Credenciais de produção gravadas no banco. Altere aqui quando quiser.',
+                tr('Credenciais de produção gravadas no banco. Altere aqui quando quiser.'),
           ),
           const SizedBox(height: 16),
           Card(
@@ -7233,7 +7234,7 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Em produção: use o Access Token da sua conta Mercado Pago. Os pagamentos (PIX e cartão) são creditados na conta vinculada a esse token.',
+                            tr('Em produção: use o Access Token da sua conta Mercado Pago. Os pagamentos (PIX e cartão) são creditados na conta vinculada a esse token.'),
                             style: Theme.of(context)
                                 .textTheme
                                 .bodySmall
@@ -7245,7 +7246,7 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Credenciais de produção',
+                    tr('Credenciais de produção'),
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -7258,8 +7259,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Public Key',
+                    decoration: InputDecoration(
+                      labelText: tr('Public Key'),
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.vpn_key_rounded),
                     ),
@@ -7272,8 +7273,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Access Token',
+                    decoration: InputDecoration(
+                      labelText: tr('Access Token'),
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.lock_rounded),
                     ),
@@ -7285,8 +7286,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Client ID',
+                    decoration: InputDecoration(
+                      labelText: tr('Client ID'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -7298,8 +7299,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Client Secret',
+                    decoration: InputDecoration(
+                      labelText: tr('Client Secret'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -7311,9 +7312,9 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Webhook URL (opcional)',
-                      hintText: 'Ex: https://.../mpWebhook',
+                    decoration: InputDecoration(
+                      labelText: tr('Webhook URL (opcional)'),
+                      hintText: tr('Ex: https://.../mpWebhook'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -7324,8 +7325,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                     textInputAction: TextInputAction.done,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      labelText: 'Webhook Secret (opcional)',
+                    decoration: InputDecoration(
+                      labelText: tr('Webhook Secret (opcional)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -7344,14 +7345,14 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                                     CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.save_rounded),
                         label:
-                            Text(_saving ? 'Salvando...' : 'Salvar no banco'),
+                            Text(_saving ? tr('Salvando...') : tr('Salvar no banco')),
                         style: FilledButton.styleFrom(
                             backgroundColor: widget.brandTeal),
                       ),
                       OutlinedButton.icon(
                         onPressed: _restoreDefaults,
                         icon: const Icon(Icons.restore_rounded),
-                        label: const Text('Restaurar credenciais de produção'),
+                        label: Text(tr('Restaurar credenciais de produção')),
                       ),
                       FilledButton.icon(
                         onPressed:
@@ -7364,8 +7365,8 @@ class _MercadoPagoTabContentState extends State<_MercadoPagoTabContent> {
                                     CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.sync_rounded),
                         label: Text(_syncingAll
-                            ? 'Sincronizando...'
-                            : 'Sincronizar pagamentos (24h)'),
+                            ? tr('Sincronizando...')
+                            : tr('Sincronizar pagamentos (24h)')),
                         style: FilledButton.styleFrom(
                             backgroundColor: widget.brandBlue),
                       ),
@@ -7416,19 +7417,19 @@ class _ZonaEmergenciaMpCardState extends State<_ZonaEmergenciaMpCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Confirmar liberação manual'),
-        content: const Text(
-          'Isso irá consultar o Mercado Pago e liberar o acesso manualmente. Confirmar?',
+        title: Text(tr('Confirmar liberação manual')),
+        content: Text(
+          tr('Isso irá consultar o Mercado Pago e liberar o acesso manualmente. Confirmar?'),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFFFA117)),
-            child: const Text('Confirmar'),
+            child: Text(tr('Confirmar')),
           ),
         ],
       ),
@@ -7484,7 +7485,7 @@ class _ZonaEmergenciaMpCardState extends State<_ZonaEmergenciaMpCard> {
                   color: const Color(0xFF663C00), size: 28),
               const SizedBox(width: 10),
               Text(
-                'Zona de Emergência',
+                tr('Zona de Emergência'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -7495,7 +7496,7 @@ class _ZonaEmergenciaMpCardState extends State<_ZonaEmergenciaMpCard> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Use apenas se o PIX foi pago e o sistema não liberou automaticamente.',
+            tr('Use apenas se o PIX foi pago e o sistema não liberou automaticamente.'),
             style: TextStyle(
                 fontSize: 13, color: const Color(0xFF663C00), height: 1.3),
           ),
@@ -7510,7 +7511,7 @@ class _ZonaEmergenciaMpCardState extends State<_ZonaEmergenciaMpCard> {
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   decoration: InputDecoration(
-                    hintText: 'ID do Pagamento (Ex: 123456789)',
+                    hintText: tr('ID do Pagamento (Ex: 123456789)'),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
@@ -7544,7 +7545,7 @@ class _ZonaEmergenciaMpCardState extends State<_ZonaEmergenciaMpCard> {
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('FORÇAR LIBERAÇÃO',
+                    : Text(tr('FORÇAR LIBERAÇÃO'),
                         style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
@@ -7774,7 +7775,7 @@ class _RecebimentosResumoWidgetState extends State<_RecebimentosResumoWidget> {
                 Icon(Icons.date_range_rounded,
                     size: 18, color: _dkSub(context, Colors.grey.shade700)),
                 const SizedBox(width: 8),
-                const Text('Período personalizado',
+                Text(tr('Período personalizado'),
                     style:
                         TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
               ],
@@ -7797,9 +7798,9 @@ class _RecebimentosResumoWidgetState extends State<_RecebimentosResumoWidget> {
                     },
                   ),
                 ),
-                const Padding(
+                Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('até')),
+                    child: Text(tr('até'))),
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.calendar_today_rounded, size: 18),
@@ -7818,7 +7819,7 @@ class _RecebimentosResumoWidgetState extends State<_RecebimentosResumoWidget> {
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
                   onPressed: _load,
-                  tooltip: 'Recarregar pagamentos',
+                  tooltip: tr('Recarregar pagamentos'),
                 ),
               ],
             ),
@@ -7835,7 +7836,7 @@ class _RecebimentosResumoWidgetState extends State<_RecebimentosResumoWidget> {
                       color: AppColors.primary, size: 22),
                   const SizedBox(width: 10),
                   Text(
-                    'Total no período: ${CurrencyFormats.formatBRL(custom)}',
+                    tr('Total no período: {0}', [CurrencyFormats.formatBRL(custom)]),
                     style: const TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 16),
                   ),
@@ -8230,17 +8231,17 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                     color: AppColors.accent, size: 24),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Recebimentos PIX / Cartão',
+              Text(
+                tr('Recebimentos PIX / Cartão'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Fluxo: webhook do Mercado Pago ativa a licença ao aprovar o pagamento. '
+            tr('Fluxo: webhook do Mercado Pago ativa a licença ao aprovar o pagamento. '
             'Se não ativar, use «Sync pagamentos (24h)» acima ou sincronize pelo ID/e-mail abaixo. '
-            'Webhook: ${MpAdminConfigService.defaultWebhookUrl}',
+            'Webhook: {0}', [MpAdminConfigService.defaultWebhookUrl]),
             style: TextStyle(
                 fontSize: 12, color: _dkSub(context, Colors.grey.shade700), height: 1.4),
           ),
@@ -8261,14 +8262,14 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                     Icon(Icons.sync_rounded,
                         size: 20, color: AppColors.primary),
                     const SizedBox(width: 8),
-                    const Text('Sincronizar pagamento manualmente',
+                    Text(tr('Sincronizar pagamento manualmente'),
                         style: TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Se um pagamento chegou no Mercado Pago mas não apareceu aqui, informe o ID numérico do pagamento (encontre no app MP ou painel do vendedor).',
+                  tr('Se um pagamento chegou no Mercado Pago mas não apareceu aqui, informe o ID numérico do pagamento (encontre no app MP ou painel do vendedor).'),
                   style: TextStyle(fontSize: 12, color: _dkSub(context, Colors.grey.shade700)),
                 ),
                 const SizedBox(height: 12),
@@ -8280,8 +8281,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                       textInputAction: TextInputAction.done,
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        hintText: 'ID do pagamento (ex: 147204656312)',
+                      decoration: InputDecoration(
+                        hintText: tr('ID do pagamento (ex: 147204656312)'),
                         border: OutlineInputBorder(),
                         contentPadding:
                             EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -8299,7 +8300,7 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                                   strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.sync_rounded, size: 20),
                       label:
-                          Text(_syncing ? 'Sincronizando...' : 'Sincronizar'),
+                          Text(_syncing ? tr('Sincronizando...') : tr('Sincronizar')),
                     );
                     if (narrow) {
                       return Column(
@@ -8354,14 +8355,14 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                     Icon(Icons.email_rounded,
                         size: 20, color: AppColors.accent),
                     const SizedBox(width: 8),
-                    const Text('Sincronizar por e-mail do usuário',
+                    Text(tr('Sincronizar por e-mail do usuário'),
                         style: TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Quando o usuário pagou via PIX mas a licença não ativou: informe o e-mail (ex.: caseanapolisgo@gmail.com) para buscar e processar o PIX pendente dele.',
+                  tr('Quando o usuário pagou via PIX mas a licença não ativou: informe o e-mail (ex.: caseanapolisgo@gmail.com) para buscar e processar o PIX pendente dele.'),
                   style: TextStyle(fontSize: 12, color: _dkSub(context, Colors.grey.shade700)),
                 ),
                 const SizedBox(height: 12),
@@ -8373,8 +8374,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                       textInputAction: TextInputAction.done,
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        hintText: 'E-mail do usuário (ex: usuario@email.com)',
+                      decoration: InputDecoration(
+                        hintText: tr('E-mail do usuário (ex: usuario@email.com)'),
                         border: OutlineInputBorder(),
                         contentPadding:
                             EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -8392,8 +8393,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                                   strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.sync_rounded, size: 20),
                       label: Text(_syncingEmail
-                          ? 'Sincronizando...'
-                          : 'Sincronizar por e-mail'),
+                          ? tr('Sincronizando...')
+                          : tr('Sincronizar por e-mail')),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.accent),
                     );
@@ -8425,7 +8426,7 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Filtro por período:',
+              Text(tr('Filtro por período:'),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -8442,7 +8443,7 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                 },
                 child: Text(DateFormat('dd/MM/yyyy').format(_filterStart)),
               ),
-              Text('até',
+              Text(tr('até'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36)),
@@ -8469,8 +8470,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                   textInputAction: TextInputAction.search,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    hintText: 'Buscar por e-mail ou nome',
+                  decoration: InputDecoration(
+                    hintText: tr('Buscar por e-mail ou nome'),
                     border: OutlineInputBorder(),
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -8495,11 +8496,11 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                 value: _filterStatus,
                 isDense: true,
                 underline: const SizedBox(),
-                items: const [
-                  DropdownMenuItem(value: 'all', child: Text('Status: Todos')),
-                  DropdownMenuItem(value: 'approved', child: Text('Aprovado')),
+                items: [
+                  DropdownMenuItem(value: 'all', child: Text(tr('Status: Todos'))),
+                  DropdownMenuItem(value: 'approved', child: Text(tr('Aprovado'))),
                   DropdownMenuItem(
-                      value: 'cancelled', child: Text('Cancelado')),
+                      value: 'cancelled', child: Text(tr('Cancelado'))),
                 ],
                 onChanged: (v) => setState(() => _filterStatus = v ?? 'all'),
               ),
@@ -8511,13 +8512,13 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Recebedor:',
+              Text(tr('Recebedor:'),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: _dkSub(context, Colors.grey.shade700))),
               ChoiceChip(
-                label: const Text('Todos'),
+                label: Text(tr('Todos')),
                 selected: _recipientFilter == 'all',
                 onSelected: (_) => setState(() => _recipientFilter = 'all'),
               ),
@@ -8536,28 +8537,28 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('Ordenar:',
+              Text(tr('Ordenar:'),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: _dkSub(context, Colors.grey.shade700))),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Mais recente'),
+                label: Text(tr('Mais recente')),
                 selected: !_orderByUser,
                 onSelected: (_) => setState(() => _orderByUser = false),
                 selectedColor: AppColors.primary.withValues(alpha: 0.3),
               ),
               const SizedBox(width: 6),
               ChoiceChip(
-                label: const Text('Por usuário'),
+                label: Text(tr('Por usuário')),
                 selected: _orderByUser,
                 onSelected: (_) => setState(() => _orderByUser = true),
                 selectedColor: AppColors.primary.withValues(alpha: 0.3),
               ),
               const Spacer(),
               IconButton(
-                tooltip: 'Atualizar lista',
+                tooltip: tr('Atualizar lista'),
                 onPressed: _loadingPayments ? null : _loadPayments,
                 icon: _loadingPayments
                     ? SizedBox(
@@ -8611,7 +8612,7 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
             FilledButton.icon(
               onPressed: _loadPayments,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tentar novamente'),
+              label: Text(tr('Tentar novamente')),
             ),
           ],
         ),
@@ -8634,8 +8635,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                'Nenhum pagamento registrado ainda. Quando houver vendas via '
-                'Mercado Pago, elas aparecerão aqui.',
+                tr('Nenhum pagamento registrado ainda. Quando houver vendas via '
+                'Mercado Pago, elas aparecerão aqui.'),
                 style: TextStyle(
                     color: AdminUi.apoioOf(context), fontSize: 14, height: 1.35),
               ),
@@ -8740,8 +8741,8 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                 Expanded(
                   child: Text(
                     _searchQuery.isNotEmpty || _filterStatus != 'all'
-                        ? 'Nenhum pagamento com os filtros aplicados.'
-                        : 'Nenhum pagamento no período. Ajuste o filtro ou aguarde novos pagamentos.',
+                        ? tr('Nenhum pagamento com os filtros aplicados.')
+                        : tr('Nenhum pagamento no período. Ajuste o filtro ou aguarde novos pagamentos.'),
                     style: TextStyle(color: AdminUi.apoioOf(context), fontSize: 14),
                   ),
                 ),
@@ -8782,14 +8783,14 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'CSV copiado (${AppStrings.itemCountLabel(filteredDocs.length)}). Cole em um arquivo .csv para salvar.',
+                          tr('CSV copiado ({0}). Cole em um arquivo .csv para salvar.', [AppStrings.itemCountLabel(filteredDocs.length)]),
                         ),
                       ),
                     );
                   }
                 },
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('Exportar CSV'),
+                label: Text(tr('Exportar CSV')),
               ),
             ),
             ...filteredDocs.map((d) {
@@ -8835,7 +8836,7 @@ class _RecebimentosPixSectionState extends State<_RecebimentosPixSection> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Usuário: $userDisplay',
+                            tr('Usuário: {0}', [userDisplay]),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -9084,9 +9085,9 @@ class _MaintenanceRegistryPickerDialogState
                   Icon(Icons.groups_rounded,
                       color: Colors.white.withValues(alpha: 0.95)),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Quem recebe o aviso',
+                      tr('Quem recebe o aviso'),
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -9115,9 +9116,9 @@ class _MaintenanceRegistryPickerDialogState
                 textInputAction: TextInputAction.search,
                 onTapOutside: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
-                decoration: const InputDecoration(
-                  labelText: 'Filtrar lista carregada',
-                  hintText: 'Nome, e-mail ou trecho do UID',
+                decoration: InputDecoration(
+                  labelText: tr('Filtrar lista carregada'),
+                  hintText: tr('Nome, e-mail ou trecho do UID'),
                   border: OutlineInputBorder(),
                   isDense: true,
                   prefixIcon: Icon(Icons.filter_list_rounded, size: 22),
@@ -9137,16 +9138,16 @@ class _MaintenanceRegistryPickerDialogState
                   TextButton(
                     onPressed:
                         _visible.isEmpty ? null : () => _setAllVisible(true),
-                    child: const Text('Marcar visíveis'),
+                    child: Text(tr('Marcar visíveis')),
                   ),
                   TextButton(
                     onPressed:
                         _visible.isEmpty ? null : () => _setAllVisible(false),
-                    child: const Text('Desmarcar visíveis'),
+                    child: Text(tr('Desmarcar visíveis')),
                   ),
                   const Spacer(),
                   Text(
-                    '${_rows.length} carregado(s) · $_selectedCount selecionado(s)',
+                    tr('{0} carregado(s) · {1} selecionado(s)', [_rows.length, _selectedCount]),
                     style: TextStyle(fontSize: 11, color: _dkSub(context, Colors.grey.shade700)),
                   ),
                 ],
@@ -9156,7 +9157,7 @@ class _MaintenanceRegistryPickerDialogState
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Limite de $_maxRows contas nesta tela. Use o filtro ou e-mail/UID no painel para achar outros.',
+                  tr('Limite de {0} contas nesta tela. Use o filtro ou e-mail/UID no painel para achar outros.', [_maxRows]),
                   style: TextStyle(fontSize: 11, color: Colors.orange.shade900),
                 ),
               ),
@@ -9167,8 +9168,8 @@ class _MaintenanceRegistryPickerDialogState
                       ? Center(
                           child: Text(
                             _loadError != null
-                                ? 'Não foi possível carregar.'
-                                : 'Nenhum usuário encontrado.',
+                                ? tr('Não foi possível carregar.')
+                                : tr('Nenhum usuário encontrado.'),
                             style: TextStyle(color: AdminUi.apoioOf(context)),
                           ),
                         )
@@ -9186,8 +9187,8 @@ class _MaintenanceRegistryPickerDialogState
                                           onPressed: _loadPage,
                                           icon: const Icon(
                                               Icons.expand_more_rounded),
-                                          label: const Text(
-                                              'Carregar mais cadastros'),
+                                          label: Text(
+                                              tr('Carregar mais cadastros')),
                                         ),
                                 ),
                               );
@@ -9222,7 +9223,7 @@ class _MaintenanceRegistryPickerDialogState
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancelar'),
+                    child: Text(tr('Cancelar')),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -9236,9 +9237,9 @@ class _MaintenanceRegistryPickerDialogState
                           .toList();
                       if (out.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content:
-                                Text('Marque pelo menos um usuário na lista.'),
+                                Text(tr('Marque pelo menos um usuário na lista.')),
                           ),
                         );
                         return;
@@ -9460,8 +9461,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
     if (email.isEmpty || !email.contains('@')) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Informe um e-mail válido.'),
+          SnackBar(
+            content: Text(tr('Informe um e-mail válido.')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9482,7 +9483,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (q.docs.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Nenhum usuário com e-mail "$email".'),
+            content: Text(tr('Nenhum usuário com e-mail "{0}".', [email])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9495,7 +9496,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao buscar: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro ao buscar: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9510,8 +9511,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
     if (uid.length < 8) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('UID inválido (cole o ID do usuário no Firebase).'),
+          SnackBar(
+            content: Text(tr('UID inválido (cole o ID do usuário no Firebase).')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9527,8 +9528,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (!mounted) return;
       if (!snap.exists) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Usuário não encontrado para este UID.'),
+          SnackBar(
+            content: Text(tr('Usuário não encontrado para este UID.')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9540,7 +9541,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro: ${AdminLoadGuard.mensagem(e)}'),
+            content: Text(tr('Erro: {0}', [AdminLoadGuard.mensagem(e)])),
             backgroundColor: AppColors.error,
           ),
         );
@@ -9554,7 +9555,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
     final uid = doc.id;
     if (_recipients.any((r) => r.uid == uid)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuário já está na lista.')),
+        SnackBar(content: Text(tr('Usuário já está na lista.'))),
       );
       return;
     }
@@ -9636,9 +9637,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     Icon(Icons.visibility_rounded,
                         color: Colors.white.withValues(alpha: 0.95)),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Preview da mensagem',
+                        tr('Preview da mensagem'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -9667,7 +9668,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       Text(msg,
                           style: const TextStyle(fontSize: 15, height: 1.4)),
                       const SizedBox(height: 8),
-                      Text('Data: $dateStr às $timeStr',
+                      Text(tr('Data: {0} às {1}', [dateStr, timeStr]),
                           style: TextStyle(
                               fontSize: 13, color: _dkSub(context, Colors.grey.shade700))),
                       const SizedBox(height: 8),
@@ -9677,7 +9678,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       if (showPromo) ...[
                         const SizedBox(height: 12),
                         Text(
-                          'Links promoção / pagamento:',
+                          tr('Links promoção / pagamento:'),
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -9685,7 +9686,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         ),
                         if (showPromoAndroid) ...[
                           const SizedBox(height: 4),
-                          Text('Android:',
+                          Text(tr('Android:'),
                               style: TextStyle(
                                   fontSize: 11,
                                   color: _dkSub(context, Colors.grey.shade700),
@@ -9698,7 +9699,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         ],
                         if (showPromoIos) ...[
                           const SizedBox(height: 4),
-                          Text('iPhone:',
+                          Text(tr('iPhone:'),
                               style: TextStyle(
                                   fontSize: 11,
                                   color: _dkSub(context, Colors.grey.shade700),
@@ -9711,19 +9712,19 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         ],
                         if ((_selectedPromoId ?? '').trim().isNotEmpty)
                           Text(
-                            'Promoção Firestore: ${_selectedPromoId!.trim()} (checkout com preço promocional)',
+                            tr('Promoção Firestore: {0} (checkout com preço promocional)', [_selectedPromoId!.trim()]),
                             style: TextStyle(
                                 fontSize: 11,
                                 color: _dkSub(context, Colors.grey.shade700),
                                 fontWeight: FontWeight.w600),
                           ),
                         if (pLbl.isNotEmpty)
-                          Text('Botão: $pLbl',
+                          Text(tr('Botão: {0}', [pLbl]),
                               style: TextStyle(
                                   fontSize: 12, color: _dkSub(context, Colors.grey.shade700))),
                         if (showPromo)
                           Text(
-                            'E-mail: não sai ao salvar. Use «Enviar e-mails (link do site)» depois de gravar o aviso.',
+                            tr('E-mail: não sai ao salvar. Use «Enviar e-mails (link do site)» depois de gravar o aviso.'),
                             style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.teal.shade800,
@@ -9740,7 +9741,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Fechar'),
+                    child: Text(tr('Fechar')),
                   ),
                 ),
               ),
@@ -9765,9 +9766,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
   Future<void> _sendMaintenanceEmailsNow() async {
     if (_restrictRecipients && _recipients.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Modo "Somente selecionados": escolha na lista cadastrada ou adicione por e-mail/UID.'),
+              tr('Modo "Somente selecionados": escolha na lista cadastrada ou adicione por e-mail/UID.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -9776,9 +9777,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
     final emailLink = _maintenanceEmailLaunchLink();
     if (emailLink.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Para enviar e-mail, marque «site oficial», informe uma URL https válida ou selecione uma promoção no Firestore.',
+            tr('Para enviar e-mail, marque «site oficial», informe uma URL https válida ou selecione uma promoção no Firestore.'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -9813,7 +9814,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('E-mail: ${AdminLoadGuard.mensagem(e)}'),
+          content: Text(tr('E-mail: {0}', [AdminLoadGuard.mensagem(e)])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -9825,9 +9826,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
   Future<void> _saveMensagem() async {
     if (_restrictRecipients && _recipients.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Modo "Somente selecionados": escolha na lista cadastrada ou adicione por e-mail/UID.'),
+              tr('Modo "Somente selecionados": escolha na lista cadastrada ou adicione por e-mail/UID.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -9905,7 +9906,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -9917,17 +9918,17 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Remover mensagem de manutenção?'),
-        content: const Text(
-            'O aviso deixará de aparecer na tela principal (todos ou selecionados, conforme estava ativo).'),
+        title: Text(tr('Remover mensagem de manutenção?')),
+        content: Text(
+            tr('O aviso deixará de aparecer na tela principal (todos ou selecionados, conforme estava ativo).')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-              child: const Text('Remover')),
+              child: Text(tr('Remover'))),
         ],
       ),
     );
@@ -9972,16 +9973,16 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Mensagem de manutenção removida. O aviso não será mais exibido.')),
+                  tr('Mensagem de manutenção removida. O aviso não será mais exibido.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -10011,9 +10012,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       if (!mounted) return;
       setState(() => _midias.add(AvisoMidia(tipo: video ? 'video' : 'imagem', url: url)));
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✅ Enviado. Toque em «Salvar na tela Início» para publicar.')));
+          SnackBar(content: Text(tr('✅ Enviado. Toque em «Salvar na tela Início» para publicar.'))));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Falhou o envio: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Falhou o envio: {0}', [e]))));
     } finally {
       if (mounted) setState(() => _midiaProgresso = null);
     }
@@ -10027,16 +10028,16 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, st) => AlertDialog(
-          title: const Text('🔗 Adicionar link'),
+          title: Text(tr('🔗 Adicionar link')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
                 controller: url,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(labelText: 'Endereço (https://…)', border: OutlineInputBorder())),
+                decoration: InputDecoration(labelText: tr('Endereço (https://…)'), border: OutlineInputBorder())),
             const SizedBox(height: 10),
             TextField(
                 controller: rot,
-                decoration: const InputDecoration(labelText: 'Texto do botão (opcional)', border: OutlineInputBorder())),
+                decoration: InputDecoration(labelText: tr('Texto do botão (opcional)'), border: OutlineInputBorder())),
             const SizedBox(height: 10),
             Wrap(spacing: 8, children: [
               for (final t in const [('link', '🔗 Link'), ('video', '🎬 Vídeo'), ('imagem', '🖼️ Imagem')])
@@ -10044,8 +10045,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
             ]),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Adicionar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Adicionar'))),
           ],
         ),
       ),
@@ -10066,10 +10067,10 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         border: Border.all(color: const Color(0xFFDB2777).withValues(alpha: 0.35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('📣 Imagens, vídeos e links (opcional)',
+        Text(tr('📣 Imagens, vídeos e links (opcional)'),
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _dkText(context, Colors.grey.shade800))),
         const SizedBox(height: 4),
-        Text('O usuário vê o botão «Ver novidades» no aviso e abre tudo em tela cheia.',
+        Text(tr('O usuário vê o botão «Ver novidades» no aviso e abre tudo em tela cheia.'),
             style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context))),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -10077,22 +10078,22 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
               key: const ValueKey('midias.imagem'),
               onPressed: _midiaProgresso != null ? null : () => _enviarMidia(video: false),
               icon: const Icon(Icons.image_rounded),
-              label: const Text('Enviar imagem')),
+              label: Text(tr('Enviar imagem'))),
           FilledButton.tonalIcon(
               key: const ValueKey('midias.video'),
               onPressed: _midiaProgresso != null ? null : () => _enviarMidia(video: true),
               icon: const Icon(Icons.movie_rounded),
-              label: const Text('Enviar vídeo')),
+              label: Text(tr('Enviar vídeo'))),
           FilledButton.tonalIcon(
               key: const ValueKey('midias.link'),
               onPressed: _adicionarLink,
               icon: const Icon(Icons.link_rounded),
-              label: const Text('Adicionar link')),
+              label: Text(tr('Adicionar link'))),
           if (_midias.isNotEmpty)
             OutlinedButton.icon(
                 onPressed: () => AvisoMidiasTela.abrir(context, List.of(_midias)),
                 icon: const Icon(Icons.visibility_rounded),
-                label: const Text('Ver como fica')),
+                label: Text(tr('Ver como fica'))),
         ]),
         if (_midiaProgresso != null) ...[
           const SizedBox(height: 8),
@@ -10130,11 +10131,11 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
           padding: EdgeInsets.fromLTRB(
               horizontalPad, 16, horizontalPad, 16 + bottomPad),
           children: [
-            const ModuleHeaderPremium(
-              title: 'Manutenção',
+            ModuleHeaderPremium(
+              title: tr('Manutenção'),
               icon: Icons.construction_rounded,
               subtitle:
-                  'Aviso na tela Início (data/hora e link opcional). E-mail em massa só pelo botão dedicado, após salvar.',
+                  tr('Aviso na tela Início (data/hora e link opcional). E-mail em massa só pelo botão dedicado, após salvar.'),
             ),
             const SizedBox(height: 32),
             const Center(child: CircularProgressIndicator()),
@@ -10151,11 +10152,11 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
         padding: EdgeInsets.fromLTRB(
             horizontalPad, 16, horizontalPad, 16 + bottomPad),
         children: [
-          const ModuleHeaderPremium(
-            title: 'Manutenção',
+          ModuleHeaderPremium(
+            title: tr('Manutenção'),
             icon: Icons.construction_rounded,
             subtitle:
-                'Salvar grava o aviso na tela Início. E-mails com link do site são enviados só quando você tocar em «Enviar e-mails».',
+                tr('Salvar grava o aviso na tela Início. E-mails com link do site são enviados só quando você tocar em «Enviar e-mails».'),
           ),
           const SizedBox(height: 16),
           Container(
@@ -10187,7 +10188,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Mensagem para os usuários',
+                    Text(tr('Mensagem para os usuários'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -10199,9 +10200,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       textInputAction: TextInputAction.newline,
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText:
-                            'Ex.: Temos melhorias na nova versão — toque no botão para atualizar.',
+                            tr('Ex.: Temos melhorias na nova versão — toque no botão para atualizar.'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -10227,7 +10228,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           icon:
                               const Icon(Icons.system_update_rounded, size: 18),
                           label:
-                              const Text('Modelo: melhorias + atualizar app'),
+                              Text(tr('Modelo: melhorias + atualizar app')),
                         ),
                         // 📣 Divulgar novidades com imagens, vídeos e links (igual CT, 13/12/2026).
                         OutlinedButton.icon(
@@ -10253,7 +10254,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                             });
                           },
                           icon: const Icon(Icons.campaign_rounded, size: 18),
-                          label: const Text('📣 Modelo: Divulgar novidades'),
+                          label: Text(tr('📣 Modelo: Divulgar novidades')),
                         ),
                       ],
                     ),
@@ -10276,23 +10277,23 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                                 }
                               });
                             },
-                      title: const Text('Botões de atualização do app'),
+                      title: Text(tr('Botões de atualização do app')),
                       subtitle: Text(
-                        'Android: Google Play · iPhone: TestFlight. Cada usuário vê só o botão da sua plataforma.',
+                        tr('Android: Google Play · iPhone: TestFlight. Cada usuário vê só o botão da sua plataforma.'),
                         style: TextStyle(
                             fontSize: 11, color: _dkSub(context, Colors.grey.shade700)),
                       ),
                       contentPadding: EdgeInsets.zero,
                     ),
                     const SizedBox(height: 8),
-                    Text('Links no site (promoção / planos / pagamento)',
+                    Text(tr('Links no site (promoção / planos / pagamento)'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: _dkText(context, Colors.grey.shade800))),
                     const SizedBox(height: 6),
                     Text(
-                      'Opcional. Você pode enviar dois links na mesma mensagem: um para Android e outro para iPhone. Ou marque “site oficial” para usar wisdomapp-b9e98.web.app em ambos.',
+                      tr('Opcional. Você pode enviar dois links na mesma mensagem: um para Android e outro para iPhone. Ou marque “site oficial” para usar wisdomapp-b9e98.web.app em ambos.'),
                       style:
                           TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                     ),
@@ -10303,9 +10304,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         _useOfficialPromoSite = v;
                         if (v) _includeAppUpdateButtons = false;
                       }),
-                      title: const Text('Usar site oficial para promoção'),
+                      title: Text(tr('Usar site oficial para promoção')),
                       subtitle: Text(
-                        'Abre $kOfficialPromoLandingUrl — a oferta e o checkout ficam no site (login Google, cadastro, PIX/cartão).',
+                        tr('Abre {0} — a oferta e o checkout ficam no site (login Google, cadastro, PIX/cartão).', [kOfficialPromoLandingUrl]),
                         style: TextStyle(
                             fontSize: 11, color: _dkSub(context, Colors.grey.shade700)),
                       ),
@@ -10324,8 +10325,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           FocusManager.instance.primaryFocus?.unfocus(),
                       decoration: InputDecoration(
                         labelText: _includeAppUpdateButtons
-                            ? 'Google Play (automático)'
-                            : 'Link Android (opcional)',
+                            ? tr('Google Play (automático)')
+                            : tr('Link Android (opcional)'),
                         hintText: _includeAppUpdateButtons
                             ? VersionCheckService.playStoreAppUrl
                             : 'https://... (desmarque “site oficial” para editar)',
@@ -10352,8 +10353,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           FocusManager.instance.primaryFocus?.unfocus(),
                       decoration: InputDecoration(
                         labelText: _includeAppUpdateButtons
-                            ? 'TestFlight (automático)'
-                            : 'Link iPhone (opcional)',
+                            ? tr('TestFlight (automático)')
+                            : tr('Link iPhone (opcional)'),
                         hintText: _includeAppUpdateButtons
                             ? VersionCheckService.effectiveTestFlightUrl
                             : 'https://... (desmarque “site oficial” para editar)',
@@ -10373,15 +10374,15 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       textInputAction: TextInputAction.done,
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        labelText: 'Texto do botão (opcional)',
-                        hintText: 'Ex.: Ver oferta no site',
+                      decoration: InputDecoration(
+                        labelText: tr('Texto do botão (opcional)'),
+                        hintText: tr('Ex.: Ver oferta no site'),
                         border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Promoção cadastrada (Firestore)',
+                      tr('Promoção cadastrada (Firestore)'),
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -10389,7 +10390,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Selecione uma promoção para o link incluir ?promo=ID em wisdomapp-b9e98.web.app — o checkout usa o preço e a duração da promoção (PIX/cartão no site).',
+                      tr('Selecione uma promoção para o link incluir ?promo=ID em wisdomapp-b9e98.web.app — o checkout usa o preço e a duração da promoção (PIX/cartão no site).'),
                       style:
                           TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                     ),
@@ -10405,18 +10406,18 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         });
                         return LightFilterPicker<String?>(
                           value: _selectedPromoId,
-                          label: 'Promoção (opcional)',
+                          label: tr('Promoção (opcional)'),
                           sheetTitle: 'Promoção (opcional)',
-                          decoration: const InputDecoration(
-                            labelText: 'Promoção (opcional)',
+                          decoration: InputDecoration(
+                            labelText: tr('Promoção (opcional)'),
                             border: OutlineInputBorder(),
                             hintText:
-                                'Nenhuma — só URL própria ou site genérico',
+                                tr('Nenhuma — só URL própria ou site genérico'),
                           ),
                           options: [
-                            const LightFilterOption<String?>(
+                            LightFilterOption<String?>(
                               value: null,
-                              label: 'Nenhuma',
+                              label: tr('Nenhuma'),
                             ),
                             ...docs.map((d) {
                               final m = d.data();
@@ -10451,7 +10452,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'E-mail com link do site não é enviado ao salvar. Depois de gravar o aviso, use «Enviar e-mails (link do site)» abaixo (Gmail em Admin > E-mail).',
+                              tr('E-mail com link do site não é enviado ao salvar. Depois de gravar o aviso, use «Enviar e-mails (link do site)» abaixo (Gmail em Admin > E-mail).'),
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.4,
@@ -10463,7 +10464,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Text('Quem vê o aviso',
+                    Text(tr('Quem vê o aviso'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -10472,9 +10473,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     RadioListTile<bool>(
                       value: false,
                       groupValue: _restrictRecipients,
-                      title: const Text('Todos os usuários'),
-                      subtitle: const Text(
-                          'Manutenção e promo na tela Início para toda a base.'),
+                      title: Text(tr('Todos os usuários')),
+                      subtitle: Text(
+                          tr('Manutenção e promo na tela Início para toda a base.')),
                       onChanged: (_) => setState(() {
                         _restrictRecipients = false;
                         _recipients.clear();
@@ -10484,9 +10485,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     RadioListTile<bool>(
                       value: true,
                       groupValue: _restrictRecipients,
-                      title: const Text('Somente selecionados'),
-                      subtitle: const Text(
-                          'Abra a lista cadastrada e marque quem recebe o aviso; ou adicione por e-mail/UID.'),
+                      title: Text(tr('Somente selecionados')),
+                      subtitle: Text(
+                          tr('Abra a lista cadastrada e marque quem recebe o aviso; ou adicione por e-mail/UID.')),
                       onChanged: (_) =>
                           setState(() => _restrictRecipients = true),
                       contentPadding: EdgeInsets.zero,
@@ -10496,11 +10497,11 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                       FilledButton.tonalIcon(
                         onPressed: _lookingUpUser ? null : _openRegistryPicker,
                         icon: const Icon(Icons.groups_rounded),
-                        label: const Text('Escolher na lista cadastrada'),
+                        label: Text(tr('Escolher na lista cadastrada')),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Carrega usuários do Firestore em lotes; marque um ou vários. Combine com e-mail/UID abaixo, se precisar.',
+                        tr('Carrega usuários do Firestore em lotes; marque um ou vários. Combine com e-mail/UID abaixo, se precisar.'),
                         style: TextStyle(
                             fontSize: 11, color: AdminUi.apoioOf(context)),
                       ),
@@ -10518,8 +10519,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                                   FocusScope.of(context).nextFocus(),
                               onTapOutside: (_) =>
                                   FocusManager.instance.primaryFocus?.unfocus(),
-                              decoration: const InputDecoration(
-                                labelText: 'E-mail do usuário',
+                              decoration: InputDecoration(
+                                labelText: tr('E-mail do usuário'),
                                 hintText: 'nome@exemplo.com',
                                 border: OutlineInputBorder(),
                                 isDense: true,
@@ -10536,7 +10537,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                                     height: 20,
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2, color: Colors.white))
-                                : const Text('Add'),
+                                : Text(tr('Add')),
                           ),
                         ],
                       ),
@@ -10551,9 +10552,9 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                               textInputAction: TextInputAction.done,
                               onTapOutside: (_) =>
                                   FocusManager.instance.primaryFocus?.unfocus(),
-                              decoration: const InputDecoration(
-                                labelText: 'UID (opcional)',
-                                hintText: 'Cole o ID do documento em users/',
+                              decoration: InputDecoration(
+                                labelText: tr('UID (opcional)'),
+                                hintText: tr('Cole o ID do documento em users/'),
                                 border: OutlineInputBorder(),
                                 isDense: true,
                               ),
@@ -10563,7 +10564,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           OutlinedButton(
                             onPressed:
                                 _lookingUpUser ? null : _addRecipientByUid,
-                            child: const Text('Add UID'),
+                            child: Text(tr('Add UID')),
                           ),
                         ],
                       ),
@@ -10572,7 +10573,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Selecionados (${_recipients.length}):',
+                            tr('Selecionados ({0}):', [_recipients.length]),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -10600,7 +10601,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            'Nenhum na lista — use “Escolher na lista cadastrada”, e-mail ou UID.',
+                            tr('Nenhum na lista — use “Escolher na lista cadastrada”, e-mail ou UID.'),
                             style: TextStyle(
                                 fontSize: 12, color: Colors.orange.shade800),
                           ),
@@ -10608,14 +10609,14 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     ],
                     const SizedBox(height: 20),
                     // Em quais plataformas (igual ao Controle Total).
-                    Text('Em quais plataformas',
+                    Text(tr('Em quais plataformas'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: context.appTextPrimary)),
                     const SizedBox(height: 6),
                     Text(
-                      'Nenhuma marcada = todas as plataformas. Marque uma ou mais para restringir (combina com "Quem vê o aviso" acima).',
+                      tr('Nenhuma marcada = todas as plataformas. Marque uma ou mais para restringir (combina com "Quem vê o aviso" acima).'),
                       style: TextStyle(
                           fontSize: 12, color: context.appTextSecondary),
                     ),
@@ -10627,14 +10628,14 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         _PlatformFilterChip(
                           selected: _targetPlatforms.contains('web'),
                           icon: Icons.language_rounded,
-                          label: 'Web',
+                          label: tr('Web'),
                           color: const Color(0xFF2563EB),
                           onTap: () => setState(() => _togglePlatform('web')),
                         ),
                         _PlatformFilterChip(
                           selected: _targetPlatforms.contains('android'),
                           icon: Icons.android_rounded,
-                          label: 'Android',
+                          label: tr('Android'),
                           color: const Color(0xFF34A853),
                           onTap: () =>
                               setState(() => _togglePlatform('android')),
@@ -10642,7 +10643,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                         _PlatformFilterChip(
                           selected: _targetPlatforms.contains('ios'),
                           icon: Icons.apple_rounded,
-                          label: 'iPhone (iOS)',
+                          label: tr('iPhone (iOS)'),
                           color: const Color(0xFF1C1C1E),
                           onTap: () => setState(() => _togglePlatform('ios')),
                         ),
@@ -10689,7 +10690,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                     OutlinedButton.icon(
                       onPressed: () => _showPreview(),
                       icon: const Icon(Icons.visibility_rounded, size: 18),
-                      label: const Text('Visualizar antes de salvar'),
+                      label: Text(tr('Visualizar antes de salvar')),
                       style: OutlinedButton.styleFrom(
                           foregroundColor: widget.brandBlue),
                     ),
@@ -10738,8 +10739,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                                     const Icon(Icons.save_rounded,
                                         color: Colors.white, size: 22),
                                     const SizedBox(width: 10),
-                                    const Text(
-                                      'Salvar na tela Início',
+                                    Text(
+                                      tr('Salvar na tela Início'),
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w700,
@@ -10771,8 +10772,8 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                             : const Icon(Icons.mark_email_unread_outlined,
                                 size: 22),
                         label: Text(_sendingMaintenanceEmail
-                            ? 'Enviando e-mails…'
-                            : 'Enviar e-mails (link do site)'),
+                            ? tr('Enviando e-mails…')
+                            : tr('Enviar e-mails (link do site)')),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           foregroundColor:
@@ -10786,7 +10787,7 @@ class _ManutencaoTabContentState extends State<_ManutencaoTabContent> {
                           ? null
                           : _removerMensagem,
                       icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                      label: const Text('Remover mensagem'),
+                      label: Text(tr('Remover mensagem')),
                       style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.error,
                           side: const BorderSide(color: AppColors.error)),
@@ -10863,17 +10864,17 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
     final pass = _appPasswordCtrl.text.replaceAll(RegExp(r'\s'), '').trim();
     if (user.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Informe o e-mail (Gmail) que enviará as mensagens.'),
+        SnackBar(
+            content: Text(tr('Informe o e-mail (Gmail) que enviará as mensagens.')),
             backgroundColor: AppColors.error),
       );
       return;
     }
     if (pass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Informe a senha de app do Gmail (16 caracteres, gerada em Conta Google > Senhas de app).'),
+                tr('Informe a senha de app do Gmail (16 caracteres, gerada em Conta Google > Senhas de app).')),
             backgroundColor: AppColors.error),
       );
       return;
@@ -10882,7 +10883,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'A senha de app do Gmail tem 16 caracteres (sem espaços). Você digitou ${pass.length}. Gere uma nova em Conta Google → Segurança → Senhas de app.'),
+              tr('A senha de app do Gmail tem 16 caracteres (sem espaços). Você digitou {0}. Gere uma nova em Conta Google → Segurança → Senhas de app.', [pass.length])),
           backgroundColor: AppColors.error,
         ),
       );
@@ -10899,9 +10900,9 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
         setState(() => _saving = false);
         _appPasswordCtrl.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Configuração de e-mail salva. Lembretes e avisos de licença serão enviados por e-mail.'),
+                  tr('Configuração de e-mail salva. Lembretes e avisos de licença serão enviados por e-mail.')),
               backgroundColor: AppColors.success),
         );
       }
@@ -10909,7 +10910,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -10922,9 +10923,9 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
     final email = user?.email?.trim();
     if (email == null || email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Sua conta não tem e-mail. Use uma conta com e-mail para testar.'),
+              tr('Sua conta não tem e-mail. Use uma conta com e-mail para testar.')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -10938,8 +10939,8 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Pedido enviado ao Firebase para $email. Pode levar 1–2 min. Confira: Caixa de entrada, Spam e Promoções. '
-              'Se não chegar: Firebase Console > Authentication > Templates (modelo de redefinição de senha).',
+              tr('Pedido enviado ao Firebase para {0}. Pode levar 1–2 min. Confira: Caixa de entrada, Spam e Promoções. '
+              'Se não chegar: Firebase Console > Authentication > Templates (modelo de redefinição de senha).', [email]),
             ),
             backgroundColor: AppColors.success,
             duration: const Duration(seconds: 8),
@@ -10963,7 +10964,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       if (mounted) {
         setState(() => _sendingTest = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -10981,9 +10982,9 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
         setState(() => _sendingTestGmail = false);
         if (data['ok'] == true) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'E-mail de teste enviado pelo Gmail! Confira a caixa de entrada e o spam.'),
+                    tr('E-mail de teste enviado pelo Gmail! Confira a caixa de entrada e o spam.')),
                 backgroundColor: AppColors.success),
           );
         } else {
@@ -11007,7 +11008,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       if (mounted) {
         setState(() => _sendingTestGmail = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -11049,7 +11050,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       if (mounted) {
         setState(() => _sendingRetroactive = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -11063,11 +11064,11 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPad),
         children: [
-          const ModuleHeaderPremium(
-            title: 'E-mail',
+          ModuleHeaderPremium(
+            title: tr('E-mail'),
             icon: Icons.email_rounded,
             subtitle:
-                'Configure o Gmail para lembretes financeiros, agenda, cursos e avisos de licença por e-mail.',
+                tr('Configure o Gmail para lembretes financeiros, agenda, cursos e avisos de licença por e-mail.'),
           ),
           const SizedBox(height: 32),
           const Center(child: CircularProgressIndicator()),
@@ -11078,11 +11079,11 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPad),
       children: [
-        const ModuleHeaderPremium(
-          title: 'E-mail',
+        ModuleHeaderPremium(
+          title: tr('E-mail'),
           icon: Icons.email_rounded,
           subtitle:
-              'Configure o Gmail para lembretes financeiros, agenda, cursos e avisos de licença. Use senha de app (não a senha normal da conta).',
+              tr('Configure o Gmail para lembretes financeiros, agenda, cursos e avisos de licença. Use senha de app (não a senha normal da conta).'),
         ),
         const SizedBox(height: 12),
         Container(
@@ -11100,7 +11101,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                   Icon(Icons.info_outline_rounded,
                       size: 20, color: Colors.blue.shade800),
                   const SizedBox(width: 8),
-                  Text('Como funciona (milhares de usuários)',
+                  Text(tr('Como funciona (milhares de usuários)'),
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -11109,11 +11110,11 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
               ),
               const SizedBox(height: 8),
               Text(
-                '• Você configura aqui apenas UMA conta Gmail (a que envia). Essa conta envia para todos os usuários.\n\n'
+                tr('• Você configura aqui apenas UMA conta Gmail (a que envia). Essa conta envia para todos os usuários.\n\n'
                 '• O sistema é 100% automático: a cada 5 minutos o servidor verifica, para cada usuário, se há conta a vencer, compromisso na agenda ou curso novo. Se houver, envia:\n'
                 '  – Notificação na tela (push no celular/app)\n'
                 '  – E-mail para o endereço cadastrado do usuário\n\n'
-                '• Ninguém precisa clicar em "enviar". Com 5 mil usuários, cada um recebe na hora certa: lembretes na tela e por e-mail.',
+                '• Ninguém precisa clicar em "enviar". Com 5 mil usuários, cada um recebe na hora certa: lembretes na tela e por e-mail.'),
                 style: TextStyle(
                     fontSize: 13, height: 1.4, color: Colors.blue.shade900),
               ),
@@ -11138,7 +11139,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                   Icon(Icons.mail_rounded,
                       size: 20, color: Colors.green.shade800),
                   const SizedBox(width: 8),
-                  Text('O que os clientes recebem (Gmail acima)',
+                  Text(tr('O que os clientes recebem (Gmail acima)'),
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -11147,11 +11148,11 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
               ),
               const SizedBox(height: 8),
               Text(
-                '• Lembrete financeiro — contas a pagar ou receber próximas do vencimento.\n'
+                tr('• Lembrete financeiro — contas a pagar ou receber próximas do vencimento.\n'
                 '• Lembrete de agenda — compromissos com título, data e hora.\n'
                 '• Novos cursos — quando publicar vídeo no módulo Cursos.\n'
                 '• Licença vencendo — e-mail "Licença vence em 3 (ou 7) dias" para renovação.\n\n'
-                'Todos enviados pelo Gmail que você configurou. O botão "Enviar e-mail de teste (sem usar Gmail)" só envia um e-mail de redefinição de senha para testar se a entrega funciona; não é o conteúdo que os clientes recebem. Para testar o envio real, use "Enviar teste via Gmail" ou "Enviar lembretes retroativos".',
+                'Todos enviados pelo Gmail que você configurou. O botão "Enviar e-mail de teste (sem usar Gmail)" só envia um e-mail de redefinição de senha para testar se a entrega funciona; não é o conteúdo que os clientes recebem. Para testar o envio real, use "Enviar teste via Gmail" ou "Enviar lembretes retroativos".'),
                 style: TextStyle(
                     fontSize: 13, height: 1.4, color: Colors.green.shade900),
               ),
@@ -11169,7 +11170,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('E-mail (Gmail) — conta que envia para todos',
+                Text(tr('E-mail (Gmail) — conta que envia para todos'),
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -11182,13 +11183,13 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                   onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    hintText: 'ex.: seu@gmail.com',
+                  decoration: InputDecoration(
+                    hintText: tr('ex.: seu@gmail.com'),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Senha de app do Gmail',
+                Text(tr('Senha de app do Gmail'),
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -11200,15 +11201,15 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                   textInputAction: TextInputAction.done,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText:
-                        '16 caracteres, sem espaços (pode colar com espaços que serão removidos)',
+                        tr('16 caracteres, sem espaços (pode colar com espaços que serão removidos)'),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Gmail → Conta Google → Segurança → Verificação em 2 etapas (ative) → Senhas de app → Gerar nova. Cole a senha de 16 caracteres; espaços são removidos ao salvar.',
+                  tr('Gmail → Conta Google → Segurança → Verificação em 2 etapas (ative) → Senhas de app → Gerar nova. Cole a senha de 16 caracteres; espaços são removidos ao salvar.'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
                 const SizedBox(height: 20),
@@ -11223,7 +11224,7 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_rounded, size: 20),
-                    label: const Text('Salvar configuração'),
+                    label: Text(tr('Salvar configuração')),
                     style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white),
@@ -11239,12 +11240,12 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.mark_email_read_rounded, size: 20),
                   label: Text(_sendingTest
-                      ? 'Enviando...'
-                      : 'Enviar e-mail de teste (sem usar Gmail)'),
+                      ? tr('Enviando...')
+                      : tr('Enviar e-mail de teste (sem usar Gmail)')),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Apenas teste de entrega: o e-mail chega como "redefinição de senha" de propósito. Os clientes recebem lembretes financeiros, de agenda e avisos de licença (enviados pelo Gmail acima).',
+                  tr('Apenas teste de entrega: o e-mail chega como "redefinição de senha" de propósito. Os clientes recebem lembretes financeiros, de agenda e avisos de licença (enviados pelo Gmail acima).'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
                 const SizedBox(height: 10),
@@ -11262,12 +11263,12 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.mark_email_unread_rounded, size: 20),
                   label: Text(_sendingTestGmail
-                      ? 'Enviando...'
-                      : 'Enviar teste via Gmail (configuração acima)'),
+                      ? tr('Enviando...')
+                      : tr('Enviar teste via Gmail (configuração acima)')),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Usa o mesmo envio dos lembretes automáticos. Preencha Gmail + senha de app e salve antes.',
+                  tr('Usa o mesmo envio dos lembretes automáticos. Preencha Gmail + senha de app e salve antes.'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
                 const SizedBox(height: 20),
@@ -11282,12 +11283,12 @@ class _EmailConfigTabContentState extends State<_EmailConfigTabContent> {
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.schedule_send_rounded, size: 20),
                   label: Text(_sendingRetroactive
-                      ? 'Enviando...'
-                      : 'Enviar lembretes retroativos (a partir de hoje)'),
+                      ? tr('Enviando...')
+                      : tr('Enviar lembretes retroativos (a partir de hoje)')),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Envia e-mail e push de lembretes financeiros e de agenda a partir de hoje para usuários que ainda não foram notificados.',
+                  tr('Envia e-mail e push de lembretes financeiros e de agenda a partir de hoje para usuários que ainda não foram notificados.'),
                   style: TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
               ],
@@ -11351,8 +11352,8 @@ class _LojasTabContentState extends State<_LojasTabContent> {
     final bytes = file.bytes;
     if (bytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Não foi possível ler o arquivo. Tente novamente.')),
+        SnackBar(
+            content: Text(tr('Não foi possível ler o arquivo. Tente novamente.'))),
       );
       return;
     }
@@ -11373,9 +11374,9 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _uploadingApk = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'APK enviado. Use "Baixar APK para teste" para instalar no celular.')),
+                  tr('APK enviado. Use "Baixar APK para teste" para instalar no celular.'))),
         );
       }
     } catch (e) {
@@ -11385,7 +11386,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _lastError = e.toString();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao enviar APK: $e')),
+          SnackBar(content: Text(tr('Erro ao enviar APK: {0}', [e]))),
         );
       }
     }
@@ -11398,7 +11399,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro ao abrir link: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro ao abrir link: {0}', [e]))));
     }
   }
 
@@ -11413,8 +11414,8 @@ class _LojasTabContentState extends State<_LojasTabContent> {
     final bytes = file.bytes;
     if (bytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Não foi possível ler o arquivo. Tente novamente.')),
+        SnackBar(
+            content: Text(tr('Não foi possível ler o arquivo. Tente novamente.'))),
       );
       return;
     }
@@ -11435,9 +11436,9 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _uploading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'AAB enviado com sucesso. Clique em "Enviar para Play Store".')),
+                  tr('AAB enviado com sucesso. Clique em "Enviar para Play Store".'))),
         );
       }
     } catch (e) {
@@ -11447,7 +11448,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _lastError = e.toString();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao enviar AAB: $e')),
+          SnackBar(content: Text(tr('Erro ao enviar AAB: {0}', [e]))),
         );
       }
     }
@@ -11456,7 +11457,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
   Future<void> _submitToPlayStore() async {
     if (_aabStoragePath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Envie um AAB primeiro.')),
+        SnackBar(content: Text(tr('Envie um AAB primeiro.'))),
       );
       return;
     }
@@ -11486,7 +11487,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _lastError = e.message ?? e.code;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.message ?? e.code}')),
+          SnackBar(content: Text(tr('Erro: {0}', [e.message ?? e.code]))),
         );
       }
     } catch (e) {
@@ -11496,7 +11497,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
           _lastError = e.toString();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e')),
+          SnackBar(content: Text(tr('Erro: {0}', [e]))),
         );
       }
     }
@@ -11508,7 +11509,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro ao abrir link: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('Erro ao abrir link: {0}', [e]))));
       }
     }
   }
@@ -11518,11 +11519,11 @@ class _LojasTabContentState extends State<_LojasTabContent> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const ModuleHeaderPremium(
-          title: 'Publicar nas Lojas',
+        ModuleHeaderPremium(
+          title: tr('Publicar nas Lojas'),
           icon: Icons.store_rounded,
           subtitle:
-              'Envie o AAB para a Play Store e acesse o App Store Connect para iOS.',
+              tr('Envie o AAB para a Play Store e acesse o App Store Connect para iOS.'),
         ),
         const SizedBox(height: 16),
         // Google Play Store
@@ -11541,16 +11542,16 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                   children: [
                     Icon(Icons.android, color: AppColors.success, size: 28),
                     const SizedBox(width: 10),
-                    const Text('Google Play Store',
+                    Text(tr('Google Play Store'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 16)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '1. Gere o AAB: flutter build appbundle\n'
+                  tr('1. Gere o AAB: flutter build appbundle\n'
                   '2. Envie o arquivo abaixo\n'
-                  '3. Clique em "Enviar para Play Store"',
+                  '3. Clique em "Enviar para Play Store"'),
                   style: TextStyle(
                       fontSize: 13, color: _dkSub(context, Colors.grey.shade700), height: 1.5),
                 ),
@@ -11563,7 +11564,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                         Icon(Icons.check_circle,
                             color: AppColors.success, size: 20),
                         const SizedBox(width: 8),
-                        Text('AAB pronto: $_aabStoragePath',
+                        Text(tr('AAB pronto: {0}', [_aabStoragePath]),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w600)),
                       ],
@@ -11580,8 +11581,8 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.upload_file_rounded, size: 20),
                       label: Text(_uploading
-                          ? 'Enviando...'
-                          : 'Selecionar e enviar AAB'),
+                          ? tr('Enviando...')
+                          : tr('Selecionar e enviar AAB')),
                     ),
                     const SizedBox(width: 12),
                     FilledButton.icon(
@@ -11595,8 +11596,8 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.publish_rounded, size: 20),
                       label: Text(_submitting
-                          ? 'Enviando...'
-                          : 'Enviar para Play Store'),
+                          ? tr('Enviando...')
+                          : tr('Enviar para Play Store')),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.deepBlue),
                     ),
@@ -11606,7 +11607,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                 OutlinedButton.icon(
                   onPressed: () => _openUrl('https://play.google.com/console'),
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text('Abrir Play Console'),
+                  label: Text(tr('Abrir Play Console')),
                 ),
                 const SizedBox(height: 20),
                 // Testar no celular antes de publicar (só admin)
@@ -11614,7 +11615,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                     height: 1, color: _dkBorder(context, Colors.grey.shade300)),
                 const SizedBox(height: 12),
                 Text(
-                  'Testar no celular antes de publicar',
+                  tr('Testar no celular antes de publicar'),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -11622,7 +11623,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Envie um APK (flutter build apk) e baixe aqui para instalar no celular como na Play Store.',
+                  tr('Envie um APK (flutter build apk) e baixe aqui para instalar no celular como na Play Store.'),
                   style: TextStyle(
                       fontSize: 12, color: AdminUi.apoioOf(context), height: 1.4),
                 ),
@@ -11639,8 +11640,8 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.upload_file_rounded, size: 20),
                       label: Text(_uploadingApk
-                          ? 'Enviando...'
-                          : 'Selecionar e enviar APK para teste'),
+                          ? tr('Enviando...')
+                          : tr('Selecionar e enviar APK para teste')),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.accent),
                     ),
@@ -11649,7 +11650,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                       onPressed:
                           _apkTestDownloadUrl == null ? null : _downloadTestApk,
                       icon: const Icon(Icons.download_rounded, size: 20),
-                      label: const Text('Baixar APK para teste'),
+                      label: Text(tr('Baixar APK para teste')),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.success),
                     ),
@@ -11663,7 +11664,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                         Icon(Icons.check_circle,
                             color: AppColors.success, size: 18),
                         const SizedBox(width: 6),
-                        Text('APK disponível para download.',
+                        Text(tr('APK disponível para download.'),
                             style: TextStyle(
                                 fontSize: 12, color: _dkSub(context, Colors.grey.shade700))),
                       ],
@@ -11674,7 +11675,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                     height: 1, color: _dkBorder(context, Colors.grey.shade300)),
                 const SizedBox(height: 10),
                 Text(
-                  'Ou baixe o APK na pasta do Google Drive',
+                  tr('Ou baixe o APK na pasta do Google Drive'),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
@@ -11682,7 +11683,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'O arquivo pode ser enviado para a pasta APK_ANDROID no Drive e baixado por este link.',
+                  tr('O arquivo pode ser enviado para a pasta APK_ANDROID no Drive e baixado por este link.'),
                   style: TextStyle(
                       fontSize: 12, color: AdminUi.apoioOf(context), height: 1.3),
                 ),
@@ -11690,7 +11691,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                 FilledButton.icon(
                   onPressed: () => _openUrl(_apkGoogleDriveFolderUrl),
                   icon: const Icon(Icons.folder_open_rounded, size: 20),
-                  label: const Text('Abrir pasta APK no Google Drive'),
+                  label: Text(tr('Abrir pasta APK no Google Drive')),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(
@@ -11713,7 +11714,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                           Icon(Icons.info_outline_rounded,
                               size: 18, color: Colors.amber.shade800),
                           const SizedBox(width: 8),
-                          Text('Configuração',
+                          Text(tr('Configuração'),
                               style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: Colors.amber.shade900)),
@@ -11721,7 +11722,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Para envio automático, adicione em Firestore: settings/play_store, campo service_account_json (JSON da service account do Play Console). Ou defina a variável PLAY_STORE_SERVICE_ACCOUNT_JSON nas Functions.',
+                        tr('Para envio automático, adicione em Firestore: settings/play_store, campo service_account_json (JSON da service account do Play Console). Ou defina a variável PLAY_STORE_SERVICE_ACCOUNT_JSON nas Functions.'),
                         style: TextStyle(
                             fontSize: 12, color: Colors.amber.shade900),
                       ),
@@ -11749,15 +11750,15 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                   children: [
                     Icon(Icons.apple, color: _dkText(context, Colors.grey.shade800), size: 28),
                     const SizedBox(width: 10),
-                    const Text('Apple App Store',
+                    Text(tr('Apple App Store'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 16)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'O build iOS requer Mac com Xcode. Use Codemagic, GitHub Actions (macOS) ou Xcode local.\n'
-                  'Após gerar o IPA, envie pelo Transporter ou App Store Connect.',
+                  tr('O build iOS requer Mac com Xcode. Use Codemagic, GitHub Actions (macOS) ou Xcode local.\n'
+                  'Após gerar o IPA, envie pelo Transporter ou App Store Connect.'),
                   style: TextStyle(
                       fontSize: 13, color: _dkSub(context, Colors.grey.shade700), height: 1.5),
                 ),
@@ -11766,7 +11767,7 @@ class _LojasTabContentState extends State<_LojasTabContent> {
                   onPressed: () =>
                       _openUrl('https://appstoreconnect.apple.com'),
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text('Abrir App Store Connect'),
+                  label: Text(tr('Abrir App Store Connect')),
                 ),
               ],
             ),
@@ -11873,25 +11874,25 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
       if (url.isEmpty) {
         if (mounted)
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('URL não retornada.')));
+              SnackBar(content: Text(tr('URL não retornada.'))));
         return;
       }
       try {
         await url_helper.openUrlPreferChrome(url);
         if (mounted)
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Abrindo download...')));
+              SnackBar(content: Text(tr('Abrindo download...'))));
       } catch (e) {
         if (mounted)
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Erro ao abrir link: $e')));
+              .showSnackBar(SnackBar(content: Text(tr('Erro ao abrir link: {0}', [e]))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text('Erro ao obter link: ${AdminLoadGuard.mensagem(e)}'),
+                  Text(tr('Erro ao obter link: {0}', [AdminLoadGuard.mensagem(e)])),
               backgroundColor: Colors.red),
         );
       }
@@ -11903,17 +11904,17 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Restaurar backup?'),
+        title: Text(tr('Restaurar backup?')),
         content: Text(
-            'Isso irá sobrescrever dados existentes no Firestore com os dados do backup "$name". Deseja continuar?'),
+            tr('Isso irá sobrescrever dados existentes no Firestore com os dados do backup "{0}". Deseja continuar?', [name])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Restaurar'),
+            child: Text(tr('Restaurar')),
           ),
         ],
       ),
@@ -11923,8 +11924,8 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
     try {
       await FunctionsService().restoreFirebaseBackup(path: path);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Backup restaurado com sucesso.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Backup restaurado com sucesso.')),
             backgroundColor: Colors.green));
         _load();
       }
@@ -11954,11 +11955,11 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const ModuleHeaderPremium(
-          title: 'Backup no Firebase',
+        ModuleHeaderPremium(
+          title: tr('Backup no Firebase'),
           icon: Icons.cloud_rounded,
           subtitle:
-              'Backups são salvos no Firebase Storage. Crie, baixe ou restaure um backup.',
+              tr('Backups são salvos no Firebase Storage. Crie, baixe ou restaure um backup.'),
         ),
         const SizedBox(height: 16),
         Card(
@@ -11981,7 +11982,7 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
                               strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.add_circle_outline_rounded),
                   label: Text(
-                      _creating ? 'Criando backup...' : 'Criar backup agora'),
+                      _creating ? tr('Criando backup...') : tr('Criar backup agora')),
                   style: FilledButton.styleFrom(
                       backgroundColor: widget.brandTeal,
                       padding: const EdgeInsets.symmetric(vertical: 14)),
@@ -11991,7 +11992,7 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
           ),
         ),
         const SizedBox(height: 20),
-        Text('Backups disponíveis',
+        Text(tr('Backups disponíveis'),
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -12018,11 +12019,11 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
                         size: 48,
                         color: _dkMuted(context, Colors.grey.shade400)),
                     const SizedBox(height: 12),
-                    Text('Nenhum backup encontrado.',
+                    Text(tr('Nenhum backup encontrado.'),
                         style: TextStyle(color: AdminUi.apoioOf(context))),
                     const SizedBox(height: 8),
                     Text(
-                        'Clique em "Criar backup agora" para gerar o primeiro.',
+                        tr('Clique em "Criar backup agora" para gerar o primeiro.'),
                         style: TextStyle(
                             fontSize: 12,
                             color: _dkMuted(context, Colors.grey.shade500))),
@@ -12087,13 +12088,13 @@ class _DriveBackupTabContentState extends State<_DriveBackupTabContent> {
                     IconButton(
                       icon: const Icon(Icons.download_rounded),
                       onPressed: () => _downloadBackup(path),
-                      tooltip: 'Baixar',
+                      tooltip: tr('Baixar'),
                     ),
                     IconButton(
                       icon: const Icon(Icons.restore_rounded),
                       onPressed:
                           _restoring ? null : () => _restoreBackup(path, name),
-                      tooltip: 'Restaurar',
+                      tooltip: tr('Restaurar'),
                     ),
                   ],
                 ),
@@ -12331,11 +12332,11 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
                             textInputAction: TextInputAction.search,
                             onTapOutside: (_) =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               isDense: true,
                               prefixIcon: Icon(Icons.search_rounded),
                               border: OutlineInputBorder(),
-                              hintText: 'Buscar por nome ou e-mail',
+                              hintText: tr('Buscar por nome ou e-mail'),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -12351,12 +12352,12 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
                                         (e) => (e['uid'] ?? '').toString()));
                                 }),
                                 icon: const Icon(Icons.select_all_rounded),
-                                label: const Text('Selecionar filtrados'),
+                                label: Text(tr('Selecionar filtrados')),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () => setSheetState(selected.clear),
                                 icon: const Icon(Icons.deselect_rounded),
-                                label: const Text('Limpar seleção'),
+                                label: Text(tr('Limpar seleção')),
                               ),
                               FilledButton.icon(
                                 style: FilledButton.styleFrom(
@@ -12378,7 +12379,7 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
                                       },
                                 icon: const Icon(Icons.delete_forever_rounded),
                                 label: Text(
-                                    'Excluir selecionados (${selected.length})'),
+                                    tr('Excluir selecionados ({0})', [selected.length])),
                               ),
                               FilledButton.tonalIcon(
                                 style: FilledButton.styleFrom(
@@ -12398,15 +12399,15 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
                                       },
                                 icon: const Icon(Icons.delete_sweep_rounded),
                                 label:
-                                    Text('Excluir todos (${filtered.length})'),
+                                    Text(tr('Excluir todos ({0})', [filtered.length])),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Expanded(
                             child: filtered.isEmpty
-                                ? const Center(
-                                    child: Text('Nenhum usuário nesta lista.'))
+                                ? Center(
+                                    child: Text(tr('Nenhum usuário nesta lista.')))
                                 : ListView.builder(
                                     itemCount: filtered.length,
                                     itemBuilder: (context, i) {
@@ -12468,7 +12469,7 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
           return Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('Falha ao calcular inatividade: ${snap.error}'),
+              child: Text(tr('Falha ao calcular inatividade: {0}', [snap.error])),
             ),
           );
         }
@@ -12499,13 +12500,13 @@ class _AdminInactiveUsersPanelState extends State<_AdminInactiveUsersPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Inatividade de usuários (clique no gráfico para abrir lista)',
+              Text(
+                tr('Inatividade de usuários (clique no gráfico para abrir lista)'),
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
-                'Base com até 5.000 usuários e movimentações de transações dos últimos 90 dias.',
+                tr('Base com até 5.000 usuários e movimentações de transações dos últimos 90 dias.'),
                 style: TextStyle(fontSize: 11, color: AdminUi.apoioOf(context)),
               ),
               const SizedBox(height: 12),
@@ -12598,7 +12599,7 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
       children: [
         _AdminSectionTitle(
           icon: Icons.insights_rounded,
-          title: 'Operações, armazenamento e lançamentos',
+          title: tr('Operações, armazenamento e lançamentos'),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -12606,14 +12607,14 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
           runSpacing: 12,
           children: [
             _MetricCard(
-              label: 'Espaço base usuários (estimado)',
+              label: tr('Espaço base usuários (estimado)'),
               value: '${stats.usersEstimatedMb.toStringAsFixed(2)} MB',
               subValue: 'Estimativa por amostragem de documentos users',
               color: brandBlue,
               icon: Icons.storage_rounded,
             ),
             _MetricCard(
-              label: 'Espaço lançamentos ${periodoDias}d',
+              label: tr('Espaço lançamentos {0}d', [periodoDias]),
               value: '${stats.txEstimatedMb.toStringAsFixed(2)} MB',
               subValue: stats.txResumoAviso == null
                   ? 'Amostragem de transactions do período'
@@ -12622,7 +12623,7 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
               icon: Icons.receipt_long_rounded,
             ),
             _MetricCard(
-              label: 'Espaço total estimado',
+              label: tr('Espaço total estimado'),
               value: '${totalEstimatedMb.toStringAsFixed(2)} MB',
               subValue: 'users + lançamentos do período',
               color: const Color(0xFF7C3AED),
@@ -12630,42 +12631,42 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
               highlight: true,
             ),
             _MetricCard(
-              label: 'Último lançamento',
+              label: tr('Último lançamento'),
               value: _fmtDateTime(stats.latestTransactionAt),
               subValue: 'Último registro em transactions',
               color: const Color(0xFFF59E0B),
               icon: Icons.event_note_rounded,
             ),
             _MetricCard(
-              label: 'Último cadastro de usuário',
+              label: tr('Último cadastro de usuário'),
               value: _fmtDateTime(stats.latestUserCreatedAt),
               subValue: 'Campo createdAt em users',
               color: const Color(0xFF0EA5E9),
               icon: Icons.person_add_alt_1_rounded,
             ),
             _MetricCard(
-              label: 'Último pagamento aprovado',
+              label: tr('Último pagamento aprovado'),
               value: _fmtDateTime(stats.latestPaymentApprovedAt),
               subValue: 'Mercado Pago aprovado',
               color: const Color(0xFF22C55E),
               icon: Icons.paid_rounded,
             ),
             _MetricCard(
-              label: 'Lançamentos (${periodoDias}d)',
+              label: tr('Lançamentos ({0}d)', [periodoDias]),
               value: '${stats.txCount30d}',
               subValue: 'collectionGroup transactions no período',
               color: const Color(0xFF6366F1),
               icon: Icons.format_list_numbered_rounded,
             ),
             _MetricCard(
-              label: 'Volume lançamentos (${periodoDias}d)',
+              label: tr('Volume lançamentos ({0}d)', [periodoDias]),
               value: CurrencyFormats.formatBRL(stats.txValue30d),
               subValue: stats.txResumoAviso ?? 'Soma dos valores no período',
               color: const Color(0xFF0D9488),
               icon: Icons.account_balance_wallet_rounded,
             ),
             _MetricCard(
-              label: 'Bruto MP (PIX+cartão)',
+              label: tr('Bruto MP (PIX+cartão)'),
               value:
                   CurrencyFormats.formatBRL(stats.pixBruto + stats.cardBruto),
               subValue: 'Antes das taxas',
@@ -12673,7 +12674,7 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
               icon: Icons.receipt_long_rounded,
             ),
             _MetricCard(
-              label: 'Líquido MP (PIX+cartão)',
+              label: tr('Líquido MP (PIX+cartão)'),
               value: CurrencyFormats.formatBRL(
                   stats.pixLiquido + stats.cardLiquido),
               subValue: 'Após taxas — lucro operacional MP',
@@ -12685,7 +12686,7 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AppBarChart(
-          title: 'Volume de lançamentos ($periodoDias dias)',
+          title: tr('Volume de lançamentos ({0} dias)', [periodoDias]),
           values: stats.chartValues,
           labels: stats.chartLabels,
           barColor: brandTeal,
@@ -12693,16 +12694,16 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AppPieChart(
-          title: 'Mercado Pago: líquido vs taxas (estimado)',
+          title: tr('Mercado Pago: líquido vs taxas (estimado)'),
           segments: [
             (
-              label: 'Líquido',
+              label: tr('Líquido'),
               value: (stats.pixLiquido + stats.cardLiquido)
                   .clamp(0.0, double.infinity),
               color: const Color(0xFF22C55E),
             ),
             (
-              label: 'Taxas (bruto − líquido)',
+              label: tr('Taxas (bruto − líquido)'),
               value: ((stats.pixBruto + stats.cardBruto) -
                       (stats.pixLiquido + stats.cardLiquido))
                   .clamp(0.0, double.infinity),
@@ -12712,25 +12713,25 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AppPieChart(
-          title: 'Distribuição da base (planos e convênio)',
+          title: tr('Distribuição da base (planos e convênio)'),
           segments: [
             (
-              label: 'Premium',
+              label: tr('Premium'),
               value: stats.totalPremiums.toDouble(),
               color: brandTeal
             ),
             (
-              label: 'Free',
+              label: tr('Free'),
               value: freeUsers.toDouble(),
               color: Colors.blueGrey.shade400
             ),
             (
-              label: 'Admins',
+              label: tr('Admins'),
               value: stats.totalAdmins.toDouble(),
               color: brandBlue
             ),
             (
-              label: 'Convênio (partnershipId)',
+              label: tr('Convênio (partnershipId)'),
               value: stats.totalUsersWithPartnership.toDouble(),
               color: const Color(0xFF818CF8),
             ),
@@ -12738,15 +12739,15 @@ class _AdminUserMonitoringPanel extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         AppPieChart(
-          title: 'Conversão por plano (pagamentos MP no período)',
+          title: tr('Conversão por plano (pagamentos MP no período)'),
           segments: [
             (
-              label: 'Premium',
+              label: tr('Premium'),
               value: stats.premiumMp.toDouble(),
               color: brandTeal,
             ),
             (
-              label: 'Legado (checkout antigo)',
+              label: tr('Legado (checkout antigo)'),
               value: stats.legacyMp.toDouble(),
               color: brandBlue,
             ),
@@ -12789,9 +12790,9 @@ class _UltimasTransacoesTable extends StatelessWidget {
           onRefresh?.call();
         } else if (ok) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Pagamento atualizado no MP; e-mail/pagador não encontrado no retorno. Recarregue a página.')),
+                    tr('Pagamento atualizado no MP; e-mail/pagador não encontrado no retorno. Recarregue a página.'))),
           );
           onRefresh?.call();
         }
@@ -12800,7 +12801,7 @@ class _UltimasTransacoesTable extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro: ${e.message ?? e.code}'),
+              content: Text(tr('Erro: {0}', [e.message ?? e.code])),
               backgroundColor: Colors.red.shade700),
         );
       }
@@ -12808,7 +12809,7 @@ class _UltimasTransacoesTable extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Erro: $e'), backgroundColor: Colors.red.shade700),
+              content: Text(tr('Erro: {0}', [e])), backgroundColor: Colors.red.shade700),
         );
       }
     }
@@ -12842,7 +12843,7 @@ class _UltimasTransacoesTable extends StatelessWidget {
                     Icon(Icons.receipt_long_rounded,
                         size: 20, color: _dkSub(context, Colors.grey.shade700)),
                     const SizedBox(width: 8),
-                    const Text('Últimas Transações',
+                    Text(tr('Últimas Transações'),
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800)),
                   ],
@@ -12850,7 +12851,7 @@ class _UltimasTransacoesTable extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onVerTudo,
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Ver tudo'),
+                  label: Text(tr('Ver tudo')),
                   style:
                       TextButton.styleFrom(foregroundColor: AppColors.primary),
                 ),
@@ -12868,19 +12869,19 @@ class _UltimasTransacoesTable extends StatelessWidget {
                 color: _dkSub(context, Colors.grey.shade700),
                 letterSpacing: 0.5,
               ),
-              columns: const [
-                DataColumn(label: Text('Usuário')),
-                DataColumn(label: Text('Plano')),
-                DataColumn(label: Text('Método')),
-                DataColumn(label: Text('Valor Bruto'), numeric: true),
-                DataColumn(label: Text('Líquido (MP)'), numeric: true),
-                DataColumn(label: Text('Data/Hora')),
-                DataColumn(label: Text('Ação')),
+              columns: [
+                DataColumn(label: Text(tr('Usuário'))),
+                DataColumn(label: Text(tr('Plano'))),
+                DataColumn(label: Text(tr('Método'))),
+                DataColumn(label: Text(tr('Valor Bruto')), numeric: true),
+                DataColumn(label: Text(tr('Líquido (MP)')), numeric: true),
+                DataColumn(label: Text(tr('Data/Hora'))),
+                DataColumn(label: Text(tr('Ação'))),
               ],
               rows: payments.isEmpty
                   ? [
                       DataRow(cells: [
-                        DataCell(Text('Nenhuma transação recente',
+                        DataCell(Text(tr('Nenhuma transação recente'),
                             style: TextStyle(
                                 fontSize: 13, color: AdminUi.apoioOf(context)))),
                         const DataCell(SizedBox.shrink()),
@@ -12996,7 +12997,7 @@ class _UltimasTransacoesTable extends StatelessWidget {
                                     icon: const Icon(
                                         Icons.person_search_rounded,
                                         size: 16),
-                                    label: const Text('Identificar'),
+                                    label: Text(tr('Identificar')),
                                     onPressed: () => _identificarPagamento(
                                         context, paymentId),
                                     style: TextButton.styleFrom(

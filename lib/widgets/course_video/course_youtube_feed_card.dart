@@ -11,6 +11,7 @@ import '../course/course_yt_palette.dart';
 import '../course/descricao_rica.dart';
 import '../course_media_preview.dart';
 import 'course_video_player_shell.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card estilo YouTube — cursos e dicas: capa 16:9, player/galeria, descrição e «Gostei».
 class CourseYoutubeFeedCard extends StatefulWidget {
@@ -265,7 +266,7 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    _isDica ? 'DICA' : 'CURSO',
+                    _isDica ? tr('DICA') : tr('CURSO'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 10,
@@ -344,7 +345,7 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _isDica ? 'Texto da dica' : 'Descrição',
+                            _isDica ? tr('Texto da dica') : tr('Descrição'),
                             style: TextStyle(
                               color: CourseYt.text(context),
                               fontWeight: FontWeight.w800,
@@ -366,8 +367,8 @@ class _CourseYoutubeFeedCardState extends State<CourseYoutubeFeedCard> {
                             const SizedBox(height: 6),
                             Text(
                               _descExpanded
-                                  ? 'Ver menos'
-                                  : 'Ver descrição completa',
+                                  ? tr('Ver menos')
+                                  : tr('Ver descrição completa'),
                               style: TextStyle(
                                 color: CourseYt.isDark(context)
                                     ? const Color(0xFF3EA6FF)
@@ -512,7 +513,7 @@ class _LikeButton extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Gostei',
+                tr('Gostei'),
                 style: TextStyle(
                   color: liked ? accent : CourseYt.text(context),
                   fontWeight: FontWeight.w800,

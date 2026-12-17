@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../utils/whatsapp_link.dart';
 import 'raio_menu_ordem.dart';
 import 'raio_modelo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raio ⚡ (arte oficial dos 4 projetos): SOLTO — nunca com bolinha, círculo
 /// ou sombra redonda atrás.
@@ -90,7 +91,7 @@ class RaioAcoesResposta extends StatelessWidget {
       chip('Copiar', Icons.copy_rounded, const Color(0xFF475569), () async {
         await Clipboard.setData(ClipboardData(text: texto));
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copiado ✅'), duration: Duration(seconds: 2)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Copiado ✅')), duration: Duration(seconds: 2)));
         }
       }),
       chip('WhatsApp', Icons.chat_rounded, const Color(0xFF16A34A), () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/maintenance_app_update_links.dart';
 import '../utils/url_launcher_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Botões modernos de atualização — só Play (Android) ou só TestFlight (iOS).
 class MaintenanceAppUpdateButtons extends StatelessWidget {
@@ -24,7 +25,7 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              platform == 'ios' ? 'Abrindo TestFlight…' : 'Abrindo Google Play…',
+              platform == 'ios' ? tr('Abrindo TestFlight…') : tr('Abrindo Google Play…'),
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -34,7 +35,7 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível abrir o link.')),
+          SnackBar(content: Text(tr('Não foi possível abrir o link.'))),
         );
       }
     }
@@ -50,8 +51,8 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         _StoreUpdateButton(
           compact: compact,
           icon: Icons.shop_rounded,
-          label: 'Atualizar na Google Play',
-          subtitle: 'Versão mais recente com melhorias',
+          label: tr('Atualizar na Google Play'),
+          subtitle: tr('Versão mais recente com melhorias'),
           gradient: const [Color(0xFF34A853), Color(0xFF1B8E3E)],
           foreground: Colors.white,
           onPressed: () => _open(context, links.androidUrl, 'android'),
@@ -64,8 +65,8 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         _StoreUpdateButton(
           compact: compact,
           icon: Icons.apple_rounded,
-          label: 'Atualizar no TestFlight',
-          subtitle: 'Instale a build mais recente no iPhone',
+          label: tr('Atualizar no TestFlight'),
+          subtitle: tr('Instale a build mais recente no iPhone'),
           gradient: const [Color(0xFF2C2C2E), Color(0xFF000000)],
           foreground: Colors.white,
           onPressed: () => _open(context, links.iosUrl, 'ios'),

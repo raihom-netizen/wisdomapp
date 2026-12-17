@@ -20,6 +20,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../widgets/finance_smart_tips_insight.dart';
 import '../widgets/skeleton_loader.dart';
 import '../widgets/navy_back_app_bar.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Painel completo: alertas automáticos + dicas personalizadas + educação (mesmas regras do bloco na tela).
 class FinanceAssistantInsightsPage extends StatefulWidget {
@@ -152,7 +153,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                         ? context.appTextMuted
                         : Colors.grey.shade400),
                 const SizedBox(height: 16),
-                Text('Erro ao carregar: ${snap.error}', textAlign: TextAlign.center),
+                Text(tr('Erro ao carregar: {0}', [snap.error]), textAlign: TextAlign.center),
               ],
             );
           }
@@ -162,7 +163,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
               padding: EdgeInsets.fromLTRB(24, 48, 24, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Text(
-                  'A carregar assistente…',
+                  tr('A carregar assistente…'),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
@@ -238,8 +239,8 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Análise do período',
+                    Text(
+                      tr('Análise do período'),
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
@@ -301,7 +302,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Score do período · ${labelFinanceHealthTier(tierPeriodo)}',
+                                  tr('Score do período · {0}', [labelFinanceHealthTier(tierPeriodo)]),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w800,
@@ -329,7 +330,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
               ),
               const SizedBox(height: 20),
               Text(
-                'Alertas e padrões',
+                tr('Alertas e padrões'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
@@ -352,7 +353,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                   child: Text(
-                    'Nenhum alerta automático para este período — ótimo sinal ou poucos dados.',
+                    tr('Nenhum alerta automático para este período — ótimo sinal ou poucos dados.'),
                     style: TextStyle(
                         fontSize: 13,
                         color: context.isDarkMode
@@ -368,7 +369,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                     )),
               const SizedBox(height: 22),
               Text(
-                'Dicas inteligentes',
+                tr('Dicas inteligentes'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
@@ -379,7 +380,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                 ),
               ),
               Text(
-                'Personalizadas aos seus lançamentos + educação financeira',
+                tr('Personalizadas aos seus lançamentos + educação financeira'),
                 style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -389,7 +390,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
               ),
               const SizedBox(height: 10),
               if (tips.isEmpty)
-                Text('Sem dicas neste momento.', style: TextStyle(
+                Text(tr('Sem dicas neste momento.'), style: TextStyle(
                         color: context.isDarkMode
                             ? context.appTextSecondary
                             : Colors.grey.shade600))
@@ -400,7 +401,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                     )),
               const SizedBox(height: 22),
               Text(
-                'Regras remotas (Firestore)',
+                tr('Regras remotas (Firestore)'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
@@ -411,7 +412,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                 ),
               ),
               Text(
-                'Coleção ${InsightsEngine.kFinancialTipsCollection}: dicas e condições editáveis no painel (sem novo release do app).',
+                tr('Coleção {0}: dicas e condições editáveis no painel (sem novo release do app).', [InsightsEngine.kFinancialTipsCollection]),
                 style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -422,7 +423,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
               const SizedBox(height: 10),
               if (fireTips.isEmpty)
                 Text(
-                  'Nenhuma dica remota aplicável — cadastre documentos em financial_tips ou ajuste condições.',
+                  tr('Nenhuma dica remota aplicável — cadastre documentos em financial_tips ou ajuste condições.'),
                   style: TextStyle(
                       fontSize: 13,
                       color: context.isDarkMode
@@ -437,7 +438,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                     )),
               const SizedBox(height: 22),
               Text(
-                'Biblioteca de dicas',
+                tr('Biblioteca de dicas'),
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
@@ -448,7 +449,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
                 ),
               ),
               Text(
-                'Conteúdo local priorizado pelo seu comportamento no período (complementa as regras remotas).',
+                tr('Conteúdo local priorizado pelo seu comportamento no período (complementa as regras remotas).'),
                 style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -458,7 +459,7 @@ class _FinanceAssistantInsightsPageState extends State<FinanceAssistantInsightsP
               ),
               const SizedBox(height: 10),
               if (bankTips.isEmpty)
-                Text('Nenhuma dica do banco para exibir.', style: TextStyle(
+                Text(tr('Nenhuma dica do banco para exibir.'), style: TextStyle(
                         color: context.isDarkMode
                             ? context.appTextSecondary
                             : Colors.grey.shade600))
@@ -599,7 +600,7 @@ class _FirestoreTipInsightTile extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Servidor · ${insight.id}',
+                          tr('Servidor · {0}', [insight.id]),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -805,7 +806,7 @@ class _ComposerTipTile extends StatelessWidget {
                     border: Border.all(color: accent.withValues(alpha: 0.28)),
                   ),
                   child: Text(
-                    personalized ? 'Para você' : 'Mercado & educação',
+                    personalized ? tr('Para você') : tr('Mercado & educação'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,

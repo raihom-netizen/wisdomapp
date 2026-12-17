@@ -29,6 +29,7 @@ import '../utils/date_picker_a11y.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Ações de lançamento delegadas à tela principal do financeiro (editar, excluir, comprovante, etc.).
 class FinanceFullscreenHandlers {
@@ -631,8 +632,8 @@ class _FinanceTransactionsFullscreenPageState
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
                 icon: const Icon(Icons.restart_alt_rounded,
                     size: 20, color: Colors.white),
-                label: const Text(
-                  'Limpar',
+                label: Text(
+                  tr('Limpar'),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -660,7 +661,7 @@ class _FinanceTransactionsFullscreenPageState
                       return Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
-                          child: Text('Erro ao carregar: $_mergedLoadError',
+                          child: Text(tr('Erro ao carregar: {0}', [_mergedLoadError]),
                               textAlign: TextAlign.center),
                         ),
                       );
@@ -780,7 +781,7 @@ class _FinanceTransactionsFullscreenPageState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Período',
+                                  Text(tr('Período'),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w900,
                                           fontSize: 12,
@@ -836,7 +837,7 @@ class _FinanceTransactionsFullscreenPageState
                                                 Icons.calendar_today_rounded,
                                                 size: 18),
                                             label: Text(
-                                                'De ${_customRangeStart?.day ?? _from.day}/${_customRangeStart?.month ?? _from.month}'),
+                                                tr('De {0}/{1}', [_customRangeStart?.day ?? _from.day, _customRangeStart?.month ?? _from.month])),
                                           ),
                                         ),
                                         SizedBox(width: 8),
@@ -862,7 +863,7 @@ class _FinanceTransactionsFullscreenPageState
                                             icon: Icon(Icons.event_rounded,
                                                 size: 18),
                                             label: Text(
-                                                'Até ${_customRangeEnd?.day ?? _to.day}/${_customRangeEnd?.month ?? _to.month}'),
+                                                tr('Até {0}/{1}', [_customRangeEnd?.day ?? _to.day, _customRangeEnd?.month ?? _to.month])),
                                           ),
                                         ),
                                       ],
@@ -872,23 +873,23 @@ class _FinanceTransactionsFullscreenPageState
                                   DropdownButtonFormField<String>(
                                     initialValue: _typeFilter,
                                     isExpanded: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Tipo de lançamento',
+                                    decoration: InputDecoration(
+                                      labelText: tr('Tipo de lançamento'),
                                       border: OutlineInputBorder(
                                           borderRadius: BorderRadius.all(
                                               Radius.circular(14))),
                                       isDense: true,
                                     ),
-                                    items: const [
+                                    items: [
                                       DropdownMenuItem(
                                           value: 'all',
-                                          child: Text('Receitas e despesas')),
+                                          child: Text(tr('Receitas e despesas'))),
                                       DropdownMenuItem(
                                           value: 'income',
-                                          child: Text('Só receitas')),
+                                          child: Text(tr('Só receitas'))),
                                       DropdownMenuItem(
                                           value: 'expense',
-                                          child: Text('Só despesas')),
+                                          child: Text(tr('Só despesas'))),
                                     ],
                                     onChanged: (v) {
                                       if (v == null) return;
@@ -902,22 +903,22 @@ class _FinanceTransactionsFullscreenPageState
                                   DropdownButtonFormField<String>(
                                     initialValue: _statusFilter,
                                     isExpanded: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Status',
+                                    decoration: InputDecoration(
+                                      labelText: tr('Status'),
                                       border: OutlineInputBorder(
                                           borderRadius: BorderRadius.all(
                                               Radius.circular(14))),
                                       isDense: true,
                                     ),
-                                    items: const [
+                                    items: [
                                       DropdownMenuItem(
                                           value: 'all',
-                                          child: Text('Todos os status')),
+                                          child: Text(tr('Todos os status'))),
                                       DropdownMenuItem(
-                                          value: 'paid', child: Text('Pago')),
+                                          value: 'paid', child: Text(tr('Pago'))),
                                       DropdownMenuItem(
                                           value: 'pending',
-                                          child: Text('Pendente')),
+                                          child: Text(tr('Pendente'))),
                                     ],
                                     onChanged: (v) {
                                       if (v == null) return;
@@ -936,17 +937,17 @@ class _FinanceTransactionsFullscreenPageState
                                     initialValue: accountFilterValid
                                         ? _financeAccountFilterId
                                         : null,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Conta',
+                                    decoration: InputDecoration(
+                                      labelText: tr('Conta'),
                                       border: OutlineInputBorder(
                                           borderRadius: BorderRadius.all(
                                               Radius.circular(14))),
                                       isDense: true,
                                     ),
                                     items: [
-                                      const DropdownMenuItem<String?>(
+                                      DropdownMenuItem<String?>(
                                           value: null,
-                                          child: Text('Todas as contas')),
+                                          child: Text(tr('Todas as contas'))),
                                       ...accounts.map(
                                         (a) => DropdownMenuItem<String?>(
                                             value: a.id,
@@ -1000,7 +1001,7 @@ class _FinanceTransactionsFullscreenPageState
                                   FinanceFilterSearchField(
                                     controller: _searchCtrl,
                                     hintText:
-                                        'Buscar descrição, categoria ou conta…',
+                                        tr('Buscar descrição, categoria ou conta…'),
                                     showClear: _search.isNotEmpty,
                                     onClear: () {
                                       _searchCtrl.clear();
@@ -1077,8 +1078,8 @@ class _FinanceTransactionsFullscreenPageState
                                 Expanded(
                                   child: Text(
                                     hasMoreTx
-                                        ? '${docsVisible.length} de ${docs.length} lançamentos'
-                                        : '${docs.length} lançamento(s)',
+                                        ? tr('{0} de {1} lançamentos', [docsVisible.length, docs.length])
+                                        : tr('{0} lançamento(s)', [docs.length]),
                                     style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
@@ -1092,7 +1093,7 @@ class _FinanceTransactionsFullscreenPageState
                                     icon:
                                         Icon(Icons.checklist_rounded, size: 20),
                                     label: Text(
-                                      'Selecionar',
+                                      tr('Selecionar'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 13,
@@ -1116,7 +1117,7 @@ class _FinanceTransactionsFullscreenPageState
                                           }),
                                           style: _toolbarTonalFilledStyle(),
                                           child: Text(
-                                            'Cancelar',
+                                            tr('Cancelar'),
                                             style: TextStyle(
                                               fontWeight: FontWeight.w800,
                                               fontSize: 13,
@@ -1130,7 +1131,7 @@ class _FinanceTransactionsFullscreenPageState
                                             onPressed: () async {
                                               final confirm = await confirmarExclusaoPadrao(
   context,
-  titulo: 'Excluir selecionados?',
+  titulo: tr('Excluir selecionados?'),
   mensagem: '${_gridSelectedIds.length} lançamento(s). Esta ação não pode ser desfeita.',
 );
                                               if (confirm != true) return;
@@ -1149,7 +1150,7 @@ class _FinanceTransactionsFullscreenPageState
                                             icon: Icon(
                                                 Icons.delete_outline_rounded),
                                             label: Text(
-                                                'Excluir (${_gridSelectedIds.length})'),
+                                                tr('Excluir ({0})', [_gridSelectedIds.length])),
                                             style: FilledButton.styleFrom(
                                                 backgroundColor:
                                                     AppColors.error),
@@ -1196,7 +1197,7 @@ class _FinanceTransactionsFullscreenPageState
                                         size: 56, color: Colors.grey.shade400),
                                     SizedBox(height: 12),
                                     Text(
-                                      'Nenhum lançamento com estes filtros.',
+                                      tr('Nenhum lançamento com estes filtros.'),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                           fontSize: 15,
@@ -1226,7 +1227,7 @@ class _FinanceTransactionsFullscreenPageState
                                             icon:
                                                 Icon(Icons.expand_more_rounded),
                                             label: Text(
-                                              'Carregar mais',
+                                              tr('Carregar mais'),
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 13,

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Receita prevista (só quem PAGA de verdade) vs realizada (MP no período).
 ///
@@ -94,7 +95,7 @@ class _AdminRevenueForecastPanelState extends State<AdminRevenueForecastPanel> {
                 _titulo(context),
                 const SizedBox(height: 6),
                 Text(
-                  'A previsão de receita é só para admin/financeiro.',
+                  tr('A previsão de receita é só para admin/financeiro.'),
                   style:
                       TextStyle(fontSize: 12, color: AdminUi.apoioOf(context)),
                 ),
@@ -104,7 +105,7 @@ class _AdminRevenueForecastPanelState extends State<AdminRevenueForecastPanel> {
           return AdminErroCard(
             erro: e is StateError ? e.message : e,
             onTentar: _recarregar,
-            titulo: 'Não foi possível carregar a previsão de receita',
+            titulo: tr('Não foi possível carregar a previsão de receita'),
           );
         }
         if (snap.connectionState != ConnectionState.done) {
@@ -151,7 +152,7 @@ class _AdminRevenueForecastPanelState extends State<AdminRevenueForecastPanel> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Receita prevista vs realizada (MP)',
+            tr('Receita prevista vs realizada (MP)'),
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -160,7 +161,7 @@ class _AdminRevenueForecastPanelState extends State<AdminRevenueForecastPanel> {
         ),
         if (onAtualizar != null)
           IconButton(
-            tooltip: 'Atualizar previsão',
+            tooltip: tr('Atualizar previsão'),
             visualDensity: VisualDensity.compact,
             onPressed: onAtualizar,
             icon: const Icon(Icons.refresh_rounded, size: 20),

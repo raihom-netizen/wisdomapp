@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Azul-marinho das barras de topo das páginas em tela cheia (Financeiro/Início).
 const Color kAppNavyBar = Color(0xFF0D1B4C);
@@ -43,8 +44,8 @@ class NavyBackButton extends StatelessWidget {
         ),
         onPressed: onPressed ?? () => navyPopOrGoHome(context),
         icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-        label: const Text(
-          'Voltar',
+        label: Text(
+          tr('Voltar'),
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
         ),
       ),
@@ -108,7 +109,7 @@ class SheetBackButton extends StatelessWidget {
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onPressed ?? () => Navigator.of(context).maybePop(),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.fromLTRB(10, 6, 14, 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -116,7 +117,7 @@ class SheetBackButton extends StatelessWidget {
                 Icon(Icons.arrow_back_rounded, color: Colors.white, size: 18),
                 SizedBox(width: 6),
                 Text(
-                  'Voltar',
+                  tr('Voltar'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,

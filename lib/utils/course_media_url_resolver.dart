@@ -4,6 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import 'course_thumb_resolver.dart';
 import 'youtube_url_helper.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado de upload no Storage (URL pública + caminho interno).
 class CourseMediaUploadResult {
@@ -460,7 +461,7 @@ class CourseMediaUrlResolver {
       for (var i = 0; i < mp4Urls.length; i++) {
         final item = mp4Urls[i];
         if (item is String) {
-          addEntry(url: item, label: 'Vídeo ${i + 1}');
+          addEntry(url: item, label: tr('Vídeo {0}', [i + 1]));
         } else if (item is Map) {
           addEntry(
             url: (item['url'] ?? item['mp4Url'] ?? item['downloadUrl'] ?? '').toString(),
@@ -476,7 +477,7 @@ class CourseMediaUrlResolver {
       addEntry(
         url: (data['mp4Url'] ?? '').toString(),
         path: (data['mp4StoragePath'] ?? data['videoStoragePath'] ?? '').toString(),
-        label: 'Vídeo 1',
+        label: tr('Vídeo 1'),
         poster: (data['videoPosterUrl'] ?? '').toString(),
       );
     }
@@ -538,7 +539,7 @@ class CourseMediaUrlResolver {
           out.add(CourseVideoEntry(
             url: url,
             storagePath: items[i].fullPath,
-            label: 'Vídeo ${i + 1}',
+            label: tr('Vídeo {0}', [i + 1]),
           ));
         } catch (_) {}
       }

@@ -21,6 +21,7 @@ import 'investimentos_page.dart';
 import 'investimentos_periodos.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_ui_comum.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 class InvestimentosAtalhoCard extends StatefulWidget {
   const InvestimentosAtalhoCard({super.key, required this.uid, required this.profile, this.onAbrir});
@@ -269,9 +270,9 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
       const SizedBox(width: 10),
       Expanded(
         child: Row(children: [
-          const Flexible(
+          Flexible(
             child: Text(
-              'Investimentos',
+              tr('Investimentos'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white),
@@ -286,17 +287,17 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
               ),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.sync_rounded, size: 11, color: Colors.white),
                 SizedBox(width: 3),
-                Text('Automático', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text(tr('Automático'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
               ]),
             ),
           ],
         ]),
       ),
       const SizedBox(width: 6),
-      Text('Abrir',
+      Text(tr('Abrir'),
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white.withValues(alpha: 0.9))),
       Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Colors.white.withValues(alpha: 0.9)),
     ]);
@@ -312,16 +313,16 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
             const SizedBox(
                 width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
             const SizedBox(width: 8),
-            Expanded(child: Text('Calculando a carteira…', style: sub)),
+            Expanded(child: Text(tr('Calculando a carteira…'), style: sub)),
           ]),
         ];
       case InvestimentosAtalhoEstado.vazio:
         return [
           const SizedBox(height: 10),
-          const Text('Comece a investir: cadastre uma aplicação',
+          Text(tr('Comece a investir: cadastre uma aplicação'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.white)),
           const SizedBox(height: 3),
-          Text('CDB, Tesouro, caixinhas, poupança… com as taxas do Banco Central',
+          Text(tr('CDB, Tesouro, caixinhas, poupança… com as taxas do Banco Central'),
               maxLines: 2, overflow: TextOverflow.ellipsis, style: sub),
           const SizedBox(height: 10),
           FilledButton.icon(
@@ -334,7 +335,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Cadastrar aplicação', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            label: Text(tr('Cadastrar aplicação'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ),
         ];
       case InvestimentosAtalhoEstado.carteira:
@@ -343,7 +344,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
         const corRend = Color(0xFFD1FAE5);
         const estiloRend = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: corRend);
         final Widget rendeu = dados.aguardandoIndices
-            ? const Text('Rendimento: aguardando taxas do Banco Central', style: estiloRend)
+            ? Text(tr('Rendimento: aguardando taxas do Banco Central'), style: estiloRend)
             : Text.rich(
                 TextSpan(children: [
                   TextSpan(text: 'Rendeu no mês ${brl(dados.mes)}'),
@@ -363,7 +364,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
         final extras = dados.bancos.length - mostrar.length;
         return [
           const SizedBox(height: 8),
-          Text('Patrimônio bruto', style: sub.copyWith(fontSize: 11)),
+          Text(tr('Patrimônio bruto'), style: sub.copyWith(fontSize: 11)),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -379,7 +380,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
               const SizedBox(width: 4),
               Flexible(child: rendeu),
             ]),
-            Text('Líquido ${brl(dados.liquido)}', style: sub.copyWith(fontSize: 12)),
+            Text(tr('Líquido {0}', [brl(dados.liquido)]), style: sub.copyWith(fontSize: 12)),
           ]),
           if (mostrar.isNotEmpty) ...[
             const SizedBox(height: 10),

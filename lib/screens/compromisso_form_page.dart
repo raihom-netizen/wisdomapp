@@ -33,6 +33,7 @@ import '../utils/premium_upgrade.dart';
 import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
 import '../widgets/commitment_symbol_picker.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Resultado ao salvar compromisso (novo ou edição).
 class CompromissoFormResult {
@@ -354,8 +355,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
             defaultTargetPlatform == TargetPlatform.iOS);
     if (!isMobile) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A agenda de contatos está disponível no celular.'),
+        SnackBar(
+          content: Text(tr('A agenda de contatos está disponível no celular.')),
         ),
       );
       return;
@@ -372,8 +373,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           ?.trim();
       if (phone == null || phone.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('O contato selecionado não possui telefone.'),
+          SnackBar(
+            content: Text(tr('O contato selecionado não possui telefone.')),
           ),
         );
         return;
@@ -388,8 +389,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     } on PlatformException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível abrir a agenda de contatos.'),
+        SnackBar(
+          content: Text(tr('Não foi possível abrir a agenda de contatos.')),
         ),
       );
     }
@@ -509,8 +510,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
 
   Future<void> _pickDate() async {
     if (_emLote) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Na edição em lote a data de cada compromisso é mantida.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Na edição em lote a data de cada compromisso é mantida.')),
       ));
       return;
     }
@@ -624,7 +625,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
   Future<void> _abrirSeletorCor() async {
     final escolhida = await mostrarSeletorDeCores(
       context,
-      titulo: 'Cor no calendário',
+      titulo: tr('Cor no calendário'),
       selecionadaHex: _colorHex,
     );
     if (escolhida == null || !mounted) return;
@@ -659,7 +660,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       if (eraAnual && ehOcorrencia) {
         final escolha = await mostrarEscolhaTelaCheia<String>(
           context,
-          titulo: 'Alterar compromisso anual',
+          titulo: tr('Alterar compromisso anual'),
           subtitulo: '«$title»',
           icone: Icons.event_repeat_rounded,
           cor: const Color(0xFF0F766E),
@@ -671,14 +672,14 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
               valor: 'este',
               titulo: 'Só este ano${ano != null ? ' ($ano)' : ''}',
               subtitulo:
-                  'Este vira um compromisso avulso com as mudanças; os outros anos ficam como estão.',
+                  tr('Este vira um compromisso avulso com as mudanças; os outros anos ficam como estão.'),
               icone: Icons.event_rounded,
               cor: const Color(0xFF0EA5E9),
             ),
-            const EscolhaOpcao(
+            EscolhaOpcao(
               valor: 'todos',
-              titulo: 'Todos os anos',
-              subtitulo: 'Atualiza a série inteira (anos futuros recriados).',
+              titulo: tr('Todos os anos'),
+              subtitulo: tr('Atualiza a série inteira (anos futuros recriados).'),
               icone: Icons.event_repeat_rounded,
               cor: Color(0xFF15803D),
               destaque: true,
@@ -836,8 +837,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
       final dEste = (doc.data()['date'] as Timestamp?)?.toDate();
       final escolha = await mostrarEscolhaTelaCheia<String>(
         context,
-        titulo: 'Alterar compromisso da série',
-        subtitulo: '«$title» · $total dias',
+        titulo: tr('Alterar compromisso da série'),
+        subtitulo: tr('«{0}» · {1} dias', [title, total]),
         icone: Icons.date_range_rounded,
         cor: const Color(0xFFC2410C),
         mensagem: 'Este compromisso foi criado junto com outros ($total no '
@@ -847,7 +848,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         opcoes: [
           EscolhaOpcao(
             valor: 'este',
-            titulo: 'Só este (1)',
+            titulo: tr('Só este (1)'),
             subtitulo: dEste == null
                 ? 'Os outros ficam como estão.'
                 : '${DateFormat('dd/MM/yy', 'pt_BR').format(dEste)} — os '
@@ -858,14 +859,14 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           if (proximos.length > 1 && proximos.length < total)
             EscolhaOpcao(
               valor: 'proximos',
-              titulo: 'Este e os próximos (${proximos.length})',
+              titulo: tr('Este e os próximos ({0})', [proximos.length]),
               subtitulo: _datasResumo(proximos, max: 8),
               icone: Icons.redo_rounded,
               cor: const Color(0xFF7C3AED),
             ),
           EscolhaOpcao(
             valor: 'todos',
-            titulo: 'Todos da série ($total)',
+            titulo: tr('Todos da série ({0})', [total]),
             subtitulo: _datasResumo(serie.docs, max: 8),
             icone: Icons.date_range_rounded,
             cor: const Color(0xFF15803D),
@@ -901,7 +902,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
     final n = alvo.length;
     final ok = await confirmarTelaCheia(
       context,
-      titulo: 'Prévia da alteração',
+      titulo: tr('Prévia da alteração'),
       icone: Icons.preview_rounded,
       cor: const Color(0xFF0F766E),
       mensagem: '${mud.isEmpty ? 'Nenhum campo mudou (grava igual).' : 'Vai mudar:\n${mud.join('\n')}'}'
@@ -984,7 +985,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Emoji ou ícone',
+                    tr('Emoji ou ícone'),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
@@ -993,8 +994,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                   ),
                   Text(
                     _symbol == null
-                        ? 'Automático pelo título'
-                        : 'Escolhido por você',
+                        ? tr('Automático pelo título')
+                        : tr('Escolhido por você'),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: context.appTextSecondary,
@@ -1007,7 +1008,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
             OutlinedButton.icon(
               onPressed: _abrirSeletorSimbolo,
               icon: const Icon(Icons.emoji_emotions_rounded, size: 16),
-              label: const Text('Escolher'),
+              label: Text(tr('Escolher')),
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 textStyle: const TextStyle(
@@ -1035,7 +1036,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
         secondary: Icon(Icons.alarm_rounded,
             color: _despertador ? AppColors.primary : context.appTextSecondary),
         title: Text(
-          '⏰ Despertar no horário',
+          tr('⏰ Despertar no horário'),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 14,
@@ -1043,8 +1044,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           ),
         ),
         subtitle: Text(
-          'Toca como despertador na hora (Adiar / Encerrar). '
-          'Encerrar marca como concluído; passou o horário, desliga sozinho.',
+          tr('Toca como despertador na hora (Adiar / Encerrar). '
+          'Encerrar marca como concluído; passou o horário, desliga sozinho.'),
           style: TextStyle(fontSize: 11.5, color: context.appTextSecondary),
         ),
       ),
@@ -1087,7 +1088,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
               const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2),
         ),
         leading: IconButton(
-          tooltip: 'Fechar',
+          tooltip: tr('Fechar'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
           style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -1096,7 +1097,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
           if (widget.isEdit)
             Builder(
               builder: (ctx) => IconButton(
-                tooltip: 'Compartilhar',
+                tooltip: tr('Compartilhar'),
                 icon: const Icon(Icons.share_rounded),
                 onPressed: () => _compartilhar(ctx),
               ),
@@ -1142,10 +1143,10 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 // a lista alfabética completa + opção de incluir personalizado.
                 _field(
                   controller: _titleCtrl,
-                  label: 'Título *',
+                  label: tr('Título *'),
                   hint: 'Ex: Reunião, Consulta',
                   suffixIcon: IconButton(
-                    tooltip: 'Lista de compromissos',
+                    tooltip: tr('Lista de compromissos'),
                     icon: const Icon(Icons.list_alt_rounded, size: 20),
                     color: AppColors.primary,
                     onPressed: _abrirPickerDescricao,
@@ -1156,7 +1157,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 // Link de localização
                 _field(
                   controller: _linkLocalizacaoCtrl,
-                  label: 'Link de localização',
+                  label: tr('Link de localização'),
                   hint: 'Digite ou cole o link (opcional)',
                   prefixIcon: const Padding(
                     padding: EdgeInsets.only(left: 12, right: 8),
@@ -1167,7 +1168,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                     ),
                   ),
                   suffixIcon: IconButton(
-                    tooltip: 'Colar',
+                    tooltip: tr('Colar'),
                     icon: const Icon(Icons.content_paste_rounded, size: 18),
                     color: AppColors.primary,
                     splashRadius: 22,
@@ -1179,7 +1180,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 // Contato WhatsApp
                 _field(
                   controller: _whatsAppCtrl,
-                  label: 'Contato WhatsApp',
+                  label: tr('Contato WhatsApp'),
                   hint: 'Digite ou escolha da agenda',
                   keyboardType: TextInputType.phone,
                   prefixIcon: const Padding(
@@ -1200,14 +1201,14 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                           (defaultTargetPlatform == TargetPlatform.android ||
                               defaultTargetPlatform == TargetPlatform.iOS))
                         IconButton(
-                          tooltip: 'Escolher da agenda',
+                          tooltip: tr('Escolher da agenda'),
                           icon: const Icon(Icons.contacts_rounded, size: 19),
                           color: AppColors.primary,
                           splashRadius: 22,
                           onPressed: _pickWhatsAppContact,
                         ),
                       IconButton(
-                        tooltip: 'Colar',
+                        tooltip: tr('Colar'),
                         icon: const Icon(Icons.content_paste_rounded, size: 18),
                         color: AppColors.primary,
                         splashRadius: 22,
@@ -1225,7 +1226,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       flex: 5,
                       child: _compactPickerTile(
                         icon: Icons.calendar_today_rounded,
-                        label: 'DATA',
+                        label: tr('DATA'),
                         value: _dateFieldLabel,
                         onTap: _pickDate,
                       ),
@@ -1235,7 +1236,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       flex: 3,
                       child: _compactPickerTile(
                         icon: Icons.schedule_rounded,
-                        label: 'INÍCIO',
+                        label: tr('INÍCIO'),
                         value: _time.format(context),
                         onTap: _pickStartTime,
                       ),
@@ -1245,7 +1246,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       flex: 3,
                       child: _compactPickerTile(
                         icon: Icons.schedule_rounded,
-                        label: 'FIM',
+                        label: tr('FIM'),
                         value: _endTime.format(context),
                         onTap: _pickEndTime,
                       ),
@@ -1264,8 +1265,8 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                           // parecia a contagem e contradizia os «4 dias»).
                           label: Text(
                             _selectedDates.length > 1
-                                ? 'Personalizar · ${_selectedDates.length} dias'
-                                : 'Personalizar · 1 dia',
+                                ? tr('Personalizar · {0} dias', [_selectedDates.length])
+                                : tr('Personalizar · 1 dia'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1285,7 +1286,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                             _date = _selectedDates.first;
                           }),
                           icon: const Icon(Icons.close_rounded, size: 16),
-                          label: const Text('Só 1 dia'),
+                          label: Text(tr('Só 1 dia')),
                         ),
                       ],
                     ],
@@ -1321,7 +1322,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                 const SizedBox(height: 10),
                 _field(
                   controller: _notesCtrl,
-                  label: 'Observações',
+                  label: tr('Observações'),
                   hint: _repeatYearly
                       ? 'Inclui aviso de repetição anual (editável)'
                       : 'Detalhes opcionais',
@@ -1332,7 +1333,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     icon: const Icon(Icons.content_paste_rounded, size: 16),
-                    label: const Text('Colar nas observações'),
+                    label: Text(tr('Colar nas observações')),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(
@@ -1404,7 +1405,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    'Compromisso particular · aparece no calendário de Escalas',
+                    tr('Compromisso particular · aparece no calendário de Escalas'),
                     style: TextStyle(
                         fontSize: 11.5,
                         height: 1.15,
@@ -1433,7 +1434,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
             const SizedBox(width: 9),
             Expanded(
               child: Text(
-                'Cor no calendário',
+                tr('Cor no calendário'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -1458,7 +1459,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       Icon(Icons.colorize_rounded, color: onPicked, size: 16),
                       const SizedBox(width: 6),
                       Text(
-                        'Trocar',
+                        tr('Trocar'),
                         style: TextStyle(
                           color: onPicked,
                           fontWeight: FontWeight.w900,
@@ -1598,9 +1599,9 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                       ? const Color(0xFF2E7D32)
                       : AppColors.primary),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Repetição',
+                  tr('Repetição'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
                 ),
               ),
@@ -1654,7 +1655,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Este compromisso aparece no calendário da Agenda, com a cor escolhida. Se a integração Google Calendar estiver ativa, também será sincronizado lá.',
+                tr('Este compromisso aparece no calendário da Agenda, com a cor escolhida. Se a integração Google Calendar estiver ativa, também será sincronizado lá.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: context.isDarkMode

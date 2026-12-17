@@ -4,6 +4,7 @@ import '../constants/premium_pro_limits.dart';
 import '../services/mp_checkout_pricing_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Textos de posicionamento Premium PRO (Open Finance + automação).
 class PremiumProCopy {
@@ -86,7 +87,7 @@ class PremiumProDepoisChecklist extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Depois da conexão',
+          tr('Depois da conexão'),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
@@ -149,8 +150,8 @@ class PremiumProResumoVisaoCard extends StatelessWidget {
               children: [
                 Icon(Icons.auto_awesome_rounded, color: AppColors.accent, size: 22),
                 const SizedBox(width: 8),
-                const Text(
-                  'Resumo do fluxo',
+                Text(
+                  tr('Resumo do fluxo'),
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ],
@@ -162,7 +163,7 @@ class PremiumProResumoVisaoCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'Por que isso importa',
+              tr('Por que isso importa'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -221,7 +222,7 @@ class PremiumProMarketingHighlights extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Integração automática — referência',
+                        tr('Integração automática — referência'),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: compact ? 14 : 15,
@@ -242,7 +243,7 @@ class PremiumProMarketingHighlights extends StatelessWidget {
                       Chip(
                         avatar: Icon(Icons.percent_rounded, size: 18, color: Colors.deepOrange.shade800),
                         label: Text(
-                          '~$pct% vs 12× mensal',
+                          tr('~{0}% vs 12× mensal', [pct]),
                           style: TextStyle(fontWeight: FontWeight.w800, color: Colors.deepOrange.shade900, fontSize: 12),
                         ),
                         backgroundColor: Colors.orange.shade100,
@@ -251,7 +252,7 @@ class PremiumProMarketingHighlights extends StatelessWidget {
                       Chip(
                         avatar: Icon(Icons.savings_outlined, size: 18, color: Colors.green.shade800),
                         label: Text(
-                          'Economize ${MpCheckoutPricingSnapshot.formatBrl(save)} no anual',
+                          tr('Economize {0} no anual', [MpCheckoutPricingSnapshot.formatBrl(save)]),
                           style: TextStyle(fontWeight: FontWeight.w800, color: Colors.green.shade900, fontSize: 12),
                         ),
                         backgroundColor: Colors.green.shade50,
@@ -260,13 +261,13 @@ class PremiumProMarketingHighlights extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    '${p.premiumProAnnualLine} (${p.premiumProAnnualEquivPerMonthLine} em média) · referência: ${p.premiumProMonthlyLine}',
+                    tr('{0} ({1} em média) · referência: {2}', [p.premiumProAnnualLine, p.premiumProAnnualEquivPerMonthLine, p.premiumProMonthlyLine]),
                     style: TextStyle(fontSize: 11, color: context.appTextMuted, height: 1.35),
                   ),
                 ] else ...[
                   const SizedBox(height: 8),
                   Text(
-                    '${p.premiumProAnnualLine} ou ${p.premiumProMonthlyLine} — valores em tempo real no checkout.',
+                    tr('{0} ou {1} — valores em tempo real no checkout.', [p.premiumProAnnualLine, p.premiumProMonthlyLine]),
                     style: TextStyle(fontSize: 12, color: context.appTextSecondary, height: 1.35),
                   ),
                 ],

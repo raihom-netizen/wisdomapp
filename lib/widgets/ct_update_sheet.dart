@@ -9,6 +9,7 @@ import '../constants/app_version.dart';
 import '../services/version_check_service.dart';
 import '../utils/app_update_launcher.dart';
 import 'logos_app_raio.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Texto padrão (colorido, com emojis modernos) quando o Admin não edita a
 /// mensagem. O Admin pode substituir em «Nova versão» → campo «Mensagem».
@@ -104,15 +105,15 @@ class CtUpdateTela extends StatelessWidget {
                     key: const ValueKey('atualizacao.retornar'),
                     onPressed: () => _fechar(context),
                     icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                    label: const Text('Retornar',
+                    label: Text(tr('Retornar'),
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
                   )
                 else
                   const SizedBox(width: 16),
                 const Spacer(),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 16),
-                  child: Text('NOVA VERSÃO',
+                  child: Text(tr('NOVA VERSÃO'),
                       style: TextStyle(color: _douradoTxt, fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 12.5)),
                 ),
               ]),
@@ -143,7 +144,7 @@ class CtUpdateTela extends StatelessWidget {
               const SizedBox(height: 12),
               const Center(child: SeloTipoAviso(tipo: TipoAviso.melhorias, tamanho: 46)),
               const SizedBox(height: 12),
-              const Text('Nova versão disponível',
+              Text(tr('Nova versão disponível'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _marinho2)),
               const SizedBox(height: 6),
@@ -155,7 +156,7 @@ class CtUpdateTela extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: _dourado),
                   ),
-                  child: Text('WisdomApp · versão $versao',
+                  child: Text(tr('WisdomApp · versão {0}', [versao]),
                       style: const TextStyle(color: _marinho2, fontWeight: FontWeight.w800, fontSize: 12.5)),
                 ),
               ),
@@ -175,7 +176,7 @@ class CtUpdateTela extends StatelessWidget {
                   const SizedBox(height: 14),
                   const Divider(height: 1),
                   const SizedBox(height: 10),
-                  Text('Equipe WisdomApp 💙',
+                  Text(tr('Equipe WisdomApp 💙'),
                       style: emoji.copyWith(color: _marinho2, fontWeight: FontWeight.w900, fontSize: 14.5)),
                   const SizedBox(height: 6),
                   Text('📖 ${AppVerse.full}',
@@ -199,8 +200,8 @@ class CtUpdateTela extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _isApple
-                          ? 'iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».'
-                          : 'Android: toque em «Atualizar na Google Play» e, na loja, em «Atualizar».',
+                          ? tr('iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».')
+                          : tr('Android: toque em «Atualizar na Google Play» e, na loja, em «Atualizar».'),
                       style: const TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3),
                     ),
                   ),
@@ -230,7 +231,7 @@ class CtUpdateTela extends StatelessWidget {
                         Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(_isApple ? 'Atualizar no iPhone' : 'Atualizar na Google Play',
+                            child: Text(_isApple ? tr('Atualizar no iPhone') : tr('Atualizar na Google Play'),
                                 maxLines: 1,
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
                           ),

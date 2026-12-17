@@ -5,6 +5,7 @@ import '../../theme/theme_context.dart';
 import '../../utils/admin_load_guard.dart';
 import 'admin_notificacoes_teste_lote.dart';
 import 'admin_ui_kit.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Diagnóstico de notificações de UM usuário (porte do Controle Total,
 /// 02/10/2026 — só push; sem Telegram nem «aviso com OK»).
@@ -78,17 +79,17 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Enviar push de teste?'),
+        title: Text(tr('Enviar push de teste?')),
         content: Text(
           '${widget.nome.isEmpty ? 'Este usuário' : widget.nome} vai receber de verdade a '
           'notificação «🔔 Teste de notificação» em todos os aparelhos registrados.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Enviar'),
+            label: Text(tr('Enviar')),
           ),
         ],
       ),
@@ -310,7 +311,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
           const Icon(Icons.error_outline_rounded, color: AdminUi.vermelho),
           const SizedBox(width: 10),
           Expanded(
-            child: Text('Não foi possível testar: $_falhaTeste',
+            child: Text(tr('Não foi possível testar: {0}', [_falhaTeste]),
                 style: const TextStyle(color: AdminUi.vermelho, fontWeight: FontWeight.w700)),
           ),
         ]),
@@ -337,8 +338,8 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
         if (apagados > 0) _linha('Limpeza', '$apagados token(s) morto(s) apagado(s)', cor: AdminUi.ambar),
         const SizedBox(height: 8),
         Text(
-          '«Entregue» quer dizer que a Apple/Google aceitou. Se não aparecer na tela, o bloqueio é no '
-          'aparelho (Foco/Não perturbe, notificações do app desligadas nos Ajustes ou app com outra conta).',
+          tr('«Entregue» quer dizer que a Apple/Google aceitou. Se não aparecer na tela, o bloqueio é no '
+          'aparelho (Foco/Não perturbe, notificações do app desligadas nos Ajustes ou app com outra conta).'),
           style: TextStyle(fontSize: 11.5, height: 1.35, color: context.appTextSecondary),
         ),
       ],
@@ -369,7 +370,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
                       ? const SizedBox(
                           width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.send_to_mobile_rounded, size: 19),
-                  label: Text(_testando ? 'Enviando…' : 'Testar push',
+                  label: Text(_testando ? tr('Enviando…') : tr('Testar push'),
                       style: const TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
@@ -385,7 +386,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
                   ),
                   onPressed: () => abrirTesteNotificacaoEmLote(context, preSelecionado: widget.uid),
                   icon: const Icon(Icons.groups_rounded, size: 19),
-                  label: const Text('Vários usuários', style: TextStyle(fontWeight: FontWeight.w900)),
+                  label: Text(tr('Vários usuários'), style: TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
             ),
@@ -421,7 +422,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Diagnóstico de notificações',
+                  Text(tr('Diagnóstico de notificações'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
@@ -434,7 +435,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
               IconButton(
                 onPressed: snap.connectionState == ConnectionState.done ? _recarregar : null,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                tooltip: 'Atualizar',
+                tooltip: tr('Atualizar'),
               ),
             ]),
           );
@@ -506,7 +507,7 @@ class _DiagnosticoSheetState extends State<_DiagnosticoSheet> {
         if (!widget.podeTestar)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text('O envio de push de teste é só do master.',
+            child: Text(tr('O envio de push de teste é só do master.'),
                 style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
           ),
         _secao('Aparelhos', Icons.devices_rounded, AdminUi.azul, [

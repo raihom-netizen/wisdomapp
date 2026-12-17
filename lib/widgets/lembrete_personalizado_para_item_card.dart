@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/reminder_lead_chip_presets.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Lembrete específico do item — quando ativo, substitui o padrão global
 /// (`settings/notifications`) só para este lançamento (plantão, pré-cadastro ou agenda).
@@ -57,7 +58,7 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Lembretes',
+                    tr('Lembretes'),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: dense ? 13 : 14,
@@ -70,8 +71,8 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
             SizedBox(height: dense ? 4 : 6),
             Text(
               useCustom
-                  ? 'Personalizado para este $itemLabel'
-                  : 'Usa o padrão global (Configurações → Notificações)',
+                  ? tr('Personalizado para este {0}', [itemLabel])
+                  : tr('Usa o padrão global (Configurações → Notificações)'),
               style: TextStyle(
                 fontSize: dense ? 11 : 11.5,
                 color: context.appTextMuted,
@@ -85,14 +86,14 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
               value: useCustom,
               onChanged: onCustomChanged,
               title: Text(
-                'Lembrete personalizado',
+                tr('Lembrete personalizado'),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: dense ? 13 : 13.5,
                 ),
               ),
               subtitle: Text(
-                'Quando ligado, ignora as antecedências gerais só para este $itemLabel.',
+                tr('Quando ligado, ignora as antecedências gerais só para este {0}.', [itemLabel]),
                 style: TextStyle(
                   fontSize: dense ? 10.5 : 11,
                   color: context.appTextMuted,
@@ -143,7 +144,7 @@ class LembretePersonalizadoParaItemCard extends StatelessWidget {
               if (selectedMinutes.isEmpty) ...[
                 SizedBox(height: dense ? 6 : 8),
                 Text(
-                  'Selecione pelo menos uma antecedência ou desligue o personalizado.',
+                  tr('Selecione pelo menos uma antecedência ou desligue o personalizado.'),
                   style: TextStyle(
                     fontSize: dense ? 11 : 11.5,
                     color: const Color(0xFFB45309),

@@ -7,6 +7,7 @@ import '../constants/finance_category_visuals.dart';
 import '../theme/theme_context.dart';
 import '../utils/finance_transactions_realtime.dart';
 import 'modern_module_ui.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Totalizador das fixas cadastradas: quanto somam por mês as que estão
 /// valendo (sem data de término ou com término de hoje em diante), a
@@ -174,7 +175,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text('Total das suas $rotulo',
+            child: Text(tr('Total das suas {0}', [rotulo]),
                 style: TextStyle(
                     fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white.withValues(alpha: 0.95))),
           ),
@@ -390,7 +391,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
                 Row(children: [
                   Icon(Icons.pie_chart_rounded, size: 18, color: grad[1]),
                   const SizedBox(width: 6),
-                  Text('Por categoria',
+                  Text(tr('Por categoria'),
                       style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                 ]),
                 const SizedBox(height: 10),

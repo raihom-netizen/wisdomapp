@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/finance_account.dart';
 import 'raio_modelo.dart';
 import 'raio_videos_catalogo.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raio ⚡ que FAZ as coisas pelo chat (29/11/2026) — porte das frases do
 /// Controle Total (`telegram_financeiro_lancar`, `telegram_compromissos`,
@@ -405,14 +406,14 @@ const List<(String, String, String)> kRaioCoresPorNome = [
   final seg = hoje.subtract(Duration(days: hoje.weekday - DateTime.monday));
   if (t.tirar(RegExp(r'\b(?:da |na )?(?:semana que vem|proxima semana)\b')) != null) {
     final s = seg.add(const Duration(days: 7));
-    return (de: s, ate: s.add(const Duration(days: 6)), rotulo: 'da próxima semana');
+    return (de: s, ate: s.add(const Duration(days: 6)), rotulo: tr('da próxima semana'));
   }
   if (t.tirar(RegExp(r'\b(?:d?(?:ess|est|ness|nest)a |da |na |toda a )?semana\b')) != null) {
-    return (de: seg, ate: seg.add(const Duration(days: 6)), rotulo: 'desta semana');
+    return (de: seg, ate: seg.add(const Duration(days: 6)), rotulo: tr('desta semana'));
   }
   if (t.tirar(RegExp(r'\b(?:do |no )?(?:mes que vem|proximo mes)\b')) != null) {
     final m = DateTime(hoje.year, hoje.month + 1, 1);
-    return (de: m, ate: fimMes(m), rotulo: 'do próximo mês');
+    return (de: m, ate: fimMes(m), rotulo: tr('do próximo mês'));
   }
   final mm = t.tirar(RegExp('\\b(?:de |do mes de |em )?$_reMes(?: de (\\d{4}))?\\b'));
   if (mm != null) {
@@ -423,7 +424,7 @@ const List<(String, String, String)> kRaioCoresPorNome = [
     return (de: d, ate: fimMes(d), rotulo: 'de ${raioNomeMes(mes)}${ano == hoje.year ? '' : ' de $ano'}');
   }
   if (t.tirar(RegExp(r'\b(?:d?(?:ess|est|ness|nest)e |do |no |o )?mes(?: inteiro)?\b')) != null) {
-    return (de: DateTime(hoje.year, hoje.month, 1), ate: fimMes(hoje), rotulo: 'deste mês');
+    return (de: DateTime(hoje.year, hoje.month, 1), ate: fimMes(hoje), rotulo: tr('deste mês'));
   }
   if (t.tirar(RegExp(r'\b(?:d?(?:ess|est|ness|nest)e |do |no |o )?ano(?: inteiro)?\b')) != null) {
     return (de: DateTime(hoje.year, 1, 1), ate: DateTime(hoje.year, 12, 31), rotulo: 'de ${hoje.year}');
