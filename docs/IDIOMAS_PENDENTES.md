@@ -15,7 +15,7 @@ mudam na hora, sem reiniciar.
   Automático (mostra o idioma detectado) · Português (Brasil) · English · Español; embaixo Cancelar (vermelho)
   · Gravar (verde). Topo azul-marinho, filete dourado, «← Retornar».
 - Preferência em SharedPreferences `app_idioma` = `auto` | `pt_BR` | `en` | `es` (fica no aparelho).
-- Moeda continua R$; PDFs continuam em português.
+- Moeda continua R$; PDFs, push e e-mails saem no idioma do usuário (fases 2–4).
 
 Testes: `test/idioma_seletor_360_test.dart` (regra automática, padrão marcado no Brasil/fora, `tr`, módulos e
 boas-vindas do Raio em en/es, seletor e cartão a 360 px em en/es/pt sem estouro, troca ao vivo e gravação) —
@@ -135,6 +135,30 @@ tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_to
   `values-es` (seguem o idioma do aparelho). **Kotlin e Swift não foram compilados aqui** — conferir no build do AAB/iOS.
 - **Painel admin**: continua em português (decisão do dono).
 
+## Fase 4 — revisão «PDF, push, e-mail, tudo» (dono, 18/12/2026)
+
+Medido antes/depois (fora do painel admin/master):
+
+| Área | Antes | Depois |
+|---|---|---|
+| PDFs/relatórios — literais fixos sem `tr` (`pw.Text('…')`, `label:`, título do documento) | 75 + 2 listas de colunas | 0 |
+| PDFs montados em **isolate** (relatório mensal e super extrato no Android/iOS) | saíam SEMPRE em pt (o isolate não via o idioma) | idioma vai junto (`IdiomaService.fixarNoIsolate`) + meses abreviados en/es |
+| Telas — pontos de exibição sem `trv` (`l10n_trv_pontos.py envolver`) | 78 candidatos: 59 davam erro de tipo, 19 já eram datas no idioma/URLs | saturado (nada útil a envolver) |
+| SnackBars montadas em `services/` (`Text(msg)`) | 10 | 0 |
+| Notificações LOCAIS (lembretes de agenda/escala/financeiro no aparelho) | pt | partes fixas no idioma (`lib/l10n/notificacao_idioma.dart`, mesmas regras do `push_idioma.js`) |
+| Compartilhar / WhatsApp (prévia central, link do WhatsApp, curso, Pix, plantão, Mercado Pago) | pt | partes fixas no idioma (`trvLinhas`) |
+| **E-mails** (lembrete da agenda, resumo diário, aviso de renovação do plano, boas-vindas/confirmação) | só pt | no idioma de `users/{uid}.idioma` (`functions/email_idioma.js`; o app manda `idioma` na confirmação de e-mail) |
+| Datas com nome do dia fixas em `pt_BR` | 2 | 0 (`dataNoIdioma`) |
+| Chaves `tr()` sem en/es (`conferir`) | 1 | 0 · mapas 9.408 en / 9.408 es |
+
+- `trvLinhas(texto)` (`traducoes.dart`): texto de várias linhas — tenta o inteiro, senão linha a linha.
+- `scripts/l10n_trv_pontos.py` agora trata `trc(` como já traduzido (antes punha `trv(trc(...))` em 265 pontos).
+- `L10N_PDF=1 python scripts/l10n_envolver_textos.py envolver <arquivo>` envolve também arquivos de PDF.
+- Continua em pt (de propósito): painel admin/master; e-mail de teste e promoção do admin (sobra do CT) e o aviso de
+  cadastro de convênio que vai só para o dono; dados do usuário; textos que vão ao Firestore/bancos.
+- Datas NUMÉRICAS seguem `dd/MM/yyyy` e moeda R$ em todos os idiomas (decisão anterior).
+- Notificação local agendada com o app num idioma fica nesse idioma (ao reagendar, muda).
+
 ## Cobertura (medida em 17/12/2026)
 
 - **~7.000 pontos de texto envolvidos com `tr()`; 4.927 textos distintos — 100% traduzidos para en e es**
@@ -159,7 +183,7 @@ tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_to
    a IA (que responde no idioma) ou para `wisdomAssessorDados` (que traduz a frase antes de detectar).
 5. **Dicas financeiras, cursos e versículos vindos do Firestore/constantes**: conteúdo continua em pt.
 6. **PDFs**: FEITO na fase 2 (passam por `trv`); textos montados com `+` ou dados do Firestore seguem em pt.
-7. **Mensagens de WhatsApp/compartilhar**: ficam em pt.
+7. **Mensagens de WhatsApp/compartilhar**: FEITO na fase 4 (partes fixas no idioma; dado do usuário intacto).
 8. **Datas por extenso**: FEITO (fase 2, `dataNoIdioma`). `static final` com data por extenso só muda ao reabrir o app.
 9. **Textos em aspas duplas, `r'…'`, concatenação com `+`** e literais com `{`/`}`: o script pula.
 10. **Comparação por texto** — risco a vigiar em en/es: código que compara rótulo exibido com literal. Em

@@ -18,6 +18,7 @@ import '../models/user_profile.dart';
 import '../services/user_profile_startup_cache.dart';
 import '../utils/firestore_retry.dart';
 import '../utils/firestore_web_guard.dart';
+import 'package:controle_total_premium/l10n/idioma_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -799,7 +800,12 @@ class AuthService {
       'ctSendVerificationEmail',
       options: HttpsCallableOptions(timeout: const Duration(seconds: 30)),
     );
-    await callable.call({'email': email.trim(), 'name': name.trim()});
+    await callable.call({
+      'email': email.trim(),
+      'name': name.trim(),
+      // E-mail de boas-vindas no idioma do app.
+      'idioma': IdiomaService.instance.codigo,
+    });
   }
 
   /// Recarrega o usuário e informa se o e-mail já foi confirmado (polling da tela de verificação).

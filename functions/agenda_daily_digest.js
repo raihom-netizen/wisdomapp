@@ -186,7 +186,7 @@ async function processUserDailyDigest(db, uid, userData, bounds, templates, appD
 
   let emailOk = false;
   if (email && /^[^@]+@[^@]+\.[^@]+$/.test(email)) {
-    const res = await sendEmailHtml(email, subject, html);
+    const res = await sendEmailHtml(email, subject, html, userData.idioma);
     emailOk = res.ok;
   }
 

@@ -418,7 +418,7 @@ async function runLicenseRenewalAlerts(deps) {
               siteUrl: deps.APP_DOMAIN,
               marco,
             });
-            const res = await deps.sendEmailHtml(email, `${t.emoji} WISDOMAPP — ${t.titulo}`, html);
+            const res = await deps.sendEmailHtml(email, `${t.emoji} WISDOMAPP — ${t.titulo}`, html, d.idioma);
             if (res && res.ok) cont.email += 1;
           } catch (e) {
             console.warn(`[licenseRenewal] e-mail ${uid}:`, (e && e.message) || e);

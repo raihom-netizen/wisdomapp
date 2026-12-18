@@ -21,6 +21,7 @@ const goiasScaleRatesRecalc = require("./goiasScaleRatesRecalc");
 const agendaMsg = require("./agenda_message_templates");
 // 🌐 Push no idioma do app (users/{uid}.idioma) — ver push_idioma.js.
 const pushIdioma = require("./push_idioma");
+const emailIdioma = require("./email_idioma");
 const notifTpl = require("./notification_templates_config");
 const agendaDigest = require("./agenda_daily_digest");
 const agendaDelivery = require("./agenda_delivery_prefs");
@@ -359,8 +360,17 @@ async function getEmailConfig() {
   return null;
 }
 
-/** Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }. */
-async function sendEmailHtml(to, subject, html) {
+/**
+ * Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }.
+ * [idioma] ('pt'|'en'|'es', de `users/{uid}.idioma`): troca as partes fixas do
+ * modelo pelo idioma do destinatário (`email_idioma.js`); sem idioma = pt-BR.
+ */
+async function sendEmailHtml(to, subject, html, idioma) {
+  if (idioma) {
+    const tr = emailIdioma.emailNoIdioma(subject, html, idioma);
+    subject = tr.subject;
+    html = tr.html;
+  }
   const cfg = await getEmailConfig();
   if (!cfg) {
     console.warn("[sendEmail] settings/email não configurado. Defina user e appPassword.");
@@ -5786,7 +5796,7 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
         emailBuilt.accent,
         templates,
       );
-      const res = await sendEmailHtml(email, emailBuilt.subject, html);
+      const res = await sendEmailHtml(email, emailBuilt.subject, html, pushIdioma.idiomaDoPerfil(userData));
       if (res.ok) {
         emailSent++;
         emailDelivered = true;
@@ -10761,7 +10771,17 @@ exports.ctSendVerificationEmail = onCall(
 </body>
 </html>`;
 
-    const res = await sendEmailHtml(email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html);
+    // Idioma do app de quem se cadastrou (o perfil ainda pode não ter `idioma`).
+    let idiomaEmail = (request.data?.idioma || "").toString();
+    if (!idiomaEmail && request.auth?.uid) {
+      try {
+        const u = await admin.firestore().doc(`users/${request.auth.uid}`).get();
+        idiomaEmail = ((u.exists && u.data().idioma) || "").toString();
+      } catch (_) {}
+    }
+    const res = await sendEmailHtml(
+      email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html, idiomaEmail,
+    );
     if (!res.ok) {
       console.error("[ctSendVerificationEmail] sendMail erro:", res.error);
       throw new functions.https.HttpsError("internal", res.error || "Falha ao enviar e-mail de verificação.");
