@@ -227,7 +227,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
     if (_bytes == null || _bytes!.isEmpty) return;
     try {
       final xfile = XFile.fromData(_bytes!, name: _resolvedFileName, mimeType: _mimeType);
-      await Share.shareXFiles([xfile], text: 'Comprovante WISDOMAPP');
+      await Share.shareXFiles([xfile], text: tr('Comprovante WISDOMAPP'));
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

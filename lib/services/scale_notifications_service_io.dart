@@ -19,6 +19,7 @@ import 'notification_module_theme.dart';
 import 'local_notifications_plugin_holder.dart';
 import 'notification_sound_preferences.dart';
 import 'notification_soneca_service.dart';
+import 'package:controle_total_premium/l10n/notificacao_idioma.dart';
 
 /// Categoria do canal Android (controla qual som tocar e qual chave de
 /// preferência usar).
@@ -141,8 +142,8 @@ class ScaleNotificationsService {
     try {
       await _plugin.zonedSchedule(
         id: id,
-        title: title,
-        body: body,
+        title: notificacaoNoIdioma(title),
+        body: notificacaoNoIdioma(body),
         scheduledDate: scheduledDate,
         notificationDetails: details,
         androidScheduleMode: useExact
@@ -157,8 +158,8 @@ class ScaleNotificationsService {
       try {
         await _plugin.zonedSchedule(
           id: id,
-          title: title,
-          body: body,
+          title: notificacaoNoIdioma(title),
+          body: notificacaoNoIdioma(body),
           scheduledDate: scheduledDate,
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -288,8 +289,8 @@ class ScaleNotificationsService {
     try {
       await _plugin.show(
         id: id,
-        title: title,
-        body: body,
+        title: notificacaoNoIdioma(title),
+        body: notificacaoNoIdioma(body),
         notificationDetails: details,
         payload: payload,
       );
@@ -596,8 +597,8 @@ class ScaleNotificationsService {
     return NotificationDetails(
       android: await NotificationAndroidStyle.buildDetails(
         channelKind: channelKind,
-        title: title,
-        body: body,
+        title: notificacaoNoIdioma(title),
+        body: notificacaoNoIdioma(body),
         subtitle: moduleSubtitle,
         importance: importance,
         priority: priority,

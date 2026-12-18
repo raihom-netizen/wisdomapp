@@ -476,7 +476,7 @@ class _CobrarPixPageState extends State<_CobrarPixPage> {
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
                   tooltip: tr('Compartilhar'),
-                  onPressed: () => Share.share(_mensagem(), subject: 'Pagamento Pix'),
+                  onPressed: () => Share.share(trvLinhas(_mensagem()), subject: tr('Pagamento Pix')),
                   icon: const Icon(Icons.share_rounded),
                 ),
               ]),

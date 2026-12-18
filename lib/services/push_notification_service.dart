@@ -98,7 +98,7 @@ class PushNotificationService {
     try {
       _scaffoldMessengerKey?.currentState?.showSnackBar(
         SnackBar(
-          content: Text(text),
+          content: Text(trv(text)),
           duration: const Duration(seconds: 4),
           behavior: SnackBarBehavior.floating,
         ),

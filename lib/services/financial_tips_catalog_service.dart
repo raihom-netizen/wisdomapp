@@ -2,13 +2,13 @@ import 'dart:math' show min;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:intl/intl.dart';
 
 import '../data/biblical_finance_tips.dart';
 import '../data/finance_tip_bank_static.dart';
 import '../models/finance_tip_bank_entry.dart';
 import '../utils/insights_engine.dart';
 import 'financial_tips_home_sync_service.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Dica para exibição no Início / módulo Dicas (catálogo completo).
 class FinancialTipDisplayItem {
@@ -214,7 +214,7 @@ class FinancialTipsCatalogService {
         return 'Anteontem';
       default:
         final d = DateTime.now().subtract(Duration(days: daysAgo));
-        return DateFormat('EEEE, dd/MM', 'pt_BR').format(d);
+        return dataNoIdioma('EEEE, dd/MM').format(d);
     }
   }
 

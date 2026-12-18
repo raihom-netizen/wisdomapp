@@ -340,7 +340,7 @@ Future<bool?> excluirCompromissoComPrevia({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao excluir: ${e.toString().split('\n').first}'),
+          content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
           backgroundColor: const Color(0xFFB91C1C),
         ),
       );
@@ -443,7 +443,7 @@ Future<bool> deleteAgendaReminder({
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao excluir: ${e.toString().split('\n').first}'),
+            content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
             backgroundColor: const Color(0xFFB91C1C),
           ),
         );
@@ -487,7 +487,7 @@ Future<bool> deleteAgendaReminder({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao excluir: ${e.toString().split('\n').first}'),
+          content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
           backgroundColor: const Color(0xFFB91C1C),
         ),
       );

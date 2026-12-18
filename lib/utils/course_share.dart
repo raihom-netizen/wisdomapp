@@ -44,7 +44,7 @@ class CourseShare {
     final title = (data['title'] ?? 'Curso').toString();
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
-      await Share.share(text, subject: 'WisdomApp · $title');
+      await Share.share(trvLinhas(text), subject: 'WisdomApp · $title');
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       messenger?.showSnackBar(SnackBar(

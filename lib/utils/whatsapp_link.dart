@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Link do WhatsApp para COMPARTILHAR TEXTO — um ponto só para o app todo
 /// (29/11/2026, bug «acentos/emoji viram �» no WhatsApp pela web).
@@ -58,7 +59,7 @@ abstract final class WhatsAppLink {
   /// URI pronto para abrir o WhatsApp com [texto] (com [telefone] só dígitos,
   /// opcional, abre a conversa daquele número).
   static Uri uriTexto(String texto, {String? telefone}) {
-    final t = Uri.encodeComponent(sanitizar(texto));
+    final t = Uri.encodeComponent(sanitizar(trvLinhas(texto)));
     final fone = (telefone ?? '').replaceAll(RegExp(r'\D'), '');
     if (_usarWhatsAppWeb) {
       return Uri.parse(

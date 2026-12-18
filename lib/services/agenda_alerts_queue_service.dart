@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/agenda_alert_queue_item.dart';
 import '../utils/agenda_alerts_archive_policy.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Filtro por tipo na fila (Configurações > Pendentes e confirmadas).
 enum AgendaQueueChannelFilter {
@@ -86,13 +87,13 @@ class AgendaAlertsQueueService {
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = today.add(const Duration(days: 1));
     final d = DateTime(day.year, day.month, day.day);
-    final weekday = DateFormat('EEEE', 'pt_BR').format(d);
+    final weekday = dataNoIdioma('EEEE').format(d);
     final cap = weekday.isEmpty
         ? weekday
         : '${weekday[0].toUpperCase()}${weekday.substring(1)}';
     final dateStr = DateFormat('dd/MM/yyyy', 'pt_BR').format(d);
-    if (d == today) return 'Hoje · $dateStr · $cap';
-    if (d == tomorrow) return 'Amanhã · $dateStr · $cap';
+    if (d == today) return tr('Hoje · {0} · {1}', [dateStr, cap]);
+    if (d == tomorrow) return tr('Amanhã · {0} · {1}', [dateStr, cap]);
     return '$cap · $dateStr';
   }
 

@@ -67,6 +67,24 @@ DateFormat dataNoIdioma(String padrao) {
   return DateFormat(p, IdiomaService.instance.intlLocale);
 }
 
+/// Texto de várias linhas (notificação, mensagem montada): tenta o texto
+/// inteiro (dicionário + modelo) e, se não casar, linha a linha.
+/// (Várias linhas: só a chave EXATA vale para o texto inteiro — um modelo
+/// «Olá, {0}» engoliria o resto da mensagem.)
+String trvLinhas(String texto) {
+  if (!texto.contains('\n')) return trv(texto);
+  final exata = traducaoExata(IdiomaService.instance.codigo, texto);
+  if (exata != null) return exata;
+  return texto.split('\n').map((l) => l.trim().isEmpty ? l : trv(l)).join('\n');
+}
+
+/// Tradução da chave exata (sem modelo); null se não houver.
+String? traducaoExata(String codigo, String pt) => switch (codigo) {
+      'en' => _en[pt] ?? kTraducoesEnGeradas[pt],
+      'es' => _es[pt] ?? kTraducoesEsGeradas[pt],
+      _ => null,
+    };
+
 /// Idioma da voz (flutter_tts) conforme o idioma do app.
 String vozDoIdioma() => switch (IdiomaService.instance.codigo) {
       'en' => 'en-US',

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
+import 'package:controle_total_premium/l10n/notificacao_idioma.dart';
 import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/services/widget_native_payload_builder.dart';
@@ -109,6 +110,25 @@ void main() {
     IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
     expect(vozDoIdioma(), 'pt-BR');
     expect(trv('Configurações'), 'Configurações');
+  });
+
+  test('notificação local e PDF em isolate: partes fixas no idioma, dado intacto', () {
+    const corpo = 'Olá, Maria 👋\n\nConta a pagar vence hoje:\n📌 Aluguel Fulano\n'
+        '💵 Valor: R\$ 50,00\n\nToque para abrir o financeiro.';
+    final en = notificacaoNoIdioma(corpo, 'en');
+    expect(en, contains('Hello, Maria'));
+    expect(en, contains('Bill to pay due today:'));
+    expect(en, contains('📌 Aluguel Fulano'));
+    expect(en, contains('💵 Amount: R\$ 50,00'));
+    expect(en, contains('Tap to open finances.'));
+    expect(notificacaoNoIdioma('1 hora antes — Compromisso: Dentista', 'es'),
+        '1 hora antes — Compromiso: Dentista');
+    expect(notificacaoNoIdioma(corpo, 'pt'), corpo);
+    // Isolate: a escolha vem de fora.
+    IdiomaService.instance.fixarNoIsolate('es');
+    expect(IdiomaService.instance.codigo, 'es');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
+    expect(trvLinhas('Configurações\nMaria'), 'Configurações\nMaria');
   });
 
   for (final idioma in [IdiomaPreferencia.en, IdiomaPreferencia.es]) {

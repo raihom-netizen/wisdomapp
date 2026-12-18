@@ -45,7 +45,7 @@ class PluggyService {
         final msg = (map['message'] ?? 'Pluggy não configurado ou sem permissão.')
             .toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg)),
+          SnackBar(content: Text(trv(msg))),
         );
       }
       return null;

@@ -79,7 +79,7 @@ abstract final class FinanceService {
             : 'Não foi possível desfazer.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(msg), backgroundColor: const Color(0xFFB00020)),
+              content: Text(trv(msg)), backgroundColor: const Color(0xFFB00020)),
         );
       }
       return false;
@@ -197,7 +197,7 @@ abstract final class FinanceService {
             : 'Não foi possível salvar. Verifique conexão e tente de novo.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg),
+            content: Text(trv(msg)),
             backgroundColor: const Color(0xFFB00020),
           ),
         );
@@ -238,7 +238,7 @@ abstract final class FinanceService {
       final msg = st == 'pending'
           ? 'Lançamento salvo como pendente. O saldo desta conta não foi alterado até quitar no Financeiro.'
           : 'Lançamento salvo. O saldo da conta foi atualizado.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
     }
     FinanceTransactionsHub.notifyMutated(uid: uid, effectiveDate: mergedDate);
     return docRef.id;

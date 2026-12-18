@@ -962,7 +962,7 @@ class _MpConectarPageState extends State<MpConectarPage> {
                       avatar: const Icon(Icons.chat_rounded, size: 18, color: Color(0xFF25D366)),
                       label: const Text('WhatsApp'),
                       onPressed: () => launchUrl(
-                        Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_textoLink)}'),
+                        Uri.parse('https://wa.me/?text=${Uri.encodeComponent(trvLinhas(_textoLink))}'),
                         mode: LaunchMode.externalApplication,
                       ),
                     ),

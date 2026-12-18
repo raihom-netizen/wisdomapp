@@ -44,9 +44,10 @@ abstract final class CompartilharItem {
       MaterialPageRoute<void>(
         builder: (_) => PreviaCompartilharScreen(
           titulo: titulo,
-          texto: texto,
+          // Partes fixas do texto no idioma do app (dado do usuário intacto).
+          texto: trvLinhas(texto),
           subtitulo: subtitulo,
-          assunto: assunto ?? titulo,
+          assunto: trv(assunto ?? titulo),
           icone: icone,
           cor: cor ?? kCompartilharNavy,
           onPdf: onPdf,

@@ -170,7 +170,7 @@ class ScaleEntryAgendaEdit {
       onSaved?.call();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg)),
+          SnackBar(content: Text(trv(msg))),
         );
       }
       return;

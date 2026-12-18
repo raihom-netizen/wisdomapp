@@ -193,7 +193,7 @@ class TransactionSaveService {
       final msg = offline
           ? '$base Guardado no aparelho; sincroniza quando houver internet.'
           : base;
-      messenger.showSnackBar(SnackBar(content: Text(msg)));
+      messenger.showSnackBar(SnackBar(content: Text(trv(msg))));
     }());
   }
 
@@ -273,7 +273,7 @@ class TransactionSaveService {
       debugPrint('TransactionSaveService.writeLocalFirst: $lateErr');
       onLateError?.call(lateErr);
       messenger?.showSnackBar(SnackBar(
-        content: Text('$failureMessage: ${lateErr.toString().split('\n').first}'),
+        content: Text('${trv(failureMessage)}: ${lateErr.toString().split('\n').first}'),
         backgroundColor: const Color(0xFFB00020),
         duration: const Duration(seconds: 5),
       ));

@@ -499,7 +499,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
         ? _nomeCtrl.text.trim().toUpperCase()
         : (_isCompromissoMode ? 'Compromisso' : 'Plantão');
     try {
-      await Share.share(texto, subject: subject);
+      await Share.share(trvLinhas(texto), subject: subject);
     } catch (e) {
       // Fallback: copiar para a área de transferência se share falhar
       // (alguns ambientes web/PWA podem não suportar o nativo).
