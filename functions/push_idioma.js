@@ -66,6 +66,15 @@ const REGRAS = [
   R(/^Hoje\b/gm, 'Today', 'Hoy'),
   R(/^Amanhã\b/gm, 'Tomorrow', 'Mañana'),
 
+  // Plano PRO / alertas antigos
+  R(/Parabéns! Você agora é Premium PRO/g, 'Congratulations! You are now Premium PRO', '¡Felicidades! Ahora eres Premium PRO'),
+  R(/Suas finanças estão no piloto automático\. Aproveite Open Finance e automação/g,
+    'Your finances are on autopilot. Enjoy Open Finance and automation',
+    'Tus finanzas están en piloto automático. Aprovecha Open Finance y la automatización'),
+  R(/^ALERTA: /gm, 'ALERT: ', 'ALERTA: '),
+  R(/Você tem: (.+) hoje\. Não esqueça!/g, 'You have: $1 today. Don\'t forget!', 'Tienes: $1 hoy. ¡No lo olvides!'),
+  R(/Item\(ns\) na agenda/g, 'Item(s) on the calendar', 'Elemento(s) en la agenda'),
+
   // Resumo diário
   R(/Sua agenda de amanhã/g, "Tomorrow's calendar", 'Tu agenda de mañana'),
   R(/Amanhã: (\d+) item\(ns\) na agenda/g, 'Tomorrow: $1 item(s) on the calendar', 'Mañana: $1 elemento(s) en la agenda'),

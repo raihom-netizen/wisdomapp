@@ -135,6 +135,36 @@ tradução no servidor), adaptado ao WisdomApp (app na raiz, pacote `controle_to
   `values-es` (seguem o idioma do aparelho). **Kotlin e Swift não foram compilados aqui** — conferir no build do AAB/iOS.
 - **Painel admin**: continua em português (decisão do dono).
 
+## Fase 5 — «tudo 100%» (dono, 18/12/2026)
+
+| Área (fora do painel admin/master) | Antes | Depois |
+|---|---|---|
+| Telas — pontos de exibição sem `trv` (medido com `l10n_trv_pontos.py` em cópia) | 135 | 11* |
+| Avisos e diálogos (sheets/dialogs) | 14 | 1* |
+| Raio (lib/assessor) | 6 | 0 |
+| PDFs e relatórios | 7 | 0 |
+| Serviços | 1 | 0 |
+| Erro técnico cru na tela («[cloud_firestore/…]», «Exception: …») | 158 pontos | 0 (`erroAmigavel(e)`) |
+| Textos montados com `${…}` que NUNCA entravam no mapa gerado (falha do `gerar`) | ~415 | 0 (mapas 9.853 en/es) |
+| Textos visíveis fora do dicionário (rodapés de PDF, «(sem título)», dias/meses abreviados, mensagens de erro) | ~60 | 0 |
+| `conferir` | 0 | 0 |
+
+\* os que sobram são `subtitle: cond ? Text(trv(x)) : null` — já traduzidos por dentro (o script vê o ponto de fora).
+
+- `trvN(x)` para texto que pode ser nulo (`hintText`, `helperText`, `errorText`…).
+- `lib/l10n/erro_amigavel.dart`: permissão, sessão, rede, tempo esgotado, não encontrado, já existe, cota, senha/e-mail,
+  dados inválidos → mensagem curta nos 3 idiomas; mensagem nossa em pt passa pelo dicionário; código técnico → «Algo deu errado».
+  NÃO usar em variável que a lógica compara (`msg.contains('permission')`) — 7 desses foram deixados como estavam.
+- `lib/assessor/raio_glossario.dart`: sem rede/IA, o Raio troca as palavras-chave en/es (datas, dias, meses, verbos de
+  gastar/pagar/receber, categorias, agenda, «3pm», «$50») pelas de português — as palavras em pt continuam valendo.
+- `l10n_trv_pontos.py`: no 1.º argumento de `Text(` uma chamada (`_rotulo(i)`, `Config.label(r)`) também é texto;
+  telas de conexão bancária deixaram de ser puladas (só o parser de notificação do banco fica de fora).
+- `l10n_envolver_textos.py gerar`: passa a incluir as chaves com interpolação `${expr}`.
+- Servidor (`push_idioma.js`): regras para «Parabéns! Você agora é Premium PRO», «ALERTA:», «Você tem: X hoje. Não esqueça!».
+- Push por tópico: o WisdomApp não usa (envio por token) — nada a separar por idioma.
+- Fica de fora (não é texto de tela): palavras-chave de busca de emoji (706), regex de intenção do Raio/investimentos/
+  categorias (≈180), padrões de extrato de banco, caminhos de som e chaves de cache.
+
 ## Fase 4 — revisão «PDF, push, e-mail, tudo» (dono, 18/12/2026)
 
 Medido antes/depois (fora do painel admin/master):
