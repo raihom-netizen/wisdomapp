@@ -555,6 +555,15 @@ service cloud.firestore {
       allow read: if isSignedIn() && canAccessUserData(userId);
       allow write: if false;
     }
+    // Raio inteligente (18/12/2026): rotina que aprende + memória própria
+    // (`perfil`). SÓ o próprio usuário lê; SÓ o servidor grava
+    // (`wisdomRaioInteligente`, que filtra CPF/senha/cartão/conta/Pix/números
+    // longos antes de guardar). Fora dos curingas `{sub}` abaixo — senão o
+    // curinga (OR) deixaria o app gravar direto na memória, sem o filtro.
+    match /users/{userId}/raio_inteligente/{docId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
     // Subcoleções do próprio usuário (financeiro, agenda, objetivos…): dono e
     // admin. `{sub}` exige ao menos uma subcoleção — o doc users/{uid} em si
     // fica SÓ com a regra do perfil acima (antes `{allPaths=**}` casava também
@@ -563,8 +572,9 @@ service cloud.firestore {
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn() && (
         (request.auth.uid == userId
-          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado']))
-        || isAdminGerente());
+          && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado', 'raio_inteligente']))
+        // A memória do Raio é pessoal: nem o admin lê/grava pelo app.
+        || (isAdminGerente() && sub != 'raio_inteligente'));
     }
     // Sub-login (e-mail autorizado pelo titular): demais dados do titular —
     // financeiro, agenda, objetivos, metas, tokens de push… `{sub}` exige ao
@@ -573,7 +583,7 @@ service cloud.firestore {
     // as pastas só do servidor ficam de fora.
     match /users/{userId}/{sub}/{rest=**} {
       allow read, write: if isSignedIn()
-        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado'])
+        && !(sub in ['private', 'entitlement_payments', 'bank_connection_entitlements', 'pending_payment', 'license_payments', 'raio_mensagens', 'raio_estado', 'raio_inteligente'])
         && isDelegateFor(userId);
     }
   }
