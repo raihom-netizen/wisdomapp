@@ -111,6 +111,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Bora Investir — hub orçamento doméstico (abre no navegador; o site B3 bloqueia iframe).
 const String _kDicasBoraInvestirUrl =
@@ -2174,6 +2175,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// Web (exceto Safari iPhone/iPad), Android e app iOS nativo: checkout Mercado Pago no app.
   Widget _buildWebAndroidPromoBanner() {
     if (kIsWeb && isPwaIos) return const SizedBox.shrink();
+    // Apple 3.1.1 (18/12/2026): iPhone nativo sem promoção/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const SizedBox.shrink();
     return StreamBuilder<PublicDivulgacaoPromo?>(
       stream: PublicDivulgacaoPromo.watchFeatured(),
       builder: (context, snap) {

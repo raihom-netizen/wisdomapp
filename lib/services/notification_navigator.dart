@@ -4,6 +4,7 @@ import '../assessor/raio_avisos.dart';
 import '../constants/admin_master_config.dart';
 import '../screens/notification_center_screen.dart';
 import '../utils/finance_shell_navigation.dart';
+import 'ios_payments_gate.dart';
 
 /// Serviço leve de navegação para abrir a Central de Notificações a partir
 /// de toques em push (FCM) ou notificações locais — Android e iOS.
@@ -53,10 +54,18 @@ abstract final class NotificationNavigator {
   /// LicenseGate, então o usuário consegue pagar. Devolve true se tratou.
   static bool openPlanosSeCobranca(Map<String, dynamic> data) {
     if ((data['type'] ?? '').toString() != 'license_renewal') return false;
+    // 18/12/2026: o aviso agora é uma mensagem do Raio ⚡ (cartão de
+    // renovação) — abre o chat já nela. Sem mensagem: planos (Android/web)
+    // ou a tela neutra de renovação (iPhone, Apple 3.1.1).
+    final id = (data['mensagemId'] ?? '').toString().trim();
+    if (id.isNotEmpty) {
+      RaioAvisosService.instance.pedirAbrir(id);
+      return true;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = navigatorKey.currentContext;
       if (ctx == null) return;
-      Navigator.of(ctx).pushNamed('/escolha-plano');
+      IosPaymentsGate.pushEscolhaPlano(ctx);
     });
     return true;
   }

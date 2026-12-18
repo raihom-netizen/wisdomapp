@@ -1,21 +1,47 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-/// Fluxo de pagamento unificado: iOS usa o MESMO checkout in-app do Android/Web
-/// (PIX/cartão dentro do app). O redirecionamento ao Safari foi desativado a
-/// pedido do produto — ver [paymentsAllowed]. Os helpers de Safari permanecem
-/// apenas como fallback caso a política seja revertida no futuro.
+import '../widgets/renovacao_ios_info.dart';
+
+/// Pagamento do plano por plataforma (dono, 18/12/2026 — Apple 3.1.1).
+///
+/// O WisdomApp é de PESSOA FÍSICA: não tem a exceção 3.1.3(c). No **iPhone
+/// nativo** não pode haver tela de planos, preço, checkout, botão de pagar
+/// nem link/site para comprar. A renovação vai PELO SERVIDOR: o app pede
+/// (`ctLinkPagamentoEnviar`) e o usuário recebe no e-mail o link do checkout
+/// (o mesmo do Android e da web). **Android e web** seguem com tudo.
+///
+/// Chave no servidor `config/pagamento_externo` → `{ios: false, android:
+/// true, web: true}`. Se um dia a Apple liberar (entitlement de link externo
+/// do Brasil), o master grava `ios: true` e o iPhone passa a ter os botões
+/// sem app novo. Até ler o servidor vale o padrão (iPhone sem botão).
 class IosPaymentsGate {
   IosPaymentsGate._();
 
   static bool _initialized = false;
 
+  static const String docChaveServidor = 'config/pagamento_externo';
+  static bool _iosLiberado = false;
+  static bool _androidLiberado = true;
+  static bool _webLiberado = true;
+
+  /// Avisa as telas abertas quando a chave do servidor chega/muda.
+  static final ValueNotifier<int> chaveServidorMudou = ValueNotifier<int>(0);
+
+  /// `--dart-define=WIS_SIMULAR_IOS=true` — prévia web/teste do iPhone.
+  static const bool _simularIos = bool.fromEnvironment('WIS_SIMULAR_IOS');
+
+  /// Só para teste de widget: força a plataforma (null = a real).
+  @visibleForTesting
+  static bool? simularIosParaTeste;
+
   static bool get isIosNative {
+    if (simularIosParaTeste != null) return simularIosParaTeste!;
+    if (_simularIos) return true;
     if (kIsWeb) return false;
     try {
       return Platform.isIOS;
@@ -24,59 +50,81 @@ class IosPaymentsGate {
     }
   }
 
-  /// Decisão do produto: iOS usa o MESMO fluxo in-app do Android/Web
-  /// (PIX/cartão dentro do app) — não redireciona mais ao Safari.
-  /// O checkout in-app fica sempre habilitado em todas as plataformas.
-  static bool get paymentsAllowed => true;
+  static bool get _pagamentoBloqueado {
+    if (isIosNative) return !_iosLiberado;
+    if (kIsWeb) return !_webLiberado;
+    try {
+      if (Platform.isAndroid) return !_androidLiberado;
+    } catch (_) {}
+    return false;
+  }
 
-  static bool get shouldHidePayments => !paymentsAllowed;
+  /// Esta plataforma pode mostrar planos, preços, checkout e botões de pagar.
+  static bool get paymentsAllowed => !_pagamentoBloqueado;
 
-  /// Mantido por compatibilidade com `main.dart`. O checkout in-app está sempre
-  /// habilitado (ver [paymentsAllowed]); não há mais decisão por Remote Config.
+  /// `true` no iPhone nativo (salvo a chave do servidor): esconder tudo de compra.
+  static bool get shouldHidePayments => _pagamentoBloqueado;
+
+  /// Lê a chave por plataforma (nunca lança; sem rede fica o padrão).
+  static Future<void> carregarChaveServidor() async {
+    try {
+      final snap = await FirebaseFirestore.instance
+          .doc(docChaveServidor)
+          .get()
+          .timeout(const Duration(seconds: 8));
+      final d = snap.data() ?? const <String, dynamic>{};
+      bool b(String k, bool padrao) => d[k] is bool ? d[k] as bool : padrao;
+      final ios = b('ios', false);
+      final android = b('android', true);
+      final web = b('web', true);
+      final mudou = ios != _iosLiberado ||
+          android != _androidLiberado ||
+          web != _webLiberado;
+      _iosLiberado = ios;
+      _androidLiberado = android;
+      _webLiberado = web;
+      if (mudou) chaveServidorMudou.value++;
+    } catch (_) {
+      // segue com o padrão
+    }
+  }
+
   static Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
+    unawaited(carregarChaveServidor());
   }
 
-  /// Site oficial (PWA Flutter web). Hash routing: fragmento `/login?...`.
-  static const String publicWebHost = 'wisdomapp-b9e98.web.app';
-
-  /// Login web + pós-login em escolha de plano (PIX/cartão no site).
-  static Uri readerIosWebLoginThenEscolhaPlanoUri({
-    String utmMedium = 'manage_subscription',
-    String? email,
-  }) {
-    final qp = <String, String>{
-      'after': '/escolha-plano',
-      'from': 'ios_app',
-      'utm_source': 'app_ios',
-      'utm_medium': utmMedium,
-      if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-    };
-    final q = Uri(queryParameters: qp).query;
-    return Uri(
-      scheme: 'https',
-      host: publicWebHost,
-      fragment: '/login?$q',
-    );
+  /// Rotas de plano/pagamento: no iPhone viram a tela neutra de renovação.
+  static bool isPlanPurchasePath(String path) {
+    if (!_pagamentoBloqueado) return false;
+    final low = path.toLowerCase().split('?').first;
+    return const {
+      '/escolha-plano',
+      '/checkout',
+      '/premium-pro-paywall',
+      '/planos',
+      '/login-para-plano',
+      '/payment',
+    }.contains(low);
   }
 
+  /// Compatibilidade: antes abria o site no Safari. No iPhone NÃO abre nada
+  /// (link para comprar = Apple 3.1.1); a renovação vai pelo e-mail.
   static Future<bool> openReaderPlansInSafari({String source = 'ios_app'}) async {
-    final email = (FirebaseAuth.instance.currentUser?.email ?? '').trim();
-    final uri = readerIosWebLoginThenEscolhaPlanoUri(
-      utmMedium: source,
-      email: email.isEmpty ? null : email,
-    );
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+    return false;
   }
 
-  /// Abre planos no app (Android/Web/desktop) ou Safari (iOS Reader).
+  /// Abre os planos (Android/web) ou, no iPhone, a tela neutra de renovação
+  /// (sem preço, botão nem link — pede o envio do e-mail sozinha).
   static Future<void> pushEscolhaPlano(BuildContext context) async {
-    if (shouldHidePayments && isIosNative) {
-      await openReaderPlansInSafari(source: 'push_escolha_plano');
+    if (!context.mounted) return;
+    if (_pagamentoBloqueado) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const RenovacaoIosInfoPage()),
+      );
       return;
     }
-    if (!context.mounted) return;
-    Navigator.of(context).pushNamed('/escolha-plano');
+    await Navigator.of(context).pushNamed('/escolha-plano');
   }
 }

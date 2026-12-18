@@ -5,6 +5,8 @@ import '../services/mp_checkout_pricing_service.dart';
 import '../services/pro_open_finance_config_service.dart';
 import 'payment_status_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
+import '../widgets/renovacao_ios_info.dart';
 
 /// Compra de +1 conexão Open Finance (além do incluso no PRO) — Mercado Pago (PIX ou cartão).
 class ExtraBankConnectionPaywallScreen extends StatefulWidget {
@@ -133,6 +135,8 @@ class _ExtraBankConnectionPaywallScreenState extends State<ExtraBankConnectionPa
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('Conexão bancária extra')),
@@ -261,6 +265,8 @@ class _OptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(

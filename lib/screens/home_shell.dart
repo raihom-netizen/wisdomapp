@@ -15,6 +15,7 @@ import '../services/delegate_access_service.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/ios_payments_gate.dart';
+import '../widgets/renovacao_ios_info.dart';
 import '../services/pending_storage_upload_service.dart';
 import '../services/scale_rates_period_service.dart';
 import '../services/scale_rates_service.dart';
@@ -1609,7 +1610,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           trv(isDelegate
                               ? 'A licença de ${titularEmail.isNotEmpty ? titularEmail : 'quem autorizou seu acesso'} está vencida ou sem pagamento. '
                                   'Você fica bloqueado até o titular renovar — quando pagar, seu acesso volta automaticamente.'
-                              : (profile.isLicenseExpired
+                              : IosPaymentsGate.shouldHidePayments
+                                  // Apple 3.1.1: iPhone sem chamada de compra.
+                                  ? tr('Enviamos as informações de renovação para o seu e-mail.')
+                                  : (profile.isLicenseExpired
                                   ? 'Sua licença expirou. Renove agora para continuar usando o WISDOMAPP.'
                                   : 'Assine um plano para acessar o sistema.')),
                           textAlign: TextAlign.center,
@@ -1621,7 +1625,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           ),
                         ),
                         const SizedBox(height: 28),
-                        if (!isDelegate)
+                        if (!isDelegate && IosPaymentsGate.shouldHidePayments)
+                          const RenovacaoIosAviso(),
+                        if (!isDelegate && IosPaymentsGate.paymentsAllowed)
                           SizedBox(
                             width: double.infinity,
                             height: 52,
@@ -1824,7 +1830,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                             ),
                                           ),
                                           if (!DelegateAccessService
-                                              .isActingAsDelegate)
+                                              .isActingAsDelegate &&
+                                              IosPaymentsGate.paymentsAllowed)
                                             Semantics(
                                               label:
                                                   tr('Adquirir plano Premium com PIX ou cartão'),
@@ -2018,7 +2025,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                             ),
                                           ),
                                           if (!DelegateAccessService
-                                              .isActingAsDelegate) ...[
+                                              .isActingAsDelegate &&
+                                              IosPaymentsGate.paymentsAllowed) ...[
                                             OutlinedButton.icon(
                                               onPressed: () => IosPaymentsGate
                                                   .pushEscolhaPlano(
@@ -2366,7 +2374,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         height: 1,
                         color: Colors.white.withValues(alpha: 0.2),
                       ),
-                    if (!DelegateAccessService.isActingAsDelegate)
+                    if (!DelegateAccessService.isActingAsDelegate &&
+                        IosPaymentsGate.paymentsAllowed)
                       ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 20,
@@ -2669,7 +2678,10 @@ class _GracePeriodBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                tr('Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.'),
+                IosPaymentsGate.shouldHidePayments
+                    // Apple 3.1.1: iPhone sem chamada de compra.
+                    ? tr('Período de carência (3 dias). Enviamos as informações de renovação para o seu e-mail.')
+                    : tr('Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -2679,7 +2691,8 @@ class _GracePeriodBanner extends StatelessWidget {
                 ),
               ),
             ),
-            if (!DelegateAccessService.isActingAsDelegate)
+            if (!DelegateAccessService.isActingAsDelegate &&
+                IosPaymentsGate.paymentsAllowed)
               FilledButton(
                 onPressed: () {
                   IosPaymentsGate.pushEscolhaPlano(context);
@@ -2722,7 +2735,10 @@ class _ReadOnlyBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                trv(isLicenseExpired
+                trv(IosPaymentsGate.shouldHidePayments
+                    // Apple 3.1.1: iPhone sem chamada de compra.
+                    ? tr('Modo somente visualização. Enviamos as informações de renovação para o seu e-mail.')
+                    : isLicenseExpired
                     ? tr('Licença vencida. Você pode visualizar, mas não lançar receitas, despesas, escalas, ocorrências nem emitir relatórios. Renove para continuar.')
                     : tr('Modo somente visualização. Assine o plano Premium para lançar e emitir relatórios.')),
                 style: TextStyle(
@@ -2734,7 +2750,8 @@ class _ReadOnlyBanner extends StatelessWidget {
                 ),
               ),
             ),
-            if (!DelegateAccessService.isActingAsDelegate)
+            if (!DelegateAccessService.isActingAsDelegate &&
+                IosPaymentsGate.paymentsAllowed)
               FilledButton(
                 onPressed: () {
                   IosPaymentsGate.pushEscolhaPlano(context);
@@ -2838,7 +2855,9 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      tr('Não fique sem usar seu WISDOMAPP. Renove sua licença.'),
+                      IosPaymentsGate.shouldHidePayments
+                          ? tr('Seu plano está perto do vencimento. Enviamos as informações de renovação para o seu e-mail.')
+                          : tr('Não fique sem usar seu WISDOMAPP. Renove sua licença.'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -2850,7 +2869,8 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                   ),
                 ],
               ),
-              if (!DelegateAccessService.isActingAsDelegate) ...[
+              if (!DelegateAccessService.isActingAsDelegate &&
+                  IosPaymentsGate.paymentsAllowed) ...[
                 const SizedBox(height: 8),
                 Row(
                   children: [

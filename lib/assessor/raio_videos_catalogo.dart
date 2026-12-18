@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatf
 import 'package:flutter/material.dart';
 
 import 'raio_modelo.dart';
+import '../services/ios_payments_gate.dart';
 
 /// «Vídeos — como usar» do Raio ⚡ (29/11/2026) — mesmo esquema do Gestão
 /// YAHWEH (`assessor_ajuda` + `assessor_midia`):
@@ -463,7 +464,11 @@ class RaioVideosService {
   DateTime? _em;
   Future<List<RaioVideoTema>>? _andamento;
 
-  List<RaioVideoTema> get temasAtuais => _cache ?? _ordenar([...kRaioVideoTemas]);
+  List<RaioVideoTema> get temasAtuais {
+    final l = _cache ?? _ordenar([...kRaioVideoTemas]);
+    // Apple 3.1.1 (18/12/2026): no iPhone, nenhum vídeo de planos/checkout.
+    return IosPaymentsGate.shouldHidePayments ? l.where((t) => t.modulo != 'planos').toList() : l;
+  }
 
   /// Notifica a grade quando chegam vídeos do servidor.
   final ValueNotifier<int> versao = ValueNotifier<int>(0);

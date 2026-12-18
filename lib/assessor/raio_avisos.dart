@@ -82,6 +82,7 @@ class RaioAviso {
       case 'admin_mercadopago':
         return 'admin:mercadopago';
       case 'planos':
+      case 'licenca_renovar':
         return 'rota:/escolha-plano';
       default:
         // Rota do app (`/algo`) ou comando/módulo já pronto (`admin:x`, `agenda`).

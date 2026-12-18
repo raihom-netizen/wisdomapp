@@ -34,6 +34,7 @@ import '../utils/keyboard_form_scaffold.dart';
 import '../utils/home_shell_layout.dart';
 import '../services/delegate_access_service.dart';
 import '../services/ios_payments_gate.dart';
+import '../widgets/renovacao_ios_info.dart';
 import '../services/user_settings_docs_cache.dart';
 import '../widgets/app_theme_mode_card.dart';
 import '../widgets/call_block_settings_card.dart';
@@ -295,6 +296,10 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
+            // Apple 3.1.1: no iPhone, aviso neutro (sem botão de planos).
+            if (IosPaymentsGate.shouldHidePayments)
+              const RenovacaoIosAviso()
+            else ...[
             Text(
               tr('A partir de agora você usa sua licença própria. Para renovar ou adquirir um plano:'),
               style: TextStyle(
@@ -325,6 +330,7 @@ class _DelegateRevokedNoticeCard extends StatelessWidget {
                 ),
               ),
             ),
+            ],
           ],
         ),
       ),

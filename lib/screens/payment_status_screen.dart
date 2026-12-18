@@ -14,6 +14,8 @@ import '../utils/navigator_safe_pop.dart';
 import '../widgets/checkout_embed_web.dart';
 import 'planos/planos_page.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
+import '../widgets/renovacao_ios_info.dart';
 
 /// Checkout em tela cheia, dentro do app (padrão Controle Total):
 /// - **PIX**: QR code + copia e cola aqui; a tela confirma sozinha quando o
@@ -637,6 +639,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     // Rota `/checkout` sem método: a tela de planos moderna.
     if (_metodo != 'pix' && _metodo != 'cartao') {
       return PlanosPage(promoId: _promoId);

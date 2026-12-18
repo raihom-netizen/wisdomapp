@@ -1022,7 +1022,9 @@ class _TelaDivulgacaoPageState extends State<TelaDivulgacaoPage>
                       googleForeground: _lpDeep,
                       googleBackground: Colors.white,
                     ),
-                    const SizedBox(height: 10),
+                    // Apple 3.1.1: botão de planos fora do iPhone nativo.
+                    if (IosPaymentsGate.paymentsAllowed) const SizedBox(height: 10),
+                    if (IosPaymentsGate.paymentsAllowed)
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),

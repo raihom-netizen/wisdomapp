@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'keyed_stream_builder.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Garante que o fluxo Pluggy/Open Finance **não** abre para quem não tem
 /// [UserProfile.canUseOpenFinanceBanks], mesmo via link direto.
@@ -96,6 +97,7 @@ class _OpenFinanceUnavailableScaffold extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
+            if (IosPaymentsGate.paymentsAllowed) // Apple 3.1.1
             FilledButton(
               onPressed: () {
                 Navigator.of(context).push(

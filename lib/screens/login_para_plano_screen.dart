@@ -11,6 +11,7 @@ import '../utils/keyboard_form_scaffold.dart';
 import '../utils/navigator_safe_pop.dart';
 import '../widgets/oauth_login_buttons.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../widgets/renovacao_ios_info.dart';
 
 /// Tela exibida quando o usuário tenta acessar plano/checkout sem estar logado.
 class LoginParaPlanoScreen extends StatefulWidget {
@@ -109,6 +110,8 @@ class _LoginParaPlanoScreenState extends State<LoginParaPlanoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     final viewPadding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: scaffoldKeyboardResizeToAvoidBottomInset(),

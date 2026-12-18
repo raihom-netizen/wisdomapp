@@ -21,6 +21,8 @@ import 'raio_modelo.dart';
 import 'raio_previa.dart';
 import 'raio_videos_catalogo.dart';
 import 'raio_videos_ui.dart';
+import '../services/ios_payments_gate.dart';
+import 'raio_licenca_cartao.dart';
 
 /// Abre a conversa com o Raio ⚡ em tela cheia.
 Future<void> abrirRaio(
@@ -622,6 +624,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
       case 'rota':
         // Rota nomeada do app (ex.: `rota:/escolha-plano` da cobrança).
         if (!mounted || !arg.startsWith('/')) return;
+        // Apple 3.1.1: no iPhone, rota de planos vira a tela neutra de renovação.
+        if (IosPaymentsGate.isPlanPurchasePath(arg)) {
+          await IosPaymentsGate.pushEscolhaPlano(context);
+          return;
+        }
         await Navigator.of(context).pushNamed(arg);
       default:
         _abrirModuloDoApp(c);
@@ -818,7 +825,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
 
   Widget _avisoCartao(RaioAviso a, {required bool destaque}) {
     final chave = _chavesAvisos.putIfAbsent(a.id, GlobalKey.new);
-    final cartao = RaioCartao(card: a.toCard(), onAbrirModulo: _abrirModulo);
+    // Renovação do plano (18/12/2026): cartão próprio — iPhone só o texto neutro.
+    final cartao = a.acaoRota == 'licenca_renovar'
+        ? RaioLicencaCartao.doAviso(a)
+        : RaioCartao(card: a.toCard(), onAbrirModulo: _abrirModulo);
     return Padding(
       key: chave,
       padding: const EdgeInsets.only(bottom: 12),

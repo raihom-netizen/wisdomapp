@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import '../models/user_profile.dart';
 import '../screens/escolha_plano_page.dart';
 import '../services/ios_payments_gate.dart';
+import '../services/link_renovacao_service.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Exibe aviso de recurso Premium e oferece ir para a tela de planos.
 void mostrarAvisoUpgrade(BuildContext context) {
+  // iPhone: o servidor manda as informações por e-mail (sem botão no app).
+  if (IosPaymentsGate.shouldHidePayments) LinkRenovacaoService.enviar();
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -34,14 +37,18 @@ void mostrarAvisoUpgrade(BuildContext context) {
       ),
       title: Text(tr('Recurso Premium'), textAlign: TextAlign.center),
       content: Text(
-        tr('Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.'),
+        IosPaymentsGate.shouldHidePayments
+            // Apple 3.1.1: iPhone sem chamada de compra nem botão.
+            ? tr('Este recurso faz parte do plano Premium. Enviamos as informações de renovação para o seu e-mail.')
+            : tr('Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.'),
         textAlign: TextAlign.center,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: Text(tr('Depois')),
+          child: Text(trv(IosPaymentsGate.shouldHidePayments ? tr('OK') : tr('Depois'))),
         ),
+        if (IosPaymentsGate.paymentsAllowed)
         FilledButton.icon(
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFF2962FF),
@@ -51,12 +58,6 @@ void mostrarAvisoUpgrade(BuildContext context) {
           ),
           onPressed: () async {
             Navigator.of(ctx).pop();
-            if (IosPaymentsGate.shouldHidePayments &&
-                IosPaymentsGate.isIosNative) {
-              await IosPaymentsGate.openReaderPlansInSafari(
-                  source: 'premium_upgrade_dialog');
-              return;
-            }
             if (!context.mounted) return;
             Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -74,6 +75,8 @@ void mostrarAvisoUpgrade(BuildContext context) {
 
 /// Exibe aviso de licença vencida: bloqueio total até renovar.
 void mostrarAvisoLicencaVencida(BuildContext context) {
+  // iPhone: o servidor manda as informações por e-mail (sem botão no app).
+  if (IosPaymentsGate.shouldHidePayments) LinkRenovacaoService.enviar();
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -107,13 +110,16 @@ void mostrarAvisoLicencaVencida(BuildContext context) {
                   : const Color(0xFFD32F2F),
               fontWeight: FontWeight.w800)),
       content: Text(
-        tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.'),
+        IosPaymentsGate.shouldHidePayments
+            ? tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados.\n\nEnviamos as informações de renovação para o seu e-mail.')
+            : tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.'),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: Text(tr('Depois')),
+          child: Text(trv(IosPaymentsGate.shouldHidePayments ? tr('OK') : tr('Depois'))),
         ),
+        if (IosPaymentsGate.paymentsAllowed)
         FilledButton.icon(
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFFEF4444),
@@ -123,12 +129,6 @@ void mostrarAvisoLicencaVencida(BuildContext context) {
           ),
           onPressed: () async {
             Navigator.of(ctx).pop();
-            if (IosPaymentsGate.shouldHidePayments &&
-                IosPaymentsGate.isIosNative) {
-              await IosPaymentsGate.openReaderPlansInSafari(
-                  source: 'premium_license_expired_dialog');
-              return;
-            }
             if (!context.mounted) return;
             Navigator.of(context).push(
               MaterialPageRoute<void>(

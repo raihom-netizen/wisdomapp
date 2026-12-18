@@ -7,6 +7,7 @@ import '../services/push_notification_service.dart';
 import '../services/version_check_service.dart';
 import '../theme/app_colors.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Tela exibida após cadastro manual — aguarda confirmação do e-mail (igual Controle Total).
 /// Polling automático a cada 3s; ao detectar `emailVerified = true` navega para home.
@@ -134,7 +135,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (!mounted) return;
       final pid = _pendingPromoId;
+      // Apple 3.1.1: no iPhone não segue para planos/promoção.
       if (_afterLoginRoute == '/escolha-plano' &&
+          IosPaymentsGate.paymentsAllowed &&
           pid != null &&
           pid.isNotEmpty) {
         Navigator.of(context).pushNamedAndRemoveUntil(
