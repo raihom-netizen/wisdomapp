@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../constants/currency_formats.dart';
+import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// PDF financeiro: cabeçalho moderno + cards de resumo + lista de movimentos (estilo extrato app), sem tabela.
@@ -53,7 +54,11 @@ Future<Uint8List> gerarPdfFinanceiroSuperExtrato({
   // relatório já cede a vez antes). Se o isolate falhar, gera aqui mesmo.
   if (!kIsWeb) {
     try {
-      return await Isolate.run(() => _financeSuperExtratoComputeAsync(args));
+      final idioma = IdiomaService.instance.codigo;
+      return await Isolate.run(() {
+        IdiomaService.instance.fixarNoIsolate(idioma);
+        return _financeSuperExtratoComputeAsync(args);
+      });
     } catch (_) {}
   }
   return _financeSuperExtratoComputeAsync(args);
@@ -64,6 +69,13 @@ String _clamp(String s, [int max = 120]) {
   if (t.length <= max) return t;
   return '${t.substring(0, max - 1)}...';
 }
+
+const _mesesAbrevEn = <String>[
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+];
+const _mesesAbrevEs = <String>[
+  'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+];
 
 const _mesesAbrev = <String>[
   'JAN',
@@ -81,7 +93,11 @@ const _mesesAbrev = <String>[
 ];
 
 String _labelDiaPt(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')} ${_mesesAbrev[d.month - 1]} ${d.year}';
+    '${d.day.toString().padLeft(2, '0')} ${switch (IdiomaService.instance.codigo) {
+      'en' => _mesesAbrevEn,
+      'es' => _mesesAbrevEs,
+      _ => _mesesAbrev,
+    }[d.month - 1]} ${d.year}';
 
 /// Extrai título (linha principal) e categoria do mapa ou da string legada «Categoria: … — Descricao: …».
 (String titulo, String categoria) _tituloECategoria(Map<String, dynamic> t) {
@@ -212,7 +228,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         mainAxisSize: pw.MainAxisSize.min,
         children: [
           pw.Text(
-            'Gerado por WISDOMAPP',
+            tr('Gerado por WISDOMAPP'),
             style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: muted),
           ),
           pw.SizedBox(height: 2),
@@ -247,7 +263,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'WISDOMAPP',
+                  tr('WISDOMAPP'),
                   style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: onPrimary),
                 ),
                 pw.SizedBox(height: 4),
@@ -305,7 +321,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.SizedBox(width: 8),
         pw.Expanded(
           child: _cardResumo(
-            label: 'Média por lançamento',
+            label: tr('Média por lançamento'),
             valor: CurrencyFormats.formatBRL(qtd == 0 ? 0 : total / qtd),
             cor: primary,
             fundo: PdfColor.fromInt(0xFFEEF2FF),
@@ -315,7 +331,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.SizedBox(width: 8),
         pw.Expanded(
           child: _cardResumo(
-            label: 'Maior lançamento',
+            label: tr('Maior lançamento'),
             valor: CurrencyFormats.formatBRL(maior),
             cor: blueSaldo,
             fundo: PdfColor.fromInt(0xFFDBEAFE),
@@ -333,7 +349,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
       children: [
         pw.Expanded(
           child: _cardResumo(
-            label: 'Receitas',
+            label: tr('Receitas'),
             valor: CurrencyFormats.formatBRL(totalReceitas),
             cor: green,
             fundo: PdfColor.fromInt(0xFFDCFCE7),
@@ -343,7 +359,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.SizedBox(width: 8),
         pw.Expanded(
           child: _cardResumo(
-            label: 'Despesas',
+            label: tr('Despesas'),
             valor: CurrencyFormats.formatBRL(totalDespesas),
             cor: red,
             fundo: PdfColor.fromInt(0xFFFEE2E2),
@@ -354,7 +370,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
         pw.Expanded(
           flex: 2,
           child: _cardResumo(
-            label: 'Saldo final',
+            label: tr('Saldo final'),
             valor: CurrencyFormats.formatBRL(saldoFinal),
             cor: saldoFinal >= 0 ? blueSaldo : red,
             fundo: saldoFinal >= 0 ? PdfColor.fromInt(0xFFDBEAFE) : PdfColor.fromInt(0xFFFEE2E2),
@@ -563,12 +579,12 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'Saldo inicial',
+                  tr('Saldo inicial'),
                   style: pw.TextStyle(fontSize: 9, color: muted, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  'Referência antes dos movimentos do período',
+                  tr('Referência antes dos movimentos do período'),
                   style: pw.TextStyle(fontSize: 8, color: muted),
                 ),
               ],
@@ -684,7 +700,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
       pw.Text(trv(titulo), style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
       pw.SizedBox(height: 6),
       if (chaves.isEmpty)
-        pw.Text('Nenhum lançamento.', style: pw.TextStyle(fontSize: 9, color: muted))
+        pw.Text(tr('Nenhum lançamento.'), style: pw.TextStyle(fontSize: 9, color: muted))
       else
         pw.Table(
           border: pw.TableBorder.all(color: PdfColor.fromInt(0xFFE2E8F0), width: 0.6),
@@ -734,7 +750,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           pw.Row(children: [
             pw.Expanded(
               child: _cardResumo(
-                label: 'Saldo do período',
+                label: tr('Saldo do período'),
                 valor: CurrencyFormats.formatBRL(saldoPeriodo),
                 cor: saldoPeriodo >= 0 ? green : red,
                 fundo: PdfColor.fromInt(0xFFEEF2FF),
@@ -744,7 +760,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
             pw.SizedBox(width: 8),
             pw.Expanded(
               child: _cardResumo(
-                label: 'Saldo de abertura',
+                label: tr('Saldo de abertura'),
                 valor: CurrencyFormats.formatBRL(saldoAbertura),
                 cor: blueSaldo,
                 fundo: PdfColor.fromInt(0xFFF8FAFC),
@@ -754,7 +770,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
             pw.SizedBox(width: 8),
             pw.Expanded(
               child: _cardResumo(
-                label: 'Saldo final (acumulado)',
+                label: tr('Saldo final (acumulado)'),
                 valor: CurrencyFormats.formatBRL(saldoFinal),
                 cor: saldoFinal >= 0 ? blueSaldo : red,
                 fundo: PdfColor.fromInt(0xFFDBEAFE),
@@ -803,7 +819,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           ...blocosSinteticos()
         else ...[
         pw.Text(
-          'Movimentações',
+          tr('Movimentações'),
           style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: primary),
         ),
         pw.SizedBox(height: 8),
@@ -811,7 +827,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           pw.Padding(
             padding: const pw.EdgeInsets.all(16),
             child: pw.Text(
-              'Nenhum movimento neste período.',
+              tr('Nenhum movimento neste período.'),
               style: pw.TextStyle(fontSize: 10, color: muted),
             ),
           )
@@ -903,7 +919,7 @@ pw.Widget? _blocoTotaisPorMes(
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Text('Totais por mês',
+      pw.Text(trv('Totais por mês'),
           style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: primary)),
       pw.SizedBox(height: 6),
       pw.Table(

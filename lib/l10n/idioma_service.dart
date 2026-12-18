@@ -141,6 +141,17 @@ class IdiomaService extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// Isolate (PDF montado fora da tela): o isolate novo não tem a escolha
+  /// gravada nem o idioma do aparelho — quem chama passa [codigo] ('pt'|'en'|'es').
+  void fixarNoIsolate(String? codigo) {
+    _salva = switch (codigo) {
+      'en' => IdiomaPreferencia.en,
+      'es' => IdiomaPreferencia.es,
+      _ => IdiomaPreferencia.ptBR,
+    };
+    _carregado = true;
+  }
+
   /// Só para testes: fixa a escolha e (opcional) o idioma do aparelho.
   @visibleForTesting
   void definirParaTeste(String? preferencia, {List<Locale>? aparelho}) {

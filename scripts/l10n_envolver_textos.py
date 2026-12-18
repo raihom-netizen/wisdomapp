@@ -334,7 +334,7 @@ def arquivos(pastas):
 
 def achar(s):
     """Lista de (ini_literal, fim_literal, chave, exprs, removerConst)."""
-    if 'package:pdf/' in s:
+    if 'package:pdf/' in s and not os.environ.get('L10N_PDF'):
         return []
     cand = [m.end() for m in RE_ALVO.finditer(s)]
     if not cand:
@@ -409,7 +409,7 @@ def achar_extra(s):
     """2.ª passada: (a) literais adjacentes nas posições de UI;
     (b) ternários 'a' : 'b' dentro de Text(…)/label:/title:… .
     Devolve (ini, fim, novo_texto, chaves, removerConst)."""
-    if 'package:pdf/' in s:
+    if 'package:pdf/' in s and not os.environ.get('L10N_PDF'):
         return []
     cand = [m.end() for m in RE_ALVO.finditer(s)]
     tern = [m.end() for m in RE_TERNARIO.finditer(s)]

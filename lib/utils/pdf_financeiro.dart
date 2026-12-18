@@ -28,7 +28,7 @@ Future<Uint8List> gerarPdfFinanceiro(List<Map<String, dynamic>> transacoes) asyn
       pageFormat: PdfPageFormat.a4,
       build: (context) => [
         pw.Text(
-          'RELATORIO FINANCEIRO',
+          tr('RELATORIO FINANCEIRO'),
           style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 10),
@@ -37,12 +37,12 @@ Future<Uint8List> gerarPdfFinanceiro(List<Map<String, dynamic>> transacoes) asyn
         pw.Text(trv('Saldo: R\$ ${saldo.toStringAsFixed(2)}')),
         pw.SizedBox(height: 20),
         pw.Text(
-          'Transacoes:',
+          tr('Transacoes:'),
           style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 10),
         pw.Table.fromTextArray(
-          headers: const ['Data', 'Descricao', 'Tipo', 'Valor'],
+          headers: ['Data', 'Descrição', 'Tipo', 'Valor'].map(tr).toList(),
           data: transacoes.map((t) {
             final valorRaw = t['valor'];
             final valor = valorRaw is num ? valorRaw.toDouble() : double.tryParse(valorRaw.toString()) ?? 0.0;

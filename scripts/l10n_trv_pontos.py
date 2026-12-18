@@ -126,7 +126,7 @@ def literal_puro(e):
 
 def candidata(e):
     e2 = e.strip()
-    if not e2 or e2.startswith(('tr(', 'trv(', 'tr (', 'const ', 'null')):
+    if not e2 or e2.startswith(('tr(', 'trv(', 'trc(', 'tr (', 'const ', 'null')):
         return False
     if literal_puro(e2):
         return False

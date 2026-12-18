@@ -53,7 +53,7 @@ class Goal52WeeksPdfService {
           mainAxisSize: pw.MainAxisSize.min,
           children: [
             pw.Text(
-              'Gerado por WISDOMAPP',
+              tr('Gerado por WISDOMAPP'),
               style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: muted),
             ),
             pw.SizedBox(height: 2),
@@ -92,12 +92,12 @@ class Goal52WeeksPdfService {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'WISDOMAPP',
+                    tr('WISDOMAPP'),
                     style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: onPrimary),
                   ),
                   pw.SizedBox(height: 4),
                   pw.Text(
-                    'Projeto 52 semanas',
+                    tr('Projeto 52 semanas'),
                     style: pw.TextStyle(fontSize: 11, color: onPrimary),
                   ),
                   pw.SizedBox(height: 2),
@@ -133,27 +133,27 @@ class Goal52WeeksPdfService {
         children: [
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Meta total', value: CurrencyFormats.formatBRL(target), color: primary, bg: PdfColor.fromInt(0xFFEEF2FF)),
+            child: _pdfCard(label: tr('Meta total'), value: CurrencyFormats.formatBRL(target), color: primary, bg: PdfColor.fromInt(0xFFEEF2FF)),
           ),
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Depositado', value: CurrencyFormats.formatBRL(deposited), color: green, bg: PdfColor.fromInt(0xFFDCFCE7)),
+            child: _pdfCard(label: tr('Depositado'), value: CurrencyFormats.formatBRL(deposited), color: green, bg: PdfColor.fromInt(0xFFDCFCE7)),
           ),
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Falta guardar', value: CurrencyFormats.formatBRL(remaining), color: orange, bg: PdfColor.fromInt(0xFFFFEDD5)),
+            child: _pdfCard(label: tr('Falta guardar'), value: CurrencyFormats.formatBRL(remaining), color: orange, bg: PdfColor.fromInt(0xFFFFEDD5)),
           ),
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Concluído', value: '${percent.toStringAsFixed(1)}%', color: blue, bg: PdfColor.fromInt(0xFFDBEAFE)),
+            child: _pdfCard(label: tr('Concluído'), value: '${percent.toStringAsFixed(1)}%', color: blue, bg: PdfColor.fromInt(0xFFDBEAFE)),
           ),
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Semanas ok', value: '${paid.length}/52', color: green, bg: PdfColor.fromInt(0xFFDCFCE7)),
+            child: _pdfCard(label: tr('Semanas ok'), value: '${paid.length}/52', color: green, bg: PdfColor.fromInt(0xFFDCFCE7)),
           ),
           pw.SizedBox(
             width: 120,
-            child: _pdfCard(label: 'Semanas restantes', value: '$remainingWeeks', color: orange, bg: PdfColor.fromInt(0xFFFFEDD5)),
+            child: _pdfCard(label: tr('Semanas restantes'), value: '$remainingWeeks', color: orange, bg: PdfColor.fromInt(0xFFFFEDD5)),
           ),
         ],
       );
@@ -162,7 +162,7 @@ class Goal52WeeksPdfService {
     final depositBlocks = <pw.Widget>[];
     if (contributions.isEmpty) {
       depositBlocks.add(
-        pw.Text('Nenhum depósito registrado ainda.', style: pw.TextStyle(fontSize: 10, color: muted)),
+        pw.Text(tr('Nenhum depósito registrado ainda.'), style: pw.TextStyle(fontSize: 10, color: muted)),
       );
     } else {
       for (final c in contributions) {
@@ -288,14 +288,14 @@ class Goal52WeeksPdfService {
           resumoCards(),
           pw.SizedBox(height: 16),
           pw.Text(
-            'Depósitos registrados',
+            tr('Depósitos registrados'),
             style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: primary),
           ),
           pw.SizedBox(height: 8),
           ...depositBlocks,
           pw.SizedBox(height: 16),
           pw.Text(
-            'Cronograma semanal (52 semanas)',
+            tr('Cronograma semanal (52 semanas)'),
             style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: primary),
           ),
           pw.SizedBox(height: 8),

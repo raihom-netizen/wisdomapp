@@ -122,7 +122,7 @@ class CourseCertificateService {
       if (workloadMinutes > 0) 'carga horária de ${workloadLabel(workloadMinutes)}',
     ].join(' · ');
 
-    final doc = pw.Document(theme: theme, title: 'Certificado · $courseTitle');
+    final doc = pw.Document(theme: theme, title: tr('Certificado · {0}', [courseTitle]));
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4.landscape,
@@ -151,7 +151,7 @@ class CourseCertificateService {
                         child: pw.Image(pw.MemoryImage(logo)),
                       ),
                     pw.Text(
-                      'WisdomApp',
+                      tr('WisdomApp'),
                       style: pw.TextStyle(
                         fontSize: 22,
                         fontWeight: pw.FontWeight.bold,
@@ -162,7 +162,7 @@ class CourseCertificateService {
                 ),
                 pw.SizedBox(height: 22),
                 pw.Text(
-                  'CERTIFICADO DE CONCLUSÃO',
+                  tr('CERTIFICADO DE CONCLUSÃO'),
                   style: pw.TextStyle(
                     fontSize: 28,
                     fontWeight: pw.FontWeight.bold,
@@ -174,7 +174,7 @@ class CourseCertificateService {
                 pw.Container(width: 120, height: 3, color: red),
                 pw.SizedBox(height: 26),
                 pw.Text(
-                  'Certificamos que',
+                  tr('Certificamos que'),
                   style: pw.TextStyle(fontSize: 14, color: muted),
                 ),
                 pw.SizedBox(height: 10),
@@ -189,7 +189,7 @@ class CourseCertificateService {
                 ),
                 pw.SizedBox(height: 12),
                 pw.Text(
-                  'concluiu com êxito o curso',
+                  tr('concluiu com êxito o curso'),
                   style: pw.TextStyle(fontSize: 14, color: muted),
                 ),
                 pw.SizedBox(height: 8),
@@ -233,7 +233,7 @@ class CourseCertificateService {
                         pw.Container(width: 190, height: 1, color: primary),
                         pw.SizedBox(height: 4),
                         pw.Text(
-                          'WisdomApp Cursos',
+                          tr('WisdomApp Cursos'),
                           style: pw.TextStyle(
                             fontSize: 12,
                             fontWeight: pw.FontWeight.bold,
@@ -268,8 +268,8 @@ class CourseCertificateService {
   }) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final nav = Navigator.of(context);
-    messenger?.showSnackBar(const SnackBar(
-      content: Text('Gerando o certificado…'),
+    messenger?.showSnackBar(SnackBar(
+      content: Text(tr('Gerando o certificado…')),
       duration: Duration(seconds: 2),
     ));
     try {

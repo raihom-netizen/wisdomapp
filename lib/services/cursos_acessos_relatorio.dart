@@ -98,7 +98,7 @@ abstract final class CursosAcessosRelatorio {
   static Future<Uint8List> pdf(CursosAcessosDados d) async {
     final theme = await RelatorioService.pdfLatinTheme();
     final logo = await RelatorioService.loadPdfLogoBytesOnce();
-    final doc = pw.Document(theme: theme, title: 'Acessos dos Cursos');
+    final doc = pw.Document(theme: theme, title: tr('Acessos dos Cursos'));
 
     pw.Widget kpi(String rotulo, String valor, PdfColor cor) => pw.Expanded(
           child: pw.Container(
@@ -133,7 +133,7 @@ abstract final class CursosAcessosRelatorio {
           ? d.porDia.sublist(d.porDia.length - 31)
           : d.porDia;
       if (dias.isEmpty) {
-        return pw.Text('Sem reproduções no período.',
+        return pw.Text(tr('Sem reproduções no período.'),
             style: const pw.TextStyle(fontSize: 9, color: _cinza));
       }
       final maxV = dias.map((e) => e.reproducoes).fold<int>(1, (a, b) => a > b ? a : b);
@@ -263,7 +263,7 @@ abstract final class CursosAcessosRelatorio {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('Acessos dos Cursos',
+                  pw.Text(tr('Acessos dos Cursos'),
                       style: pw.TextStyle(
                           color: PdfColors.white,
                           fontSize: 14,
@@ -273,7 +273,7 @@ abstract final class CursosAcessosRelatorio {
                 ],
               ),
             ),
-            pw.Text('WISDOMAPP',
+            pw.Text(tr('WISDOMAPP'),
                 style: pw.TextStyle(
                     color: _dourado, fontSize: 10, fontWeight: pw.FontWeight.bold)),
           ]),
@@ -304,7 +304,7 @@ abstract final class CursosAcessosRelatorio {
             cellAlignments: {
               for (var i = 1; i <= 5; i++) i: pw.Alignment.centerRight,
             },
-            headers: ['Curso', 'Alunos', 'Reprod.', 'Tempo', 'Progresso', 'Concluídos'],
+            headers: ['Curso', 'Alunos', 'Reprod.', 'Tempo', 'Progresso', 'Concluídos'].map(tr).toList(),
             data: [
               for (final c in d.cursos)
                 [
@@ -326,7 +326,7 @@ abstract final class CursosAcessosRelatorio {
             cellAlignments: {
               for (var i = 2; i <= 5; i++) i: pw.Alignment.centerRight,
             },
-            headers: ['Aluno', 'E-mail', 'Cursos', 'Progresso', 'Tempo', 'Último acesso'],
+            headers: ['Aluno', 'E-mail', 'Cursos', 'Progresso', 'Tempo', 'Último acesso'].map(tr).toList(),
             data: [
               for (final u in d.usuarios)
                 [
@@ -343,7 +343,7 @@ abstract final class CursosAcessosRelatorio {
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 8),
               child: pw.Text(
-                'Leitura parcial (muitos registros): números aproximados.',
+                tr('Leitura parcial (muitos registros): números aproximados.'),
                 style: const pw.TextStyle(fontSize: 7.5, color: _cinza),
               ),
             ),
