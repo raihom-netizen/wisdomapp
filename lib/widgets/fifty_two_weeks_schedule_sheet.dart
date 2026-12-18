@@ -21,6 +21,7 @@ import '../widgets/goal_finance_account_field.dart';
 import '../widgets/registrar_deposito_dialog.dart';
 import 'arrasta_e_volta.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Exporta PDF depósitos × semanas (painel Início, módulo ou grade) — com preview.
 Future<void> exportFiftyTwoWeeksGoalPdf({
@@ -36,7 +37,7 @@ Future<void> exportFiftyTwoWeeksGoalPdf({
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(trv('PDF: ${e.toString().split('\n').first}'))),
+        SnackBar(content: Text(trv('PDF: ${erroAmigavel(e)}'))),
       );
     }
   }
@@ -472,7 +473,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
         );
       }
     }
@@ -535,7 +536,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('PDF: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('PDF: ${erroAmigavel(e)}'))),
         );
       }
     } finally {
@@ -594,7 +595,7 @@ class _FiftyTwoWeeksScheduleBodyState extends State<_FiftyTwoWeeksScheduleBody> 
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+        SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

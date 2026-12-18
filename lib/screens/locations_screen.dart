@@ -375,7 +375,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 if (_hintForError(_loadError) != null) ...[
                   const SizedBox(height: 10),
                   Text(
-                    _hintForError(_loadError)!,
+                    trv(_hintForError(_loadError)!),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -412,7 +412,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       ),
                       children: [
                         SelectableText(
-                          _loadError.toString(),
+                          trv(_loadError.toString()),
                           style: TextStyle(
                             fontSize: 11,
                             color: context.appTextMuted,

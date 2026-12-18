@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:controle_total_premium/l10n/notificacao_idioma.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
+import 'package:controle_total_premium/assessor/raio_glossario.dart';
 import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/services/widget_native_payload_builder.dart';
@@ -110,6 +112,21 @@ void main() {
     IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
     expect(vozDoIdioma(), 'pt-BR');
     expect(trv('Configurações'), 'Configurações');
+  });
+
+  test('Raio: glossário en/es → pt e erro técnico vira mensagem amigável', () {
+    expect(raioGlossarioParaPt('I spent 50 dollars at the supermarket today'),
+        'gastei 50 reais as the supermercado hoje');
+    expect(raioGlossarioParaPt('Cita con el dentista mañana a las 3pm'),
+        'compromisso com el dentista amanha as 3h da tarde');
+    expect(raioGlossarioParaPt('gastei 20 no mercado'), 'gastei 20 no mercado');
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.en);
+    expect(erroAmigavel(Exception('[cloud_firestore/permission-denied] Missing or insufficient permissions.')),
+        "You don't have permission for this action.");
+    expect(erroAmigavel('SocketException: Failed host lookup'), contains('internet'));
+    expect(erroAmigavel(StateError('_Map<String, dynamic> is not a subtype')), isNot(contains('_Map')));
+    IdiomaService.instance.definirParaTeste(IdiomaPreferencia.ptBR);
+    expect(erroAmigavel(Exception('Saldo insuficiente.')), 'Saldo insuficiente.');
   });
 
   test('notificação local e PDF em isolate: partes fixas no idioma, dado intacto', () {

@@ -27,6 +27,7 @@ import '../widgets/finance_transfer_bottom_sheet.dart';
 import '../screens/finance_screen.dart' show FinanceInsightSheet, FinanceInsightScope;
 import '../widgets/finance_account_category_sheet.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre o mesmo painel de conta do módulo Financeiro (gráficos, edição, comprovantes).
 abstract final class FinanceAccountCategorySheetLauncher {
@@ -354,7 +355,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao confirmar: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -415,7 +416,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro: {0}', [e]))),
+          SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)]))),
         );
       }
     }
@@ -515,7 +516,7 @@ abstract final class FinanceAccountCategorySheetLauncher {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(trv('Erro ao exportar PDF: ${e.toString().split('\n').first}')),
+            content: Text(trv('Erro ao exportar PDF: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
           ),
         );

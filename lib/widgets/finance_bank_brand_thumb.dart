@@ -4,6 +4,7 @@ import '../constants/finance_bank_brand_hosts.dart';
 
 import '../constants/finance_bank_presets.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 
 
@@ -261,7 +262,7 @@ class _InitialsInner extends StatelessWidget {
 
       child: Text(
 
-        label,
+        trv(label),
 
         maxLines: 1,
 

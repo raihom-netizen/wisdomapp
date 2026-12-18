@@ -22,6 +22,7 @@ import '../widgets/fast_text_field.dart';
 import '../widgets/horas_extras_source_tab_bar.dart';
 import '../widgets/scale_rates_timeline_strip.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Configuração de horas extras / banco de horas: Goiás (padrão), CLT ou personalizado.
 class HorasExtrasConfigScreen extends StatefulWidget {
@@ -279,7 +280,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao salvar período: {0}', [e]))),
+          SnackBar(content: Text(tr('Erro ao salvar período: {0}', [erroAmigavel(e)]))),
         );
       }
     }
@@ -326,7 +327,7 @@ class _HorasExtrasConfigScreenState extends State<HorasExtrasConfigScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr('Erro ao salvar: {0}', [e])),
+            content: Text(tr('Erro ao salvar: {0}', [erroAmigavel(e)])),
             backgroundColor: AppColors.error,
           ),
         );

@@ -19,6 +19,7 @@ import 'investimentos_repo.dart';
 import 'investimentos_retirada.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Modelo pronto: preenche tipo, indexador, taxa (e o banco, quando é dele).
 class ModeloAplicacao {
@@ -305,7 +306,7 @@ class _FolhaAplicacaoState extends State<_FolhaAplicacao> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
+          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${erroAmigavel(e)}'))));
     }
   }
 
@@ -585,7 +586,7 @@ Future<void> registrarMovimentoRapido(
       msg('Aplicação registrada.');
     }
   } catch (e) {
-    msg('Não foi possível gravar: ${e.toString().split('\n').first}');
+    msg('Não foi possível gravar: ${erroAmigavel(e)}');
   }
 }
 

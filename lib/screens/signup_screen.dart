@@ -163,7 +163,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(_friendlyError(e)), backgroundColor: AppColors.error),
+            content: Text(trv(_friendlyError(e))), backgroundColor: AppColors.error),
       );
     } finally {
       if (mounted) setState(() => _loading = false);

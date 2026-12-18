@@ -445,7 +445,7 @@ class _VendasParcelamentoPainelState extends State<VendasParcelamentoPainel> {
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(_brl(p.valor), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appTextPrimary)),
+                Text(trv(_brl(p.valor)), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: context.appTextPrimary)),
                 if (p.juros > 0)
                   Text(trv('+ ${_brl(p.juros)}'), style: const TextStyle(fontSize: 11.5, color: Color(0xFFEA580C), fontWeight: FontWeight.w700)),
               ]),

@@ -1590,7 +1590,7 @@ class _ModernVideoCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(3),
                             ),
                             child: Text(
-                              _sourceLabel(),
+                              trv(_sourceLabel()),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 9,

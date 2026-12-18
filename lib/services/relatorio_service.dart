@@ -719,7 +719,7 @@ class RelatorioService {
                 width: double.infinity,
                 padding: const pw.EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                 child: pw.Text(
-                  _formatarPeriodoFaixa(mes),
+                  trv(_formatarPeriodoFaixa(mes)),
                   style: pw.TextStyle(
                     fontSize: 12,
                     fontWeight: pw.FontWeight.bold,
@@ -738,7 +738,7 @@ class RelatorioService {
                   border: pw.Border.all(color: _pdfGrey300),
                 ),
                 child: pw.Text(
-                  _formatarPeriodoFaixa(mes),
+                  trv(_formatarPeriodoFaixa(mes)),
                   style: pw.TextStyle(
                     fontSize: 11,
                     fontWeight: pw.FontWeight.bold,

@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart'
 import '../utils/date_picker_a11y.dart';
 import '../utils/pwa_install_helper.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class DownloadsScreen extends StatefulWidget {
   final String? uid;
@@ -388,7 +389,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao gerar PDF: {0}', [e]))),
+          SnackBar(content: Text(tr('Erro ao gerar PDF: {0}', [erroAmigavel(e)]))),
         );
       }
     }

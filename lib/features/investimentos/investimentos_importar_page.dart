@@ -14,6 +14,7 @@ import 'investimentos_repo.dart';
 import 'investimentos_texto.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class InvestimentosImportarPage extends StatefulWidget {
   const InvestimentosImportarPage({super.key, required this.uid, required this.uidDoc});
@@ -57,7 +58,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
       if (!mounted) return;
       setState(() {
         _lendo = false;
-        _erro = 'Não foi possível ler o arquivo: ${e.toString().split('\n').first}';
+        _erro = 'Não foi possível ler o arquivo: ${erroAmigavel(e)}';
       });
     }
   }
@@ -94,7 +95,7 @@ class _InvestimentosImportarPageState extends State<InvestimentosImportarPage> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(trv('Parou em $n: ${e.toString().split('\n').first}'))));
+          .showSnackBar(SnackBar(content: Text(trv('Parou em $n: ${erroAmigavel(e)}'))));
     }
   }
 

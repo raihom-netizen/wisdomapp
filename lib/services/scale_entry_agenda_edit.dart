@@ -12,6 +12,7 @@ import 'agenda_reminder_edit_service.dart';
 import 'audiencia_reminder_service.dart';
 import 'express_compromisso_agenda_sync.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre [CompromissoFormPage] / compromisso expresso em tela cheia.
 class ScaleEntryAgendaEdit {
@@ -118,7 +119,7 @@ class ScaleEntryAgendaEdit {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Erro ao carregar Agenda: ${e.toString().split('\n').first}',
+              'Erro ao carregar Agenda: ${erroAmigavel(e)}',
             ),
             backgroundColor: AppColors.error,
           ),

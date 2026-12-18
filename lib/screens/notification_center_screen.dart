@@ -19,6 +19,7 @@ import '../utils/firestore_user_doc_id.dart';
 import '../widgets/compromisso_contact_chips.dart';
 import '../widgets/finance_transaction_edit_dialog.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abas legadas (deep link de push). A UI moderna usa só Todos / Financeiro /
 /// Compromissos — o WisdomApp não tem Plantões nem Audiências.
@@ -177,7 +178,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       await _dispensar(e);
       _snack('Compromisso concluído.');
     } catch (err) {
-      _snack('Não foi possível concluir: ${err.toString().split('\n').first}',
+      _snack('Não foi possível concluir: ${erroAmigavel(err)}',
           erro: true);
     } finally {
       if (mounted) setState(() => _ocupados.remove(e.id));
@@ -221,7 +222,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     } catch (err) {
       _snack(
           'Não foi possível abrir o lançamento: '
-          '${err.toString().split('\n').first}',
+          '${erroAmigavel(err)}',
           erro: true);
     } finally {
       if (mounted) setState(() => _ocupados.remove(e.id));

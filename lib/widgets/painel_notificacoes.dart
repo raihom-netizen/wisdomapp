@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'fast_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class PainelNotificacoes extends StatefulWidget {
   const PainelNotificacoes({super.key});
@@ -30,7 +31,7 @@ class _PainelNotificacoesState extends State<PainelNotificacoes> {
       _mensagemCtrl.clear();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('🚀 Notificação enviada para a fila de disparo!'))));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro ao disparar: {0}', [e]))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro ao disparar: {0}', [erroAmigavel(e)]))));
     } finally {
       setState(() => _enviando = false);
     }

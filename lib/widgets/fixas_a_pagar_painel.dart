@@ -13,6 +13,7 @@ import '../utils/firestore_user_doc_id.dart';
 import 'finance_confirm_payment_sheet.dart';
 import 'finance_load_error_box.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 const _kVermelho = Color(0xFFDC2626);
 const _kLaranja = Color(0xFFEA580C);
@@ -536,7 +537,7 @@ class _FixasAPagarPainelState extends State<FixasAPagarPainel> {
       FinanceTransactionsHub.notifyMutated(uid: widget.uid, effectiveDate: i.venc);
       _snack(widget.receita ? 'Recebimento confirmado.' : 'Pagamento confirmado.');
     } catch (e) {
-      _snack('Erro ao confirmar: ${e.toString().split('\n').first}', erro: true);
+      _snack('Erro ao confirmar: ${erroAmigavel(e)}', erro: true);
     } finally {
       if (mounted) setState(() => _ocupados.remove(i.id));
     }

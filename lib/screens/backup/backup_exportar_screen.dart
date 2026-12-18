@@ -10,6 +10,7 @@ import '../../services/user_backup_service.dart';
 import '../../theme/theme_context.dart';
 import '../../widgets/backup_ui.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Opções de destino desta exportação.
 enum DestinoExportacao { pasta, drive, compartilhar }
@@ -147,7 +148,7 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
       if (!mounted) return;
       setState(() {
         _etapa = _Etapa.erro;
-        _erro = e.toString().split('\n').first;
+        _erro = erroAmigavel(e);
       });
     }
   }
@@ -281,18 +282,18 @@ class _BackupExportarScreenState extends State<BackupExportarScreen> {
             onTap: () => setState(() => _destino = o.$1),
           ),
         if (kIsWeb) ...[
-          const BackupAviso(
-            texto: 'Para guardar no Google Drive pelo computador: baixe o '
-                'arquivo e arraste para drive.google.com.',
+          BackupAviso(
+            texto: trv('Para guardar no Google Drive pelo computador: baixe o '
+                'arquivo e arraste para drive.google.com.'),
             icone: Icons.add_to_drive_rounded,
             cor: Color(0xFF1A73E8),
           ),
           const SizedBox(height: 12),
         ],
-        const BackupAviso(
-          texto: 'Entram escalas, agenda, financeiro, metas, investimentos, '
+        BackupAviso(
+          texto: trv('Entram escalas, agenda, financeiro, metas, investimentos, '
               'progresso dos cursos e configurações. Fotos e PDFs continuam '
-              'guardados no servidor (no arquivo vai só o registro deles).',
+              'guardados no servidor (no arquivo vai só o registro deles).'),
           icone: Icons.inventory_2_rounded,
           cor: Color(0xFF059669),
         ),

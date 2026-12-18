@@ -256,7 +256,7 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
           children: [
             PreviaCabecalho(
               titulo: trv(widget.titulo),
-              subtitulo: widget.subtitulo,
+              subtitulo: trvN(widget.subtitulo),
               icone: widget.icone,
               cor: widget.cor,
               topo: topo,

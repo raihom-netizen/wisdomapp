@@ -79,7 +79,7 @@ class FastSearchField extends StatelessWidget {
       onSubmitted: onSubmitted,
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: trvN(hintText),
         prefixIcon: Icon(prefixIcon, size: 22),
         suffixIcon: suffix,
         isDense: dense,

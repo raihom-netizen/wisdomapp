@@ -29,6 +29,7 @@ import '../services/yearly_commitment_repeat_service.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'agenda_form_footer_actions.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Lançamento rápido na escala sem exigir plantão pré-cadastrado.
 ///
@@ -402,7 +403,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
   InputDecoration _fieldDeco({required String labelText, String? hintText}) {
     return InputDecoration(
       labelText: trv(labelText),
-      hintText: hintText,
+      hintText: trvN(hintText),
       isDense: true,
       filled: true,
       fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
@@ -552,7 +553,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr('Não foi possível duplicar: {0}', [e])),
+        content: Text(tr('Não foi possível duplicar: {0}', [erroAmigavel(e)])),
       ));
     }
   }
@@ -1252,7 +1253,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
         );
       }
     } finally {
@@ -1341,7 +1342,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                             },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
                       label: Text(
-                        dataNoIdioma('EEEE, d \'de\' MMMM').format(_day),
+                        trv(dataNoIdioma('EEEE, d \'de\' MMMM').format(_day)),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       style: FilledButton.styleFrom(
@@ -1373,8 +1374,8 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                           const SizedBox(width: 9),
                           Expanded(
                             child: Text(
-                              dataNoIdioma('EEEE, d \'de\' MMMM')
-                                  .format(_day),
+                              trv(dataNoIdioma('EEEE, d \'de\' MMMM')
+                                  .format(_day)),
                               style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 13.5,
@@ -1405,7 +1406,7 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                               }
                             },
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                      label: Text(_labelBotaoDatasExpresso(),
+                      label: Text(trv(_labelBotaoDatasExpresso()),
                           style: const TextStyle(fontWeight: FontWeight.w800)),
                       style: FilledButton.styleFrom(
                         alignment: Alignment.centerLeft,
@@ -1539,9 +1540,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
                           children: [
                             if (_privateTemplate != null && !_privateOverride)
                               Text(
-                                _isPrivateFixedFromTemplate(_privateTemplate!)
+                                trv(_isPrivateFixedFromTemplate(_privateTemplate!)
                                     ? tr('Valor fixo do plantão «{0}» (Configurações → Plantões).', [_privateTemplate!.name])
-                                    : tr('Por hora conforme tabela da escala e o plantão «{0}» (Configurações → Plantões).', [_privateTemplate!.name]),
+                                    : tr('Por hora conforme tabela da escala e o plantão «{0}» (Configurações → Plantões).', [_privateTemplate!.name])),
                                 style: TextStyle(
                                     fontSize: 12.5,
                                     color: context.appTextSecondary,
@@ -1631,9 +1632,9 @@ class _LancamentoExpressoBodyState extends State<_LancamentoExpressoBody> {
               _expressoCard(
                 icon: Icons.badge_rounded,
                 title: tr('Identificação'),
-                subtitle: _isCompromissoMode
+                subtitle: trvN(_isCompromissoMode
                     ? 'Toque num ícone para preencher rápido — ou abra a lista.'
-                    : null,
+                    : null),
                 children: [
                   // Atalhos visuais (6 ícones modernos coloridos) só no fluxo
                   // de compromisso simples. Toque preenche descrição + cor.

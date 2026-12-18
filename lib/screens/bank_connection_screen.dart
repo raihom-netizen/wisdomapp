@@ -16,6 +16,7 @@ import '../widgets/premium_pro_value_copy.dart';
 import '../utils/debounced_text_controller.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Seleção de instituição + fluxo seguro (Pluggy/Open Finance) — integração real via widget/link nas Cloud Functions.
 class BankConnectionScreen extends StatefulWidget {
@@ -106,7 +107,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       if (mounted) {
         debugPrint('Conectar banco (início do fluxo): $e $st');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Não foi possível iniciar a conexão. Tente de novo. ({0})', [e]))),
+          SnackBar(content: Text(tr('Não foi possível iniciar a conexão. Tente de novo. ({0})', [erroAmigavel(e)]))),
         );
       }
       return;
@@ -123,9 +124,9 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              extra.isEmpty
+              trv(extra.isEmpty
                   ? tr('Conexão cancelada ou não concluída.')
-                  : tr('Não concluiu. {0}', [extra]),
+                  : tr('Não concluiu. {0}', [extra])),
             ),
           ),
         );
@@ -162,7 +163,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
       if (mounted) {
         debugPrint('Conectar banco (Pluggy/Firestore): $e $st');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Falha ao concluir a conexão. Tente de novo. ({0})', [e]))),
+          SnackBar(content: Text(tr('Falha ao concluir a conexão. Tente de novo. ({0})', [erroAmigavel(e)]))),
         );
       }
     }
@@ -248,7 +249,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  PluggySyncSchedule.connectFlowNotice,
+                                  trv(PluggySyncSchedule.connectFlowNotice),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     height: 1.4,
@@ -328,7 +329,7 @@ class _BankConnectionScreenState extends State<BankConnectionScreen> {
                         backgroundColor: AppColors.primary.withValues(alpha: 0.12),
                         child: Icon(Icons.account_balance_rounded, color: AppColors.primary),
                       ),
-                      title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(trv(b.name), style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(
                         tr('Login seguro no site do banco · você autoriza o compartilhamento'),
                         style: TextStyle(fontSize: 11),
@@ -397,7 +398,7 @@ class _PluggyConsentSheet extends StatelessWidget {
                 ),
               ),
               Text(
-                bankName,
+                trv(bankName),
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
@@ -416,7 +417,7 @@ class _PluggyConsentSheet extends StatelessWidget {
                           children: [
                             Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(t, style: const TextStyle(fontSize: 14))),
+                            Expanded(child: Text(trv(t), style: const TextStyle(fontSize: 14))),
                           ],
                         ),
                       )),

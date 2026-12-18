@@ -715,7 +715,7 @@ class _BankTipTile extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          _labelCategoria(entry.categoriaSlug),
+                          trv(_labelCategoria(entry.categoriaSlug)),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,

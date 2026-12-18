@@ -335,7 +335,7 @@ Future<RaioCard> _compartilhar(
           Expanded(child: Text(tr('Acesso TOTAL à sua conta'), style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF92400E)))),
         ]),
         const SizedBox(height: 6),
-        const Text(_textoAcessoTotal, style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF334155))),
+        Text(trv(_textoAcessoTotal), style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF334155))),
       ]),
       _bloco(cor: const Color(0xFF7C3AED), filhos: [
         Text(tr('Já autorizados: {0} de {1}', [invites.length, max]),
@@ -346,7 +346,7 @@ Future<RaioCard> _compartilhar(
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Row(children: [
-              Text(_emojiStatus(i)),
+              Text(trv(_emojiStatus(i))),
               const SizedBox(width: 8),
               Expanded(child: Text(trv(i.email), maxLines: 1, overflow: TextOverflow.ellipsis)),
             ]),
@@ -435,7 +435,7 @@ Future<RaioCard> _remover(BuildContext context, RaioContaPedido p, String princi
                 value: i.email,
                 contentPadding: EdgeInsets.zero,
                 title: Text(trv(i.email), maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(_rotuloStatus(i), maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(trv(_rotuloStatus(i)), maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
           ]),
         ),

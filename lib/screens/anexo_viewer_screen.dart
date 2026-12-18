@@ -14,6 +14,7 @@ import '../theme/app_colors.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'anexo_viewer_stub.dart' if (dart.library.html) 'anexo_viewer_web.dart' as anexo_web;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Exibe comprovante (PDF ou imagem) dentro do app.
 class AnexoViewerScreen extends StatefulWidget {
@@ -232,7 +233,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(trv('Erro ao compartilhar: ${e.toString().split('\n').first}')),
+            content: Text(trv('Erro ao compartilhar: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -255,7 +256,7 @@ class _AnexoViewerScreenState extends State<AnexoViewerScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(trv('Erro ao baixar: ${e.toString().split('\n').first}')),
+            content: Text(trv('Erro ao baixar: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
           ),
         );

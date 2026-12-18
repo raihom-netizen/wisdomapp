@@ -13,6 +13,7 @@ import '../services/notification_sound_catalog.dart';
 import '../services/notification_sound_preferences.dart';
 import '../services/scale_notifications_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela Premium de Configurações > Sons das notificações.
 ///
@@ -151,7 +152,7 @@ class _NotificationSoundSettingsScreenState
       if (mounted) setState(() {});
       _toast('Áudio "${f.name}" definido para ${cat.shortName}.');
     } catch (e) {
-      _toast('Erro ao escolher áudio: ${e.toString().split('\n').first}',
+      _toast('Erro ao escolher áudio: ${erroAmigavel(e)}',
           error: true);
     }
   }

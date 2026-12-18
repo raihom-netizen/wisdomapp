@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../utils/br_masks.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class AssegoPublicSignupScreen extends StatefulWidget {
   const AssegoPublicSignupScreen({super.key, this.partnershipId});
@@ -74,7 +75,7 @@ class _AssegoPublicSignupScreenState extends State<AssegoPublicSignupScreen> {
       if (!mounted) return;
       setState(() {
         _resultMessage =
-            'Erro ao enviar cadastro: ${e.toString().split('\n').first}';
+            'Erro ao enviar cadastro: ${erroAmigavel(e)}';
       });
     } finally {
       if (mounted) setState(() => _saving = false);

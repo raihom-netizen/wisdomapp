@@ -313,7 +313,7 @@ class _FixasTotalizadorCardState extends State<FixasTotalizadorCard> {
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: context.appTextPrimary)),
                 ),
                 if (sel != null)
-                  Text(_pct(sel.valor, total),
+                  Text(trv(_pct(sel.valor, total)),
                       style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: cores[_tocada])),
               ]),
             ),

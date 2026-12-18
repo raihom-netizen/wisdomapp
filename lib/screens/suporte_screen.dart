@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../services/user_feedback_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Página de Suporte — igual à página de sugestões: usuário envia mensagem, admin responde no painel.
 /// Não exibe telefone nem e-mail; todo atendimento via Admin > Sugestões.
@@ -80,7 +81,7 @@ class _SuporteScreenState extends State<SuporteScreen> {
       if (mounted) {
         setState(() => _sending = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao enviar: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao enviar: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     }

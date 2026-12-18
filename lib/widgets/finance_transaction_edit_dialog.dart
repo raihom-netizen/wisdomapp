@@ -42,6 +42,7 @@ import 'finance_transfer_bottom_sheet.dart';
 import 'goal_deposit_ui.dart';
 import 'finance/regra_categoria_previa.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 typedef FinanceTxEditOnSaved = void Function(
   String docId,
@@ -1342,7 +1343,7 @@ Future<bool> showFinanceTransactionEditDialog({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr('Erro ao anexar comprovante: {0}', [e]))));
+              SnackBar(content: Text(tr('Erro ao anexar comprovante: {0}', [erroAmigavel(e)]))));
         }
       }
     }
@@ -1427,7 +1428,7 @@ Future<bool> showFinanceTransactionEditDialog({
   } catch (err) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
+        content: Text(trv('Erro ao atualizar: ${erroAmigavel(err)}')),
         backgroundColor: AppColors.error,
       ));
     }

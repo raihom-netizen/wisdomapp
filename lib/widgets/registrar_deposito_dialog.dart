@@ -12,6 +12,7 @@ import 'goal_finance_account_field.dart';
 import 'brl_amount_text_field.dart';
 import 'goal_ui_moderno.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre o diálogo «Registrar depósito» (meta clássica ou complemento).
 Future<bool> showRegistrarDepositoDialog({
@@ -178,7 +179,7 @@ class _RegistrarDepositoDialogContentState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            trv('Erro ao registrar depósito: ${e.toString().split('\n').first}'),
+            trv('Erro ao registrar depósito: ${erroAmigavel(e)}'),
           ),
         ),
       );

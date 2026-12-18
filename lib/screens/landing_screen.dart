@@ -32,6 +32,7 @@ import '../theme/theme_context.dart';
 import '../assessor/raio_cartao.dart' show RaioAvatar, RaioFaixa;
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Página de divulgação do WISDOMAPP (hero, módulos, planos e rodapé).
 class LandingScreen extends StatefulWidget {
@@ -646,7 +647,7 @@ class _LandingScreenState extends State<LandingScreen>
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   SnackBar(
                       content: Text(
-                          trc('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
+                          trc('Erro: ${erroAmigavel(e)}'))),
                 );
               }
             },

@@ -30,6 +30,7 @@ import '../widgets/commitment_description_picker.dart';
 import 'raio_intencao.dart';
 import 'raio_modelo.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Resolve e GRAVA as ações do Raio ⚡ com os serviços que o app já usa —
 /// mesmo formato de dados, espelhos (`scales/agenda_*`), notificações,
@@ -67,7 +68,7 @@ class RaioAcoesService {
       }
       if (i.ehMeta) await _resolverMeta(i);
     } catch (e) {
-      i.aviso = 'Não consegui buscar seus dados agora (${e.toString().split('\n').first}).';
+      i.aviso = 'Não consegui buscar seus dados agora (${erroAmigavel(e)}).';
     }
     i.resolvido = true;
   }

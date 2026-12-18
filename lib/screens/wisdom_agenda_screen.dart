@@ -56,6 +56,7 @@ import '../widgets/agenda_dia_resumo_card.dart';
 import '../utils/finance_shared_stream.dart';
 import '../utils/home_shell_layout.dart' show homeShellScrollBottomPadding;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 enum _AgendaMesAba { todos, financeiro, particular }
 
@@ -1118,7 +1119,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv('Erro ao gerar PDF: ${e.toString().split('\n').first}'),
+              trv('Erro ao gerar PDF: ${erroAmigavel(e)}'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -1257,7 +1258,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv('Erro ao gravar: ${e.toString().split('\n').first}'),
+              trv('Erro ao gravar: ${erroAmigavel(e)}'),
             ),
           ),
         );
@@ -2122,8 +2123,8 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ),
                     ),
                     child: Text(
-                      dataNoIdioma("EEEE, d 'de' MMMM 'de' yyyy")
-                          .format(dayStart),
+                      trv(dataNoIdioma("EEEE, d 'de' MMMM 'de' yyyy")
+                          .format(dayStart)),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
@@ -2601,7 +2602,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      dataNoIdioma("d 'de' MMMM").format(day),
+                      trv(dataNoIdioma("d 'de' MMMM").format(day)),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: ctx.isDarkMode
@@ -4053,7 +4054,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        dataNoIdioma('EEEE, dd/MM/yyyy').format(day),
+                        trv(dataNoIdioma('EEEE, dd/MM/yyyy').format(day)),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -4533,7 +4534,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 6),
       child: Text(
-        dataNoIdioma('EEEE, dd/MM').format(day),
+        trv(dataNoIdioma('EEEE, dd/MM').format(day)),
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -5968,7 +5969,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao trocar a cor: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao trocar a cor: ${erroAmigavel(e)}')),
           backgroundColor: const Color(0xFFB91C1C),
         ));
       }
@@ -6050,7 +6051,7 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(trv('Erro ao gravar: ${e.toString().split('\n').first}')),
+        content: Text(trv('Erro ao gravar: ${erroAmigavel(e)}')),
         backgroundColor: const Color(0xFFB91C1C),
       ));
     }

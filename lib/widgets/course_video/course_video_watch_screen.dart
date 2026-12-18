@@ -758,7 +758,7 @@ class _SpeedControlBarState extends State<_SpeedControlBar> {
                                 : null,
                           ),
                           child: Text(
-                            _speedLabel(s),
+                            trv(_speedLabel(s)),
                             style: TextStyle(
                               color: _speed == s
                                   ? widget.accent

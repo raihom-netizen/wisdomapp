@@ -111,6 +111,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Bora Investir — hub orçamento doméstico (abre no navegador; o site B3 bloqueia iframe).
 const String _kDicasBoraInvestirUrl =
@@ -746,7 +747,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              trv('Erro ao salvar lançamento: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
+              trv('Erro ao salvar lançamento: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
           duration: const Duration(seconds: 5),
         ),
@@ -2951,7 +2952,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao atualizar: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao atualizar: ${erroAmigavel(e)}')),
         ));
       }
     }
@@ -2985,7 +2986,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao atualizar: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao atualizar: ${erroAmigavel(e)}')),
         ));
       }
     }
@@ -4074,9 +4075,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              SensitiveBalancePreferences.formatBrl(
+                              trv(SensitiveBalancePreferences.formatBrl(
                                   totalPendentes,
-                                  hidden: _hideSensitiveBalances),
+                                  hidden: _hideSensitiveBalances)),
                               style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
@@ -4217,9 +4218,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              SensitiveBalancePreferences.formatBrl(
+                              trv(SensitiveBalancePreferences.formatBrl(
                                   totalPendentes,
-                                  hidden: _hideSensitiveBalances),
+                                  hidden: _hideSensitiveBalances)),
                               style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
@@ -4387,7 +4388,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(trv('Erro ao pagar fatura: ${e.toString().split('\n').first}')),
+              Text(trv('Erro ao pagar fatura: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -4431,7 +4432,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              SensitiveBalancePreferences.formatBrl(value, hidden: hideAmount),
+              trv(SensitiveBalancePreferences.formatBrl(value, hidden: hideAmount)),
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
@@ -4492,7 +4493,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              SensitiveBalancePreferences.formatBrl(value, hidden: hideAmount),
+              trv(SensitiveBalancePreferences.formatBrl(value, hidden: hideAmount)),
               style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
@@ -5449,7 +5450,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(tr('Erro ao exportar PDF: {0}', [e])),
+              content: Text(tr('Erro ao exportar PDF: {0}', [erroAmigavel(e)])),
               backgroundColor: AppColors.error),
         );
       }
@@ -5537,7 +5538,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
+        content: Text(trv('Erro ao confirmar: ${erroAmigavel(e)}')),
         backgroundColor: AppColors.error,
       ));
     }
@@ -6062,7 +6063,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
+            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)]))));
       }
     }
   }
@@ -6104,7 +6105,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao excluir: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao excluir: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -6550,7 +6551,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                dataNoIdioma('MMM').format(s),
+                                trv(dataNoIdioma('MMM').format(s)),
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -8915,7 +8916,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: context.appDeepTitle)),
-                Text(dataNoIdioma('dd MMM').format(e.date),
+                Text(trv(dataNoIdioma('dd MMM').format(e.date)),
                     style: TextStyle(
                         color: context.isDarkMode
                             ? context.appTextMuted
@@ -8993,7 +8994,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(trv('Erro ao salvar: ${err.toString().split('\n').first}')),
+                  Text(trv('Erro ao salvar: ${erroAmigavel(err)}')),
               backgroundColor: AppColors.error),
         );
       }
@@ -9031,7 +9032,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: context.appDeepTitle)),
-                Text(dataNoIdioma('dd MMM').format(e.date),
+                Text(trv(dataNoIdioma('dd MMM').format(e.date)),
                     style: TextStyle(
                         color: context.isDarkMode
                             ? context.appTextMuted
@@ -10089,7 +10090,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Icon(Icons.beach_access_rounded,
                                       color: AppColors.accent, size: 30),
                                   const SizedBox(height: 10),
-                                  Text(_folgasCardLabel(),
+                                  Text(trv(_folgasCardLabel()),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -10220,8 +10221,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                         const EdgeInsets.only(
                                                             top: 6),
                                                     child: Text(
-                                                        dataNoIdioma('MMM')
-                                                            .format(s),
+                                                        trv(dataNoIdioma('MMM')
+                                                            .format(s)),
                                                         style: const TextStyle(
                                                             fontSize: 10,
                                                             fontWeight:

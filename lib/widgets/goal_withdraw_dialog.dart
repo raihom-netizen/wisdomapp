@@ -11,6 +11,7 @@ import 'brl_amount_text_field.dart';
 import 'goal_finance_account_field.dart';
 import 'goal_ui_moderno.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// «Resgatar / Retirar da meta»: tira dinheiro guardado da meta e (por
 /// padrão) devolve para a conta escolhida no Financeiro — como entrada fora
@@ -125,7 +126,7 @@ class _GoalWithdrawDialogState extends State<_GoalWithdrawDialog> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+        SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

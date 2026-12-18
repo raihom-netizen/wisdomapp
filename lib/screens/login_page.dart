@@ -4,6 +4,7 @@ import '../widgets/premium_button.dart';
 import '../widgets/premium_text_field.dart';
 import '../services/auth_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /* * VERSÃO: 1.1.1
  * PROJETO: CONTROLE TOTAL
@@ -73,7 +74,7 @@ class _LoginPageState extends State<LoginPage> {
                 } catch (e) {
                   if (!ctx.mounted) return;
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(trv('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
+                    SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
                   );
                 }
               },
@@ -177,7 +178,7 @@ class _LoginPageState extends State<LoginPage> {
                         style: TextButton.styleFrom(
                           foregroundColor: colorScheme.primary,
                         ),
-                        child: const Text("Esqueceu a senha?"),
+                        child: Text(trv("Esqueceu a senha?")),
                       ),
                     ),
                     const SizedBox(height: 32),

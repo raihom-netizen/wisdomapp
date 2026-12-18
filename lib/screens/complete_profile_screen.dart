@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/br_masks.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela para o usuário que fez cadastro rápido completar seus dados (ex.: CPF) e poder usar login por CPF depois.
 class CompleteProfileScreen extends StatefulWidget {
@@ -49,7 +50,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(trv('Erro: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}'))),
+        SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class SuperAdminHome extends StatefulWidget {
   const SuperAdminHome({super.key});
@@ -27,7 +28,7 @@ class _SuperAdminHomeState extends State<SuperAdminHome> {
       });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('✅ Configurações de Backup atualizadas!'))));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro: {0}', [e]))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('❌ Erro: {0}', [erroAmigavel(e)]))));
     } finally {
       setState(() => _isSaving = false);
     }

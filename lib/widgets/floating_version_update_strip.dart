@@ -90,7 +90,7 @@ class FloatingVersionUpdateStrip extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              _subtitle(serverVersion),
+                              trv(_subtitle(serverVersion)),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.88),
                                 fontSize: 10,
@@ -127,7 +127,7 @@ class FloatingVersionUpdateStrip extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          _actionLabel(),
+                          trv(_actionLabel()),
                           style: const TextStyle(
                               fontWeight: FontWeight.w900, fontSize: 12),
                         ),

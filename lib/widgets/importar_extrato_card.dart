@@ -9,6 +9,7 @@ import '../theme/theme_context.dart';
 import '../utils/extrato_import.dart';
 import 'importar_rapido_card.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Card «Importar extrato ou fatura» com Câmera / Galeria / Arquivo à vista.
 ///
@@ -98,7 +99,7 @@ Future<void> importarExtrato({
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Não consegui abrir o arquivo: {0}', [e]))),
+        SnackBar(content: Text(tr('Não consegui abrir o arquivo: {0}', [erroAmigavel(e)]))),
       );
     }
     return;
@@ -169,7 +170,7 @@ Future<void> importarExtratoDeArquivo({
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv(msg))));
 
   if (erro != null) {
-    aviso('Não consegui ler o arquivo: $erro');
+    aviso('Não consegui ler o arquivo: ${erroAmigavel(erro)}');
     return;
   }
   if (texto.trim().isEmpty) {

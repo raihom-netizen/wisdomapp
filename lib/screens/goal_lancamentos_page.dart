@@ -25,6 +25,7 @@ import '../widgets/goal_lancamentos_charts.dart';
 import '../widgets/keyed_stream_builder.dart';
 import '../widgets/registrar_deposito_dialog.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Um depósito da meta (documento de `goals/{id}/contributions`) já lido.
 class GoalDepositEntry {
@@ -251,7 +252,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
             : 'Depósito atualizado.');
       }
     } catch (err) {
-      _snack('Erro: ${err.toString().split('\n').first}');
+      _snack('Erro: ${erroAmigavel(err)}');
     }
   }
 
@@ -297,7 +298,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       _selecionados.remove(e.id);
       _snack('Lançamento excluído. Semanas recalculadas.');
     } catch (err) {
-      _snack('Erro: ${err.toString().split('\n').first}');
+      _snack('Erro: ${erroAmigavel(err)}');
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -335,7 +336,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       if (_selecionados.isEmpty) _selecionando = false;
     });
     if (erro != null) {
-      _snack('$feitos de $n excluídos. Erro: $erro');
+      _snack('$feitos de $n excluídos. Erro: ${erroAmigavel(erro)}');
     } else {
       _snack(feitos == 1
           ? 'Lançamento excluído. Semanas recalculadas.'
@@ -347,7 +348,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     try {
       await _actions.deposit(context);
     } catch (err) {
-      _snack('Erro: ${err.toString().split('\n').first}');
+      _snack('Erro: ${erroAmigavel(err)}');
     }
   }
 
@@ -610,7 +611,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            trv('Não foi possível carregar os lançamentos.\n${e.toString().split('\n').first}'),
+            trv('Não foi possível carregar os lançamentos.\n${erroAmigavel(e)}'),
             textAlign: TextAlign.center,
             style: TextStyle(color: context.appTextSecondary),
           ),
@@ -793,7 +794,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       itemBuilder: (_) => [
         PopupMenuItem(value: _kContaTodas, child: Text(tr('Todas as contas'))),
         for (final id in usadas.where((id) => id.isNotEmpty))
-          PopupMenuItem(value: id, child: Text(_contaNome(id, contas))),
+          PopupMenuItem(value: id, child: Text(trv(_contaNome(id, contas)))),
         if (usadas.contains(''))
           PopupMenuItem(value: _kSemConta, child: Text(tr('Sem conta'))),
       ],
@@ -814,7 +815,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       onSelected: (v) => setState(() => _ordem = v),
       itemBuilder: (_) => [
         for (final o in _Ordem.values)
-          PopupMenuItem(value: o, child: Text(_ordemLabel(o))),
+          PopupMenuItem(value: o, child: Text(trv(_ordemLabel(o)))),
       ],
       child: _FiltroChip(
         label: _ordemLabel(_ordem),
@@ -1200,7 +1201,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: context.appTextPrimary)),
-                    Text(dataNoIdioma('EEEE').format(e.date),
+                    Text(trv(dataNoIdioma('EEEE').format(e.date)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1221,7 +1222,7 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
                   _contaThumb(e.accountId, contas, 26, visual),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(_contaNome(e.accountId, contas),
+                    child: Text(trv(_contaNome(e.accountId, contas)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

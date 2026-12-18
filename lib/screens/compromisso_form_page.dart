@@ -1295,7 +1295,7 @@ class _CompromissoFormPageState extends State<CompromissoFormPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        _selectedDatesSummary(),
+                        trv(_selectedDatesSummary()),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,

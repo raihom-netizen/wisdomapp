@@ -7,6 +7,7 @@ import '../../theme/theme_context.dart';
 import '../../widgets/backup_ui.dart';
 import 'backup_exportar_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Backup automático em tela cheia: liga/desliga, frequência, horário,
 /// destino (pasta do aparelho / Google Drive), último backup e «Fazer agora».
@@ -103,7 +104,7 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-          content: Text(trv('Erro ao salvar: ${e.toString().split('\n').first}'))));
+          content: Text(trv('Erro ao salvar: ${erroAmigavel(e)}'))));
     }
   }
 
@@ -345,9 +346,9 @@ class _BackupAutomaticoScreenState extends State<BackupAutomaticoScreen> {
                     onTap: () => setState(() => _destino = DestinoBackup.drive),
                   )
                 else
-                  const BackupAviso(
-                    texto: 'Para guardar no Google Drive pelo computador, '
-                        'arraste o arquivo baixado para drive.google.com.',
+                  BackupAviso(
+                    texto: trv('Para guardar no Google Drive pelo computador, '
+                        'arraste o arquivo baixado para drive.google.com.'),
                     icone: Icons.add_to_drive_rounded,
                     cor: Color(0xFF1A73E8),
                   ),

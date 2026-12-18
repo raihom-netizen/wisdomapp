@@ -1004,7 +1004,7 @@ class _SmartInputBatchPreviewScreenState extends State<SmartInputBatchPreviewScr
                             Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                _compactRowSubtitle(row),
+                                trv(_compactRowSubtitle(row)),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600, height: 1.2),

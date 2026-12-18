@@ -4,6 +4,7 @@ import '../services/biometric_auth_service.dart';
 import '../constants/app_business_rules.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela de bloqueio por biometria: exibe ao abrir o app quando biometria está ativa (mobile).
 class BiometricGateScreen extends StatefulWidget {
@@ -95,7 +96,7 @@ class _BiometricGateScreenState extends State<BiometricGateScreen> with WidgetsB
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = erroAmigavel(e);
           _loading = false;
         });
       }

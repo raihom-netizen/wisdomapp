@@ -298,7 +298,7 @@ class RaioPreviaCartao extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         icon: const Icon(Icons.check_rounded),
-                        label: Text(_rotuloConfirmar(i), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        label: Text(trv(_rotuloConfirmar(i)), style: const TextStyle(fontWeight: FontWeight.w800)),
                       ),
                       if (_temEditar(i))
                         OutlinedButton.icon(

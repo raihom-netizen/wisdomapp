@@ -21,6 +21,7 @@ import '../widgets/fast_text_field.dart';
 import '../widgets/finance_bank_brand_thumb.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 enum _PeriodPreset { last30, last90, last365, custom }
 
@@ -379,7 +380,7 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     } finally {
@@ -745,14 +746,14 @@ class _FinanceBulkAssignScreenState extends State<FinanceBulkAssignScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _txTitle(d),
+                      trv(_txTitle(d)),
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _txSubtitle(d),
+                      trv(_txSubtitle(d)),
                       style: TextStyle(
                           fontSize: 12,
                           color: context.isDarkMode

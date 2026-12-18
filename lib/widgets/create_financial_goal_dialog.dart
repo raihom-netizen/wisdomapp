@@ -22,6 +22,7 @@ import '../widgets/goal_finance_account_field.dart';
 import '../widgets/fast_text_field.dart';
 import '../widgets/goal_ui_moderno.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre o formulário «Criar objetivo» (mesmo do módulo Objetivo Financeiro)
 /// em PRÉVIA TELA CHEIA com «Retornar» no topo.
@@ -842,7 +843,7 @@ Future<void> showFinancialGoalFormPage(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                trv('${isEdit ? 'Erro ao atualizar' : 'Erro ao criar meta'}: ${e.toString().split('\n').first}'))),
+                trv('${isEdit ? 'Erro ao atualizar' : 'Erro ao criar meta'}: ${erroAmigavel(e)}'))),
       );
     }
   } finally {
@@ -878,10 +879,10 @@ InputDecoration _inputDecoration(
   final r = BorderRadius.circular(14);
   return InputDecoration(
     labelText: trv(labelText),
-    hintText: hintText,
+    hintText: trvN(hintText),
     prefixIcon: prefixIcon,
-    prefixText: prefixText,
-    suffixText: suffixText,
+    prefixText: trvN(prefixText),
+    suffixText: trvN(suffixText),
     filled: true,
     fillColor:
         context.isDarkMode ? context.appInputFill : const Color(0xFFF8FAFC),

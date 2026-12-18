@@ -34,6 +34,7 @@ import '../widgets/fixed_pending_prefs_sheet.dart';
 import '../utils/fixed_flow_schedule.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 const EdgeInsets _kFixedFlowKeyboardScrollPad =
     EdgeInsets.fromLTRB(0, 0, 0, 260);
@@ -49,8 +50,8 @@ InputDecoration _fixedFlowPremiumInputDeco(
   final side = BorderSide(color: context.appChipIdleBorder);
   return InputDecoration(
     labelText: trv(labelText),
-    hintText: hintText,
-    helperText: helperText,
+    hintText: trvN(hintText),
+    helperText: trvN(helperText),
     filled: true,
     fillColor: context.appInputFill,
     isDense: true,
@@ -553,7 +554,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(
-                                            trv('Erro ao salvar: ${e.toString().split('\n').first}'))),
+                                            trv('Erro ao salvar: ${erroAmigavel(e)}'))),
                                   );
                                 }
                               }
@@ -1004,7 +1005,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                            trv('Erro ao gerar parcelas no Financeiro: ${e.toString().split('\n').first}')),
+                                            trv('Erro ao gerar parcelas no Financeiro: ${erroAmigavel(e)}')),
                                         backgroundColor: AppColors.error,
                                       ),
                                     );
@@ -1022,7 +1023,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                           content: Text(
-                                              trv('Erro: ${e.toString().split('\n').first}'))));
+                                              trv('Erro: ${erroAmigavel(e)}'))));
                                 }
                               }
                             },
@@ -1241,7 +1242,7 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))));
+            SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))));
       }
     }
   }

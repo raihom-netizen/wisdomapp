@@ -11,6 +11,7 @@ import '../widgets/maintenance_app_update_buttons.dart';
 import '../widgets/keyed_stream_builder.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 bool _maintenanceFullScreenAppliesToUser(
         Map<String, dynamic>? data, String? uid) =>
@@ -286,7 +287,7 @@ class _AdminDesativarButtonState extends State<_AdminDesativarButton> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     } finally {

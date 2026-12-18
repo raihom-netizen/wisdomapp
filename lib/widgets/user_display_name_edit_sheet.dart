@@ -671,7 +671,7 @@ class _UserDisplayNameEditPageState extends State<_UserDisplayNameEditPage> {
   }) {
     return InputDecoration(
       labelText: trv(label),
-      hintText: hint,
+      hintText: trvN(hint),
       prefixIcon: Icon(icone),
       filled: true,
       fillColor: context.appInputFill,

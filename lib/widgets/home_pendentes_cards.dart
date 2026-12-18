@@ -20,6 +20,7 @@ import 'fixas_contas_page.dart';
 import 'fixas_visao_geral.dart';
 import 'navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 const _kAzulRec = Color(0xFF0EA5E9);
 const _kAzulRecEscuro = Color(0xFF0284C7);
@@ -413,7 +414,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  _valor(resumo.total),
+                  trv(_valor(resumo.total)),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -482,7 +483,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      _valor(r.totalEmAberto),
+                      trv(_valor(r.totalEmAberto)),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -660,7 +661,7 @@ class _HomePendentesSecaoState extends State<HomePendentesSecao> {
       _snack(receita ? 'Recebimento confirmado.' : 'Pagamento confirmado.');
       return true;
     } catch (e) {
-      _snack('Erro ao confirmar: ${e.toString().split('\n').first}',
+      _snack('Erro ao confirmar: ${erroAmigavel(e)}',
           erro: true);
       return false;
     } finally {
@@ -763,10 +764,10 @@ class _ListaPendentesState extends State<_ListaPendentes> {
               ),
             ),
             Text(
-              SensitiveBalancePreferences.formatBrl(
+              trv(SensitiveBalancePreferences.formatBrl(
                 widget.resumo.total,
                 hidden: widget.ocultarValores,
-              ),
+              )),
               style: TextStyle(
                   fontSize: 16, fontWeight: FontWeight.w900, color: cor),
             ),

@@ -8,6 +8,7 @@ import '../models/user_profile.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// True se o anexo for imagem (PNG/JPEG) para exibir preview.
 bool _isImageOficio(String url, String fileName) {
@@ -93,7 +94,7 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen> {
       if (!mounted) return;
       setState(() => _removingAnexo = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(trv('Erro ao remover anexo: ${e.toString().split('\n').first}'))),
+        SnackBar(content: Text(trv('Erro ao remover anexo: ${erroAmigavel(e)}'))),
       );
     }
   }

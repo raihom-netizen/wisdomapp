@@ -201,7 +201,7 @@ class RaioCartao extends StatelessWidget {
                   ? _blocosDeTexto(card.mensagem, cor)
                   : Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(trv(card.mensagem), style: const TextStyle(fontSize: 14.5, height: 1.35)),
+                      child: Text(trvLinhas(card.mensagem), style: const TextStyle(fontSize: 14.5, height: 1.35)),
                     ),
             ...linhas,
             for (final d in card.dicas)

@@ -130,7 +130,7 @@ class InvLegenda extends StatelessWidget {
                   text: trv(valor == null ? rotulo : '$rotulo  '),
                   style: TextStyle(fontWeight: FontWeight.w700, color: context.appTextSecondary)),
               if (valor != null)
-                TextSpan(text: valor, style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
+                TextSpan(text: trvN(valor), style: TextStyle(fontWeight: FontWeight.w900, color: context.appTextPrimary)),
             ]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

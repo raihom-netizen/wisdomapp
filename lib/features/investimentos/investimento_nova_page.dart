@@ -19,6 +19,7 @@ import 'investimentos_repo.dart';
 import 'investimentos_texto.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class InvestimentoNovaPage extends StatefulWidget {
   const InvestimentoNovaPage({
@@ -165,7 +166,7 @@ class _InvestimentoNovaPageState extends State<InvestimentoNovaPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _salvando = false);
-      messenger.showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
+      messenger.showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${erroAmigavel(e)}'))));
     }
   }
 

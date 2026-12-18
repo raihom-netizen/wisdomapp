@@ -1081,11 +1081,11 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
           ),
         ),
       if (_capa == _Capa.automatica && _origem == _Origem.arquivo)
-        const _CartaoInfo(
+        _CartaoInfo(
           cor: Color(0xFF0EA5E9),
           icone: Icons.info_outline_rounded,
-          texto: 'A capa automática é gravada logo depois do envio do vídeo '
-              '— não atrasa a publicação.',
+          texto: trv('A capa automática é gravada logo depois do envio do vídeo '
+              '— não atrasa a publicação.'),
         ),
     ];
   }
@@ -1187,11 +1187,11 @@ class _CursoVideoEditorPageState extends State<CursoVideoEditorPage> {
       ),
       if (_origem == _Origem.arquivo && _temArquivoNovo) ...[
         const SizedBox(height: 12),
-        const _CartaoInfo(
+        _CartaoInfo(
           cor: Color(0xFF2563EB),
           icone: Icons.cloud_sync_rounded,
-          texto: 'O envio acontece em segundo plano, com pausa e retomada. '
-              'Você pode sair desta tela e acompanhar na fila.',
+          texto: trv('O envio acontece em segundo plano, com pausa e retomada. '
+              'Você pode sair desta tela e acompanhar na fila.'),
         ),
       ],
     ];

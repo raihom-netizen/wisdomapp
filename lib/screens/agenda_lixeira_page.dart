@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../services/agenda_lixeira_service.dart';
 import '../services/compartilhar_item_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Lixeira da Agenda — tela moderna em tela cheia (padrão Controle Total).
 /// Compromissos excluídos ficam 30 dias: restaurar (volta com o mesmo id) ou
@@ -115,7 +116,7 @@ class _AgendaLixeiraPageState extends State<AgendaLixeiraPage> {
       final apagados = await AgendaLixeiraService.excluirDeVez(widget.userDocId, itens);
       _msg(apagados == 1 ? '1 item apagado de vez.' : '$apagados itens apagados de vez.');
     } catch (e) {
-      _msg('Erro ao excluir: ${e.toString().split('\n').first}', erro: true);
+      _msg('Erro ao excluir: ${erroAmigavel(e)}', erro: true);
     }
     if (mounted) {
       setState(() {

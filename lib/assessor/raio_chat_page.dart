@@ -21,6 +21,7 @@ import 'raio_modelo.dart';
 import 'raio_previa.dart';
 import 'raio_videos_catalogo.dart';
 import 'raio_videos_ui.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre a conversa com o Raio ⚡ em tela cheia.
 Future<void> abrirRaio(
@@ -500,7 +501,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     try {
       card = await _svc.executar(context, i);
     } catch (e) {
-      card = RaioCard.texto('Não consegui gravar: ${e.toString().split('\n').first}\n\nConfira a internet e tente de novo.',
+      card = RaioCard.texto('Não consegui gravar: ${erroAmigavel(e)}\n\nConfira a internet e tente de novo.',
           titulo: tr('Não gravou'), emoji: '⚠️', cor: const Color(0xFFDC2626));
     }
     _responder(card, noLugarDe: m);
@@ -644,7 +645,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     try {
       card = await _svc.salvarEdicao(d, r);
     } catch (e) {
-      card = RaioCard.texto('Não consegui salvar a edição: ${e.toString().split('\n').first}',
+      card = RaioCard.texto('Não consegui salvar a edição: ${erroAmigavel(e)}',
           titulo: tr('Não gravou'), emoji: '⚠️', cor: const Color(0xFFDC2626));
     }
     _responder(card);

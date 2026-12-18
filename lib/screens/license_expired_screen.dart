@@ -260,7 +260,7 @@ class LicenseExpiredScreen extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    MpCheckoutPricingSnapshot.formatBrl(p.premiumMonthly),
+                    trv(MpCheckoutPricingSnapshot.formatBrl(p.premiumMonthly)),
                     style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
                   ),
                   const SizedBox(width: 4),

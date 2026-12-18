@@ -168,7 +168,7 @@ class _OnboardingTourState extends State<OnboardingTour> {
                                     backgroundColor: AppColors.primary,
                                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                                   ),
-                                  child: Text(_step < _steps.length - 1 ? tr('Próximo') : tr('Concluir')),
+                                  child: Text(trv(_step < _steps.length - 1 ? tr('Próximo') : tr('Concluir'))),
                                 ),
                               ],
                             ),

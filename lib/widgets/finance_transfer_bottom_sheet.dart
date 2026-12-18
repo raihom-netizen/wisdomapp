@@ -25,6 +25,7 @@ import 'finance_bank_brand_thumb.dart';
 import 'finance_premium_ui.dart';
 import '../utils/finance_transaction_datetime.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Dados preenchidos na tela de transferência.
 class FinanceTransferSheetResult {
@@ -982,7 +983,7 @@ class _FinanceTransferEdit {
       return true;
     } catch (err) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv('Erro: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trv('Erro: ${erroAmigavel(err)}')), backgroundColor: AppColors.error));
       }
       amountCtrl.dispose();
       noteCtrl.dispose();

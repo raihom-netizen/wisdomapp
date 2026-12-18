@@ -26,6 +26,7 @@ import '../widgets/keyed_stream_builder.dart';
 import '../widgets/previa_lista_tela_cheia.dart';
 import '../widgets/arrasta_e_volta.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Categorias de metas (estrutura base Premium).
 final List<GoalCategory> kGoalCategories = GoalCategory.values.toList();
@@ -224,7 +225,7 @@ class _MetaFinanceiraScreenState extends State<MetaFinanceiraScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content:
-                Text(trv('Erro ao excluir: ${e.toString().split('\n').first}'))));
+                Text(trv('Erro ao excluir: ${erroAmigavel(e)}'))));
       }
     }
   }

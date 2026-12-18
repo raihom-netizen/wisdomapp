@@ -7,6 +7,7 @@ import '../services/home_start_module_cache.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Campo em `users/{uid}/settings/planning` — índice do módulo no [HomeShell].
 const String kHomeDefaultStartModuleField = 'defaultStartModuleIndex';
@@ -284,7 +285,7 @@ Future<void> showHomeStartModulePickerSheet(
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                      tr('Não foi possível salvar agora. Tente de novo. ({0})', [e])),
+                                      tr('Não foi possível salvar agora. Tente de novo. ({0})', [erroAmigavel(e)])),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );

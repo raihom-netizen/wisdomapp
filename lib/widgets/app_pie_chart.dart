@@ -91,7 +91,7 @@ class AppPieChart extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      AppStrings.itemCountLabel(visible.length),
+                      trv(AppStrings.itemCountLabel(visible.length)),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

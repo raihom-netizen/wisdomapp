@@ -313,7 +313,7 @@ class _AgendaNotificationsQueueScreenState
                             child: Padding(
                               padding: const EdgeInsets.all(24),
                               child: Text(
-                                _emptyMessage(_channel, _statusFilter),
+                                trv(_emptyMessage(_channel, _statusFilter)),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: context.appTextMuted,
@@ -502,7 +502,7 @@ class _DaySectionHeader extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              AgendaAlertsQueueService.formatDayHeader(day),
+              trv(AgendaAlertsQueueService.formatDayHeader(day)),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
@@ -730,7 +730,7 @@ class _InfoBanner extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            AgendaAlertsQueueService.archivedRetentionHint(),
+            trv(AgendaAlertsQueueService.archivedRetentionHint()),
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -867,7 +867,7 @@ class _AlertGridCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        AgendaAlertsQueueService.channelLabel(channel),
+                        trv(AgendaAlertsQueueService.channelLabel(channel)),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,

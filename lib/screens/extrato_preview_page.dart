@@ -5,6 +5,7 @@ import '../theme/theme_context.dart';
 import '../utils/extrato_import.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Limite da descrição — o mesmo da ficha do lançamento no Controle Total.
 const int kExtratoDescricaoMax = 500;
@@ -220,7 +221,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
           ),
           const SizedBox(height: 14),
           Text(
-            _money(r.totalDespesas),
+            trv(_money(r.totalDespesas)),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 30,
@@ -462,7 +463,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
                       Row(
                         children: [
                           Text(
-                            _ddmm(item.data),
+                            trv(_ddmm(item.data)),
                             style: TextStyle(fontSize: 12, color: ctx.appTextMuted),
                           ),
                           const SizedBox(width: 8),
@@ -666,7 +667,7 @@ class _ExtratoPreviewPageState extends State<ExtratoPreviewPage> {
       if (!mounted) return;
       setState(() => _gravando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Não deu para gravar: {0}', [e]))),
+        SnackBar(content: Text(tr('Não deu para gravar: {0}', [erroAmigavel(e)]))),
       );
     }
   }

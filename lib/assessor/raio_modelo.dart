@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'raio_glossario.dart';
 
 /// Raio ⚡ Assessor Digital do WISDOMAPP (29/11/2026) — mesmo padrão do
 /// Controle Total / MOOVAUP: primeiro as ROTAS DE DADOS (tempo, resumo,
@@ -343,7 +344,8 @@ class RaioService {
         if (t.isNotEmpty) return t;
       }
     } catch (_) {}
-    return texto;
+    // Sem rede/IA: o glossário local troca as palavras-chave en/es por pt.
+    return raioGlossarioParaPt(texto);
   }
 
   /// Card de dados. `null` = sem rede/indisponível (cai na IA).

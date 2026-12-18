@@ -9,6 +9,7 @@ import '../widgets/finance_bank_brand_thumb.dart';
 import '../screens/finance_accounts_screen.dart'
     show cadastrarContaFinanceiraRetornandoId;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Conta onde o dinheiro da meta será guardado — integrado ao Financeiro.
 class GoalFinanceAccountField extends StatelessWidget {
@@ -75,7 +76,7 @@ class GoalFinanceAccountField extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
         );
       }
     }

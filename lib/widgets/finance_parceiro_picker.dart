@@ -196,7 +196,7 @@ class _SeletorParceiroState extends State<_SeletorParceiro> {
             onPressed: _incluir,
             icon: const Icon(Icons.person_add_alt_1_rounded),
             label: Text(
-              _busca.text.trim().isEmpty ? tr('Incluir pessoa ou empresa') : tr('Incluir «{0}»', [_busca.text.trim()]),
+              trv(_busca.text.trim().isEmpty ? tr('Incluir pessoa ou empresa') : tr('Incluir «{0}»', [_busca.text.trim()])),
               style: const TextStyle(fontWeight: FontWeight.w900),
             ),
           ),
@@ -372,7 +372,7 @@ class _FormParceiroState extends State<_FormParceiro> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: trv(empresa ? tr('Nome da empresa *') : tr('Nome da pessoa *')),
-              errorText: _erroNome,
+              errorText: trvN(_erroNome),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -407,7 +407,7 @@ class _FormParceiroState extends State<_FormParceiro> {
               decoration: InputDecoration(
                 labelText: tr('Data de nascimento (opcional)'),
                 hintText: tr('dd/mm/aaaa'),
-                errorText: _erroNasc,
+                errorText: trvN(_erroNasc),
                 prefixIcon: const Icon(Icons.cake_rounded),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),

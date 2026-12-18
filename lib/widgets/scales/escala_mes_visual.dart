@@ -853,10 +853,10 @@ class EscalaCardTopo extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    dataNoIdioma('EEE')
+                    trv(dataNoIdioma('EEE')
                         .format(d)
                         .replaceAll('.', '')
-                        .toUpperCase(),
+                        .toUpperCase()),
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w900,

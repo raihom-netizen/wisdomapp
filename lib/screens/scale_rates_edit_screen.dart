@@ -7,6 +7,7 @@ import '../services/logs_service.dart';
 import '../services/scale_rates_service.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela para o usuário personalizar valores padrão de hora diurna/noturna por dia da semana.
 /// Base: AC4 Goiás. Os valores são usados no cálculo automático dos plantões.
@@ -104,7 +105,7 @@ class _ScaleRatesEditScreenState extends State<ScaleRatesEditScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: Colors.red.shade700),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [erroAmigavel(e)])), backgroundColor: Colors.red.shade700),
         );
       }
     } finally {

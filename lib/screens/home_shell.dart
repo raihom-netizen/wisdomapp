@@ -1368,7 +1368,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
     if (!DelegateAccessService.isActingAsDelegate) {
       return Text(
-        _currentModuleTitle(),
+        trv(_currentModuleTitle()),
         style: titleStyle,
         textAlign: TextAlign.center,
         overflow: TextOverflow.ellipsis,
@@ -1383,7 +1383,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          _currentModuleTitle(),
+          trv(_currentModuleTitle()),
           style: titleStyle,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,

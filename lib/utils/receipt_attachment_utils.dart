@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'receipt_file_reader.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 enum _ReceiptPickSource { camera, gallery, file }
 
@@ -115,7 +116,7 @@ class ReceiptAttachmentUtils {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv('Erro ao selecionar arquivo: ${e.toString().split('\n').first}'),
+              trv('Erro ao selecionar arquivo: ${erroAmigavel(e)}'),
             ),
           ),
         );

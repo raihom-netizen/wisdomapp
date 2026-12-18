@@ -181,7 +181,7 @@ class _OnboardingPageViewState extends State<_OnboardingPageView> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    child: Text(_current < _pages.length - 1 ? tr('Próximo') : tr('Começar')),
+                    child: Text(trv(_current < _pages.length - 1 ? tr('Próximo') : tr('Começar'))),
                   ),
                 ),
               ),

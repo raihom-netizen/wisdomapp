@@ -186,7 +186,7 @@ class _CourseCommentsSectionState extends State<CourseCommentsSection> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    CourseCommentsService.friendlyError(snap.error!),
+                    trv(CourseCommentsService.friendlyError(snap.error!)),
                     style: TextStyle(
                       color: CourseYt.textSecondary(context),
                       fontSize: 12.5,

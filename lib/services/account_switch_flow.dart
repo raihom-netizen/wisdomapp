@@ -7,6 +7,7 @@ import 'delegate_access_service.dart';
 import 'login_preferences.dart';
 import 'session_restore_service.dart';
 import '../widgets/sair_conta_dialog.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Único fluxo de «sair / trocar conta»: encerra sessão e abre a landing com login expresso.
 class AccountSwitchFlow {
@@ -45,7 +46,7 @@ class AccountSwitchFlow {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Não foi possível sair agora: ${e.toString().split('\n').first}',
+              'Não foi possível sair agora: ${erroAmigavel(e)}',
             ),
           ),
         );

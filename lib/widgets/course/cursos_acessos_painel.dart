@@ -11,6 +11,7 @@ import '../../services/cursos_acessos_service.dart';
 import 'course_yt_palette.dart';
 import '../arrasta_e_volta.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Aba «Acessos» do módulo Cursos (29/11/2026): quem está assistindo,
 /// reproduções e tempo por dia, por curso/vídeo, progresso médio e a lista
@@ -122,7 +123,7 @@ class _CursosAcessosPainelState extends State<CursosAcessosPainel> {
         builder: (_) => ReportPreviewScreen(bytes: bytes, filename: nome),
       ));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(tr('Erro ao gerar o PDF: {0}', [e]))));
+      messenger.showSnackBar(SnackBar(content: Text(tr('Erro ao gerar o PDF: {0}', [erroAmigavel(e)]))));
     }
   }
 
@@ -887,7 +888,7 @@ class _LinhaAluno extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              _pct(u.progressoMedio),
+              trv(_pct(u.progressoMedio)),
               style: const TextStyle(fontWeight: FontWeight.w900, color: _kVerde),
             ),
             Icon(Icons.chevron_right_rounded, color: CourseYt.textMuted(context)),
@@ -952,7 +953,7 @@ class _PaginaPreviaState extends State<_PaginaPrevia> {
         children: [
           PreviaCabecalho(
             titulo: trv(widget.titulo),
-            subtitulo: widget.subtitulo,
+            subtitulo: trvN(widget.subtitulo),
             icone: widget.icone,
             cor: widget.cor,
             topo: MediaQuery.paddingOf(context).top,
@@ -1129,7 +1130,7 @@ class _AlunoDetalhePage extends StatelessWidget {
     final u = usuario;
     return _PaginaPrevia(
       titulo: trv(u.nome),
-      subtitulo: u.email.isEmpty ? null : u.email,
+      subtitulo: trvN(u.email.isEmpty ? null : u.email),
       icone: Icons.person_rounded,
       cor: _kRoxo,
       trailing: IconButton(
@@ -1275,7 +1276,7 @@ class _CartaoCursoDoAluno extends StatelessWidget {
                     SizedBox(
                       width: 38,
                       child: Text(
-                        _pct(a.fracao),
+                        trv(_pct(a.fracao)),
                         textAlign: TextAlign.right,
                         style: TextStyle(fontSize: 12, color: CourseYt.textSecondary(context)),
                       ),

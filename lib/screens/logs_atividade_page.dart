@@ -259,7 +259,7 @@ class _LogsBodyState extends State<_LogsBody> {
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      label: Text(_rotuloPeriodo(p)),
+                      label: Text(trv(_rotuloPeriodo(p))),
                       selected: _periodo == p,
                       onSelected: (_) {
                         if (_periodo == p) return;

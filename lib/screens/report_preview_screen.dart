@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela de pré-visualização do relatório PDF: usuário vê o preview primeiro,
 /// pode ampliar/reduzir livremente (pinch ou botões), depois compartilhar, imprimir ou salvar.
@@ -241,7 +242,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro ao compartilhar: $e')), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Erro ao compartilhar: ${erroAmigavel(e)}')), backgroundColor: AppColors.error),
         );
       }
     }
@@ -259,7 +260,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         openPdfFallback(widget.bytes, filename: name);
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Impressão: $e')), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Impressão: ${erroAmigavel(e)}')), backgroundColor: AppColors.error),
         );
       }
     }

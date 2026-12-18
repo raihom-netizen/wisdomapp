@@ -422,7 +422,7 @@ class _Cabecalho extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            AppBrand.idealizerName.toUpperCase(),
+                            trv(AppBrand.idealizerName.toUpperCase()),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.82),
                               fontWeight: FontWeight.w800,

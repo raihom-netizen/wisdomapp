@@ -248,7 +248,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
           ),
           if (_txt(_d['description']).isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(_txt(_d['description']),
+            Text(trv(_txt(_d['description'])),
                 style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.35)),
           ],
         ],
@@ -405,7 +405,7 @@ class _FinanceLancamentoDetalhePageState extends State<FinanceLancamentoDetalheP
                               color: context.appTextPrimary)),
                     ),
                     if (h.quando != null)
-                      Text(_dmaHora(h.quando),
+                      Text(trv(_dmaHora(h.quando)),
                           style: TextStyle(fontSize: 11, color: context.appTextMuted)),
                   ]),
                   const SizedBox(height: 2),

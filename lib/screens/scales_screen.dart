@@ -60,6 +60,7 @@ import '../services/express_compromisso_agenda_sync.dart';
 import '../services/produtividade_scale_mirror_service.dart';
 import '../services/yearly_commitment_repeat_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 bool _isSameDay(DateTime? a, DateTime b) =>
     a != null && a.year == b.year && a.month == b.month && a.day == b.day;
@@ -1174,7 +1175,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
       child: IconButton(
         icon: Icon(icon, color: color, size: 22),
         onPressed: onTap,
-        tooltip: tooltip,
+        tooltip: trvN(tooltip),
         style: IconButton.styleFrom(
             minimumSize: const Size(48, 48),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap),
@@ -3235,7 +3236,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        dataNoIdioma("EEEE, dd/MM/yyyy").format(day),
+                        trv(dataNoIdioma("EEEE, dd/MM/yyyy").format(day)),
                         style: TextStyle(
                           fontSize: fs12,
                           fontWeight: FontWeight.w700,
@@ -3311,9 +3312,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                _isLastDayOfMonth(day) && split.de0007 > 0
+                                trv(_isLastDayOfMonth(day) && split.de0007 > 0
                                     ? tr('O valor referente ao horário 00h00 às 07h ficará para o próximo mês.')
-                                    : tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).'),
+                                    : tr('Banco de Horas: 05h às 22h (diurno); 22h01 às 05h (noturno).')),
                                 style: TextStyle(
                                     fontSize: fs11,
                                     color: _isLastDayOfMonth(day) &&
@@ -4133,9 +4134,9 @@ class _ScalesScreenState extends State<ScalesScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              dataNoIdioma("EEEE, d 'de' MMMM")
+              trv(dataNoIdioma("EEEE, d 'de' MMMM")
                   .format(day)
-                  .toUpperCase(),
+                  .toUpperCase()),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
@@ -4620,7 +4621,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(trv('Erro ao gerar PDF: ${e.toString().split('\n').first}')),
+                  Text(trv('Erro ao gerar PDF: ${erroAmigavel(e)}')),
               backgroundColor: AppColors.error),
         );
       }
@@ -4834,7 +4835,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv('Erro ao salvar: ${err.toString().split('\n').first}'),
+              trv('Erro ao salvar: ${erroAmigavel(err)}'),
             ),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
@@ -5271,7 +5272,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(trv('Erro ao salvar: ${err.toString().split('\n').first}')),
+                  Text(trv('Erro ao salvar: ${erroAmigavel(err)}')),
               backgroundColor: AppColors.error),
         );
       }
@@ -5937,8 +5938,8 @@ class _ScalesScreenState extends State<ScalesScreen> {
                             ),
                           ),
                           child: Text(
-                            dataNoIdioma("EEEE, d 'de' MMMM 'de' yyyy")
-                                .format(day),
+                            trv(dataNoIdioma("EEEE, d 'de' MMMM 'de' yyyy")
+                                .format(day)),
                             style: TextStyle(
                               fontSize: _scalesScreenFontSize(ctx, 15),
                               fontWeight: FontWeight.w900,
@@ -7243,7 +7244,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv('Erro ao atualizar: ${err.toString().split('\n').first}'),
+              trv('Erro ao atualizar: ${erroAmigavel(err)}'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -7810,7 +7811,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text(
-                  trv('Erro ao salvar edição: ${err.toString().split('\n').first}'))),
+                  trv('Erro ao salvar edição: ${erroAmigavel(err)}'))),
         );
       }
     }
@@ -7928,7 +7929,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(
-                              trv('Erro: ${err.toString().split('\n').first}'))));
+                              trv('Erro: ${erroAmigavel(err)}'))));
                     }
                   }
                 },
@@ -8003,7 +8004,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(
-                              trv('Erro ao excluir: ${err.toString().split('\n').first}'))));
+                              trv('Erro ao excluir: ${erroAmigavel(err)}'))));
                     }
                   }
                 }
@@ -8049,7 +8050,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     } catch (err) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(trv('Erro: ${err.toString().split('\n').first}'))));
+            content: Text(trv('Erro: ${erroAmigavel(err)}'))));
       }
     }
   }
@@ -8370,7 +8371,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
-                trv('Erro ao remover lançamentos: ${e.toString().split('\n').first}'))));
+                trv('Erro ao remover lançamentos: ${erroAmigavel(e)}'))));
       }
     }
   }
@@ -8614,7 +8615,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content:
-                Text(trv('Erro ao limpar: ${err.toString().split('\n').first}'))));
+                Text(trv('Erro ao limpar: ${erroAmigavel(err)}'))));
       }
     }
   }
@@ -8987,7 +8988,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(trv('Erro ao gerar: ${e.toString().split('\n').first}'))));
+            content: Text(trv('Erro ao gerar: ${erroAmigavel(e)}'))));
       }
     }
   }
@@ -10730,7 +10731,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text(
-                  tr('Não foi possível abrir a geração automática. Tente novamente. ({0})', [e]))),
+                  tr('Não foi possível abrir a geração automática. Tente novamente. ({0})', [erroAmigavel(e)]))),
         );
       }
     }
@@ -10945,7 +10946,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content:
-                  Text(trv('Erro ao gerar: ${e.toString().split('\n').first}'))));
+                  Text(trv('Erro ao gerar: ${erroAmigavel(e)}'))));
         }
         return;
       }
@@ -10963,7 +10964,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  trv('Erro ao gerar compromissos na Agenda: ${e.toString().split('\n').first}'))));
+                  trv('Erro ao gerar compromissos na Agenda: ${erroAmigavel(e)}'))));
         }
         return;
       }
@@ -11349,7 +11350,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(trv('Erro ao gerar PDF: ${e.toString().split('\n').first}'))),
+                  Text(trv('Erro ao gerar PDF: ${erroAmigavel(e)}'))),
         );
       }
     }
@@ -12465,7 +12466,7 @@ class _ScalesScreenState extends State<ScalesScreen> {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    trv('Erro ao salvar: ${e.toString().split('\n').first}'))));
+                                                    trv('Erro ao salvar: ${erroAmigavel(e)}'))));
                                       }
                                     }
                                   }

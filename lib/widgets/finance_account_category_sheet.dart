@@ -361,7 +361,7 @@ class _FinanceAccountCategorySheetState extends State<FinanceAccountCategoryShee
           if (!compact && _periodLoadError is! TimeoutException) ...[
             const SizedBox(height: 8),
             Text(
-              _periodLoadError.toString().split('\n').first,
+              trv(_periodLoadError.toString().split('\n').first),
               style: TextStyle(fontSize: 11.5, color: context.appTextMuted),
             ),
           ],

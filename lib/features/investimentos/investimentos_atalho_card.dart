@@ -425,7 +425,7 @@ class InvestimentosAtalhoVisual extends StatelessWidget {
       child: _chip(Row(mainAxisSize: MainAxisSize.min, children: [
         logo,
         const SizedBox(width: 5),
-        Text(_compacto(b.valor), style: _chipTexto),
+        Text(trv(_compacto(b.valor)), style: _chipTexto),
       ])),
     );
   }

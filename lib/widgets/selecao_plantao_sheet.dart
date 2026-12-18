@@ -21,6 +21,7 @@ import '../utils/keyboard_form_scaffold.dart';
 import '../screens/locations_screen.dart';
 import '../services/express_compromisso_agenda_sync.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Bottom sheet para selecionar plantão pré-cadastrado ou criar novo.
 class SelecaoPlantaoSheet extends StatefulWidget {
@@ -780,7 +781,7 @@ class _SelecaoPlantaoSheetState extends State<SelecaoPlantaoSheet> {
       }
     } catch (e) {
       if (mounted) {
-        final msg = e.toString().split('\n').first;
+        final msg = erroAmigavel(e);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Erro ao salvar: {0}', [msg]))));
       }
     } finally {

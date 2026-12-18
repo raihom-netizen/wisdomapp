@@ -39,6 +39,7 @@ import 'navy_back_app_bar.dart';
 import 'acoes_card.dart' show confirmarExclusaoPadrao;
 import 'pdf_financeiro_formato_sheet.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Painel da fatura do cartão: lançamentos, seleção parcial e pagamento pelo banco de débito.
 class FinanceCreditCardFaturaSheet extends StatefulWidget {
@@ -1008,7 +1009,7 @@ class _FinanceCreditCardFaturaSheetState extends State<FinanceCreditCardFaturaSh
         ),
       ));
     } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [e]))));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [erroAmigavel(e)]))));
     }
   }
 

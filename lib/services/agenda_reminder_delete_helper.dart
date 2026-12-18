@@ -13,6 +13,7 @@ import 'yearly_commitment_repeat_service.dart';
 import '../widgets/escolha_tela_cheia.dart';
 import '../widgets/serie_exclusao_preview.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Escopo da exclusão de compromisso com repetição anual.
 enum AgendaYearlyDeleteScope {
@@ -340,7 +341,7 @@ Future<bool?> excluirCompromissoComPrevia({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
+          content: Text(tr('Erro ao excluir: {0}', [erroAmigavel(e)])),
           backgroundColor: const Color(0xFFB91C1C),
         ),
       );
@@ -443,7 +444,7 @@ Future<bool> deleteAgendaReminder({
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
+            content: Text(tr('Erro ao excluir: {0}', [erroAmigavel(e)])),
             backgroundColor: const Color(0xFFB91C1C),
           ),
         );
@@ -487,7 +488,7 @@ Future<bool> deleteAgendaReminder({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr('Erro ao excluir: {0}', [e.toString().split('\n').first])),
+          content: Text(tr('Erro ao excluir: {0}', [erroAmigavel(e)])),
           backgroundColor: const Color(0xFFB91C1C),
         ),
       );

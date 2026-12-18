@@ -10,6 +10,7 @@ import '../services/user_restore_service.dart';
 import '../theme/theme_context.dart';
 import '../widgets/backup_ui.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 typedef RestaurarBackupFn = Future<ResumoRestauro> Function(
   BackupLido backup,
@@ -132,7 +133,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
       if (!mounted) return;
       setState(() {
         _lendo = false;
-        _erro = 'Erro ao abrir o arquivo: ${e.toString().split('\n').first}';
+        _erro = 'Erro ao abrir o arquivo: ${erroAmigavel(e)}';
       });
     }
   }
@@ -174,7 +175,7 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
       if (!mounted) return;
       setState(() {
         _passo = _Passo.previa;
-        _erro = 'Erro ao restaurar: ${e.toString().split('\n').first}';
+        _erro = 'Erro ao restaurar: ${erroAmigavel(e)}';
       });
     }
   }
@@ -492,9 +493,9 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
           selecionado: _modo == ModoRestauro.atualizar,
           onTap: () => setState(() => _modo = ModoRestauro.atualizar),
         ),
-        const BackupAviso(
-          texto: 'Nada é apagado: o backup se junta ao que já está na conta. '
-              'Lançamentos feitos depois do backup continuam como estão.',
+        BackupAviso(
+          texto: trv('Nada é apagado: o backup se junta ao que já está na conta. '
+              'Lançamentos feitos depois do backup continuam como estão.'),
           icone: Icons.shield_rounded,
           cor: Color(0xFF059669),
         ),
@@ -715,10 +716,10 @@ class _RestoreDataScreenState extends State<RestoreDataScreen> {
         ),
         if (r.falhas > 0) ...[
           const SizedBox(height: 12),
-          const BackupAviso(
-            texto: 'Alguns itens não foram aceitos pelo servidor (por exemplo, '
+          BackupAviso(
+            texto: trv('Alguns itens não foram aceitos pelo servidor (por exemplo, '
                 'licença vencida ou dado de um módulo que a conta não tem). '
-                'O resto foi restaurado.',
+                'O resto foi restaurado.'),
             icone: Icons.warning_amber_rounded,
             cor: Color(0xFFD97706),
           ),

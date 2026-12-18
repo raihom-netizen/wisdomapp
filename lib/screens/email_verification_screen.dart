@@ -7,6 +7,7 @@ import '../services/push_notification_service.dart';
 import '../services/version_check_service.dart';
 import '../theme/app_colors.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela exibida após cadastro manual — aguarda confirmação do e-mail (igual Controle Total).
 /// Polling automático a cada 3s; ao detectar `emailVerified = true` navega para home.
@@ -203,7 +204,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              trv('Erro ao reenviar: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
+              trv('Erro ao reenviar: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ),
       );

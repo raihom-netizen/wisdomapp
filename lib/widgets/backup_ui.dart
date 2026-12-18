@@ -545,9 +545,9 @@ class BackupProgressoPainel extends StatelessWidget {
           style: TextStyle(fontSize: 12.5, color: context.appTextMuted),
         ),
         const SizedBox(height: 16),
-        const BackupAviso(
-          texto: 'Pode usar o app enquanto isso: o trabalho é feito em partes, '
-              'sem travar a tela.',
+        BackupAviso(
+          texto: trv('Pode usar o app enquanto isso: o trabalho é feito em partes, '
+              'sem travar a tela.'),
           icone: Icons.bolt_rounded,
           cor: Color(0xFF0891B2),
         ),

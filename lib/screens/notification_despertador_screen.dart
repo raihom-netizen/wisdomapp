@@ -583,7 +583,7 @@ class _NotificationDespertadorScreenState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _rotuloDoToque(m),
+                  trv(_rotuloDoToque(m)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

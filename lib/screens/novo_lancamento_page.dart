@@ -49,6 +49,7 @@ import '../widgets/finance_parceiro_picker.dart';
 import '../widgets/parcelas_previa.dart';
 import '../utils/receipt_attachment_utils.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class NovoLancamentoPage extends StatefulWidget {
   final String uid;
@@ -1147,7 +1148,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
-              Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
+              Text(trv('Erro ao atualizar: ${erroAmigavel(err)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -1212,7 +1213,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
     } catch (err) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao excluir: ${err.toString().split('\n').first}')),
+          content: Text(trv('Erro ao excluir: ${erroAmigavel(err)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -1380,7 +1381,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                                           _installmentStartCtrl
                                         ]),
                                         builder: (_, __) => Text(
-                                          _amountFieldLabel(),
+                                          trv(_amountFieldLabel()),
                                           style: TextStyle(
                                               color: Colors.white
                                                   .withValues(alpha: 0.92),
@@ -1723,7 +1724,7 @@ class _NovoLancamentoPageState extends State<NovoLancamentoPage> {
                   : AppColors.deepBlueDark,
               size: 22),
           labelText: trv(label),
-          hintText: hint,
+          hintText: trvN(hint),
           border: InputBorder.none,
           labelStyle: TextStyle(color: context.appTextSecondary),
           hintStyle: TextStyle(color: Colors.grey.shade400),

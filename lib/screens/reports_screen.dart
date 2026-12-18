@@ -55,6 +55,7 @@ import '../constants/commitment_symbols.dart';
 import '../utils/compromisso_share.dart';
 import 'compromisso_form_page.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 /// Relatórios — Clean Premium (PADRAO_VISUAL_CLEAN_PREMIUM.md).
 /// Apenas filtro de período; abaixo aparecem os dados da consulta.
 /// Funções mantidas: Imprimir, Exportar PDF, Compartilhar (WhatsApp).
@@ -2801,7 +2802,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
+        content: Text(trv('Erro ao confirmar: ${erroAmigavel(e)}')),
         backgroundColor: AppColors.error,
       ));
     }
@@ -2892,7 +2893,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       }
     } catch (err) {
       messenger?.showSnackBar(SnackBar(
-        content: Text(trv('Erro ao excluir: ${err.toString().split('\n').first}')),
+        content: Text(trv('Erro ao excluir: ${erroAmigavel(err)}')),
         backgroundColor: AppColors.error,
       ));
       return false;
@@ -3049,7 +3050,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
       return true;
     } catch (err) {
       messenger?.showSnackBar(SnackBar(
-        content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')),
+        content: Text(trv('Erro ao atualizar: ${erroAmigavel(err)}')),
         backgroundColor: AppColors.error,
       ));
       return false;
@@ -3223,10 +3224,10 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
                           style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          RelatorioService.formatHorasLinhaPdf(
+                          trv(RelatorioService.formatHorasLinhaPdf(
                             _toDoubleDynamic(e['hoursDay']),
                             _toDoubleDynamic(e['hoursNight']),
-                          ),
+                          )),
                           style: TextStyle(fontSize: 11, color: _reportOnSurfaceVar, fontWeight: FontWeight.w700),
                         ),
                         Text(
@@ -3399,7 +3400,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     } catch (err) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro ao atualizar: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Erro ao atualizar: ${erroAmigavel(err)}')), backgroundColor: AppColors.error),
         );
       }
     }
@@ -3458,7 +3459,7 @@ Usadas para folga: ${usadasFolga.fold<int>(0, (s, g) => s + (((g['ocorrencias'] 
     } catch (err) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro ao remover: ${err.toString().split('\n').first}')), backgroundColor: AppColors.error),
+          SnackBar(content: Text(trv('Erro ao remover: ${erroAmigavel(err)}')), backgroundColor: AppColors.error),
         );
       }
     }

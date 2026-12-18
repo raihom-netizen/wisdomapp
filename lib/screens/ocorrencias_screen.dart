@@ -35,6 +35,7 @@ import '../widgets/color_palette_tabs_dialog.dart';
 import '../widgets/date_time_field.dart';
 import '../widgets/produtividade_em_aberto_sheet.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Módulo Controle Produtividade/Ocorrências: lançar ocorrências, editar/remover,
 /// marcar para folga e gerar PDF de solicitação.
@@ -456,7 +457,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Não foi possível atualizar: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('Não foi possível atualizar: ${erroAmigavel(e)}'))),
         );
       }
     }
@@ -485,7 +486,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Não foi possível limpar o cache: {0}', [e]))),
+        SnackBar(content: Text(tr('Não foi possível limpar o cache: {0}', [erroAmigavel(e)]))),
       );
     }
   }
@@ -2456,7 +2457,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(trv('Erro ao gerar PDF: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao gerar PDF: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2793,7 +2794,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [err])),
+              content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [erroAmigavel(err)])),
               backgroundColor: AppColors.error,
               duration: const Duration(seconds: 5),
             ),
@@ -2837,7 +2838,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr('Não foi possível atualizar a ocorrência: {0}', [err])),
+            content: Text(tr('Não foi possível atualizar a ocorrência: {0}', [erroAmigavel(err)])),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),
@@ -3788,7 +3789,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(tr('Anexo enviado, mas falhou ao gravar no banco: {0}', [err])),
+                content: Text(tr('Anexo enviado, mas falhou ao gravar no banco: {0}', [erroAmigavel(err)])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 5),
               ),
@@ -4383,7 +4384,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(tr('Não foi possível remover o anexo: {0}', [err])),
+              content: Text(tr('Não foi possível remover o anexo: {0}', [erroAmigavel(err)])),
               backgroundColor: AppColors.error,
               duration: const Duration(seconds: 5),
             ),
@@ -4452,7 +4453,7 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [err])),
+                content: Text(tr('Anexo enviado, mas falhou ao salvar no banco: {0}', [erroAmigavel(err)])),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 5),
               ),

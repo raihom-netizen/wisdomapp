@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../services/user_feedback_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela Informações do Sistema: resumo geral, créditos, sugestões/críticas.
 class SystemInfoScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
       if (mounted) {
         setState(() => _sending = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao enviar: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao enviar: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     }

@@ -1429,8 +1429,8 @@ class _SmartInputScreenState extends State<SmartInputScreen> {
                         // Mesmo fio visual do atalho Início (dashboard) e do CTA do Financeiro
                         const _LancExpressoInicioStyleHeader(),
                         SizedBox(height: ready ? 12 : 18),
-                        const _PremiumGuideCard(
-                          text: _kSmartInputGuideCardText,
+                        _PremiumGuideCard(
+                          text: trv(_kSmartInputGuideCardText),
                         ),
                         const SizedBox(height: 10),
                         _SmartInputModeChips(

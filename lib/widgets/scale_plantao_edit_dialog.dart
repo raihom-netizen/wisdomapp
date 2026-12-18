@@ -99,7 +99,7 @@ class _ScalePlantaoEditPageState extends State<_ScalePlantaoEditPage> {
       InputDecoration(
         labelText: trv(label),
         hintText: trv(hint),
-        helperText: helper,
+        helperText: trvN(helper),
         isDense: true,
         filled: true,
         fillColor: context.appInputFill,

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'agenda_notifications_refresher.dart';
 import 'agenda_scale_mirror_service.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Lixeira da Agenda (padrão Controle Total, 30 dias).
 /// ============================================================================
@@ -114,7 +115,7 @@ class AgendaLixeiraService {
       unawaited(AgendaNotificationsRefresher.refresh(uid: userDocId));
       return null;
     } catch (e) {
-      return 'Não consegui restaurar «${item.titulo}»: ${e.toString().split('\n').first}';
+      return 'Não consegui restaurar «${item.titulo}»: ${erroAmigavel(e)}';
     }
   }
 

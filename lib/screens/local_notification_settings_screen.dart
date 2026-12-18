@@ -13,6 +13,7 @@ import '../services/scale_notifications_service.dart';
 import '../utils/agenda_delivery_channel_prefs.dart';
 import '../utils/firestore_user_doc_id.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Tela em Configurações: avisos de Financeiro e novos Cursos; antecedência dos lembretes.
 class LocalNotificationSettingsScreen extends StatefulWidget {
@@ -268,7 +269,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
+            SnackBar(content: Text(tr('Erro ao salvar: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
           );
         }
       }
@@ -303,7 +304,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro ao salvar: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -386,7 +387,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tr('Erro ao salvar: {0}', [e])), backgroundColor: AppColors.error),
+            SnackBar(content: Text(tr('Erro ao salvar: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
           );
         }
       }

@@ -5,6 +5,7 @@ import '../services/mp_checkout_pricing_service.dart';
 import '../services/pro_open_finance_config_service.dart';
 import 'payment_status_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Compra de +1 conexão Open Finance (além do incluso no PRO) — Mercado Pago (PIX ou cartão).
 class ExtraBankConnectionPaywallScreen extends StatefulWidget {
@@ -61,7 +62,7 @@ class _ExtraBankConnectionPaywallScreenState extends State<ExtraBankConnectionPa
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = erroAmigavel(e);
           _loadingCap = false;
         });
       }
@@ -141,7 +142,7 @@ class _ExtraBankConnectionPaywallScreenState extends State<ExtraBankConnectionPa
       body: _loadingCap
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)))
+              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(trv(_error!), textAlign: TextAlign.center)))
               : StreamBuilder<MpCheckoutPricingSnapshot>(
                   stream: MpCheckoutPricingService.watch(),
                   initialData: MpCheckoutPricingSnapshot.defaults(),
@@ -272,9 +273,9 @@ class _OptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+            Text(trv(title), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
             const SizedBox(height: 6),
-            Text(line, style: TextStyle(color: Colors.blueGrey.shade800, height: 1.35)),
+            Text(trv(line), style: TextStyle(color: Colors.blueGrey.shade800, height: 1.35)),
             const SizedBox(height: 14),
             Row(
               children: [

@@ -58,7 +58,7 @@ class GoalTelaCheia extends StatelessWidget {
         children: [
           PreviaCabecalho(
             titulo: trv(titulo),
-            subtitulo: subtitulo,
+            subtitulo: trvN(subtitulo),
             icone: icone,
             cor: cor,
             topo: MediaQuery.paddingOf(context).top,

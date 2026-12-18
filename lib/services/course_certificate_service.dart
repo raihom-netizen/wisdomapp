@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import '../screens/report_preview_screen.dart';
 import 'relatorio_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Nome do aluno para certificado/comentários: perfil do app → conta → e-mail.
 class CourseStudentName {
@@ -296,7 +297,7 @@ class CourseCertificateService {
       );
     } catch (e) {
       messenger?.showSnackBar(SnackBar(
-        content: Text(trv('Não foi possível gerar o certificado: $e')),
+        content: Text(trv('Não foi possível gerar o certificado: ${erroAmigavel(e)}')),
       ));
     }
   }

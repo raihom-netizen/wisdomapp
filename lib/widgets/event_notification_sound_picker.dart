@@ -236,7 +236,7 @@ class _EventNotificationSoundPickerState
               ),
               const SizedBox(height: 2),
               Text(
-                _subtitleFor(widget.value),
+                trv(_subtitleFor(widget.value)),
                 style: TextStyle(
                   fontSize: dense ? 10.5 : 11,
                   color: context.appTextMuted,

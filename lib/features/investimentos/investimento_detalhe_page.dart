@@ -21,6 +21,7 @@ import 'investimentos_repo.dart';
 import 'investimentos_retirada.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class InvestimentoDetalhePage extends StatefulWidget {
   const InvestimentoDetalhePage({super.key, required this.uid, required this.uidDoc, required this.investimentoId});
@@ -231,7 +232,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
       await _repo.excluirMovimento(widget.uidDoc, inv, m);
       if (mounted) _avisar(m.resgate ? 'Retirada excluída.' : 'Aplicação excluída.');
     } catch (e) {
-      if (mounted) _avisar('Não foi possível excluir: ${e.toString().split('\n').first}');
+      if (mounted) _avisar('Não foi possível excluir: ${erroAmigavel(e)}');
     }
   }
 
@@ -264,7 +265,7 @@ class _InvestimentoDetalhePageState extends State<InvestimentoDetalhePage> {
           obs: m.resgate ? r.obs : m.obs);
       if (mounted) _avisar(m.resgate ? 'Retirada atualizada.' : 'Aplicação atualizada.');
     } catch (e) {
-      if (mounted) _avisar('Não foi possível salvar: ${e.toString().split('\n').first}');
+      if (mounted) _avisar('Não foi possível salvar: ${erroAmigavel(e)}');
     }
   }
 

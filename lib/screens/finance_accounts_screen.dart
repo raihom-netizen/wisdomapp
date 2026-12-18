@@ -23,6 +23,7 @@ import '../widgets/finance_delete_account_dialog.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../services/compartilhar_item_service.dart' show PreviaCabecalho;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Aviso de lançamentos presos a bancos já excluídos, com limpeza confirmada.
 ///
@@ -560,7 +561,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
+          SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
         );
       }
     }
@@ -736,7 +737,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                 decoration: InputDecoration(
                   labelText: trv(_chavesPix.isEmpty ? tr('Minha chave PIX (para receber)') : tr('Adicionar outra chave')),
                   hintText: tr('CPF, CNPJ, celular, e-mail ou aleatória'),
-                  errorText: _erroPix,
+                  errorText: trvN(_erroPix),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                   filled: true,
                   fillColor: ctx.appInputFill,
@@ -813,7 +814,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
             color: verde.withValues(alpha: padrao ? 1 : 0.15),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(FinancePixService.tipoDaChave(k),
+          child: Text(trv(FinancePixService.tipoDaChave(k)),
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: padrao ? Colors.white : verde)),
         ),
         const SizedBox(width: 10),
@@ -2125,7 +2126,7 @@ Future<bool> excluirContaFinanceiraComConfirmacao(BuildContext context,
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Erro: {0}', [e])), backgroundColor: AppColors.error),
+        SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)])), backgroundColor: AppColors.error),
       );
     }
     return false;

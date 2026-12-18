@@ -11,6 +11,7 @@ import '../theme/app_colors.dart';
 import '../widgets/modern_module_ui.dart';
 import '../utils/finance_category_grouping.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Abre o picker de categorias para filtros (receitas, despesas ou ambos).
 Future<String?> pickFinanceCategoryForFilter({
@@ -214,7 +215,7 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(trv('Erro: ${e.toString().split('\n').first}'))),
+          SnackBar(content: Text(trv('Erro: ${erroAmigavel(e)}'))),
         );
       }
     }
@@ -336,9 +337,9 @@ class _FinanceCategoryPickerScreenState extends State<_FinanceCategoryPickerScre
                     padding: const EdgeInsets.all(24),
                     child: Center(
                       child: Text(
-                        _searchCtrl.text.trim().isEmpty
+                        trv(_searchCtrl.text.trim().isEmpty
                             ? tr('Carregando categorias…')
-                            : tr('Nenhuma categoria corresponde à pesquisa.'),
+                            : tr('Nenhuma categoria corresponde à pesquisa.')),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: context.appTextSecondary, fontSize: 13.5),
                       ),

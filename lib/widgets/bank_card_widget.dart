@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Cartão de conta conectada (Open Finance): nome, status, saldo (quando a API existir) e última sync.
 class BankCardWidget extends StatelessWidget {
@@ -46,19 +47,19 @@ class BankCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(bankName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                Text(trv(bankName), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                 Text(
-                  statusLabel,
+                  trv(statusLabel),
                   style: TextStyle(
                     fontSize: 12,
                     color: connected ? AppColors.success : context.appTextMuted,
                   ),
                 ),
                 Text(
-                  [
+                  trv([
                     if (bal.isNotEmpty) bal,
                     'Última sincronização: $lastSyncLabel',
-                  ].join(' · '),
+                  ].join(' · ')),
                   style: TextStyle(fontSize: 11, color: context.appTextMuted),
                 ),
               ],

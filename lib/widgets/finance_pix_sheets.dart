@@ -22,6 +22,7 @@ import 'finance_bank_brand_thumb.dart';
 import 'pix_seletor.dart';
 import '../utils/whatsapp_link.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 const _kPixVerde = Color(0xFF0D9488);
 const _kPixVerde2 = Color(0xFF14B8A6);
@@ -100,7 +101,7 @@ Future<bool> confirmarRecebimentoPadrao(
     return true;
   } catch (e) {
     messenger?.showSnackBar(SnackBar(
-      content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
+      content: Text(trv('Erro ao confirmar: ${erroAmigavel(e)}')),
       backgroundColor: const Color(0xFFDC2626),
     ));
     return false;

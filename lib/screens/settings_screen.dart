@@ -477,7 +477,7 @@ class _DelegateSharingCardState extends State<_DelegateSharingCard> {
                   decoration: InputDecoration(
                     labelText: tr('E-mail autorizado'),
                     hintText: 'pessoa@exemplo.com',
-                    errorText: localErr,
+                    errorText: trvN(localErr),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -1525,7 +1525,7 @@ class SettingsScreen extends StatelessWidget {
       icon: icon,
       iconColor: iconColor,
       title: trv(title),
-      subtitle: subtitle,
+      subtitle: trvN(subtitle),
       onTap: onTap,
     );
   }

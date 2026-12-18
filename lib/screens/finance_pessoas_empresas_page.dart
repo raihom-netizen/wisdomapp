@@ -16,6 +16,7 @@ import '../widgets/finance_parceiro_picker.dart';
 import '../widgets/pdf_financeiro_formato_sheet.dart';
 import 'report_preview_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 const String kSemParceiro = 'Sem pessoa/empresa';
 
@@ -458,7 +459,7 @@ class _FinancePessoasEmpresasPageState extends State<FinancePessoasEmpresasPage>
         ),
       ));
     } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [e]))));
+      msg.showSnackBar(SnackBar(content: Text(tr('Não consegui gerar o PDF: {0}', [erroAmigavel(e)]))));
     }
   }
 

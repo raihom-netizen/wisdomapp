@@ -107,6 +107,7 @@ import '../widgets/pdf_financeiro_formato_sheet.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../widgets/acoes_card.dart' show confirmarExclusaoPadrao;
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class FinanceScreen extends StatefulWidget {
   final String uid;
@@ -997,7 +998,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content:
-                Text(trv('Erro ao pagar fatura: ${e.toString().split('\n').first}')),
+                Text(trv('Erro ao pagar fatura: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1680,7 +1681,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Não foi possível salvar a nova ordem: {0}', [e]))),
+        SnackBar(content: Text(tr('Não foi possível salvar a nova ordem: {0}', [erroAmigavel(e)]))),
       );
     }
   }
@@ -3159,7 +3160,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         });
         _revertOptimisticTxPatches(unique);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -3213,7 +3214,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                trv('Erro ao salvar lançamento: ${e.toString().replaceFirst(RegExp(r'^Exception:?\s*'), '')}')),
+                trv('Erro ao salvar lançamento: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),
@@ -3272,7 +3273,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content:
-                Text(trv('Erro ao transferir: ${e.toString().split('\n').first}')),
+                Text(trv('Erro ao transferir: ${erroAmigavel(e)}')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -3441,7 +3442,7 @@ class _FinanceScreenState extends State<FinanceScreen>
         setState(() => _optimisticPaidIds.remove(docId));
         _revertOptimisticTxPatches([docId]);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao confirmar: ${e.toString().split('\n').first}')),
+          content: Text(trv('Erro ao confirmar: ${erroAmigavel(e)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -3649,7 +3650,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     } catch (err) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(trv('Erro ao excluir: ${err.toString().split('\n').first}')),
+          content: Text(trv('Erro ao excluir: ${erroAmigavel(err)}')),
           backgroundColor: AppColors.error,
         ));
       }
@@ -6175,7 +6176,7 @@ class _FinanceScreenState extends State<FinanceScreen>
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
+            .showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)]))));
       }
     }
   }
@@ -8220,7 +8221,7 @@ class _FinanceScreenState extends State<FinanceScreen>
                                             ),
                                             children: [
                                               SelectableText(
-                                                _mainPeriodLoadError.toString(),
+                                                trv(_mainPeriodLoadError.toString()),
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color: context.isDarkMode
@@ -8341,8 +8342,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                                 await _reloadMainPeriodDocsPull();
                                 if (mounted) {
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Text(AppStrings.refreshUpdated),
+                                      .showSnackBar(SnackBar(
+                                    content: Text(trv(AppStrings.refreshUpdated)),
                                     duration: Duration(seconds: 1),
                                     behavior: SnackBarBehavior.floating,
                                   ));
@@ -8546,8 +8547,8 @@ class _FinanceScreenState extends State<FinanceScreen>
                               await _reloadMainPeriodDocsPull();
                               if (mounted) {
                                 ScaffoldMessenger.of(context)
-                                    .showSnackBar(const SnackBar(
-                                  content: Text(AppStrings.refreshUpdated),
+                                    .showSnackBar(SnackBar(
+                                  content: Text(trv(AppStrings.refreshUpdated)),
                                   duration: Duration(seconds: 1),
                                   behavior: SnackBarBehavior.floating,
                                 ));
@@ -9169,7 +9170,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (await shouldShowSheetSelectionHint() && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text(AppStrings.sheetSelectionHint),
+          content: Text(trv(AppStrings.sheetSelectionHint)),
           behavior: SnackBarBehavior.floating,
         ));
         markSheetSelectionHintShown();
@@ -9395,7 +9396,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
         child: TextButton.icon(
           onPressed: () => setState(() => _selectionMode = true),
           icon: const Icon(Icons.checklist_rounded, size: 20),
-          label: const Text(AppStrings.select),
+          label: Text(trv(AppStrings.select)),
           style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.padded),
@@ -9415,7 +9416,7 @@ class _PendingListSheetContentState extends State<_PendingListSheetContent> {
         style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
             tapTargetSize: MaterialTapTargetSize.padded),
-        child: const Text(AppStrings.cancel),
+        child: Text(trv(AppStrings.cancel)),
       ),
       if (_items.isNotEmpty)
         TextButton(

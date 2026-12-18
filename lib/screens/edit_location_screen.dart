@@ -13,6 +13,7 @@ import '../widgets/brl_amount_text_field.dart';
 import '../widgets/color_palette_tabs_dialog.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class EditLocationScreen extends StatefulWidget {
   final String uid;
@@ -235,7 +236,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [e]))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Erro: {0}', [erroAmigavel(e)]))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -251,10 +252,10 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
   }) {
     return InputDecoration(
       labelText: trv(labelText),
-      hintText: hintText,
-      counterText: counterText,
+      hintText: trvN(hintText),
+      counterText: trvN(counterText),
       suffixIcon: suffixIcon,
-      prefixText: prefixText,
+      prefixText: trvN(prefixText),
       isDense: true,
       filled: true,
       fillColor: context.isDarkMode ? context.appInputFill : Colors.white,
@@ -650,7 +651,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
               Icon(icon, size: 22, color: fg),
               const SizedBox(height: 4),
               Text(
-                ShiftLocation.employerTypeLabel(type),
+                trv(ShiftLocation.employerTypeLabel(type)),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

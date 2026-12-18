@@ -337,7 +337,7 @@ class RaioAvatarComAvisos extends StatelessWidget {
       builder: (context, e, _) {
         final n = e.naoLidas;
         return Semantics(
-          label: n > 0 ? 'Raio: $n mensagem${n == 1 ? '' : 's'} nova${n == 1 ? '' : 's'}' : null,
+          label: trvN(n > 0 ? 'Raio: $n mensagem${n == 1 ? '' : 's'} nova${n == 1 ? '' : 's'}' : null),
           child: SizedBox(
             width: tamanho + 8,
             height: tamanho + 8,
@@ -444,7 +444,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: '⚡ Raio', style: TextStyle(color: Color(0xFFF5B301), fontWeight: FontWeight.w900)),
-                            TextSpan(text: ' — ${trc(titulo)}'),
+                            TextSpan(text: trv(' — ${trc(titulo)}')),
                           ]),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

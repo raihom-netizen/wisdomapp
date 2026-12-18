@@ -153,7 +153,7 @@ class _NovoVencimentoState extends State<_NovoVencimento> {
         decoration: InputDecoration(
           labelText: tr('Ou digite o novo vencimento'),
           hintText: tr('dd/mm/aaaa'),
-          errorText: digitou && d == null ? 'Data inválida' : null,
+          errorText: trvN(digitou && d == null ? 'Data inválida' : null),
           prefixIcon: const Icon(Icons.edit_calendar_rounded, color: Color(0xFF7C3AED)),
           suffixIcon: IconButton(
             key: const ValueKey('pendente.calendario'),

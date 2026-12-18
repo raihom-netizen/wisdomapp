@@ -12,6 +12,7 @@ import 'goal_deposit_ui.dart';
 import 'goal_finance_account_field.dart';
 import 'goal_ui_moderno.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Edição moderna de depósito (paridade com lançamento financeiro).
 Future<bool> showGoalDepositEditSheet({
@@ -111,7 +112,7 @@ Future<bool> showGoalDepositEditSheet({
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   SnackBar(
                     content: Text(
-                      trv('Erro: ${e.toString().split('\n').first}'),
+                      trv('Erro: ${erroAmigavel(e)}'),
                     ),
                   ),
                 );

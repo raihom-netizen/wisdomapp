@@ -5,6 +5,7 @@ import '../services/google_calendar_auth_helper.dart';
 import '../services/google_calendar_sync_service.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 /// Autorização Google Calendar — Web: redirect OAuth; mobile: sheet in-app.
 class GoogleCalendarConnectSheet extends StatefulWidget {
@@ -109,7 +110,7 @@ class _GoogleCalendarConnectSheetState extends State<GoogleCalendarConnectSheet>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString().split('\n').first;
+        _error = erroAmigavel(e);
         _status = 'Erro ao conectar';
       });
     } finally {

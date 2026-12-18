@@ -129,7 +129,7 @@ class _EscolhaTelaCheia<T> extends StatelessWidget {
           children: [
             PreviaCabecalho(
               titulo: trv(titulo),
-              subtitulo: subtitulo,
+              subtitulo: trvN(subtitulo),
               icone: icone,
               cor: cor,
               topo: topo,

@@ -702,9 +702,9 @@ class _ScaleMonthClosureBodyState extends State<_ScaleMonthClosureBody> {
               },
         icon: const Icon(Icons.arrow_forward_rounded),
         label: Text(
-          _selected.length <= 1
+          trv(_selected.length <= 1
               ? tr('Lançar receita')
-              : tr('Lançar {0} receitas', [_selected.length]),
+              : tr('Lançar {0} receitas', [_selected.length])),
         ),
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),

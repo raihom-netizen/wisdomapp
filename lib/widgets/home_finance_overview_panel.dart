@@ -604,9 +604,9 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                           'Suas contas',
                           Icons.account_balance_rounded,
                           const Color(0xFF2563EB),
-                          dica: accounts.isEmpty
+                          dica: trvN(accounts.isEmpty
                               ? null
-                              : 'Toque numa conta para ver'),
+                              : 'Toque numa conta para ver')),
                       const SizedBox(height: 8),
                       if (accounts.isEmpty && contasCarregando)
                         const SizedBox(
@@ -1288,8 +1288,8 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    SensitiveBalancePreferences.formatBrl(value,
-                        hidden: _hideBalances),
+                    trv(SensitiveBalancePreferences.formatBrl(value,
+                        hidden: _hideBalances)),
                     style: TextStyle(
                       color: negativo && !_hideBalances
                           ? const Color(0xFFFECACA)

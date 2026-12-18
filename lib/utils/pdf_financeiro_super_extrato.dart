@@ -404,7 +404,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
           children: [
             pw.Row(children: [
               pw.Expanded(
-                child: pw.Text(_clamp(nome, 46),
+                child: pw.Text(trv(_clamp(nome, 46)),
                     style: pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF0F172A))),
               ),
               pw.Text(
@@ -519,13 +519,13 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  _clamp(titulo, 90),
+                  trv(_clamp(titulo, 90)),
                   style: pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF0F172A)),
                 ),
                 if (categoria.isNotEmpty) ...[
                   pw.SizedBox(height: 3),
                   pw.Text(
-                    _clamp(categoria, 70),
+                    trv(_clamp(categoria, 70)),
                     style: pw.TextStyle(fontSize: 9, color: muted),
                   ),
                 ],
@@ -535,7 +535,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                 if (observacao.isNotEmpty) ...[
                   pw.SizedBox(height: 4),
                   pw.Text(
-                    _clamp(observacao, 160),
+                    trv(_clamp(observacao, 160)),
                     style: pw.TextStyle(
                       fontSize: 8.5,
                       color: muted,
@@ -621,7 +621,7 @@ Future<Uint8List> _financeSuperExtratoComputeAsync(Map<String, dynamic> p) async
                   borderRadius: pw.BorderRadius.circular(8),
                 ),
                 child: pw.Text(
-                  _labelDiaPt(day),
+                  trv(_labelDiaPt(day)),
                   style: pw.TextStyle(
                     fontSize: 10,
                     fontWeight: pw.FontWeight.bold,

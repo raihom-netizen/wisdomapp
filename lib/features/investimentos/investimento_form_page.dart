@@ -14,6 +14,7 @@ import 'investimentos_periodos.dart';
 import 'investimentos_repo.dart';
 import 'investimentos_ui_comum.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'package:controle_total_premium/l10n/erro_amigavel.dart';
 
 class InvestimentoFormPage extends StatefulWidget {
   const InvestimentoFormPage({super.key, required this.uid, required this.uidDoc, this.inicial});
@@ -136,7 +137,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${e.toString().split('\n').first}'))));
+          .showSnackBar(SnackBar(content: Text(trv('Não foi possível salvar: ${erroAmigavel(e)}'))));
     }
   }
 
@@ -211,7 +212,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
                     padding: const EdgeInsets.all(10),
                     child: FinanceBankBrandThumb(preset: presetBanco, size: 24, onBrandGradient: false),
                   ),
-            helperText: presetBanco == null ? null : 'Fica junto com «${presetBanco.name}» na carteira.',
+            helperText: trvN(presetBanco == null ? null : 'Fica junto com «${presetBanco.name}» na carteira.'),
           ),
         ),
         if (atalhosBanco.isNotEmpty) ...[
@@ -268,7 +269,7 @@ class _InvestimentoFormPageState extends State<InvestimentoFormPage> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: trv(_editando ? tr('Conta de origem (padrão)') : tr('Sai da conta')),
-              helperText: _editando ? null : 'O dinheiro sai do saldo da conta — não conta como despesa.',
+              helperText: trvN(_editando ? null : 'O dinheiro sai do saldo da conta — não conta como despesa.'),
             ),
             items: [
               for (final c in _contas)
