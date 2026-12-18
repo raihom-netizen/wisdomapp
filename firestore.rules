@@ -97,7 +97,10 @@ service cloud.firestore {
         'partnershipId', 'partnershipName', 'partnershipGrantedAt',
         'assegoMember', 'assegoGrantedAt',
         'premiumPro', 'isPremiumPro', 'premiumProIncludedBankConnections',
-        'removedByAdminAt'
+        'removedByAdminAt',
+        // bloqueio do plano pelo servidor (18/12/2026)
+        'bloqueadoPeloServidorEm', 'bloqueioServidor', 'isentoBloqueioServidor',
+        'liberado_manualmente'
       ];
     }
 
@@ -182,7 +185,9 @@ service cloud.firestore {
         'partnershipId', 'partnershipName', 'partnershipGrantedAt',
         'assegoMember', 'assegoGrantedAt',
         'premiumPro', 'isPremiumPro', 'premiumProIncludedBankConnections',
-        'removedByAdminAt'
+        'removedByAdminAt',
+        'bloqueadoPeloServidorEm', 'bloqueioServidor', 'isentoBloqueioServidor',
+        'liberado_manualmente'
       ];
       return d.get('role', 'user') == 'user'
         && !d.keys().hasAny(protegidosNoCadastro)
@@ -371,7 +376,10 @@ service cloud.firestore {
       }
     }
     match /config/{docId} {
-      allow read, write: if isAdminOrMaster() || isSystemManager();
+      // `pagamento_externo` {ios, android, web} (18/12/2026): chave por
+      // plataforma dos botões de renovação — leitura pública, só o master grava.
+      allow read: if docId == 'pagamento_externo' || isAdminOrMaster() || isSystemManager();
+      allow write: if isAdminOrMaster() || isSystemManager();
     }
     match /activity_logs/{docId} {
       allow read, create: if isAdminOrMaster() || isSystemManager();
