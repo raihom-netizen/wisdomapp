@@ -16,9 +16,13 @@ import 'raio_avisos.dart';
 import 'raio_cartao.dart';
 import 'raio_conta.dart';
 import 'raio_intencao.dart';
+import 'raio_inteligente_service.dart';
+import 'raio_memoria_page.dart';
 import 'raio_menu_ordem.dart';
 import 'raio_modelo.dart';
 import 'raio_previa.dart';
+import 'raio_resiliencia.dart';
+import 'raio_sugestoes_cartao.dart';
 import 'raio_videos_catalogo.dart';
 import 'raio_videos_ui.dart';
 
@@ -99,6 +103,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
   /// Onde o módulo começou (índice em [_msgs]): em módulo, a tela mostra só
   /// dali para baixo; o resto fica em «Ver conversa anterior».
   int _inicioModulo = 0;
+
+  /// Raio inteligente (18/12/2026): «⚡ Sugestões para você» pela rotina, pelo
+  /// calendário (início/fim do mês, domingo) e pelos dados (salário, contas,
+  /// 52 semanas, metas, cursos). Fica logo abaixo das boas-vindas.
+  RaioSugestoesCard? _sugestoesIntel;
 
   static const _palavrasMenu = {'menu', 'menu principal', '/start', 'inicio', 'início'};
 
@@ -182,11 +191,65 @@ class _RaioChatPageState extends State<RaioChatPage> {
     RaioMenuOrdem.ler().then((o) {
       if (mounted && o.isNotEmpty) setState(() => _ordemMenu = o);
     });
+    // Raio inteligente: sugestões no momento certo + a fila offline da rotina
+    // (o que ficou sem rede sai agora).
+    unawaited(_carregarSugestoesIntel());
+    unawaited(RaioInteligenteService.instance.descarregarFila());
     RaioService.instance.carregar().then((l) {
       if (!mounted || l.isEmpty) return;
       setState(() => _msgs.addAll(l));
       _rolarParaFim();
     });
+  }
+
+  Future<void> _carregarSugestoesIntel() async {
+    final card = await RaioInteligenteService.instance.sugestoes();
+    if (!mounted) return;
+    setState(() => _sugestoesIntel = (card == null || card.itens.isEmpty) ? null : card);
+  }
+
+  /// Toque numa sugestão: módulo do app (ex.: Cursos) ou a frase do servidor
+  /// (já em português — vai direto ao entendimento local, sem tradução).
+  void _usarSugestao(RaioSugestao s) {
+    if (_pensando) return;
+    if (s.modulo.isNotEmpty) {
+      _abrirModuloDoApp(s.modulo);
+      return;
+    }
+    final historico = [for (final m in _msgs) if (!_previas.containsKey(m)) m];
+    setState(() {
+      _msgs.add(RaioMensagem(deMim: true, texto: '${s.emoji} ${s.rotulo}', em: DateTime.now()));
+      _entrarNoModulo(_msgs.length - 1);
+      _pensando = true;
+    });
+    _rolarParaFim();
+    unawaited(_responderPara(s.frase, s.frase, historico));
+  }
+
+  /// Ensina a rotina (assunto do mapa do servidor; vai pela fila do aparelho).
+  /// As consultas de dados o servidor aprende sozinho (`wisdomAssessorDados`).
+  void _aprender(String chave) => unawaited(RaioInteligenteService.instance.registrar(chave));
+
+  String? _assuntoDaIntencao(RaioAcao a) => switch (a) {
+        RaioAcao.lancamento || RaioAcao.duplicarLancamento => 'lancar',
+        RaioAcao.compromisso || RaioAcao.editarCompromisso || RaioAcao.duplicarCompromisso => 'compromisso',
+        RaioAcao.depositoMeta || RaioAcao.semanas52 || RaioAcao.abrir52 => 'deposito_meta',
+        _ => null,
+      };
+
+  /// «lembre que…», «o que você lembra de mim?», «esqueça…» → cartão do
+  /// servidor. `true` = tratado aqui.
+  Future<bool> _tratarMemoria(String frase) async {
+    if (!raioPareceComandoMemoria(frase)) return false;
+    try {
+      final card = await RaioInteligenteService.instance.mensagem(frase);
+      if (card == null) return false;
+      _responder(RaioCard.fromMap(card));
+    } catch (e) {
+      _responder(RaioCard.texto(raioMensagemAmigavel(raioClassificarErro(e)),
+          titulo: tr('Raio ⚡'), cor: const Color(0xFFD97706)));
+    }
+    return true;
   }
 
   Future<void> _carregarDestaqueMp() async {
@@ -283,6 +346,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
   }
 
   Future<void> _responderPara(String texto, String original, List<RaioMensagem> historico) async {
+    // Raio inteligente: memória própria (a frase original — o servidor
+    // entende pt, en e es).
+    if (await _tratarMemoria(original)) return;
+    if (!mounted) return;
     final traduzida = texto != original;
     RaioCard? resposta = _local(texto) ?? _ajuda(texto);
     if (resposta == null) {
@@ -300,11 +367,14 @@ class _RaioChatPageState extends State<RaioChatPage> {
     if (resposta == null) {
       final intencao = raioInterpretarAcao(texto);
       if (intencao != null) {
+        final assunto = _assuntoDaIntencao(intencao.acao);
+        if (assunto != null) _aprender(assunto);
         await _tratarIntencao(intencao);
         return;
       }
     }
     if (resposta == null && raioPedeBancos(texto)) {
+      _aprender('bancos');
       try {
         resposta = await _svc.cardBancos();
       } catch (_) {
@@ -688,6 +758,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
       _estados.clear();
     });
     unawaited(RaioService.instance.salvar(_msgs));
+    unawaited(_carregarSugestoesIntel());
     _voltarAoTopo();
   }
 
@@ -740,6 +811,15 @@ class _RaioChatPageState extends State<RaioChatPage> {
       ],
       // Card FIXO «Vídeos — como usar» (sempre logo abaixo das boas-vindas,
       // também depois de Limpar / Nova conversa). Recolhe dentro de um módulo.
+      if (!_emModulo && _sugestoesIntel != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: RaioSugestoesCartao(
+            card: _sugestoesIntel!,
+            onSugestao: _usarSugestao,
+            onMemoria: () => unawaited(abrirRaioMemoria(context)),
+          ),
+        ),
       if (!_emModulo) const RaioVideosCard(),
       for (var i = ini; i < _msgs.length; i++) ...[
         // Dentro de um módulo, só a resposta mais recente do Raio mostra
@@ -928,6 +1008,11 @@ class _RaioChatPageState extends State<RaioChatPage> {
         RaioBotoesLegiveis(children: [
           for (final s in _sugestoesOrdenadas)
             RaioBotaoColorido(emoji: s.emoji, texto: tr(s.texto), cor: s.cor, onTap: () => _enviar(s.texto)),
+          RaioBotaoColorido(
+              emoji: '🧠',
+              texto: tr('Memória do Raio'),
+              cor: const Color(0xFF7C3AED),
+              onTap: () => unawaited(abrirRaioMemoria(context))),
           RaioBotaoColorido(
               emoji: '✋', texto: 'Organizar a ordem dos botões', cor: const Color(0xFF334155), onTap: _organizarMenu),
         ]),
