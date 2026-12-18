@@ -1,6 +1,6 @@
 import json,io,re,sys
 d=json.load(io.open(sys.argv[1],encoding='utf-8'))
-EXC=('firebase','services/telegram','open_finance','bank_notification_parser','lexico','gemini_service','smart_category_hints')
+EXC=('firebase','raio_glossario','services/telegram','open_finance','bank_notification_parser','lexico','gemini_service','smart_category_hints')
 def ok(k,arq):
     if any(e in arq for e in EXC): return False
     t=re.sub(r'\{\d+\}','',k).strip()

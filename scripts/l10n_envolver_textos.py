@@ -661,6 +661,15 @@ def chaves_usadas_no_app():
             r = analisar_literal(corpo.replace('{', '\x00').replace('}', '\x01'))
             if r:
                 usadas.add(r[0].replace('\x00', '{').replace('\x01', '}'))
+            # Com interpolação `${expr}` (ex.: trv('Erro: ${erroAmigavel(e)}')):
+            # a troca de chaves acima quebra a análise — vale a chave direta.
+            if '${' in corpo:
+                try:
+                    r2 = analisar_literal(corpo)
+                except Exception:
+                    r2 = None
+                if r2:
+                    usadas.add(r2[0])
     return usadas
 
 

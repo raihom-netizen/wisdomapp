@@ -59,6 +59,9 @@ String traduzirPara(String codigo, String pt, [Object? vars]) {
 /// nome de cliente, valor e dado do usuário passam intactos.
 String trv(String texto) => tr(texto);
 
+/// Igual a [trv], para texto que pode ser nulo (`hintText`, `helperText`…).
+String? trvN(String? texto) => texto == null ? null : trv(texto);
+
 /// Data por extenso (mês/dia da semana) no idioma do app: troca o
 /// `DateFormat('d \'de\' MMMM', 'pt_BR')` das telas. Em inglês some o «de».
 DateFormat dataNoIdioma(String padrao) {
@@ -437,6 +440,21 @@ const Map<String, String> _en = {
   'Você está em «{modulo}». Veja como usar:':
       'You are in «{modulo}». Here is how to use it:',
   'Com Raio, seu Assessor Digital': 'With Raio, your Digital Assistant',
+  // Erros técnicos → mensagem amigável (erro_amigavel.dart)
+  'Algo deu errado. Tente de novo.': 'Something went wrong. Please try again.',
+  'Arquivo grande demais.': 'File is too large.',
+  'Dados inválidos. Confira e tente de novo.': 'Invalid data. Check it and try again.',
+  'Demorou demais para responder. Tente de novo.': 'It took too long to respond. Please try again.',
+  'E-mail ou senha incorretos.': 'Incorrect e-mail or password.',
+  'Já existe um registro igual.': 'An identical record already exists.',
+  'Muitas tentativas. Aguarde um pouco e tente de novo.': 'Too many attempts. Wait a moment and try again.',
+  'Não encontrado.': 'Not found.',
+  'Sem conexão com a internet. Confira a rede e tente de novo.': 'No internet connection. Check your network and try again.',
+  'Sem permissão para esta ação.': 'You don\'t have permission for this action.',
+  'Senha fraca: use pelo menos 6 caracteres.': 'Weak password: use at least 6 characters.',
+  'Sua sessão expirou. Entre de novo.': 'Your session has expired. Please sign in again.',
+  'E-mail inválido.': 'Invalid e-mail.',
+  'Operação cancelada.': 'Operation canceled.',
 };
 
 // ───────────────────────────── Español ─────────────────────────────
@@ -686,4 +704,19 @@ const Map<String, String> _es = {
   'Você está em «{modulo}». Veja como usar:':
       'Estás en «{modulo}». Mira cómo usarlo:',
   'Com Raio, seu Assessor Digital': 'Con Raio, tu Asistente Digital',
+  // Erros técnicos → mensagem amigável (erro_amigavel.dart)
+  'Algo deu errado. Tente de novo.': 'Algo salió mal. Inténtalo de nuevo.',
+  'Arquivo grande demais.': 'El archivo es demasiado grande.',
+  'Dados inválidos. Confira e tente de novo.': 'Datos no válidos. Revísalos e inténtalo de nuevo.',
+  'Demorou demais para responder. Tente de novo.': 'Tardó demasiado en responder. Inténtalo de nuevo.',
+  'E-mail ou senha incorretos.': 'Correo o contraseña incorrectos.',
+  'Já existe um registro igual.': 'Ya existe un registro igual.',
+  'Muitas tentativas. Aguarde um pouco e tente de novo.': 'Demasiados intentos. Espera un poco e inténtalo de nuevo.',
+  'Não encontrado.': 'No encontrado.',
+  'Sem conexão com a internet. Confira a rede e tente de novo.': 'Sin conexión a internet. Revisa la red e inténtalo de nuevo.',
+  'Sem permissão para esta ação.': 'No tienes permiso para esta acción.',
+  'Senha fraca: use pelo menos 6 caracteres.': 'Contraseña débil: usa al menos 6 caracteres.',
+  'Sua sessão expirou. Entre de novo.': 'Tu sesión expiró. Inicia sesión de nuevo.',
+  'E-mail inválido.': 'Correo no válido.',
+  'Operação cancelada.': 'Operación cancelada.',
 };

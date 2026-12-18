@@ -33,7 +33,8 @@ RE_NOM = re.compile(r"(?<![\w.])(?:" + NOMES + r")\s*:\s*")
 
 PULAR = ('l10n' + os.sep, 'admin', 'firebase_options', '.g.dart',
          '.freezed.dart', 'telegram', 'services' + os.sep, 'models' + os.sep,
-         'data' + os.sep, 'gemini_service', 'open_finance', 'bank_')
+         'data' + os.sep, 'gemini_service', 'open_finance', 'bank_notification',
+         'gestao_equipe_adm')
 # PDFs (o que a pessoa lê) dentro de pastas puladas: entram mesmo assim.
 INCLUIR = {os.path.join(*p.split('/')) for p in (
     'services/course_certificate_service.dart',
@@ -124,13 +125,19 @@ def literal_puro(e):
     return re.fullmatch(r"'(?:[^'\\$\n]|\\.)*'", e) is not None
 
 
-def candidata(e):
+def candidata(e, posicional=False):
     e2 = e.strip()
-    if not e2 or e2.startswith(('tr(', 'trv(', 'trc(', 'tr (', 'const ', 'null')):
+    if not e2 or e2.startswith(('tr(', 'trv(', 'trvN(', 'trvLinhas(', 'trc(', 'tr (', 'const ', 'null')):
         return False
     if literal_puro(e2):
         return False
-    if re.match(r'[A-Z_][\w.]*\s*[(<]', e2):     # Widget(…), Text(…)
+    # Widget(…), Text(…). No 1.º argumento de Text( só cabe String: aí uma
+    # chamada (`_rotulo(i)`, `Config.label(r)`) também é texto — só pula
+    # moeda/número formatado.
+    if posicional:
+        if re.match(r'(?:CurrencyFormats|NumberFormat|DateFormat|DateTimeFormats)\b', e2):
+            return False
+    elif re.match(r'[A-Z_][\w.]*\s*[(<]', e2):
         return False
     if re.match(r'(?:\(|async|\[|\{)', e2) and '=>' in e2:  # função
         return False
@@ -232,7 +239,7 @@ def envolver_texto(s):
             e = s[ini:fim]
             # tira espaço/linha no fim
             e_strip = e.rstrip()
-            if not candidata(e_strip):
+            if not candidata(e_strip, posicional=rx is RE_POS):
                 continue
             alvos.append((ini, ini + len(e_strip)))
     if not alvos:
