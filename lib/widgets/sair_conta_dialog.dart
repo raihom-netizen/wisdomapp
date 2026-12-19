@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/account_deletion_service.dart';
 import '../theme/theme_context.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
@@ -134,6 +135,22 @@ class SairContaDialog extends StatelessWidget {
                   ),
                   child: Text(tr('Cancelar'),
                       style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+              // 🗑️ «Excluir minha conta» também no Sair do topo (App Store
+              // 5.1.1(v) — dono 19/12/2026, lição do MoovaUp).
+              const SizedBox(height: 4),
+              TextButton.icon(
+                key: const ValueKey('sair_excluir_minha_conta'),
+                onPressed: () {
+                  final raiz = Navigator.of(context, rootNavigator: true).context;
+                  Navigator.of(context).pop(false);
+                  AccountDeletionService.confirmAndDelete(raiz);
+                },
+                icon: const Icon(Icons.person_remove_rounded, size: 18, color: Color(0xFFB91C1C)),
+                label: Text(
+                  tr('Excluir minha conta'),
+                  style: const TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.w800),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../services/account_deletion_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:controle_total_premium/l10n/seletor_idioma_page.dart';
@@ -960,6 +961,10 @@ class SettingsScreen extends StatelessWidget {
               subtitle: tr('O que o Raio lembra de você e aprendeu da sua rotina — ver, apagar ou pausar.'),
               onTap: () => unawaited(abrirRaioMemoria(context)),
             ),
+            const SizedBox(height: 10),
+            // 🗑️ Excluir minha conta À VISTA no 1.º bloco (App Store 5.1.1(v) —
+            // dono 19/12/2026, lição do MoovaUp).
+            const ExcluirMinhaContaCard(),
             const SizedBox(height: 4),
             ListenableBuilder(
               listenable: DelegateAccessService.sessionRevision,
@@ -1098,6 +1103,8 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 14),
             // «Sair da conta» no fim das Configurações (padrão Controle Total).
             _sairDaContaCard(context),
+            const SizedBox(height: 10),
+            const ExcluirMinhaContaCard(),
             const SizedBox(height: 22),
             // Logo sem fundo no rodapé das Configurações.
             Center(

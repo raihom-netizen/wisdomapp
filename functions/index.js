@@ -11372,6 +11372,11 @@ exports.wisdomRaioInteligente = require("./raio_inteligente").wisdomRaioIntelige
 // 🌐 Conteúdo do admin (dicas, cursos, avisos, divulgação) no idioma do app — ver traduzir_conteudo.js.
 exports.wisdomTraduzirConteudo = require("./traduzir_conteudo").wisdomTraduzirConteudo;
 
+// 🗑️ «Excluir minha conta» (App Store 5.1.1(v) / LGPD, 19/12/2026): apaga
+// perfil + subcoleções + arquivos + login da própria pessoa. Ver excluir_minha_conta.js.
+exports.wisdomExcluirMinhaConta = onCall({ region: "us-central1", timeoutSeconds: 300, memory: "512MiB" },
+  (req) => require("./excluir_minha_conta").excluirMinhaConta(req));
+
 // ── Despachante de agendamentos (redução de custos, 02/12/2026) ──────────────
 // Um único job do Cloud Scheduler (a cada 30 min, :00 e :30 em Brasília) dispara
 // as tarefas abaixo, cada uma só no seu horário. As de dia/hora fixos mantêm o

@@ -49,5 +49,12 @@
  "✅ «{0}» na agenda.": "✅ «{0}» on the calendar.",
  "🗑️ «{0}» excluído dos recorrentes.": "🗑️ «{0}» removed from recurring.",
  "{0} compromissos recorrentes": "{0} recurring appointments",
- "Toque em ＋ Agenda para marcar o dia. Repetiu {0} vezes? Vira recorrente sozinho.": "Tap ＋ Calendar to mark the day. Repeated {0} times? It becomes recurring on its own."
+ "Toque em ＋ Agenda para marcar o dia. Repetiu {0} vezes? Vira recorrente sozinho.": "Tap ＋ Calendar to mark the day. Repeated {0} times? It becomes recurring on its own.",
+ "Excluir minha conta": "Delete my account",
+ "Esta ação é permanente: apaga a sua conta, o login e todos os seus dados (financeiro, agenda, objetivos, investimentos e anexos). Não pode ser desfeita.": "This action is permanent: it deletes your account, your login and all your data (finances, calendar, goals, investments and attachments). It cannot be undone.",
+ "Excluir definitivamente": "Delete permanently",
+ "Sua conta foi excluída.": "Your account has been deleted.",
+ "Conta da equipe não pode ser excluída pelo app.": "Team accounts cannot be deleted from the app.",
+ "Não foi possível excluir agora. Verifique a internet e tente de novo.": "Could not delete it now. Check your internet connection and try again.",
+ "Apaga a conta, o login e todos os seus dados. Permanente.": "Deletes the account, the login and all your data. Permanent."
 }

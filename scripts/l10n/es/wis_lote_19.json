@@ -49,5 +49,12 @@
  "✅ «{0}» na agenda.": "✅ «{0}» en la agenda.",
  "🗑️ «{0}» excluído dos recorrentes.": "🗑️ «{0}» eliminado de los recurrentes.",
  "{0} compromissos recorrentes": "{0} compromisos recurrentes",
- "Toque em ＋ Agenda para marcar o dia. Repetiu {0} vezes? Vira recorrente sozinho.": "Toca ＋ Agenda para marcar el día. ¿Se repitió {0} veces? Se vuelve recurrente solo."
+ "Toque em ＋ Agenda para marcar o dia. Repetiu {0} vezes? Vira recorrente sozinho.": "Toca ＋ Agenda para marcar el día. ¿Se repitió {0} veces? Se vuelve recurrente solo.",
+ "Excluir minha conta": "Eliminar mi cuenta",
+ "Esta ação é permanente: apaga a sua conta, o login e todos os seus dados (financeiro, agenda, objetivos, investimentos e anexos). Não pode ser desfeita.": "Esta acción es permanente: elimina tu cuenta, el inicio de sesión y todos tus datos (finanzas, agenda, metas, inversiones y adjuntos). No se puede deshacer.",
+ "Excluir definitivamente": "Eliminar definitivamente",
+ "Sua conta foi excluída.": "Tu cuenta fue eliminada.",
+ "Conta da equipe não pode ser excluída pelo app.": "Las cuentas del equipo no se pueden eliminar desde la app.",
+ "Não foi possível excluir agora. Verifique a internet e tente de novo.": "No se pudo eliminar ahora. Revisa tu conexión a internet e inténtalo de nuevo.",
+ "Apaga a conta, o login e todos os seus dados. Permanente.": "Elimina la cuenta, el inicio de sesión y todos tus datos. Permanente."
 }
