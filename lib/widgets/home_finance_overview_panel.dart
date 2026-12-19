@@ -99,7 +99,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   void _armarPrazoContas() {
     _prazoContasTimer?.cancel();
     _contasDemorou = false;
-    if (_ultimasContas[_userFsId] != null) return;
+    if (_userFsId.isEmpty || _ultimasContas[_userFsId] != null) return;
     _prazoContasTimer = Timer(_kPrazoCarga, () {
       if (!mounted || _ultimasContas[_userFsId] != null) return;
       setState(() => _contasDemorou = true);
@@ -107,6 +107,39 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   }
 
   String get _userFsId => firestoreUserDocIdForAppShell(widget.uid);
+
+  /// Web reaberta (19/12/2026, achado na gravação dos vídeos): o painel nascia
+  /// ANTES de o login voltar, consultava com id vazio («A document path must be
+  /// a non-empty string») e ficava em «Não foi possível carregar o resumo» até
+  /// tocar em «Tentar de novo». Agora espera o login e refaz sozinho.
+  String _uidAberto = '';
+  Timer? _esperaLogin;
+
+  void _esperarLoginSeVazio() {
+    _uidAberto = _userFsId;
+    _esperaLogin?.cancel();
+    if (_uidAberto.isNotEmpty) return;
+    var voltas = 0;
+    _esperaLogin = Timer.periodic(const Duration(milliseconds: 700), (t) {
+      voltas++;
+      if (!mounted) return t.cancel();
+      if (_userFsId.isNotEmpty) {
+        t.cancel();
+        _tentarDeNovo();
+      } else if (voltas > 90) {
+        t.cancel();
+      }
+    });
+  }
+
+  Stream<List<FinanceAccount>> _abrirContas() {
+    final id = _userFsId;
+    if (id.isEmpty) return const Stream<List<FinanceAccount>>.empty();
+    return FinanceAccountsService().streamAccounts(id).map((l) {
+      _ultimasContas[id] = l;
+      return l;
+    });
+  }
 
   (DateTime, DateTime) _rangeForPeriod() {
     final now = DateTime.now();
@@ -162,15 +195,13 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   void initState() {
     super.initState();
     _loadPrefs();
-    _contasStream = FinanceAccountsService().streamAccounts(_userFsId).map((l) {
-      _ultimasContas[_userFsId] = l;
-      return l;
-    });
+    _contasStream = _abrirContas();
     _armarPrazoContas();
     final (start, end) = _rangeForPeriod();
     _garantirStreamDocs(start, end);
     _ensureSaldoAberturaForPeriod(start);
     FinanceOpeningBalanceService.revision.addListener(_onOpeningRevision);
+    _esperarLoginSeVazio();
   }
 
   Timer? _openingReloadTimer;
@@ -179,6 +210,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   void dispose() {
     FinanceOpeningBalanceService.revision.removeListener(_onOpeningRevision);
     _openingReloadTimer?.cancel();
+    _esperaLogin?.cancel();
     _prazoTimer?.cancel();
     _prazoContasTimer?.cancel();
     super.dispose();
@@ -194,6 +226,11 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
     _docsKey = key;
     _demorou = false;
     _prazoTimer?.cancel();
+    if (_userFsId.isEmpty) {
+      // Sem login ainda: fica «carregando» (sem erro) até [_esperarLoginSeVazio].
+      _docsStream = const Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>>.empty();
+      return;
+    }
     if (_ultimosDocs[key] == null) {
       _prazoTimer = Timer(_kPrazoCarga, () {
         if (!mounted || _docsKey != key || _ultimosDocs[key] != null) return;
@@ -218,39 +255,46 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
       _tentativa++;
       _docsKey = '';
       _docsStream = null;
-      _contasStream =
-          FinanceAccountsService().streamAccounts(_userFsId).map((l) {
-        _ultimasContas[_userFsId] = l;
-        return l;
-      });
+      _contasStream = _abrirContas();
       _armarPrazoContas();
       _garantirStreamDocs(start, end);
     });
     _saldoAberturaKey = '';
     _ensureSaldoAberturaForPeriod(start);
+    _esperarLoginSeVazio();
   }
 
   Widget _cardErroCarga(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: context.appPanelDecoration(radius: 16),
-      child: Row(
+      // Coluna (19/12/2026): em Row, a 360 px o texto ficava uma palavra por linha.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.cloud_off_rounded, color: Color(0xFFEA580C)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              tr('Não foi possível carregar o resumo financeiro agora. '
-              'Verifique a conexão.'),
-              style: TextStyle(
-                  fontSize: 13, height: 1.35, color: context.appTextPrimary),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.cloud_off_rounded, color: Color(0xFFEA580C)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  tr('Não foi possível carregar o resumo financeiro agora. '
+                  'Verifique a conexão.'),
+                  style: TextStyle(
+                      fontSize: 13, height: 1.35, color: context.appTextPrimary),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            onPressed: _tentarDeNovo,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: Text(tr('Tentar de novo')),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: _tentarDeNovo,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(tr('Tentar de novo')),
+            ),
           ),
         ],
       ),

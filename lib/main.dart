@@ -1199,6 +1199,19 @@ class _AuthWrapperState extends State<AuthWrapper> {
           return const LandingScreen();
         }
 
+        // Web (19/12/2026, achado na gravação dos vídeos): o Firebase só avisa
+        // «sem usuário» DEPOIS de ler a sessão salva no navegador — então é
+        // definitivo. Antes o painel abria pelo cache (nome e plano) sem login
+        // e as telas davam «A document path must be a non-empty string» /
+        // permission-denied. O atalho otimista abaixo fica para o celular
+        // (sessão no disco que demora a voltar / sem internet).
+        if (kIsWeb) {
+          _cachedUser = null;
+          _timeoutHit = false;
+          _timeoutTimer?.cancel();
+          return const LandingScreen();
+        }
+
         // Stream sem usuário: tenta restore antes de landing/divulgação.
         if (!_returningUserFlagReady) {
           unawaited(_loadReturningUserFlag());
