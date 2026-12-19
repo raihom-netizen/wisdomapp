@@ -936,10 +936,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         ),
                       ),
                       SizedBox(height: isUltraNarrow ? 2 : 3),
-                      Text(
+                      // Rótulo do rodapé encolhe, nunca corta («Configur…») — dono 07/12/2026.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
                         trv(label),
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: labelSize,
@@ -952,6 +955,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                   ? context.appTextSecondary
                                   : const Color(0xFF334155)),
                         ),
+                      ),
                       ),
                     ],
                   ),

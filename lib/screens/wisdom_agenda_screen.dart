@@ -6247,10 +6247,12 @@ class _WisdomAgendaScreenState extends State<WisdomAgendaScreen> {
             ),
           ),
         ], 'Hoje'),
-        item(
-          [Icon(Icons.cloud_rounded, size: 13, color: muted)],
-          'Google Calendar',
-        ),
+        // Google Agenda desligado (dono, 07/12/2026): a legenda só aparece se voltar.
+        if (!GoogleCalendarSyncService.integracaoDesligada)
+          item(
+            [Icon(Icons.cloud_rounded, size: 13, color: muted)],
+            'Google Calendar',
+          ),
         item(
           [const Icon(Icons.circle, size: 9, color: Color(0xFFE53935))],
           'Sáb · Dom · Feriado',

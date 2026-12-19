@@ -5184,10 +5184,11 @@ class _FinanceScreenState extends State<FinanceScreen>
               ),
               const SizedBox(width: 6),
               Expanded(
+                // Título curto de card: até 2 linhas, nunca «Despesas penden…» (dono, 07/12/2026).
                 child: Text(trv(titulo),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                    maxLines: 2,
+                    softWrap: true,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12, height: 1.1)),
               ),
             ]),
             const SizedBox(height: 6),
