@@ -68,7 +68,7 @@ class _RenovarComTokenPageState extends State<RenovarComTokenPage> {
               const SizedBox(height: 14),
               Text(tr('Abrindo a renovação do seu plano…'), textAlign: TextAlign.center),
             ] else ...[
-              Text(_erro, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.4)),
+              Text(trv(_erro), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.4)),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(

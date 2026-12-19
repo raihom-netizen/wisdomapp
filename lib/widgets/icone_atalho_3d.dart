@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Ícone «3D» de atalho (emoji num quadrado arredondado em degradê, brilho de
 /// vidro, borda clara e sombra colorida) — cópia do Controle Total
@@ -49,7 +50,7 @@ class IconeAtalho3D extends StatelessWidget {
           ),
         ),
         Text(
-          emoji,
+          trv(emoji),
           style: TextStyle(
             fontSize: tamanho * 0.5,
             shadows: const [Shadow(color: Color(0x59000000), blurRadius: 3, offset: Offset(0, 1.5))],

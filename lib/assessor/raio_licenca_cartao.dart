@@ -34,9 +34,9 @@ class RaioLicencaCartao extends StatelessWidget {
   /// Monta a partir da mensagem da caixa de entrada do Raio.
   factory RaioLicencaCartao.doAviso(RaioAviso a, {bool? mostrarBotoes}) {
     return RaioLicencaCartao(
-      titulo: a.titulo,
-      mensagem: a.corpo.join('\n'),
-      subtitulo: a.acaoArgs['subtitulo'] ?? '',
+      titulo: trv(a.titulo),
+      mensagem: trv(a.corpo.join('\n')),
+      subtitulo: trv(a.acaoArgs['subtitulo'] ?? ''),
       urlPrecos: a.acaoArgs['precos'] ?? '',
       site: a.acaoArgs['site'] ?? '',
       mostrarBotoes: mostrarBotoes,
@@ -89,11 +89,11 @@ class RaioLicencaCartao extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // O 🔑 já está à esquerda — tira o do título do servidor.
-                  Text(titulo.replaceFirst(RegExp(r'^\s*🔑\s*'), ''),
+                  Text(trv(titulo.replaceFirst(RegExp(r'^\s*🔑\s*'), '')),
                       maxLines: 2,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
                   if (subtitulo.isNotEmpty)
-                    Text(subtitulo,
+                    Text(trv(subtitulo),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92), fontWeight: FontWeight.w600, fontSize: 12.5)),
                 ]),
@@ -108,7 +108,7 @@ class RaioLicencaCartao extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: const Border(left: BorderSide(color: _ambar, width: 4)),
             ),
-            child: Text(mensagem,
+            child: Text(trv(mensagem),
                 key: const ValueKey('raio.licenca.mensagem'),
                 style: const TextStyle(color: _marinho, fontSize: 14.5, height: 1.4)),
           ),

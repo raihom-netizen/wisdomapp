@@ -996,7 +996,8 @@ class CourseFramedImage extends StatelessWidget {
           width: double.infinity,
           height: double.infinity,
           cacheWidth: cacheWidth,
-          filterQuality: FilterQuality.medium,
+          // 🖼️ Capa nítida (alta resolução) — dono, 19/12/2026.
+          filterQuality: FilterQuality.high,
           gaplessPlayback: true,
           loadingBuilder: (context, child, progress) {
             if (progress == null) {

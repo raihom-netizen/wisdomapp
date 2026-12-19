@@ -15,6 +15,7 @@ import 'raio_acoes.dart';
 import 'raio_avisos.dart';
 import 'raio_cartao.dart';
 import 'raio_conta.dart';
+import 'raio_aprendizado.dart';
 import 'raio_intencao.dart';
 import 'raio_inteligente_service.dart';
 import 'raio_memoria_page.dart';
@@ -221,7 +222,7 @@ class _RaioChatPageState extends State<RaioChatPage> {
     }
     final historico = [for (final m in _msgs) if (!_previas.containsKey(m)) m];
     setState(() {
-      _msgs.add(RaioMensagem(deMim: true, texto: '${s.emoji} ${s.rotulo}', em: DateTime.now()));
+      _msgs.add(RaioMensagem(deMim: true, texto: trv('${s.emoji} ${s.rotulo}'), em: DateTime.now()));
       _entrarNoModulo(_msgs.length - 1);
       _pensando = true;
     });
@@ -500,6 +501,13 @@ class _RaioChatPageState extends State<RaioChatPage> {
   Future<void> _tratarIntencao(RaioIntencao i) async {
     await _svc.resolver(i);
     if (!mounted) return;
+    // 🧠 Lançamento: a categoria que VOCÊ já usou para algo parecido vence o
+    // léxico geral (padrão CT `telegram_aprendizado.js`).
+    if (i.acao == RaioAcao.lancamento) {
+      final aprendida = await RaioAprendizado.instance.lembrado(i.titulo ?? i.frase, receita: i.receita);
+      if (!mounted) return;
+      if (aprendida != null) i.categoria = aprendida;
+    }
     // «editar o dentista»: cartão com os botões + formulário já preenchido.
     if (i.acao == RaioAcao.editarCompromisso) {
       final a = i.alvo;
@@ -572,6 +580,17 @@ class _RaioChatPageState extends State<RaioChatPage> {
     RaioCard card;
     try {
       card = await _svc.executar(context, i);
+      // 🧠 Aprende com o que foi gravado: descrição → categoria e a rotina
+      // (categoria/fornecedor) no perfil do Raio inteligente.
+      if (i.acao == RaioAcao.lancamento && card.tipo == 'feito') {
+        final desc = i.titulo ?? i.frase;
+        unawaited(RaioAprendizado.instance.lembrar(desc, i.categoria, receita: i.receita));
+        if ((i.categoria ?? '').isNotEmpty) {
+          unawaited(RaioInteligenteService.instance.registrar(i.categoria!, tipo: 'categoria'));
+        }
+        final forn = RaioAprendizado.chave(desc);
+        if (forn.isNotEmpty) unawaited(RaioInteligenteService.instance.registrar(forn, tipo: 'fornecedor'));
+      }
     } catch (e) {
       card = RaioCard.texto('Não consegui gravar: ${erroAmigavel(e)}\n\nConfira a internet e tente de novo.',
           titulo: tr('Não gravou'), emoji: '⚠️', cor: const Color(0xFFDC2626));
@@ -836,7 +855,10 @@ class _RaioChatPageState extends State<RaioChatPage> {
         // Padrão do dono (igual ao CT): TODA resposta do Raio — ação, prévia,
         // consulta, IA, passo a passo, saudação, erro — termina com
         // ✔️ Finalizar · 🧹 Limpar · ✨ Nova conversa · 🏠 Menu principal.
-        if (!_msgs[i].deMim && (!_emModulo || identical(_msgs[i], ultimaDoRaio))) _botoesFim(),
+        if (!_msgs[i].deMim && (!_emModulo || identical(_msgs[i], ultimaDoRaio)))
+          // ⚡ Fecho (padrão CT `raio_fecho.js`, dono 05/12/2026): ação concluída
+          // («feito») termina com «Deseja realizar mais alguma coisa?».
+          _botoesFim(fecho: identical(_msgs[i], ultimaDoRaio) && raioEhAcaoConcluida(_msgs[i].card)),
       ],
       if (_pensando) _digitando(),
     ];
@@ -1099,7 +1121,18 @@ class _RaioChatPageState extends State<RaioChatPage> {
     );
   }
 
-  Widget _botoesFim() {
+  /// «✨ Sim, mais uma coisa»: pergunta «O que mais?» e abre o campo.
+  void _maisUmaCoisa() {
+    _responder(RaioCard.texto(
+      tr('O que mais? Escreva ou toque em uma sugestão do menu.'),
+      titulo: tr('✨ O que mais?'),
+      emoji: '✨',
+      cor: const Color(0xFF2563EB),
+    ));
+    _foco.requestFocus();
+  }
+
+  Widget _botoesFim({bool fecho = false}) {
     Widget b(String rotulo, Color cor, VoidCallback onTap) => OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
@@ -1117,12 +1150,36 @@ class _RaioChatPageState extends State<RaioChatPage> {
       child: Align(
         alignment: Alignment.centerLeft,
         // 📱 No celular um botão por linha; web larga lado a lado (padrão CT).
-        child: RaioBotoesLegiveis(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (fecho)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                tr('❓ Deseja realizar mais alguma coisa?'),
+                key: const ValueKey('raio_fecho_pergunta'),
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _azul),
+              ),
+            ),
+          RaioBotoesLegiveis(children: [
+          if (fecho)
+            FilledButton(
+              key: const ValueKey('raio_fecho_maisum'),
+              onPressed: _maisUmaCoisa,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF7C3AED),
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              ),
+              child: RaioRotuloLegivel(tr('✨ Sim, mais uma coisa'),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            ),
           b('✔️ Finalizar conversa', const Color(0xFF16A34A), _finalizar),
           b('🧹 Limpar conversa', const Color(0xFF64748B), _limpar),
           b('✨ Nova conversa', const Color(0xFF2563EB), _nova),
           // 🏠 Dono (08/12/2026): voltar ao menu principal no rodapé de toda resposta.
           b('🏠 Menu principal', const Color(0xFF0E7490), _irMenuPrincipal),
+          ]),
         ]),
       ),
     );

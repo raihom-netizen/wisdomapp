@@ -2688,10 +2688,10 @@ class _GracePeriodBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                IosPaymentsGate.shouldHidePayments
+                trv(IosPaymentsGate.shouldHidePayments
                     // Apple 3.1.1: iPhone sem chamada de compra.
                     ? tr('Período de carência (3 dias). Enviamos as informações de renovação para o seu e-mail.')
-                    : tr('Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.'),
+                    : tr('Período de carência (3 dias). Renove agora para não perder o acesso ao sistema.')),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -2865,9 +2865,9 @@ class _LicenseBannerState extends State<_LicenseBanner> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      IosPaymentsGate.shouldHidePayments
+                      trv(IosPaymentsGate.shouldHidePayments
                           ? tr('Seu plano está perto do vencimento. Enviamos as informações de renovação para o seu e-mail.')
-                          : tr('Não fique sem usar seu WISDOMAPP. Renove sua licença.'),
+                          : tr('Não fique sem usar seu WISDOMAPP. Renove sua licença.')),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

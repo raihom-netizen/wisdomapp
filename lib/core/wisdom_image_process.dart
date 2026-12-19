@@ -36,7 +36,8 @@ abstract final class WisdomImageProcess {
   static const int providerLogoMaxEdge = 512;
   static const int ocorrenciaMaxEdge = 1280;
 
-  static const int courseCoverQuality = 88;
+  /// Capa que o gestor envia: alta resolução (dono, 19/12/2026).
+  static const int courseCoverQuality = 92;
   static const int courseThumbQuality = 75;
   static const int ocorrenciaQuality = 80;
 

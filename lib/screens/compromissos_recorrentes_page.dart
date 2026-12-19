@@ -14,6 +14,7 @@ import '../widgets/modern_module_ui.dart';
 import '../widgets/navy_back_app_bar.dart';
 import '../widgets/rotulo_botao_uma_linha.dart';
 import 'compromisso_form_page.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// 🔁 Compromissos recorrentes — prévia moderna em tela cheia com
 /// «← Retornar» (dono, 07/12/2026, modelo do Controle Total): lista com
@@ -69,9 +70,9 @@ class _CompromissosRecorrentesPageState
         if (criados.isNotEmpty) {
           final nomes = criados.map((c) => c.nome).take(3).join(', ');
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(criados.length == 1
-                ? '✨ «$nomes» se repetiu ${criados.first.vezes} vezes e virou compromisso recorrente.'
-                : '✨ ${criados.length} compromissos repetidos viraram recorrentes: $nomes.'),
+            content: Text(trv(criados.length == 1
+                ? tr('✨ «{0}» se repetiu {1} vezes e virou compromisso recorrente.', [nomes, criados.first.vezes])
+                : tr('✨ {0} compromissos repetidos viraram recorrentes: {1}.', [criados.length, nomes]))),
           ));
         }
       } catch (_) {}
@@ -123,14 +124,14 @@ class _CompromissosRecorrentesPageState
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(res.created > 1
-            ? '✅ ${res.created} compromissos «${r.nome}» na agenda.'
-            : '✅ «${r.nome}» na agenda.'),
+        content: Text(trv(res.created > 1
+            ? tr('✅ {0} compromissos «{1}» na agenda.', [res.created, r.nome])
+            : tr('✅ «{0}» na agenda.', [r.nome]))),
       ));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Erro ao gravar: ${e.toString().split('\n').first}'),
+        content: Text(trv('Erro ao gravar: ${e.toString().split('\n').first}')),
       ));
     }
   }
@@ -155,14 +156,14 @@ class _CompromissosRecorrentesPageState
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(r == null
-            ? '✅ Compromisso recorrente criado.'
-            : '✅ Compromisso recorrente alterado.'),
+        content: Text(trv(r == null
+            ? tr('✅ Compromisso recorrente criado.')
+            : tr('✅ Compromisso recorrente alterado.'))),
       ));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Erro ao salvar: ${e.toString().split('\n').first}'),
+        content: Text(trv('Erro ao salvar: ${e.toString().split('\n').first}')),
       ));
     }
   }
@@ -171,21 +172,21 @@ class _CompromissosRecorrentesPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir compromisso recorrente?'),
+        title: Text(tr('Excluir compromisso recorrente?')),
         content: Text(
-          '«${r.nome}» sai da lista de recorrentes. Os compromissos já '
+          trv('«${r.nome}» sai da lista de recorrentes. Os compromissos já '
           'colocados na agenda continuam lá.'
-          '${r.autoCriado ? '\n\nEle foi criado sozinho e não volta a ser criado.' : ''}',
+          '${r.autoCriado ? '\n\nEle foi criado sozinho e não volta a ser criado.' : ''}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AcaoCardCores.excluir),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir'),
+            child: Text(tr('Excluir')),
           ),
         ],
       ),
@@ -201,12 +202,12 @@ class _CompromissosRecorrentesPageState
       await CompromissoRecorrente.col(widget.userDocId).doc(r.id).delete();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('🗑️ «${r.nome}» excluído dos recorrentes.')),
+        SnackBar(content: Text(tr('🗑️ «{0}» excluído dos recorrentes.', [r.nome]))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Erro ao excluir: ${e.toString().split('\n').first}'),
+        content: Text(trv('Erro ao excluir: ${e.toString().split('\n').first}')),
       ));
     }
   }
@@ -282,7 +283,7 @@ class _CompromissosRecorrentesPageState
                   controller: _buscaCtrl,
                   onChanged: (v) => setState(() => _busca = v),
                   decoration: InputDecoration(
-                    hintText: 'Buscar recorrente…',
+                    hintText: tr('Buscar recorrente…'),
                     prefixIcon: const Icon(Icons.search_rounded),
                     filled: true,
                     fillColor: ModernModuleUI.cardBg(context),
@@ -340,7 +341,7 @@ class _CompromissosRecorrentesPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  total == 1 ? '1 compromisso recorrente' : '$total compromissos recorrentes',
+                  trv(total == 1 ? tr('1 compromisso recorrente') : tr('{0} compromissos recorrentes', [total])),
                   maxLines: 2,
                   style: const TextStyle(
                     color: Colors.white,
@@ -350,8 +351,8 @@ class _CompromissosRecorrentesPageState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Toque em ＋ Agenda para marcar o dia. Repetiu '
-                  '${RecorrentesAutoService.minimoVezes} vezes? Vira recorrente sozinho.',
+                  tr('Toque em ＋ Agenda para marcar o dia. Repetiu '
+                  '{0} vezes? Vira recorrente sozinho.', [RecorrentesAutoService.minimoVezes]),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 12.5,
@@ -397,7 +398,7 @@ class _CompromissosRecorrentesPageState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      r.nome,
+                      trv(r.nome),
                       maxLines: 2,
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
@@ -407,7 +408,7 @@ class _CompromissosRecorrentesPageState
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '🕒 ${r.inicio} – ${r.fim}',
+                      trv('🕒 ${r.inicio} – ${r.fim}'),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
@@ -417,7 +418,7 @@ class _CompromissosRecorrentesPageState
                     if (r.notas.trim().isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        r.notas.trim(),
+                        trv(r.notas.trim()),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -510,7 +511,7 @@ class _CompromissosRecorrentesPageState
         border: Border.all(color: cor.withValues(alpha: 0.35)),
       ),
       child: Text(
-        texto,
+        trv(texto),
         style: TextStyle(color: cor, fontWeight: FontWeight.w800, fontSize: 11.5),
       ),
     );
@@ -521,10 +522,10 @@ class _CompromissosRecorrentesPageState
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
       child: Column(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 44)),
+          Text(trv(emoji), style: const TextStyle(fontSize: 44)),
           const SizedBox(height: 10),
           Text(
-            titulo,
+            trv(titulo),
             textAlign: TextAlign.center,
             maxLines: 2,
             style: TextStyle(
@@ -535,7 +536,7 @@ class _CompromissosRecorrentesPageState
           ),
           const SizedBox(height: 6),
           Text(
-            texto,
+            trv(texto),
             textAlign: TextAlign.center,
             style: TextStyle(color: ModernModuleUI.onSurfaceMuted(context)),
           ),
@@ -615,7 +616,7 @@ class _RecorrenteFormPageState extends State<_RecorrenteFormPage> {
     final nome = _nome.text.trim();
     if (nome.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe o nome do compromisso.')),
+        SnackBar(content: Text(tr('Informe o nome do compromisso.'))),
       );
       return;
     }
@@ -671,9 +672,9 @@ class _RecorrenteFormPageState extends State<_RecorrenteFormPage> {
             key: const ValueKey('recorrente_nome'),
             controller: _nome,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Nome do compromisso',
-              hintText: 'Ex.: Academia, Dentista, Culto',
+            decoration: InputDecoration(
+              labelText: tr('Nome do compromisso'),
+              hintText: tr('Ex.: Academia, Dentista, Culto'),
               prefixIcon: Icon(Icons.edit_note_rounded),
               border: OutlineInputBorder(),
             ),
@@ -688,7 +689,7 @@ class _RecorrenteFormPageState extends State<_RecorrenteFormPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Cor na agenda',
+            tr('Cor na agenda'),
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: ModernModuleUI.onSurface(context),
@@ -731,8 +732,8 @@ class _RecorrenteFormPageState extends State<_RecorrenteFormPage> {
           TextField(
             controller: _notas,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Observações (opcional)',
+            decoration: InputDecoration(
+              labelText: tr('Observações (opcional)'),
               prefixIcon: Icon(Icons.notes_rounded),
               border: OutlineInputBorder(),
             ),
@@ -763,12 +764,12 @@ class _RecorrenteFormPageState extends State<_RecorrenteFormPage> {
       onTap: onTap,
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: rotulo,
+          labelText: trv(rotulo),
           prefixIcon: const Icon(Icons.schedule_rounded),
           border: const OutlineInputBorder(),
         ),
         child: Text(
-          valor,
+          trv(valor),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
       ),

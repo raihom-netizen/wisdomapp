@@ -11378,6 +11378,20 @@ exports.wisdomTraduzirConteudo = require("./traduzir_conteudo").wisdomTraduzirCo
 // horário exato; as de «a cada 30/60 min» mantêm o mesmo intervalo.
 // Ver agendamentos_agrupados.js (inclusive o aviso do deploy: apagar as antigas).
 const agendamentosAgrupados = require("./agendamentos_agrupados");
+
+/**
+ * ⏰ Raio avisa as contas VENCIDAS (porte do Controle Total, 19/12/2026): 9h,
+ * dentro do despachante (sem job próprio no Scheduler). Ver raio_contas_vencidas.js.
+ * Desliga sem deploy: `app_config/raio_contas_vencidas.ativo = false`.
+ */
+exports.raioContasVencidasDiario = onSchedule(
+  { schedule: "0 9 * * *", timeZone: "America/Sao_Paulo", region: "us-central1", timeoutSeconds: 540 },
+  async () => {
+    const r = await require("./raio_contas_vencidas").rodar(admin.firestore());
+    console.log("[raioContasVencidasDiario]", JSON.stringify(r));
+  }
+);
+
 function tarefaAgrupada(nome, horario = {}) {
   const funcao = exports[nome];
   if (!funcao || typeof funcao.run !== "function") {
@@ -11394,6 +11408,7 @@ exports.ctAgendadoMeiaHora = agendamentosAgrupados.criarDespachante({
     tarefaAgrupada("ctLimparNotificacoesPassadas", { horas: [3], minutos: [0] }), // 0 3 * * *
     tarefaAgrupada("courseVideosExpiryCleanupScheduled", { horas: [4], minutos: [0] }), // 0 4 * * *
     tarefaAgrupada("verificarCompromissosDiarios", { horas: [8], minutos: [0] }), // 0 8 * * *
+    tarefaAgrupada("raioContasVencidasDiario", { horas: [9], minutos: [0] }), // 0 9 * * * (Raio: contas vencidas)
     tarefaAgrupada("enviarResumoAgendaDiario", { horas: [20], minutos: [0] }), // 0 20 * * *
   ],
 });

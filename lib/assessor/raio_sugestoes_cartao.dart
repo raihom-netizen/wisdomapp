@@ -66,13 +66,13 @@ class RaioSugestoesCartao extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        card.titulo.isEmpty ? tr('Sugestões para você') : card.titulo,
+                        trv(card.titulo.isEmpty ? tr('Sugestões para você') : card.titulo),
                         maxLines: 2,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.5),
                       ),
                       if (card.subtitulo.isNotEmpty || card.doCache)
                         Text(
-                          card.doCache ? tr('Sem conexão — mostrando as últimas sugestões guardadas.') : card.subtitulo,
+                          trv(card.doCache ? tr('Sem conexão — mostrando as últimas sugestões guardadas.') : card.subtitulo),
                           maxLines: 2,
                           style: const TextStyle(color: Color(0xFFFFE08A), fontSize: 12, fontWeight: FontWeight.w600),
                         ),
@@ -111,7 +111,7 @@ class RaioSugestoesCartao extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
               child: Text(
-                card.rodape,
+                trv(card.rodape),
                 style: TextStyle(fontSize: 11.5, color: escuro ? Colors.white70 : const Color(0xFF64748B)),
               ),
             ),
@@ -138,14 +138,14 @@ class RaioSugestoesCartao extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
             child: Row(
               children: [
-                Text(s.emoji, style: const TextStyle(fontSize: 20)),
+                Text(trv(s.emoji), style: const TextStyle(fontSize: 20)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        s.rotulo,
+                        trv(s.rotulo),
                         maxLines: 2,
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
@@ -155,7 +155,7 @@ class RaioSugestoesCartao extends StatelessWidget {
                       ),
                       if (s.motivo.isNotEmpty)
                         Text(
-                          s.motivo,
+                          trv(s.motivo),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11.5, color: escuro ? Colors.white70 : const Color(0xFF475569)),

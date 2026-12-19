@@ -64,7 +64,7 @@ class _RenovacaoIosAvisoState extends State<RenovacaoIosAviso> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  widget.titulo ?? tr('Renovação do plano'),
+                  trv(widget.titulo ?? tr('Renovação do plano')),
                   maxLines: 2,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                 ),
@@ -80,7 +80,7 @@ class _RenovacaoIosAvisoState extends State<RenovacaoIosAviso> {
               border: const Border(left: BorderSide(color: _ambar, width: 4)),
             ),
             child: Text(
-              [if ((widget.mensagem ?? '').isNotEmpty) widget.mensagem!, _status].join('\n'),
+              trv([if ((widget.mensagem ?? '').isNotEmpty) widget.mensagem!, _status].join('\n')),
               key: const ValueKey('renovacao.ios.texto'),
               style: const TextStyle(color: _marinho, fontSize: 14.5, height: 1.4),
             ),

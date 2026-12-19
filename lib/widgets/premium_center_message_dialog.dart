@@ -320,7 +320,7 @@ class _SelectableLinkBody extends StatelessWidget {
       final url = m.group(0)!;
       spans.add(
         TextSpan(
-          text: url,
+          text: trv(url),
           style: linkStyle,
           recognizer: TapGestureRecognizer()
             ..onTap = () async {

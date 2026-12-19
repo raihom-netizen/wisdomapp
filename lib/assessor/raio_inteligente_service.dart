@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'raio_resiliencia.dart';
+import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Raio inteligente (dono, 18/12/2026) — rotina que aprende, memória própria
 /// e sugestões no momento certo. Tudo mora no servidor
@@ -79,8 +80,8 @@ class RaioSugestoesCard {
   });
 
   factory RaioSugestoesCard.fromMap(Map<String, dynamic> m, {bool doCache = false}) => RaioSugestoesCard(
-        titulo: '${m['titulo'] ?? ''}',
-        subtitulo: '${m['subtitulo'] ?? ''}',
+        titulo: trv('${m['titulo'] ?? ''}'),
+        subtitulo: trv('${m['subtitulo'] ?? ''}'),
         rodape: '${m['rodape'] ?? ''}',
         itens: [
           for (final i in (m['itens'] as List?) ?? const [])

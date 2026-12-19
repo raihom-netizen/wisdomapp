@@ -441,3 +441,15 @@ class RaioService {
     } catch (_) {}
   }
 }
+
+/// ⚡ Fecho (padrão Controle Total `functions/raio_fecho.js`): a resposta
+/// confirma uma ação CONCLUÍDA (cartão «feito»: lançado, excluído, alterado,
+/// anexado…) e ainda não pergunta nada → o chat acrescenta «❓ Deseja realizar
+/// mais alguma coisa?» e o botão «✨ Sim, mais uma coisa». Prévia que espera
+/// Confirmar/Salvar não é «feito», então não ganha o fecho.
+bool raioEhAcaoConcluida(RaioCard? card) {
+  if (card == null || card.tipo != 'feito') return false;
+  final fim = [card.mensagem, ...card.dicas, card.rodape].where((t) => t.trim().isNotEmpty);
+  if (fim.isNotEmpty && fim.last.trim().endsWith('?')) return false;
+  return true;
+}

@@ -613,7 +613,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
               ),
             )
           else if (_previa == 1)
-            _PreviaApp(texto: _c.text, titulo: trvN(widget.tituloDoConteudo))
+            _PreviaApp(texto: trv(_c.text), titulo: trvN(widget.tituloDoConteudo))
           else
             _PreviaInstagram(texto: trv(textoParaInstagram(_c.text))),
           if (passou)

@@ -247,7 +247,7 @@ class AvisoMidiasTela extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(trc(m.rotulo.isNotEmpty ? m.rotulo : (video ? 'Assistir vídeo' : 'Abrir link')),
                     style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0A2540))),
-                Text(m.url, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
+                Text(trv(m.url), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
               ]),
             ),
             Icon(Icons.open_in_new_rounded, color: cor),

@@ -65,7 +65,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(raioMensagemAmigavel(raioClassificarErro(e)))),
+          SnackBar(content: Text(trv(raioMensagemAmigavel(raioClassificarErro(e))))),
         );
       }
     } finally {
@@ -76,8 +76,8 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
   /// Confirmação padrão (o diálogo já traduz título e mensagem).
   Future<bool> _confirmar(String mensagemPt) => confirmarExclusaoPadrao(
         context,
-        titulo: 'Confirmar',
-        mensagem: mensagemPt,
+        titulo: tr('Confirmar'),
+        mensagem: trv(mensagemPt),
         rotuloConfirmar: 'Confirmar',
       );
 
@@ -125,7 +125,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
                       for (final r in d.rotina)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text('• $r', style: const TextStyle(fontSize: 13.5)),
+                          child: Text(trv('• $r'), style: const TextStyle(fontSize: 13.5)),
                         ),
                     ]),
                     const SizedBox(height: 16),
@@ -218,7 +218,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(gradient: LinearGradient(colors: [cor, cor.withValues(alpha: 0.75)])),
             child: Text(
-              '$emoji  $titulo',
+              trv('$emoji  $titulo'),
               maxLines: 2,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
             ),
@@ -243,7 +243,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
       ),
       child: Row(
         children: [
-          Expanded(child: Text(f.texto, style: const TextStyle(fontSize: 13.5))),
+          Expanded(child: Text(trv(f.texto), style: const TextStyle(fontSize: 13.5))),
           AcaoCard.excluir(
             tamanho: 36,
             dica: tr('Apagar'),
@@ -262,7 +262,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
 
   Widget _vazio(String t) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(t, style: const TextStyle(color: Color(0xFF64748B))),
+        child: Text(trv(t), style: const TextStyle(color: Color(0xFF64748B))),
       );
 
   Widget _aviso(String t) => Card(
@@ -273,7 +273,7 @@ class _RaioMemoriaPageState extends State<RaioMemoriaPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t),
+              Text(trv(t)),
               const SizedBox(height: 8),
               TextButton.icon(
                 onPressed: () => unawaited(_carregar()),

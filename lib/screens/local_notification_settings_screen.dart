@@ -254,9 +254,9 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          v
+          trv(v
               ? tr('Notificações por e-mail ativadas.')
-              : tr('Notificações por e-mail desligadas. Avisos da sua licença e pagamento chegam sempre por e-mail.'),
+              : tr('Notificações por e-mail desligadas. Avisos da sua licença e pagamento chegam sempre por e-mail.')),
         ),
       ),
     );
@@ -814,7 +814,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
             // pagamento chegam por e-mail mesmo desligado (servidor:
             // functions/email_politica.js).
             Text(
-              'Por e-mail',
+              tr('Por e-mail'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -829,7 +829,7 @@ class _LocalNotificationSettingsScreenState extends State<LocalNotificationSetti
               child: _simpleSwitch(
                 icon: Icons.email_rounded,
                 color: const Color(0xFF059669),
-                title: 'Receber notificações por e-mail',
+                title: tr('Receber notificações por e-mail'),
                 subtitle: textoEmailNotificacoes(_receberPorEmail),
                 value: _receberPorEmail,
                 onChanged: _setReceberPorEmail,

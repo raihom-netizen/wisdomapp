@@ -107,7 +107,10 @@ function montarMensagem(msg) {
       acao.args = args;
     }
   }
-  return { titulo, corpo: linhas(m.corpo), cor, emoji, tipo, acao };
+  // 🌐 Mensagem já montada no idioma da pessoa (ex.: contas vencidas): o app
+  // mostra como está, sem passar o texto (com dado do usuário) pelo tradutor.
+  const idioma = ["pt", "en", "es"].includes(String(m.idioma || "")) ? String(m.idioma) : null;
+  return { titulo, corpo: linhas(m.corpo), cor, emoji, tipo, acao, ...(idioma ? { idioma } : {}) };
 }
 
 function jaExiste(e) {
@@ -216,6 +219,7 @@ async function raioRecontar(uid) {
         cor: String(d.cor || CORES.azul),
         previa: previa(d),
         criadaEm: d.criadaEm || null,
+        ...(d.idioma ? { idioma: String(d.idioma) } : {}),
       };
     }
   }

@@ -53,8 +53,8 @@ Future<Uint8List?> _quadroDoVideo(String src, {bool anonimo = false}) async {
     final vw = video.videoWidth;
     final vh = video.videoHeight;
     if (vw <= 0 || vh <= 0) return null;
-    // Alta resolução sem exagero: até 1280 px de largura.
-    final escala = vw > 1280 ? 1280 / vw : 1.0;
+    // 🖼️ Alta resolução (dono, 19/12/2026): até Full HD (1920 px de largura).
+    final escala = vw > 1920 ? 1920 / vw : 1.0;
     final cw = (vw * escala).round();
     final ch = (vh * escala).round();
     final canvas = html.CanvasElement(width: cw, height: ch);
@@ -62,7 +62,7 @@ Future<Uint8List?> _quadroDoVideo(String src, {bool anonimo = false}) async {
       ..imageSmoothingEnabled = true
       ..imageSmoothingQuality = 'high';
     ctx.drawImageScaled(video, 0, 0, cw, ch);
-    final jpeg = await canvas.toBlob('image/jpeg', 0.86);
+    final jpeg = await canvas.toBlob('image/jpeg', 0.92);
     final reader = html.FileReader();
     final lido = reader.onLoadEnd.first;
     reader.readAsArrayBuffer(jpeg);

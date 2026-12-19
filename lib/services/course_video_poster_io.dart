@@ -30,9 +30,10 @@ Future<Uint8List?> _quadroDoArquivo(String entrada) async {
         '-frames:v',
         '1',
         '-vf',
-        r'scale=w=min(iw\,1280):h=-2',
+        // 🖼️ Capa em ALTA resolução (dono, 19/12/2026): Full HD, JPEG fino.
+        r'scale=w=min(iw\,1920):h=-2',
         '-q:v',
-        '3',
+        '2',
         saida.path,
       ];
       final sessao = await FFmpegKit.executeWithArguments(args)

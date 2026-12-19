@@ -34,6 +34,7 @@ class RaioAviso {
     this.acaoRota = '',
     this.acaoRotulo = '',
     this.acaoArgs = const {},
+    this.jaNoIdioma = false,
   });
 
   factory RaioAviso.fromDoc(DocumentSnapshot<Map<String, dynamic>> d) {
@@ -42,9 +43,13 @@ class RaioAviso {
     final args = acao['args'] is Map ? Map<String, dynamic>.from(acao['args'] as Map) : const <String, dynamic>{};
     final c = m['criadaEm'];
     final emoji = (m['emoji'] ?? '').toString().trim();
+    // 🌐 Mensagem montada pelo servidor já no idioma da pessoa (`idioma`): vai
+    // como está — não passa pelo tradutor (pode ter dado do usuário).
+    final pronto = (m['idioma'] ?? '').toString().isNotEmpty;
     return RaioAviso(
       id: d.id,
-      titulo: trc((m['titulo'] ?? '').toString().trim()),
+      jaNoIdioma: pronto,
+      titulo: trv(pronto ? (m['titulo'] ?? '').toString().trim() : trc((m['titulo'] ?? '').toString().trim())),
       corpo: [
         for (final l in (m['corpo'] is List ? m['corpo'] as List : const []))
           if ((l ?? '').toString().trim().isNotEmpty) l.toString().trim(),
@@ -63,6 +68,7 @@ class RaioAviso {
   final String id;
   final String titulo;
   final List<String> corpo;
+  final bool jaNoIdioma;
   final String emoji;
   final Color cor;
   final String tipo;
@@ -102,11 +108,11 @@ class RaioAviso {
   /// Cartão colorido do Raio (padrão de todos os projetos).
   RaioCard toCard() => RaioCard(
         tipo: 'aviso',
-        titulo: trc(titulo.isEmpty ? 'Mensagem do Raio' : titulo),
+        titulo: trv(jaNoIdioma ? titulo : trc(titulo.isEmpty ? 'Mensagem do Raio' : titulo)),
         emoji: emoji,
         cor: cor,
         subtitulo: trc(quando.isEmpty ? tr('📬 Mensagem do Raio') : tr('📬 Mensagem do Raio · {0}', [quando])),
-        linhas: [for (final l in corpo) RaioCardLinha(texto: trc(l))],
+        linhas: [for (final l in corpo) RaioCardLinha(texto: trv(jaNoIdioma ? l : trc(l)))],
         acaoRotulo: acaoRotulo,
         acaoModulo: comando,
       );
@@ -115,7 +121,7 @@ class RaioAviso {
 /// Estado do contador (`raio_estado/contador`).
 @immutable
 class RaioAvisosEstado {
-  const RaioAvisosEstado({this.naoLidas = 0, this.ultimaId = '', this.ultimaTitulo = '', this.ultimaPrevia = '', this.ultimaEmoji = '⚡', this.ultimaCor = const Color(0xFF2563EB)});
+  const RaioAvisosEstado({this.naoLidas = 0, this.ultimaId = '', this.ultimaTitulo = '', this.ultimaPrevia = '', this.ultimaEmoji = '⚡', this.ultimaCor = const Color(0xFF2563EB), this.ultimaJaNoIdioma = false});
 
   factory RaioAvisosEstado.fromMap(Map<String, dynamic>? m) {
     if (m == null) return const RaioAvisosEstado();
@@ -129,8 +135,12 @@ class RaioAvisosEstado {
       ultimaPrevia: (u['previa'] ?? '').toString(),
       ultimaEmoji: emoji.isEmpty ? '⚡' : emoji,
       ultimaCor: raioCorHex((u['cor'] ?? '').toString()),
+      ultimaJaNoIdioma: (u['idioma'] ?? '').toString().isNotEmpty,
     );
   }
+
+  /// Última mensagem já veio no idioma da pessoa (não passa pelo tradutor).
+  final bool ultimaJaNoIdioma;
 
   final int naoLidas;
   final String ultimaId;
@@ -445,7 +455,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: '⚡ Raio', style: TextStyle(color: Color(0xFFF5B301), fontWeight: FontWeight.w900)),
-                            TextSpan(text: trv(' — ${trc(titulo)}')),
+                            TextSpan(text: trv(' — ${trv(titulo)}')),
                           ]),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -454,7 +464,7 @@ class _RaioAvisosCartaoInicioState extends State<RaioAvisosCartaoInicio> with Si
                         if (previa.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(
-                            trc(previa),
+                            trv(e.ultimaJaNoIdioma ? previa : trc(previa)),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12.5, height: 1.3),

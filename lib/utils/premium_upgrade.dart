@@ -37,10 +37,10 @@ void mostrarAvisoUpgrade(BuildContext context) {
       ),
       title: Text(tr('Recurso Premium'), textAlign: TextAlign.center),
       content: Text(
-        IosPaymentsGate.shouldHidePayments
+        trv(IosPaymentsGate.shouldHidePayments
             // Apple 3.1.1: iPhone sem chamada de compra nem botão.
             ? tr('Este recurso faz parte do plano Premium. Enviamos as informações de renovação para o seu e-mail.')
-            : tr('Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.'),
+            : tr('Assine o plano para ter acesso total: Financeiro, Agenda, Cursos, relatórios PDF, comprovantes e backup. App limpo, sem propagandas indesejáveis.')),
         textAlign: TextAlign.center,
       ),
       actions: [
@@ -110,9 +110,9 @@ void mostrarAvisoLicencaVencida(BuildContext context) {
                   : const Color(0xFFD32F2F),
               fontWeight: FontWeight.w800)),
       content: Text(
-        IosPaymentsGate.shouldHidePayments
+        trv(IosPaymentsGate.shouldHidePayments
             ? tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados.\n\nEnviamos as informações de renovação para o seu e-mail.')
-            : tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.'),
+            : tr('Sua licença está vencida. Você pode visualizar os módulos, mas não pode lançar, editar ou remover dados em Financeiro, Agenda, Cursos, Relatórios e Configurações.\n\nRenove agora para voltar a usar o WISDOMAPP por completo.')),
       ),
       actions: [
         TextButton(
