@@ -1,0 +1,70 @@
+{
+ "chave": "ag_lembrete",
+ "modulo": "agenda",
+ "titulo": "Lembrete e despertador",
+ "emoji": "⏰",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Agenda"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "No compromisso",
+   "fala": "Quer que o celular toque na hora do compromisso? Abra um compromisso novo na Agenda.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Agenda"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Adicionar compromisso"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Ligue o Despertar",
+   "fala": "Desça até Despertar e ligue. Na hora certa ele toca como despertador, com Adiar e Encerrar.",
+   "acoes": [
+    [
+     "mostrar",
+     "Despertar no horário"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Avisos antes",
+   "fala": "Os avisos de um dia antes e de uma hora antes ficam em Ajustes, Notificações, e podem ir para o celular, o e-mail ou os dois.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Cancelar"
+  ]
+ ]
+}

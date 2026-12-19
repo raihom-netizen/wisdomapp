@@ -1,0 +1,142 @@
+{
+ "chave": "obj_criar",
+ "modulo": "objetivos",
+ "titulo": "Criar um objetivo",
+ "emoji": "🎯",
+ "limpar": [
+  "goals",
+  "transactions"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Objetivo"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra Objetivos",
+   "fala": "Vamos criar um objetivo, como uma viagem ou um carro. Toque em Objetivo, no rodapé, e depois em Novo objetivo.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Objetivo"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Novo objetivo"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha um modelo",
+   "fala": "Toque num modelo pronto. Vou escolher Viagem.",
+   "acoes": [
+    [
+     "tocar",
+     "=Viagem"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Nome e valor",
+   "fala": "Confira o nome da meta e digite quanto você quer juntar.",
+   "acoes": [
+    [
+     "mostrar",
+     "#Nome da meta"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "#0,00"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "digitar",
+     "500000"
+    ],
+    [
+     "tecla",
+     "Tab"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Projeto 52 semanas",
+   "fala": "Com o Projeto 52 semanas ligado, o app monta um depósito por semana, aumentando aos poucos, até completar o valor em um ano.",
+   "acoes": [
+    [
+     "mostrar",
+     "Projeto 52 semanas"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Onde guardar",
+   "fala": "Escolha onde guardar o dinheiro: numa conta, no Cofrinho ou num banco novo. Se quiser, ligue o rendimento e o lembrete mensal.",
+   "acoes": [
+    [
+     "tocar",
+     "=Cofrinho"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "Lembrar de aportar todo mês"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Crie a meta",
+   "fala": "Toque em Criar meta. Pronto! Seu objetivo aparece com o quanto falta e a próxima semana para depositar.",
+   "acoes": [
+    [
+     "tocar",
+     "=Criar meta"
+    ],
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  }
+ ]
+}

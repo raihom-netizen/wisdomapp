@@ -1,0 +1,68 @@
+{
+ "chave": "cfg_backup",
+ "modulo": "configuracoes",
+ "titulo": "Fazer backup",
+ "emoji": "💾",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Ajustes"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra os Ajustes",
+   "fala": "Guarde uma cópia de todos os seus dados. Toque em Ajustes, no rodapé, e desça até Backup.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Ajustes"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Destino do backup"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Backup agora",
+   "fala": "Toque em Backup, Exportar dados, e depois em Fazer backup agora. Escolha salvar no aparelho, no Google Drive ou compartilhar.",
+   "acoes": [
+    [
+     "mostrar",
+     "Backup (Exportar dados)"
+    ],
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Automático",
+   "fala": "Para não esquecer, ligue o Backup automático, diário ou semanal.",
+   "acoes": [
+    [
+     "mostrar",
+     "Backup automático"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

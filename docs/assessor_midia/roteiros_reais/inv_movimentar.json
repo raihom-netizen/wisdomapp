@@ -1,0 +1,94 @@
+{
+ "chave": "inv_movimentar",
+ "modulo": "investimentos",
+ "titulo": "Aplicar mais, resgatar e atualizar",
+ "emoji": "🔄",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra a aplicação",
+   "fala": "Para movimentar um investimento, abra a carteira no Financeiro e toque na aplicação.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Patrimônio bruto"
+    ],
+    [
+     "tocar",
+     "Patrimônio bruto"
+    ],
+    [
+     "esperar",
+     3
+    ],
+    [
+     "tocar",
+     "APLICAÇÃO"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Aplicar mais ou resgatar",
+   "fala": "Use Aplicar mais para colocar dinheiro, Resgatar para tirar, ou Atualizar valor para acertar o saldo com o do banco.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Lotes e lançamentos",
+   "fala": "Desça para ver cada aporte e cada movimentação. O lápis edita e a lixeira exclui.",
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

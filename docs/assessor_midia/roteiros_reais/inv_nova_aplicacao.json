@@ -1,0 +1,97 @@
+{
+ "chave": "inv_nova_aplicacao",
+ "modulo": "investimentos",
+ "titulo": "Cadastrar investimento",
+ "emoji": "📈",
+ "limpar": [
+  "investimentos"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra Investimentos",
+   "fala": "Vamos cadastrar um investimento. No Financeiro, toque no cartão Investimentos.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Patrimônio bruto"
+    ],
+    [
+     "tocar",
+     "Patrimônio bruto"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Nova aplicação",
+   "fala": "Aqui está a sua carteira. Toque em Nova aplicação.",
+   "acoes": [
+    [
+     "tocar",
+     "=Nova aplicação"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha como lançar",
+   "fala": "Você pode escrever do seu jeito e tocar em Entender, usar um modelo pronto, como CDB ou Tesouro, importar de um print, ou preencher o formulário completo.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ],
+    [
+     "rolar",
+     180,
+     450,
+     250
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Confirme",
+   "fala": "Confira os dados e toque em Confirmar. O app calcula o rendimento todo dia, com as taxas oficiais do Banco Central.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

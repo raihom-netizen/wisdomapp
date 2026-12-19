@@ -1,0 +1,90 @@
+{
+ "chave": "fin_categorias",
+ "modulo": "financeiro",
+ "titulo": "Categorias",
+ "emoji": "🏷️",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra as categorias",
+   "fala": "As categorias organizam para onde vai o seu dinheiro. No Financeiro, desça e toque em Cadastrar categorias.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Cadastrar categorias"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Receitas ou despesas",
+   "fala": "Escolha a aba Receitas ou Despesas. Vou tocar em Despesas.",
+   "acoes": [
+    [
+     "tocar",
+     "=Despesas"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Editar ou ocultar",
+   "fala": "Em cada categoria você pode mudar o nome, ou ocultar a que não usa. Para achar rápido, use a busca no topo.",
+   "acoes": [
+    [
+     "mostrar",
+     "Editar nome"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "#Buscar categoria"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Criar nova",
+   "fala": "Para criar uma nova, toque no botão Nova despesa, digite o nome e toque em Criar.",
+   "acoes": [
+    [
+     "mostrar",
+     "Nova despesa"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

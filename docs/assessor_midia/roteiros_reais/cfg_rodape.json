@@ -1,0 +1,68 @@
+{
+ "chave": "cfg_rodape",
+ "modulo": "configuracoes",
+ "titulo": "Módulos do rodapé",
+ "emoji": "🧩",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Ajustes"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Atalhos do rodapé",
+   "fala": "Você escolhe o que aparece no rodapé. Em Ajustes, desça até Atalhos do rodapé.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Ajustes"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Atalhos do rodapé"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Arraste",
+   "fala": "Segure e arraste para mudar a ordem, e ligue ou desligue cada módulo.",
+   "acoes": [
+    [
+     "mostrar",
+     "Configurações"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Padrão",
+   "fala": "Quer voltar como era? Toque em Padrão WisdomApp.",
+   "acoes": [
+    [
+     "mostrar",
+     "Padrão WISDOMAPP"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

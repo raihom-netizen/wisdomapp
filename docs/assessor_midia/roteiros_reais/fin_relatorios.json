@@ -1,0 +1,116 @@
+{
+ "chave": "fin_relatorios",
+ "modulo": "financeiro",
+ "titulo": "Relatórios e gráficos",
+ "emoji": "📊",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Resumo do período",
+   "fala": "No Financeiro, descendo a tela, fica o Resumo do período: receitas, despesas e o saldo. Toque num deles para ver os lançamentos.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Resumo do período"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Exportar PDF",
+   "fala": "Aqui você também exporta o resumo em PDF, para guardar ou mandar para alguém.",
+   "acoes": [
+    [
+     "mostrar",
+     "Exportar PDF"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Gráficos",
+   "fala": "Logo abaixo, os gráficos do período: mês a mês, categorias, pessoas e empresas, e saldo. O app lembra a sua escolha.",
+   "acoes": [
+    [
+     "mostrar",
+     "=Mês a mês"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "=Mês a mês"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "tocar",
+     "=Categorias"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Período e formato",
+   "fala": "Escolha o período, mês, três meses ou anual, e o formato: ícones, pizza, barras ou comparativo.",
+   "acoes": [
+    [
+     "tocar",
+     "=3 meses"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "=Barras"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Mês"
+  ],
+  [
+   "tocar",
+   "=Ícones"
+  ]
+ ]
+}

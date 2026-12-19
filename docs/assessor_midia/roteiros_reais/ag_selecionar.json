@@ -1,0 +1,78 @@
+{
+ "chave": "ag_selecionar",
+ "modulo": "agenda",
+ "titulo": "Selecionar compromissos",
+ "emoji": "☑️",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Agenda"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Selecionar",
+   "fala": "Para mexer em vários dias de uma vez, toque em Selecionar na barra da Agenda, ou segure o dedo num dia.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Agenda"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Selecionar vários dias"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Marque os dias",
+   "fala": "Toque nos dias que quer marcar.",
+   "acoes": [
+    [
+     "tocar",
+     "segunda-feira, 21 de dezembro"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "terça-feira, 22 de dezembro"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha a ação",
+   "fala": "Agora escolha: adicionar, trocar a cor, limpar os dias, ver ou compartilhar. Toque em Concluir para sair.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Concluir"
+  ]
+ ]
+}

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/finance_conta_dados_chips.dart';
 import '../widgets/acoes_card.dart';
+import '../widgets/rotulo_botao_uma_linha.dart';
 import 'package:flutter/services.dart';
 import '../theme/theme_context.dart';
 import '../widgets/fast_text_field.dart';
@@ -1027,9 +1028,10 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                           ? AppColors.primary.withValues(alpha: 0.45)
                           : Colors.grey.shade400,
                     ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: Text(tr('Cancelar'), style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: RotuloBotaoUmaLinha(tr('Cancelar'), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
               SizedBox(width: 10),
@@ -1045,7 +1047,7 @@ class _AccountEditorSheetState extends State<_AccountEditorSheet> {
                     elevation: 0,
                   ),
                   icon: Icon(_isEdit ? Icons.save_rounded : Icons.add_rounded),
-                  label: Text(
+                  label: RotuloBotaoUmaLinha(
                     trv(_isEdit ? tr('Gravar alterações') : tr('Gravar')),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),

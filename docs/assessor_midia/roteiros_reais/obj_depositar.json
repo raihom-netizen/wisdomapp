@@ -1,0 +1,73 @@
+{
+ "chave": "obj_depositar",
+ "modulo": "objetivos",
+ "titulo": "Guardar dinheiro (depositar)",
+ "emoji": "🐷",
+ "limpar": [
+  "transactions"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Objetivo"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Toque em Depositar",
+   "fala": "Hora de guardar dinheiro na meta. No cartão da meta, toque em Depositar.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Objetivo"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "=Depositar"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha as semanas",
+   "fala": "Marque as semanas que você vai pagar, ou informe um valor direto.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Confirme",
+   "fala": "Confira o valor e onde o dinheiro vai ficar, e toque em Depositar. A meta sobe na hora. Se precisar tirar, use Resgatar.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ],
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

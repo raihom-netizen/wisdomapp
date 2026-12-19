@@ -1,0 +1,94 @@
+{
+ "chave": "fin_lancamento_texto",
+ "modulo": "financeiro",
+ "titulo": "Lançar por mensagem (texto/SMS)",
+ "emoji": "💬",
+ "limpar": [
+  "transactions",
+  "agendaAlerts"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra Por mensagem",
+   "fala": "Você pode lançar escrevendo do seu jeito, ou colando o SMS do banco. No Financeiro, no cartão Movimentar, toque em Por mensagem.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocarjs",
+     "=Por mensagem"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Escreva",
+   "fala": "Toque no campo e escreva, por exemplo: compra no supermercado, cento e vinte reais.",
+   "acoes": [
+    [
+     "tocar",
+     "#Ex.:"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "digitar",
+     "compra supermercado 120 reais"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Gere os lançamentos",
+   "fala": "Toque em Gerar lançamentos. O app entende o valor, a categoria e a data.",
+   "acoes": [
+    [
+     "tocar",
+     "Gerar lançamentos"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Confira e confirme",
+   "fala": "Confira se está tudo certo e toque em Confirmar. Errou? Use Desfazer logo depois.",
+   "acoes": [
+    [
+     "tocar",
+     "=Confirmar"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

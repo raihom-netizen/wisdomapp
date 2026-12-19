@@ -1,0 +1,64 @@
+{
+ "chave": "fin_importar_extrato",
+ "modulo": "financeiro",
+ "titulo": "Importar extrato ou fatura",
+ "emoji": "📥",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra os filtros",
+   "fala": "Dá para trazer o extrato do banco de uma vez. No Financeiro, toque em Filtros para abrir o topo.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Filtros"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Importar",
+   "fala": "No cartão Importar extrato ou fatura, escolha câmera, galeria ou o arquivo OFX, CSV ou PDF do banco.",
+   "acoes": [
+    [
+     "mostrar",
+     "Importar extrato"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Confira e grave",
+   "fala": "Diga para qual conta vai o extrato, confira os itens na prévia e toque em Gravar os lançamentos. Pronto!",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

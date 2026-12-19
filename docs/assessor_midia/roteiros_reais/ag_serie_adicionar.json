@@ -1,0 +1,90 @@
+{
+ "chave": "ag_serie_adicionar",
+ "modulo": "agenda",
+ "titulo": "Compromissos em série (repetir)",
+ "emoji": "🔁",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Agenda"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Novo compromisso",
+   "fala": "Para um compromisso que se repete, abra Adicionar compromisso na Agenda e preencha o título e o horário.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Agenda"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Adicionar compromisso"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "tocar",
+     "=Igreja"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Repetição",
+   "fala": "Desça até Repetição. Vários dias deixa você marcar as datas no calendário. Todo ano repete na mesma data, como aniversários.",
+   "acoes": [
+    [
+     "mostrar",
+     "=Vários dias"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "=Todo ano"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Salve",
+   "fala": "Não repete é para uma vez só. Depois, toque em Salvar cadastro: cada dia marcado vira um compromisso da série.",
+   "acoes": [
+    [
+     "mostrar",
+     "=Não repete"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Cancelar"
+  ]
+ ]
+}

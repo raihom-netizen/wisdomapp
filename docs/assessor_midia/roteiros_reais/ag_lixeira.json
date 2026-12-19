@@ -1,0 +1,66 @@
+{
+ "chave": "ag_lixeira",
+ "modulo": "agenda",
+ "titulo": "Lixeira da agenda: restaurar",
+ "emoji": "♻️",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Agenda"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra a lixeira",
+   "fala": "Apagou um compromisso sem querer? Toque no ícone da lixeira, na barra da Agenda.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Agenda"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Lixeira (compromissos excluídos)"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Restaurar",
+   "fala": "Os excluídos ficam aqui por trinta dias. Toque em Restaurar e ele volta para a Agenda, ou em Excluir de vez.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Vários",
+   "fala": "Também dá para selecionar todos, restaurar tudo ou esvaziar a lixeira.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

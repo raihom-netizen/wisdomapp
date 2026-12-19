@@ -1,0 +1,102 @@
+{
+ "chave": "inv_patrimonio",
+ "modulo": "investimentos",
+ "titulo": "Detalhe da aplicação e configurar",
+ "emoji": "💼",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Patrimônio investido",
+   "fala": "No cartão Patrimônio investido você vê o total, quanto recebe se resgatar hoje, já com imposto, e quanto rendeu.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Patrimônio bruto"
+    ],
+    [
+     "tocar",
+     "Patrimônio bruto"
+    ],
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Período",
+   "fala": "Troque o período para ver o rendimento do dia, da semana, do mês ou do ano.",
+   "acoes": [
+    [
+     "tocar",
+     "=Semana"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "=Ano"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Por banco e aplicação",
+   "fala": "Abaixo, o patrimônio por banco e cada aplicação. Toque numa aplicação para ver os detalhes: aplicar mais, resgatar e os impostos.",
+   "acoes": [
+    [
+     "mostrar",
+     "APLICAÇÃO"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Reserva e evolução",
+   "fala": "Mais abaixo, a sugestão de reserva de emergência e o gráfico da evolução do seu patrimônio mês a mês.",
+   "acoes": [
+    [
+     "mostrar",
+     "Reserva de emergência"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "mostrar",
+     "Evolução do patrimônio"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  }
+ ]
+}

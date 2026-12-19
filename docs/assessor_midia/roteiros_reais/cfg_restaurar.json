@@ -1,0 +1,60 @@
+{
+ "chave": "cfg_restaurar",
+ "modulo": "configuracoes",
+ "titulo": "Restaurar um backup",
+ "emoji": "♻️",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Ajustes"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Restaurar dados",
+   "fala": "Trocou de celular? Traga seus dados de volta. Em Ajustes, toque em Restaurar dados.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Ajustes"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Restaurar dados"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha o arquivo",
+   "fala": "Toque em Buscar arquivo de backup e escolha o arquivo. O app mostra uma prévia antes de mexer em qualquer coisa.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Restaure",
+   "fala": "Escolha Juntar sem mexer no que já existe, que é o recomendado, e toque em Restaurar. Pronto!",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "chave": "cfg_tema",
+ "modulo": "configuracoes",
+ "titulo": "Modo claro e escuro",
+ "emoji": "🌗",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Ajustes"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Aparência",
+   "fala": "Prefere a tela escura? Em Ajustes, desça até Aparência do app.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Ajustes"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "=Modo escuro"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Escuro ou claro",
+   "fala": "Toque em Modo escuro. Para voltar, toque em Modo claro.",
+   "acoes": [
+    [
+     "tocar",
+     "=Modo escuro"
+    ],
+    [
+     "esperar",
+     3
+    ],
+    [
+     "tocar",
+     "=Modo claro"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Tela inicial",
+   "fala": "Em Tela inicial padrão, escolha qual módulo abre primeiro quando você entra no app.",
+   "acoes": [
+    [
+     "mostrar",
+     "Tela inicial padrão"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

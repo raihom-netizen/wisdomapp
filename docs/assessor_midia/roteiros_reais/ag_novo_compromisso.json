@@ -1,0 +1,123 @@
+{
+ "chave": "ag_novo_compromisso",
+ "modulo": "agenda",
+ "titulo": "Novo compromisso",
+ "emoji": "📅",
+ "limpar": [
+  "reminders",
+  "agendaAlerts",
+  "scales"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Agenda"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra a Agenda",
+   "fala": "Vamos marcar um compromisso. Toque em Agenda, no rodapé, e toque no dia.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Agenda"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "sábado, 19 de dezembro"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Adicionar",
+   "fala": "Na janela do dia, toque em Adicionar.",
+   "acoes": [
+    [
+     "tocar",
+     "=Adicionar"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha o tipo",
+   "fala": "Toque num modelo, como Médico, ou escreva o título do seu jeito.",
+   "acoes": [
+    [
+     "tocar",
+     "=Médico"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Data e horário",
+   "fala": "Confira a data, a hora de início e de fim. Toque nelas para trocar.",
+   "acoes": [
+    [
+     "mostrar",
+     "INÍCIO"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Despertador e cor",
+   "fala": "Se quiser, ligue o Despertar para tocar como alarme na hora, escolha a cor no calendário e escreva observações.",
+   "acoes": [
+    [
+     "mostrar",
+     "Despertar"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Cor no calendário"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Salve",
+   "fala": "Toque em Salvar cadastro. Pronto! O compromisso aparece no calendário e o app te avisa antes.",
+   "acoes": [
+    [
+     "tocar",
+     "Salvar cadastro"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

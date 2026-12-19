@@ -91,6 +91,7 @@ ROLAR_JS = """async ([x, y, dy]) => {
 SCROLLTOP = "[...document.querySelectorAll('flt-semantics')].filter(e => /scroll|auto/.test(getComputedStyle(e).overflowY)).map(e => Math.round(e.scrollTop)).join(',')"
 
 ROLAR_X = 180
+ROLAR_Y = 380  # onde a rolagem automática acontece; ['rolary', y] muda (ex.: janela que sobe de baixo)
 CIMA = 60
 BAIXO = 632
 
@@ -122,7 +123,7 @@ def achar(pg, texto, n=0):
         vis = sorted([e for e in r if CIMA < e[1] < BAIXO], key=lambda e: e[3])
         if len(vis) > n and vis[n][1] > BAIXO - 50 and not ajustou:
             ajustou = True
-            rolar(pg, ROLAR_X, 380, 150); pg.wait_for_timeout(250); continue
+            rolar(pg, ROLAR_X, ROLAR_Y, 150); pg.wait_for_timeout(250); continue
         if len(vis) > n:
             v = sorted(vis[:], key=lambda e: e[2])[0] if n == 0 else vis[n]
             return v[0], v[1]
@@ -131,7 +132,7 @@ def achar(pg, texto, n=0):
         if virou == 'cima': dy = -240
         antes = pg.evaluate(SCROLLTOP)
         if os.environ.get('DEP'): print('achar', texto, [tuple(int(v) for v in e[:2]) for e in r][:4], dy, antes, flush=True)
-        rolar(pg, ROLAR_X, 380, dy); pg.wait_for_timeout(250)
+        rolar(pg, ROLAR_X, ROLAR_Y, dy); pg.wait_for_timeout(250)
         if pg.evaluate(SCROLLTOP) == antes:
             virou = 'baixo' if dy < 0 else 'cima'
     try: pg.screenshot(path=os.path.join(os.environ.get('TEMP', '.'), 'gravar_erro.png'))
@@ -140,6 +141,7 @@ def achar(pg, texto, n=0):
 
 
 def fazer(pg, a):
+    global ROLAR_Y
     k = a[0]
     if k == 'tocarjs':
         x, y = achar(pg, a[1]); pg.wait_for_timeout(350); x, y = achar(pg, a[1])
@@ -154,12 +156,20 @@ def fazer(pg, a):
     if k == 'tocarabaixo':
         x, y = achar(pg, a[1])
         for _ in range(12):
-            if y < 230: break
-            rolar(pg, ROLAR_X, 380, 120); pg.wait_for_timeout(200); x, y = achar(pg, a[1])
+            if y < (230 if ROLAR_Y == 380 else ROLAR_Y - 70): break
+            rolar(pg, ROLAR_X, ROLAR_Y, 120); pg.wait_for_timeout(200); x, y = achar(pg, a[1])
         pg.wait_for_timeout(350); x, y = achar(pg, a[1])
         bs = sorted([e for e in pg.evaluate(ACHAR, a[2]) if e[1] > y and 8 < e[0] < 352 and e[1] < BAIXO], key=lambda e: e[1])
         if not bs: raise RuntimeError(f'não achei {a[2]} abaixo de {a[1]}')
         tocar_xy(pg, bs[0][0], bs[0][1]); pg.evaluate(TOQUE); return
+    if k == 'tocarrel':
+        # ['tocarrel', texto, dx, dy]: toca num ponto relativo ao canto do cartão que contém o texto (botões fundidos no rótulo)
+        achar(pg, a[1]); pg.wait_for_timeout(300)
+        r = pg.evaluate("""([t, c, b]) => { const v = [...document.querySelectorAll('flt-semantics')].filter(e => (e.getAttribute('aria-label') || '').includes(t))
+          .map(e => e.getBoundingClientRect()).filter(r => r.top > c && r.top < b - 40).sort((p, q) => p.width * p.height - q.width * q.height);
+          return v.length ? [v[0].left, v[0].top] : null; }""", [a[1], CIMA, BAIXO])
+        if not r: raise RuntimeError(f'não achei o cartão: {a[1]}')
+        tocar_xy(pg, r[0] + a[2], r[1] + a[3]); pg.evaluate(TOQUE); return
     if k in ('tocar', 'mostrar'):
         n = a[2] if len(a) > 2 else 0
         x, y = achar(pg, a[1], n=n)
@@ -175,6 +185,11 @@ def fazer(pg, a):
     elif k == 'digitar': pg.keyboard.type(a[1], delay=75)
     elif k == 'tecla': pg.keyboard.press(a[1])
     elif k == 'rolar': rolar(pg, a[1], a[2], a[3])
+    elif k == 'rolary':
+        ROLAR_Y = a[1]
+    elif k == 'roda':
+        pg.mouse.move(a[1], a[2]); passo = 40 if a[3] > 0 else -40
+        for _ in range(int(abs(a[3]) / 40)): pg.mouse.wheel(0, passo); pg.wait_for_timeout(25)
     elif k == 'esperar': pg.wait_for_timeout(int(a[1] * 1000))
     elif k == 'ir':
         pg.evaluate("h => { location.hash = h }", a[1]); pg.wait_for_timeout(int((a[2] if len(a) > 2 else 3) * 1000))
@@ -225,9 +240,9 @@ def limpar_demo(colecoes, desde):
 
 
 def gravar(rot, url=URL):
-    global ROLAR_X, CIMA
+    global ROLAR_X, ROLAR_Y, CIMA
     from playwright.sync_api import sync_playwright
-    ROLAR_X = rot.get('rolar_x', 180); CIMA = 60
+    ROLAR_X = rot.get('rolar_x', 180); ROLAR_Y = 380; CIMA = 60
     k = rot['chave']
     out = os.path.join(BASE, k); tmp = os.path.join(out, '_tmp')
     shutil.rmtree(out, ignore_errors=True); os.makedirs(tmp)
@@ -494,7 +509,7 @@ def legenda(rot):
          rot.get('intro', '📱 Gravado de verdade na tela do celular: veja, passo a passo, como fazer no WISDOMAPP.'),
          '', '━━━━━━━━━━━━━━━', '📋 PASSO A PASSO', '']
     for n, p in enumerate(rot['passos']):
-        l += [f"{nums[n] if n < 10 else n + 1} {p['titulo']}", f"   ↳ {p['fala']}", '']
+        l += [f"{nums[n] if n < 10 else n + 1} {p['titulo']}", f"   ↳ {p.get('fala') or p['titulo']}", '']
     l += ['━━━━━━━━━━━━━━━', f'✨ POR QUE USAR', ''] + SOBRE.get(rot['modulo'], []) + [
         '', '━━━━━━━━━━━━━━━', '📲 BAIXE AGORA (🔗 link na bio)', '', '🌐 Site oficial: https://wisdomapp.com.br',
         '🤖 Android (Google Play): https://play.google.com/store/apps/details?id=com.wisdomapp.app',

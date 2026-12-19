@@ -1,0 +1,140 @@
+{
+ "chave": "fin_alterar_lancamento",
+ "modulo": "financeiro",
+ "titulo": "Alterar um lançamento",
+ "emoji": "✏️",
+ "limpar": [
+  "transactions",
+  "agendaAlerts"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   3
+  ],
+  [
+   "tocarjs",
+   "Registrar nova despesa"
+  ],
+  [
+   "esperar",
+   2.5
+  ],
+  [
+   "tocar",
+   "Supermerca"
+  ],
+  [
+   "esperar",
+   1
+  ],
+  [
+   "tocar",
+   "#0,00"
+  ],
+  [
+   "digitar",
+   "4250"
+  ],
+  [
+   "tocar",
+   "#Detalhe do lançamento"
+  ],
+  [
+   "digitar",
+   "Café da tarde"
+  ],
+  [
+   "tecla",
+   "Tab"
+  ],
+  [
+   "tocar",
+   "=Pendente"
+  ],
+  [
+   "esperar",
+   1
+  ],
+  [
+   "tocar",
+   "Confirmar lançamento"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Ache o lançamento",
+   "fala": "Errou um valor? Dá para corrigir. No Financeiro, abra as Despesas pendentes e ache o lançamento.",
+   "acoes": [
+    [
+     "tocarjs",
+     "Despesas pendentes"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "rolary",
+     540
+    ],
+    [
+     "mostrar",
+     "Café da tarde"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Abra o menu",
+   "fala": "Toque nos três pontinhos do cartão e escolha Editar.",
+   "acoes": [
+    [
+     "tocarrel",
+     "Café da tarde",
+     299,
+     10
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "Editar"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Mude e salve",
+   "fala": "Mude o valor, a descrição, a categoria ou a data, e salve. O lançamento é corrigido em todo o app.",
+   "acoes": [
+    [
+     "esperar",
+     4
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "rolary",
+   380
+  ]
+ ]
+}

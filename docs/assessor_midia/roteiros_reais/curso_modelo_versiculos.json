@@ -1,19 +1,98 @@
 {
- "chave": "curso_modelo_versiculos", "modulo": "cursos", "titulo": "Versículos para suas finanças", "emoji": "📖",
+ "chave": "curso_modelo_versiculos",
+ "modulo": "cursos",
+ "titulo": "Versículos para suas finanças",
+ "emoji": "📖",
  "selo": "CURSO MODELO",
  "musica": true,
- "borrar": [[200, 82, 560, 56]],
- "preparar": [["tocarjs", "=Início"], ["esperar", 4]],
+ "borrar": [
+  [
+   200,
+   82,
+   560,
+   56
+  ]
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Início"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
  "passos": [
-  {"titulo": "Dica financeira do dia", "segundos": 7,
-   "acoes": [["mostrar", "Dica financeira do dia"], ["esperar", 1]]},
-  {"titulo": "Veja mais", "segundos": 4,
-   "acoes": [["tocar", "=Veja mais"], ["esperar", 2]]},
-  {"titulo": "Versículos", "segundos": 7,
-   "acoes": [["rolar", 180, 450, 260], ["esperar", 2.5], ["rolar", 180, 450, 260]]},
-  {"titulo": "Mais versículos", "segundos": 7,
-   "acoes": [["rolar", 180, 450, 260], ["esperar", 2.5], ["rolar", 180, 450, 260]]},
-  {"titulo": "Mais versículos", "segundos": 7,
-   "acoes": [["rolar", 180, 450, 260], ["esperar", 2.5], ["rolar", 180, 450, 260]]}
+  {
+   "titulo": "Dica financeira do dia",
+   "segundos": 8,
+   "acoes": [
+    [
+     "mostrar",
+     "Dica financeira do dia"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Veja mais",
+   "segundos": 5,
+   "acoes": [
+    [
+     "tocar",
+     "=Veja mais"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Hoje",
+   "segundos": 8,
+   "acoes": [
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Ontem",
+   "segundos": 9,
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     200
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Anteontem",
+   "segundos": 9,
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     200
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  }
  ]
 }

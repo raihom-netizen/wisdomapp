@@ -1,28 +1,172 @@
 {
- "chave": "fin_lancar_receita", "modulo": "financeiro", "titulo": "Lançar uma receita", "emoji": "💵",
- "limpar": ["transactions", "agendaAlerts"],
- "preparar": [["tocarjs", "=Financ."], ["esperar", 4]],
+ "chave": "fin_lancar_receita",
+ "modulo": "financeiro",
+ "titulo": "Lançar uma receita",
+ "emoji": "💵",
+ "limpar": [
+  "transactions",
+  "agendaAlerts"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
  "passos": [
-  {"titulo": "Abra o Financeiro",
+  {
+   "titulo": "Abra o Financeiro",
    "fala": "Vamos registrar um dinheiro que entrou. Toque em Financeiro, no rodapé, e no cartão Lançar, toque em Receita.",
-   "acoes": [["tocarjs", "=Financ."], ["esperar", 1.5], ["tocarjs", "Registrar nova receita"], ["esperar", 2]]},
-  {"titulo": "Digite o valor",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocarjs",
+     "Registrar nova receita"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Digite o valor",
    "fala": "Toque no campo do valor e digite quanto você recebeu. A vírgula entra sozinha.",
-   "acoes": [["tocar", "#0,00"], ["esperar", 0.5], ["digitar", "350000"], ["esperar", 1]]},
-  {"titulo": "Escolha a categoria",
+   "acoes": [
+    [
+     "tocar",
+     "#0,00"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "digitar",
+     "350000"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha a categoria",
    "fala": "Agora toque em Escolher categoria e escolha de onde veio o dinheiro, por exemplo, Salário.",
-   "acoes": [["tocar", "Escolher categoria"], ["esperar", 2], ["tocar", "Salário"], ["esperar", 1.5]]},
-  {"titulo": "Descreva",
-   "fala": "Em Detalhe do lançamento, escreva uma descrição curta.",
-   "acoes": [["tocar", "#Detalhe do lançamento"], ["esperar", 0.5], ["digitar", "Salário de dezembro"], ["tecla", "Tab"], ["esperar", 1]]},
-  {"titulo": "Em qual conta entrou",
+   "acoes": [
+    [
+     "tocar",
+     "Escolher categoria"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "Salário"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Descreva",
+   "fala": "Em Detalhe do lançamento, o app já sugere um texto. Se quiser, apague e escreva do seu jeito.",
+   "acoes": [
+    [
+     "tocar",
+     "#Detalhe do lançamento"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "tecla",
+     "Control+a"
+    ],
+    [
+     "tecla",
+     "Backspace"
+    ],
+    [
+     "digitar",
+     "Salário de dezembro"
+    ],
+    [
+     "tecla",
+     "Tab"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Em qual conta entrou",
    "fala": "Confira em Banco ou caixa em qual conta o dinheiro entrou, e a data.",
-   "acoes": [["mostrar", "Banco ou caixa"], ["esperar", 2], ["mostrar", "Data do lançamento"], ["esperar", 1.5]]},
-  {"titulo": "Recebido ou a receber",
+   "acoes": [
+    [
+     "mostrar",
+     "Banco ou caixa"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "Data do lançamento"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Recebido ou a receber",
    "fala": "Se o dinheiro já caiu, deixe como recebido. Se ainda vai receber, marque Pendente: ele aparece nas contas a receber.",
-   "acoes": [["mostrar", "=Pendente"], ["esperar", 2]]},
-  {"titulo": "Confirme",
+   "acoes": [
+    [
+     "mostrar",
+     "=Pendente"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Confirme",
    "fala": "Toque em Confirmar lançamento. Pronto! A receita já soma no seu saldo.",
-   "acoes": [["tocar", "Confirmar lançamento"], ["esperar", 3]]}
+   "acoes": [
+    [
+     "tocar",
+     "Confirmar lançamento"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
  ]
 }

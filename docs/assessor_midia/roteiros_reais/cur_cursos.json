@@ -1,0 +1,98 @@
+{
+ "chave": "cur_cursos",
+ "modulo": "cursos",
+ "titulo": "Cursos em vídeo",
+ "emoji": "🎓",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Cursos"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra Cursos",
+   "fala": "No WisdomApp você aprende com cursos em vídeo. Toque em Cursos, no rodapé.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Cursos"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Busque e filtre",
+   "fala": "Busque um curso pelo nome, ou filtre: em andamento, concluídos, novos ou curtidos.",
+   "acoes": [
+    [
+     "mostrar",
+     "#Buscar curso"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "=Em andamento"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Todos"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Abra o curso",
+   "fala": "Toque no curso para abrir e comece a assistir. O app lembra onde você parou.",
+   "acoes": [
+    [
+     "tocar",
+     "Versículos para suas finanças"
+    ],
+    [
+     "esperar",
+     4
+    ]
+   ]
+  },
+  {
+   "titulo": "Conclua",
+   "fala": "Ao terminar a aula, toque em Marcar como concluída. No fim do curso, baixe o seu certificado.",
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

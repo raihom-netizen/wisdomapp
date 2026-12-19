@@ -1,0 +1,84 @@
+{
+ "chave": "obj_acompanhar",
+ "modulo": "objetivos",
+ "titulo": "Acompanhar os objetivos",
+ "emoji": "📈",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Objetivo"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Depositado e faltam",
+   "fala": "Em cada meta você vê quanto já depositou e quanto falta.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Objetivo"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "=Depositar"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "52 semanas",
+   "fala": "No Projeto 52 semanas, toque em Ver 52 semanas para seguir o desafio semana a semana.",
+   "acoes": [
+    [
+     "mostrar",
+     "Ver 52 semanas"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "Ver 52 semanas"
+    ],
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Mais opções",
+   "fala": "No fim do cartão: Lançamentos, Exportar PDF, Editar, Compartilhar, Resgatar e Excluir.",
+   "acoes": [
+    [
+     "tocar",
+     "Retornar"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "Exportar PDF"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

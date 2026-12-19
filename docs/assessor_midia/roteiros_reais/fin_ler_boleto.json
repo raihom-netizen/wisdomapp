@@ -1,0 +1,82 @@
+{
+ "chave": "fin_ler_boleto",
+ "modulo": "financeiro",
+ "titulo": "Ler boleto ou nota fiscal",
+ "emoji": "📷",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Novo lançamento",
+   "fala": "Tem um boleto ou uma nota fiscal? O app lê para você. No Financeiro, toque em Despesa.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocarjs",
+     "Registrar nova despesa"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Ler boleto",
+   "fala": "Toque no cartão Ler boleto ou nota fiscal e escolha: câmera, uma foto da galeria ou o PDF.",
+   "acoes": [
+    [
+     "mostrar",
+     "Ler boleto ou nota fiscal"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Confira",
+   "fala": "O app preenche o valor, o vencimento e o código de barras. Confira, ajuste a categoria e a conta, e toque em Confirmar lançamento.",
+   "acoes": [
+    [
+     "mostrar",
+     "Código de barras"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "mostrar",
+     "Confirmar lançamento"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Cancelar"
+  ]
+ ]
+}

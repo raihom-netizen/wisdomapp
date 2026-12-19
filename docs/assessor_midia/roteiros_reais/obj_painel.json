@@ -1,0 +1,84 @@
+{
+ "chave": "obj_painel",
+ "modulo": "objetivos",
+ "titulo": "Painel das metas",
+ "emoji": "📊",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Objetivo"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Progresso geral",
+   "fala": "Em Objetivos, no topo, você vê o progresso geral de todas as suas metas.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Objetivo"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Os cartões",
+   "fala": "Logo abaixo: quantas metas ativas, quanto já guardou, quanto falta e quantas já concluiu. Toque num cartão para ver a lista.",
+   "acoes": [
+    [
+     "mostrar",
+     "Metas ativas"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "Guardado"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Ordene",
+   "fala": "Volte e ordene as metas por prazo, pelo nome ou pelo valor.",
+   "acoes": [
+    [
+     "tocar",
+     "Retornar"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Título A-Z"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "=Prazo"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  }
+ ]
+}

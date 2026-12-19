@@ -1,0 +1,115 @@
+{
+ "chave": "fin_bancos_contas",
+ "modulo": "financeiro",
+ "titulo": "Cadastrar bancos e contas",
+ "emoji": "🏦",
+ "limpar": [
+  "finance_accounts"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra Bancos e cartões",
+   "fala": "Vamos cadastrar um banco. No Financeiro, desça e toque em Cadastrar bancos.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "Cadastrar bancos"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Suas contas",
+   "fala": "Aqui ficam suas contas e cartões. Cada um tem os botões editar e excluir. Toque em Adicionar.",
+   "acoes": [
+    [
+     "mostrar",
+     "Editar conta"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "=Adicionar"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Tipo e banco",
+   "fala": "Escolha o tipo: banco, cartão ou conta com cartão, e depois escolha o seu banco na lista.",
+   "acoes": [
+    [
+     "esperar",
+     2
+    ],
+    [
+     "rolar",
+     180,
+     450,
+     200
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Detalhes",
+   "fala": "Se quiser, dê um apelido, coloque agência, conta, sua chave Pix e escolha a cor do cartão.",
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     250
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Grave",
+   "fala": "Toque em Gravar. Pronto! O banco aparece no Financeiro com o saldo dele.",
+   "acoes": [
+    [
+     "tocar",
+     "=Gravar"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "chave": "obj_aportes",
+ "modulo": "objetivos",
+ "titulo": "Aportes da meta: ver e corrigir",
+ "emoji": "💰",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Objetivo"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Lançamentos da meta",
+   "fala": "Para ver tudo o que você já guardou, toque em Lançamentos no cartão da meta.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Objetivo"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "=Lançamentos"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Histórico",
+   "fala": "Aqui está cada aporte, com busca, período e conta. O app lembra o período que você escolher.",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Corrigir ou apagar",
+   "fala": "Para corrigir um aporte, toque no lápis. Para apagar, na lixeira: ele sai da meta e do Financeiro.",
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     250
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

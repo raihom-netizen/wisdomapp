@@ -1,0 +1,92 @@
+{
+ "chave": "fin_cartao_fatura",
+ "modulo": "financeiro",
+ "titulo": "Cartão de crédito e fatura",
+ "emoji": "💳",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Cadastre o cartão",
+   "fala": "Primeiro cadastre o seu cartão em Cadastrar bancos, com o dia de fechamento e o vencimento da fatura. Depois, ao lançar uma compra, escolha o cartão como conta.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Financ."
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Cadastrar bancos"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Abra a fatura",
+   "fala": "No Financeiro, toque na faixa Fatura em aberto.",
+   "acoes": [
+    [
+     "tocar",
+     "Fatura em aberto"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Filtre",
+   "fala": "Veja os lançamentos abertos, ou filtre por mês, ano ou um período.",
+   "acoes": [
+    [
+     "tocar",
+     "=Mensal"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "=Abertos"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Pague e exporte",
+   "fala": "Para pagar, toque em Gerar fechamento, ou marque os itens e toque em Pagar. Use Exportar PDF para guardar a fatura.",
+   "acoes": [
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ]
+}

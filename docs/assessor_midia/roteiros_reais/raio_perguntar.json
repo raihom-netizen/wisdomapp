@@ -1,0 +1,110 @@
+{
+ "chave": "raio_perguntar",
+ "modulo": "raio",
+ "titulo": "Conversar com o Raio",
+ "emoji": "⚡",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Início"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "borrar": [
+  [
+   200,
+   82,
+   560,
+   56
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Chame o Raio",
+   "fala": "Eu sou o Raio, seu assessor digital. Para falar comigo, role a tela e toque no meu botão.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Início"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "Raio ⚡ Assessor Digital"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Pergunte",
+   "fala": "Escreva do seu jeito, por exemplo: quanto gastei este mês?",
+   "acoes": [
+    [
+     "tocar",
+     "#Digite"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "digitar",
+     "quanto gastei este mês?"
+    ],
+    [
+     "tecla",
+     "Enter"
+    ],
+    [
+     "esperar",
+     6
+    ]
+   ]
+  },
+  {
+   "titulo": "A resposta",
+   "fala": "Eu respondo com os seus números, num cartão. Dá para copiar, mandar no WhatsApp ou compartilhar.",
+   "acoes": [
+    [
+     "esperar",
+     4
+    ]
+   ]
+  },
+  {
+   "titulo": "Mais coisas",
+   "fala": "Também lanço despesas, marco compromissos e lembro do que você me pedir. É só falar comigo!",
+   "acoes": [
+    [
+     "esperar",
+     3
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}

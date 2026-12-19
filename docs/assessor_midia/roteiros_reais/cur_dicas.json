@@ -1,0 +1,84 @@
+{
+ "chave": "cur_dicas",
+ "modulo": "cursos",
+ "titulo": "Dicas financeiras",
+ "emoji": "💡",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Início"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "borrar": [
+  [
+   200,
+   82,
+   560,
+   56
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Dica do dia",
+   "fala": "Todo dia o WisdomApp traz uma dica financeira com base na Bíblia. Ela aparece no topo do Início.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Início"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "mostrar",
+     "Dica financeira do dia"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Veja mais",
+   "fala": "Toque em Veja mais para ler as dicas dos outros dias.",
+   "acoes": [
+    [
+     "tocar",
+     "=Veja mais"
+    ],
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Aviso diário",
+   "fala": "Para ligar ou desligar o aviso diário, vá em Ajustes, Dicas financeiras diárias.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Ajustes"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "Dicas financeiras diárias"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "chave": "fin_receita_fixa", "modulo": "financeiro", "titulo": "Cadastrar receita fixa", "emoji": "🔁",
+ "limpar": ["fixed_incomes", "fixed_expenses", "transactions", "agendaAlerts"],
+ "preparar": [["tocarjs", "=Financ."], ["esperar", 4]],
+ "passos": [
+  {"titulo": "Abra as receitas fixas",
+   "fala": "Receita fixa é o dinheiro que entra todo mês, como salário ou aluguel. No Financeiro, no cartão Fixas, toque em Receitas fixas.",
+   "acoes": [["tocarjs", "=Financ."], ["esperar", 1.5], ["tocarjs", "Abrir receitas fixas"], ["esperar", 2.5]]},
+  {"titulo": "Nova receita fixa",
+   "fala": "Toque em Nova receita fixa.",
+   "acoes": [["tocar", "Nova receita fixa"], ["esperar", 2.5]]},
+  {"titulo": "Descrição e categoria",
+   "fala": "Escreva a descrição e toque na categoria. Aqui vou usar Aluguel recebido.",
+   "acoes": [["tocar", "#Descrição"], ["esperar", 0.5], ["digitar", "Aluguel da sala"], ["tecla", "Tab"], ["esperar", 0.5], ["tocar", "=Aluguel recebido"], ["esperar", 1]]},
+  {"titulo": "Valor e dia do mês",
+   "fala": "Digite o valor e confira o dia do mês em que o dinheiro entra, e em qual conta.",
+   "acoes": [["tocar", "#Valor (R$)"], ["esperar", 0.5], ["digitar", "120000"], ["tecla", "Tab"], ["esperar", 1], ["mostrar", "Dia do mês do lançamento"], ["esperar", 1.5]]},
+  {"titulo": "Por quanto tempo",
+   "fala": "Escolha por período, com data de início e, se quiser, de fim. Ou por parcelas, informando quantas vezes.",
+   "acoes": [["mostrar", "=Por parcelas"], ["esperar", 1], ["mostrar", "Data início"], ["esperar", 2]]},
+  {"titulo": "Crie",
+   "fala": "Toque em Criar receita fixa. Pronto! Todo mês ela aparece sozinha nas contas a receber.",
+   "acoes": [["tocar", "Criar receita fixa"], ["esperar", 3]]}
+ ]
+}

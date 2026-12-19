@@ -1,0 +1,132 @@
+{
+ "chave": "fin_dar_baixa",
+ "modulo": "financeiro",
+ "titulo": "Dar baixa (pagar / receber)",
+ "emoji": "✅",
+ "limpar": [
+  "transactions",
+  "agendaAlerts"
+ ],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Financ."
+  ],
+  [
+   "esperar",
+   3
+  ],
+  [
+   "tocarjs",
+   "Registrar nova despesa"
+  ],
+  [
+   "esperar",
+   2.5
+  ],
+  [
+   "tocar",
+   "Supermerca"
+  ],
+  [
+   "esperar",
+   1
+  ],
+  [
+   "tocar",
+   "#0,00"
+  ],
+  [
+   "digitar",
+   "4250"
+  ],
+  [
+   "tocar",
+   "#Detalhe do lançamento"
+  ],
+  [
+   "digitar",
+   "Café da tarde"
+  ],
+  [
+   "tecla",
+   "Tab"
+  ],
+  [
+   "tocar",
+   "=Pendente"
+  ],
+  [
+   "esperar",
+   1
+  ],
+  [
+   "tocar",
+   "Confirmar lançamento"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Abra as pendentes",
+   "fala": "Pagou uma conta? Vamos dar baixa. No Financeiro, toque em Despesas pendentes e ache a conta que você pagou.",
+   "acoes": [
+    [
+     "tocarjs",
+     "Despesas pendentes"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "rolary",
+     540
+    ],
+    [
+     "mostrar",
+     "Café da tarde"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Toque em Pago",
+   "fala": "No cartão da conta, toque no botão azul Pago.",
+   "acoes": [
+    [
+     "tocarrel",
+     "Café da tarde",
+     208,
+     72
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Confirme",
+   "fala": "Confira a data e a conta de onde saiu o dinheiro, e confirme. Pronto! A conta sai das pendentes e entra no seu saldo.",
+   "acoes": [
+    [
+     "esperar",
+     3.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "rolary",
+   380
+  ]
+ ]
+}
