@@ -5,6 +5,7 @@ import '../services/account_switch_flow.dart';
 import '../services/mp_checkout_pricing_service.dart';
 import '../services/ios_payments_gate.dart';
 import 'planos/planos_page.dart';
+import '../widgets/renovacao_ios_info.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Tela de bloqueio quando a licença venceu e passou o período de carência (3 dias).
@@ -40,10 +41,7 @@ class LicenseExpiredScreen extends StatelessWidget {
   static const _blue600 = Color(0xFF2563eb);
   /// Renovar: pagamento em tela cheia (PIX/cartão dentro do app — padrão Controle Total).
   void _openCheckout(BuildContext context, String planCode) {
-    if (IosPaymentsGate.shouldHidePayments && IosPaymentsGate.isIosNative) {
-      IosPaymentsGate.openReaderPlansInSafari(source: 'license_expired_screen');
-      return;
-    }
+    if (IosPaymentsGate.shouldHidePayments) return; // iPhone: aviso neutro abaixo
     abrirPagamentoDoPlano(context, anual: planCode.toLowerCase().contains('annual'));
   }
 
@@ -126,6 +124,8 @@ class LicenseExpiredScreen extends StatelessWidget {
                             ? 'A licença de ${(principalEmail ?? email).isNotEmpty ? (principalEmail ?? email) : 'quem autorizou seu acesso'} está vencida ou sem pagamento. '
                                 'O acesso fica bloqueado até o titular renovar — igual ao usuário principal. '
                                 'Quando a licença for renovada, você entra automaticamente.'
+                            : IosPaymentsGate.shouldHidePayments
+                                ? tr('Seu acesso está bloqueado porque o plano venceu e a carência de 3 dias terminou.')
                             : email.isNotEmpty
                                 ? 'Renove sua licença ($email). Após o vencimento você teve ${UserProfile.licenseGracePeriodDays} dias de carência; agora o sistema está bloqueado até a renovação.'
                                 : 'Renove sua licença. Você teve ${UserProfile.licenseGracePeriodDays} dias após o vencimento para pagar; agora só esta tela de renovação está disponível.'),
@@ -133,7 +133,10 @@ class LicenseExpiredScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
-                      if (!isDelegateSession) ...[
+                      // Apple 3.1.1: no iPhone, só o aviso neutro (e-mail enviado pelo servidor).
+                      if (!isDelegateSession && IosPaymentsGate.shouldHidePayments)
+                        const RenovacaoIosAviso()
+                      else if (!isDelegateSession) ...[
                         StreamBuilder<MpCheckoutPricingSnapshot>(
                           stream: MpCheckoutPricingService.watch(),
                           initialData: MpCheckoutPricingSnapshot.defaults(),

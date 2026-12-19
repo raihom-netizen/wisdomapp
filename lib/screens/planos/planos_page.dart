@@ -16,6 +16,8 @@ import '../../widgets/plan_change_contract_sheet.dart';
 import '../payment_status_screen.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/l10n/traducao_conteudo.dart';
+import '../../services/ios_payments_gate.dart';
+import '../../widgets/renovacao_ios_info.dart';
 
 /// Identidade WISDOMAPP nas telas de plano/pagamento (azul-marinho + dourado).
 class WisdomPlanoCores {
@@ -117,6 +119,10 @@ Future<void> abrirPagamentoDoPlano(
   bool anual = true,
   PlanoPromo? promo,
 }) async {
+  if (IosPaymentsGate.shouldHidePayments) {
+    await IosPaymentsGate.pushEscolhaPlano(context);
+    return;
+  }
   MpCheckoutPricingSnapshot precos;
   try {
     final s = await FirebaseFirestore.instance
@@ -247,6 +253,8 @@ class _PlanosPageState extends State<PlanosPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     return Scaffold(
       backgroundColor: context.isDarkMode ? context.appScaffold : const Color(0xFFF1F4FA),
       appBar: wisdomPlanoAppBar(context, titulo: tr('Planos WISDOMAPP'), chaveRetornar: const ValueKey('planos_retornar')),
@@ -868,6 +876,8 @@ class _PagamentoPlanoPageState extends State<PagamentoPlanoPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     final cartao = _metodo == 'cartao';
     final parcelas = _comPromo ? 4 : (_anual ? kParcelasCartaoAnual : 6);
     return Scaffold(

@@ -72,6 +72,8 @@ import 'utils/connectivity_offline.dart';
 import 'utils/browser_online_stub.dart'
     if (dart.library.html) 'utils/browser_online_web.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import 'screens/renovar_com_token_page.dart';
+import 'services/relogio_servidor.dart';
 
 /// Garante [FirebaseApp] default uma única vez e aplica settings do Firestore antes de qualquer leitura.
 /// Idempotente: evita crash `duplicate-app` em hot restart / cenários raros.
@@ -373,6 +375,8 @@ void main() async {
     );
   }
   unawaited(IosPaymentsGate.initialize());
+  // Hora do servidor para vencimento/carência (trocar a data do celular não libera).
+  unawaited(RelogioServidor.sincronizar());
   WidgetsBinding.instance.addPostFrameCallback((_) {
     VersionCheckService.checkAndReloadIfNeeded()
         .timeout(const Duration(seconds: 3), onTimeout: () {})
@@ -807,6 +811,14 @@ class _ControleTotalAppState extends State<ControleTotalApp>
       onGenerateRoute: (settings) {
         final nome = settings.name ?? '';
         final uri = Uri.tryParse(nome);
+        // Link do e-mail de renovação (18/12/2026): `/#/renovar?t=<token>` —
+        // entra na conta (token de uso único) e cai no checkout `/escolha-plano`.
+        if (uri != null && uri.path == '/renovar') {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => RenovarComTokenPage(token: uri.queryParameters['t'] ?? ''),
+          );
+        }
         if (uri == null || uri.path != '/raio') return null;
         return PageRouteBuilder<void>(
           settings: settings,

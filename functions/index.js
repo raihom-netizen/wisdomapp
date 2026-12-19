@@ -34,6 +34,9 @@ const agendaAvisosExpirados = require("./agenda_avisos_expirados");
 const agendaPeriodSnapshot = require("./agendaPeriodSnapshot");
 const googleCalendarOAuth = require("./googleCalendarOAuth");
 const licenseRenewalAlerts = require("./license_renewal_alerts");
+/** Renovação do plano + pagamento da licença — regras puras (18/12/2026). */
+const licencaPuro = require("./licenca_renovacao_puro");
+const licencaBloqueio = require("./licenca_bloqueio_servidor");
 // Permissões do Painel Admin (02/10/2026): master = só e-mail de dono
 // verificado no token; níveis admin/suporte/editor pelo users.adminLevel.
 const {
@@ -1439,20 +1442,6 @@ function isAnnualPlanCode(planCode) {
   const p = (planCode || "").toString().toLowerCase();
   if (p.includes("monthly") || p.includes("mensal")) return false;
   return p.includes("annual") || p.includes("yearly") || p.includes("anual");
-}
-
-/**
- * Máximo de parcelas na preferência Checkout Pro (cartão).
- * Premium anual sem promo: até 6. Com promoção: até 4. Outros anuais: até 4. Mensal: até 6.
- * PIX usa [ctCreateMpPixPayment] — sempre valor integral, sem parcelas.
- */
-function maxInstallmentsForMpPreference(planCode, promoId) {
-  const p = (planCode || "").toString().toLowerCase();
-  if (isExtraBankPlanCode(p)) return 1;
-  if ((promoId || "").toString().trim()) return 4;
-  if (p === "premium_annual") return 6;
-  if (isAnnualPlanCode(planCode)) return 4;
-  return 6;
 }
 
 /** Normaliza plan vindo do app (evita chave errada e valor fallback incorreto). */
@@ -3213,20 +3202,15 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
     );
   }
 
-  const maxInst = maxInstallmentsForMpPreference(planCode, promoId);
-
-  const premiumAnnualSix = planCode === "premium_annual";
-  const paymentMethods = premiumAnnualSix
-    ? {
-        installments: 6,
-        default_installments: 6,
-        excluded_payment_types: [{ id: "ticket" }],
-      }
-    : {
-        installments: maxInst,
-        default_installments: 1,
-        excluded_payment_types: [{ id: "ticket" }],
-      };
+  // Dono (18/12/2026): anual em até 6x no cartão (juros do Mercado Pago por
+  // conta do cliente), mensal 1x. Vale também com promoção.
+  const parcelas = licencaPuro.parcelasDoCheckout(planCode);
+  const maxInst = parcelas.installments;
+  const premiumAnnualSix = maxInst > 1;
+  const paymentMethods = {
+    ...parcelas,
+    excluded_payment_types: [{ id: "ticket" }],
+  };
 
   const preference = {
     items: [
@@ -3250,6 +3234,9 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
       email: payerEmail,
       plan,
       planCode,
+      // Conferência no webhook (o valor pago tem de bater com o cobrado).
+      valorCobrado: Number(unitPrice),
+      ciclo: licencaPuro.cicloDoPlanCode(planCode),
       ...(promoId ? { promoId, promotion_id: promoId } : {}),
     },
     external_reference: uid,
@@ -3396,6 +3383,8 @@ exports.ctCreateMpPixPayment = onCall(async (req) => {
       email: (userData.email || req.auth.token.email || "").toString(),
       plan,
       planCode,
+      valorCobrado: Number(transactionAmount),
+      ciclo: licencaPuro.cicloDoPlanCode(planCode),
       ...(promoId ? { promoId, promotion_id: promoId } : {}),
     },
     external_reference: uid,
@@ -3676,6 +3665,33 @@ function mpDateApprovedTimestamp(payment) {
   return admin.firestore.Timestamp.fromDate(d);
 }
 
+/** Alerta ao master em `alertas_pagamento` (sem regra = só o servidor/Console). */
+async function alertarPagamento(id, dados) {
+  try {
+    await admin.firestore().collection("alertas_pagamento").doc(String(id)).set(
+      { ...dados, resolvido: false, createdAt: admin.firestore.FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+  } catch (e) {
+    console.warn("alertarPagamento:", e?.message || e);
+  }
+}
+
+/**
+ * Estorno/chargeback/cancelamento de um pagamento de licença JÁ aplicado:
+ * registra no pagamento e alerta o master. Não tira o acesso sozinho.
+ */
+async function registrarEstornoDeLicenca(payment, status) {
+  const id = String(payment.id || "");
+  if (!id) return;
+  const lp = await admin.firestore().collectionGroup("license_payments").where("rawId", "==", payment.id).limit(1).get();
+  if (lp.empty) return;
+  const ref = lp.docs[0].ref;
+  const uid = ref.parent.parent ? ref.parent.parent.id : "";
+  await ref.set({ estorno: { status, em: admin.firestore.FieldValue.serverTimestamp() } }, { merge: true });
+  await alertarPagamento(`estorno_${id}`, { tipo: "estorno_licenca", uid, paymentId: id, status });
+}
+
 /** Helper: processa um pagamento e grava em mp_payments + atualiza licença do usuário.
  *  @param overrideUid - quando informado (ex.: sync por email), força este uid para ativação.
  *  @param options.bypassIntegrationFilter - só uso admin: aplica mesmo sem marcadores do checkout (evitar depósitos use false).
@@ -3717,6 +3733,17 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
       },
       { merge: true }
     );
+    // Auditoria 18/12/2026: pagamento não aprovado (pendente, recusado, PIX
+    // expirado, estorno) NUNCA mexe na licença. Estorno/chargeback de um
+    // pagamento JÁ aplicado: registra e avisa o master — não corta o acesso
+    // de repente (o master decide).
+    if (licencaPuro.ehEstorno(status)) {
+      try {
+        await registrarEstornoDeLicenca(payment, status);
+      } catch (e) {
+        console.warn("processMpPayment: registrar estorno:", e?.message || e);
+      }
+    }
     // Estorno/chargeback de venda já lançada no Financeiro (nunca lança erro).
     await mpSaleFinance.handlePayment(payment, {});
     return;
@@ -3724,16 +3751,32 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
 
   const meta = getPaymentMetadata(payment);
   const priceMap = await loadMpPriceByPlanMerged();
-  let uid = overrideUid || meta.uid || meta.userId || meta.user_id || meta.firebase_uid || (payment.external_reference || "").toString().trim() || null;
+  // Auditoria 18/12/2026: o usuário vem do que o SERVIDOR gravou na cobrança
+  // (metadata.uid = external_reference). Divergência = não aplica e registra.
+  const metaUid = (meta.uid || meta.userId || meta.user_id || meta.firebase_uid || "").toString().trim();
+  const decisaoUid = licencaPuro.decidirUidDoPagamento({
+    metaUid,
+    externalReference: (payment.external_reference || "").toString().trim(),
+    overrideUid,
+  });
+  if (decisaoUid.recusa === "divergente") {
+    console.error(`processMpPayment: pagamento ${payment.id} com usuário DIVERGENTE (metadata=${metaUid} external_reference=${payment.external_reference}) — não aplicado.`);
+    await admin.firestore().collection("mp_payments").doc(String(payment.id)).set(
+      { status, raw: payment, transaction_amount: payment.transaction_amount ?? null, uidDivergente: true, ...wisdomTag, licenseRelevant: false, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+    await alertarPagamento(`uid_${payment.id}`, { tipo: "usuario_divergente", paymentId: String(payment.id), metaUid, externalReference: String(payment.external_reference || "") });
+    return;
+  }
+  let uid = decisaoUid.uid || null;
   if (!uid) uid = await resolveUidFromPayment(payment, { allowEmailFallback: !!options.bypassIntegrationFilter });
   if (!uid) {
     console.error(`mpWebhook: ERRO CRÍTICO - Pagamento aprovado (${payment.id}) mas usuário não encontrado no Firestore. external_reference=${payment.external_reference}, payer.email=${payment.payer?.email}`);
   }
-  let planCode = (meta.planCode || meta.plan_code || "").toString().trim() || null;
-  if (!planCode && payment.transaction_amount != null) {
-    planCode = inferPlanCodeFromAmount(payment.transaction_amount, priceMap) || "premium_monthly";
-  }
-  planCode = planCode || "premium_monthly";
+  // Ciclo SÓ do que o servidor gravou (metadata.planCode). Sem metadata =
+  // mensal — nunca inferir «anual» pelo valor (dono, 18/12/2026).
+  const planCodeDaMeta = (meta.planCode || meta.plan_code || "").toString().trim();
+  let planCode = planCodeDaMeta || "premium_monthly";
   const planConfig = getPlanConfig(planCode, priceMap);
   const plan = meta.plan || planConfig.plan;
 
@@ -3785,6 +3828,7 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
     let finalPlanCode = planCode;
     let licenseDays = computeStandardLicenseDays(planCode);
     let appliedPromoId = null;
+    let divergenciaValor = null;
 
     const userRef = admin.firestore().doc(`users/${uid}`);
     const licensePaymentRef = admin.firestore().doc(`users/${uid}/license_payments/${payment.id}`);
@@ -3796,6 +3840,7 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
       finalPlanCode = planCode;
       licenseDays = computeStandardLicenseDays(planCode);
       appliedPromoId = null;
+      divergenciaValor = null;
 
       if (promoIdRaw) {
         const promoRef = admin.firestore().collection("promotions").doc(promoIdRaw);
@@ -3814,21 +3859,42 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
         }
       }
 
+      // Conferência do valor (dono, 18/12/2026 — «mensal nunca vira anual»):
+      // `transaction_amount` (preço cobrado; os juros do parcelamento ficam em
+      // `total_paid_amount`, por conta do cliente) contra o valor que o
+      // servidor gravou na cobrança. Pagou menos = só os dias proporcionais
+      // e alerta ao master. Promoção válida já conferiu o valor dela.
+      if (!appliedPromoId) {
+        const esperado = Number(meta.valorCobrado ?? meta.valor_cobrado) > 0
+          ? Number(meta.valorCobrado ?? meta.valor_cobrado)
+          : getAmountForMercadoPago(finalPlanCode, priceMap);
+        const conf = licencaPuro.diasPeloValorPago({
+          ciclo: licencaPuro.cicloDoPlanCode(finalPlanCode),
+          pago: payment.transaction_amount,
+          esperado,
+        });
+        licenseDays = conf.dias;
+        if (conf.divergente) {
+          if (conf.ciclo === "monthly") finalPlanCode = finalPlanCode.replace("annual", "monthly");
+          divergenciaValor = { esperado, pago: Number(payment.transaction_amount) || 0, dias: conf.dias, planCode };
+        }
+      }
+
       const planCfg = getPlanConfig(finalPlanCode, priceMap);
       const planForUser = planCfg.plan;
 
       const userSnap = await transaction.get(userRef);
       const userData = userSnap.exists ? userSnap.data() : {};
       const existing = userData.licenseExpiresAt;
-      const now = new Date();
-      let baseDayStart;
-      if (existing) {
-        const dt = existing.toDate ? existing.toDate() : (existing instanceof Date ? existing : new Date((existing.seconds || 0) * 1000));
-        const jaVenceu = dt.getTime() < now.getTime();
-        baseDayStart = jaVenceu ? startOfDayBrasilia(now) : startOfDayBrasilia(dt);
-      } else {
-        baseDayStart = startOfDayBrasilia(now);
-      }
+      // Base (dono, 18/12/2026): vencimento atual se em dia; vencido = a data
+      // da APROVAÇÃO (não a hora do webhook, que pode chegar atrasado).
+      const aprovadoMs = payment.date_approved ? Date.parse(payment.date_approved) : NaN;
+      const aprovado = Number.isFinite(aprovadoMs) ? new Date(aprovadoMs) : new Date();
+      const existenteMs = existing
+        ? (existing.toDate ? existing.toDate() : (existing instanceof Date ? existing : new Date((existing.seconds || 0) * 1000))).getTime()
+        : 0;
+      const baseMs = licencaPuro.baseDaProrrogacao({ vencimentoAtualMs: existenteMs, aprovadoEmMs: aprovado.getTime() });
+      const baseDayStart = startOfDayBrasilia(new Date(baseMs));
       baseDayStart.setUTCDate(baseDayStart.getUTCDate() + licenseDays);
       const novaDataExpiracao = admin.firestore.Timestamp.fromDate(endOfDayBrasilia(baseDayStart));
       const graceDayStart = new Date(baseDayStart.getTime());
@@ -3837,7 +3903,8 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
 
       transaction.set(userRef, {
         plan: planForUser,
-        planStatus: "active",
+        // Pagamento aprovado DESBLOQUEIA na hora (bloqueio do servidor some).
+        ...licencaBloqueio.camposDesbloqueio(admin.firestore.FieldValue),
         licenseExpiresAt: novaDataExpiracao,
         licenseValidUntilIncludingGrace,
         lastPaymentId: String(payment.id),
@@ -3855,8 +3922,19 @@ async function processMpPayment(payment, overrideUid = null, options = {}) {
         rawId: payment.id,
         licenseDays,
         ...(appliedPromoId ? { promoId: appliedPromoId } : {}),
+        ...(divergenciaValor ? { divergenciaValor } : {}),
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       }, { merge: true });
+      if (divergenciaValor) {
+        transaction.set(admin.firestore().collection("alertas_pagamento").doc(`valor_${payment.id}`), {
+          tipo: "valor_divergente",
+          uid,
+          paymentId: String(payment.id),
+          ...divergenciaValor,
+          resolvido: false,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        }, { merge: true });
+      }
 
       console.log(
         `Sucesso: Licença do usuário ${uid} estendida até ${endOfDayBrasilia(baseDayStart).toISOString()} (BRT, +${licenseDays} dias, plano ${finalPlanCode}${appliedPromoId ? `, promo ${appliedPromoId}` : ""})`
@@ -4959,6 +5037,40 @@ exports.mpLicenseReminderScheduled = onSchedule(
       console.error("mpLicenseReminderScheduled:", e?.message || e);
     }
   }
+);
+
+/**
+ * Link de renovação pelo servidor (Apple 3.1.1, 18/12/2026) — ver
+ * `link_pagamento_licenca.js`. O iPhone pede o envio por e-mail; o link do
+ * e-mail troca o token (uso único) por login e cai no checkout.
+ */
+const linkPagamentoLicenca = require("./link_pagamento_licenca").criarLinkPagamento({
+  admin,
+  HttpsError: functions.https.HttpsError,
+  sendEmailHtml,
+  APP_DOMAIN,
+  APP_ICON_URL,
+});
+exports.ctLinkPagamentoEnviar = onCall({ region: "us-central1" }, (req) => linkPagamentoLicenca.enviarHandler(req));
+exports.ctLinkPagamentoEntrar = onCall({ region: "us-central1", cors: true }, (req) => linkPagamentoLicenca.entrarHandler(req));
+
+/** Hora do servidor: o app calcula vencimento/carência por ela (trocar a data do celular não libera). */
+exports.ctHoraServidor = onCall({ region: "us-central1", cors: true }, () => ({ agoraMs: Date.now() }));
+
+/**
+ * Bloqueio do plano PELO SERVIDOR (dono, 18/12/2026) — ver
+ * `licenca_bloqueio_servidor.js`. 00h15 (São Paulo). Padrão «ensaio» até o
+ * master gravar `config/licenca_bloqueio_servidor` { modo: "ativo" }.
+ */
+exports.ctLicencaBloqueioServidorDiario = onSchedule(
+  { schedule: "15 0 * * *", timeZone: "America/Sao_Paulo", region: "us-central1", timeoutSeconds: 540 },
+  async () => {
+    try {
+      await licencaBloqueio.executarBloqueioServidor({ admin });
+    } catch (e) {
+      console.error("ctLicencaBloqueioServidorDiario:", e?.message || e);
+    }
+  },
 );
 
 function escapeHtml(s) {
@@ -10489,6 +10601,10 @@ exports.ctVerifyIosReceipt = onCall({ cors: true }, async (req) => {
     }
   }
 
+  // Nunca ENCURTA um vencimento maior já pago por outro meio (auditoria 18/12/2026).
+  const atualSnap = await userRef.get();
+  const atualMs = atualSnap.get("licenseExpiresAt")?.toMillis?.() || 0;
+  if (atualMs > expDate.getTime()) expDate.setTime(atualMs);
   const novaDataExpiracao = admin.firestore.Timestamp.fromDate(endOfDayBrasilia(expDate));
   const graceDayStart = new Date(expDate.getTime());
   graceDayStart.setUTCDate(graceDayStart.getUTCDate() + 3);
@@ -10497,7 +10613,7 @@ exports.ctVerifyIosReceipt = onCall({ cors: true }, async (req) => {
   await userRef.set(
     {
       plan: "premium",
-      planStatus: "active",
+      ...licencaBloqueio.camposDesbloqueio(admin.firestore.FieldValue),
       licenseExpiresAt: novaDataExpiracao,
       licenseValidUntilIncludingGrace,
       lastIosIapProductId: picked.productId,
@@ -10879,9 +10995,14 @@ exports.ctAdminSetLicenseExpiration = onCall({ region: "us-central1" }, async (r
   const snap = await ref.get();
   if (!snap.exists) throw new functions.https.HttpsError("not-found", "Usuário não encontrado.");
   const antes = snap.data()?.licenseExpiresAt?.toDate?.() || null;
+  // Liberação do master: vencimento novo com acesso (em dia ou na carência)
+  // tira o bloqueio do servidor na hora. Bloqueio manual (outro status) fica.
+  const bloqueadoPeloServidor = !!snap.data()?.bloqueadoPeloServidorEm;
+  const libera = bloqueadoPeloServidor && licencaPuro.situacaoLicenca(endOfDay, new Date()) !== "bloqueada";
   await ref.update({
     licenseExpiresAt: admin.firestore.Timestamp.fromDate(endOfDay),
     licenseValidUntilIncludingGrace: admin.firestore.Timestamp.fromDate(graceEnd),
+    ...(libera ? licencaBloqueio.camposDesbloqueio(admin.firestore.FieldValue) : {}),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
   await admin.firestore().collection("admin_audit_log").add({

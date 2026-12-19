@@ -4,6 +4,7 @@ import '../constants/admin_content_editor_config.dart';
 import '../constants/admin_gestor_config.dart';
 import '../constants/admin_master_config.dart';
 import '../constants/admin_partner_config.dart';
+import '../services/relogio_servidor.dart';
 
 class UserProfile {
   final String uid;
@@ -249,7 +250,7 @@ class UserProfile {
   /// Novo usuário: criado há menos de [newUserTrialDays] dias — recebe acesso total (trial / rede de segurança).
   bool get isNewUserTrial {
     if (createdAt == null) return false;
-    return DateTime.now().difference(createdAt!).inDays < newUserTrialDays;
+    return RelogioServidor.agora().difference(createdAt!).inDays < newUserTrialDays;
   }
 
   /// Quem adquire o plano tem acesso total (app, web e comprovantes). Inclui convênio ASSEGO (`premium_assego`).
@@ -325,28 +326,27 @@ class UserProfile {
   static const int licenseGracePeriodDays = 3;
 
   /// Compara apenas a data (dia) — licença vence ao fim do dia de vencimento.
+  /// Dia civil de São Paulo pela HORA DO SERVIDOR ([RelogioServidor]) —
+  /// trocar a data do celular não muda vencimento, carência nem bloqueio.
   static bool isLicenseExpiredByDate(DateTime? expiresAt) {
     if (expiresAt == null) return false;
-    final now = DateTime.now();
-    final expDay = DateTime(expiresAt.year, expiresAt.month, expiresAt.day);
-    final today = DateTime(now.year, now.month, now.day);
+    final expDay = RelogioServidor.diaSP(expiresAt);
+    final today = RelogioServidor.hojeSP();
     return expDay.isBefore(today);
   }
 
   /// Licença ainda válida no dia de vencimento (válida o dia todo).
   static bool _isLicenseValidByDate(DateTime? expiresAt) {
     if (expiresAt == null) return true;
-    final now = DateTime.now();
-    final expDay = DateTime(expiresAt.year, expiresAt.month, expiresAt.day);
-    final today = DateTime(now.year, now.month, now.day);
+    final expDay = RelogioServidor.diaSP(expiresAt);
+    final today = RelogioServidor.hojeSP();
     return !expDay.isBefore(today);
   }
 
   /// Último dia da carência (dia do vencimento + 3 dias). Durante esse período o usuário ainda tem acesso.
   DateTime? get _graceEndDate {
     if (licenseExpiresAt == null) return null;
-    final expDay = DateTime(
-        licenseExpiresAt!.year, licenseExpiresAt!.month, licenseExpiresAt!.day);
+    final expDay = RelogioServidor.diaSP(licenseExpiresAt!);
     return expDay.add(const Duration(days: licenseGracePeriodDays));
   }
 
@@ -361,8 +361,7 @@ class UserProfile {
     // Convênio: a associação paga — nunca bloqueia (dono, 29/11/2026).
     if (isPartnershipOrAssegoRetailTier) return false;
     final graceEnd = _graceEndDate!;
-    final today =
-        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = RelogioServidor.hojeSP();
     return today.isAfter(graceEnd);
   }
 
@@ -430,10 +429,9 @@ class UserProfile {
     if (dt == null) return true;
     if (_isLicenseValidByDate(dt)) return true;
     // Dentro dos 3 dias de carência
-    final expDay = DateTime(dt.year, dt.month, dt.day);
+    final expDay = RelogioServidor.diaSP(dt);
     final graceEnd = expDay.add(const Duration(days: licenseGracePeriodDays));
-    final today =
-        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = RelogioServidor.hojeSP();
     return !today.isAfter(graceEnd);
   }
 

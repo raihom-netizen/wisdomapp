@@ -1039,7 +1039,9 @@ class _LandingScreenState extends State<LandingScreen>
                           _buildHeroSection(context),
                           _buildFeaturesSection(),
                           _buildInspirationalQuote(),
-                          _buildPricingSection(context),
+                          // Apple 3.1.1: iPhone nativo sem preços nem «Assinar».
+                          if (IosPaymentsGate.paymentsAllowed)
+                            _buildPricingSection(context),
                           _buildFooter(context),
                         ],
                       ),
@@ -1517,6 +1519,8 @@ class _LandingScreenState extends State<LandingScreen>
             ),
           ),
           const SizedBox(height: 24),
+          // Apple 3.1.1: o link leva ao site com planos — fora do iPhone nativo.
+          if (IosPaymentsGate.paymentsAllowed)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: RichText(

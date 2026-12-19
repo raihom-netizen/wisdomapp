@@ -8,6 +8,7 @@ import '../models/user_profile.dart';
 import '../screens/planos/planos_page.dart';
 import '../services/delegate_access_service.dart';
 import '../services/ios_payments_gate.dart';
+import '../services/link_renovacao_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Card do PAINEL INICIAL avisando o vencimento do plano (porte do
@@ -128,9 +129,14 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
             : p.planDisplayLabelForUi;
     final data =
         '${exp.day.toString().padLeft(2, '0')}/${exp.month.toString().padLeft(2, '0')}/${exp.year}';
-    final subtitulo = dias < 0
+    final iphone = IosPaymentsGate.shouldHidePayments;
+    // Apple 3.1.1: no iPhone, sem chamada de compra nem botão (só o aviso).
+    final subtitulo = iphone
+        ? '${tr('Vencimento')}: $data · ${tr('Enviamos as informações de renovação para o seu e-mail.')}'
+        : dias < 0
         ? 'Plano $plano · venceu em $data. Renove agora para não perder o acesso.'
         : 'Plano $plano · vencimento $data';
+    if (iphone) LinkRenovacaoService.enviar();
     final anual = p.plan.toLowerCase().contains('annual');
 
     return Padding(
@@ -214,6 +220,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                     ),
                   ],
                 ),
+                if (!iphone) ...[
                 const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -260,6 +267,7 @@ class _LicenseRenewalBannerState extends State<LicenseRenewalBanner> {
                     ),
                   ),
                 ),
+                ],
               ],
             ),
           ),

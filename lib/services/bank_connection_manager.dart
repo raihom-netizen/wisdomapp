@@ -5,6 +5,7 @@ import '../constants/premium_pro_limits.dart';
 import '../screens/escolha_plano_page.dart';
 import 'pro_open_finance_config_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Regras de negócio para conexões bancárias (legado) + limite por conta.
 class BankConnectionManager {
@@ -167,6 +168,7 @@ class BankConnectionManager {
                 style: const TextStyle(height: 1.45, fontSize: 14),
               ),
               const SizedBox(height: 20),
+              if (IosPaymentsGate.paymentsAllowed) // Apple 3.1.1
               FilledButton(
                 onPressed: () {
                   Navigator.pop(ctx);

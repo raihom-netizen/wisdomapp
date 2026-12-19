@@ -11,6 +11,7 @@ import '../theme/theme_context.dart';
 import '../utils/debounced_text_controller.dart';
 import 'escolha_plano_page.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Lista de bancos de referência (mercado). A ligação automática a contas **não** está à venda.
 class SupportedBanksPage extends StatefulWidget {
@@ -116,6 +117,8 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                             letterSpacing: 0.3,
                           ),
                         ),
+                        // Apple 3.1.1: preços fora do iPhone nativo.
+                        if (IosPaymentsGate.paymentsAllowed) ...[
                         const SizedBox(height: 6),
                         Text(
                           trv(p.premiumMonthlyLine),
@@ -130,6 +133,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
                               color: context.appTextSecondary,
                               height: 1.35),
                         ),
+                        ],
                         const SizedBox(height: 8),
                         Text(
                           tr('A lista abaixo é só de referência. O app não abre novas ligações automáticas a bancos; use lançamentos manuais no Premium.'),
@@ -218,7 +222,7 @@ class _SupportedBanksPageState extends State<SupportedBanksPage> {
           );
         },
       ),
-      bottomNavigationBar: Material(
+      bottomNavigationBar: IosPaymentsGate.shouldHidePayments ? null : Material(
         color: context.isDarkMode ? context.appSurface : Colors.white,
         elevation: 8,
         child: SafeArea(

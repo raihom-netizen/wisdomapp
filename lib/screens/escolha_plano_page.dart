@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'planos/planos_page.dart';
+import '../services/ios_payments_gate.dart';
+import '../widgets/renovacao_ios_info.dart';
 
 /// Rota `/escolha-plano` (botão «Planos», menu «Adquirir planos», paywalls):
 /// abre a tela de planos moderna em tela cheia ([PlanosPage]) — Premium
@@ -13,6 +15,8 @@ class EscolhaPlanoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Apple 3.1.1 (18/12/2026): no iPhone nada de planos/preço/checkout.
+    if (IosPaymentsGate.shouldHidePayments) return const RenovacaoIosInfoPage();
     final args = ModalRoute.of(context)?.settings.arguments;
     String? promoId;
     var abrirPagamento = false;

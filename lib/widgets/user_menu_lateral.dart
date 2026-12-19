@@ -67,12 +67,15 @@ class UserMenuLateral extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (onOpenOfficialSubscriptionSite != null) ...[
+                  if (onOpenOfficialSubscriptionSite != null &&
+                      IosPaymentsGate.paymentsAllowed) ...[
                     _officialSiteSubscriptionTile(context, isCollapsed),
                     const SizedBox(height: 8),
                   ],
+                  // Apple 3.1.1: no iPhone, nada de «Adquirir planos».
                   if (onOpenOfficialSubscriptionSite == null &&
-                      !DelegateAccessService.isActingAsDelegate) ...[
+                      !DelegateAccessService.isActingAsDelegate &&
+                      IosPaymentsGate.paymentsAllowed) ...[
                     _planosTile(context, isCollapsed),
                     const SizedBox(height: 8),
                   ],

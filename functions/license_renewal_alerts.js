@@ -6,6 +6,8 @@
  * Roda dentro de `mpLicenseReminderScheduled` (index.js), de hora em hora das
  * 9h às 20h (Brasília). Cada marco sai UMA vez por canal:
  *
+ *   d8       → 8 dias antes: mensagem do Raio ⚡ (pisca + push) + e-mail com o
+ *              link do checkout (token de uso único, válido até o vencimento)
  *   d7       → 7 dias antes (só e-mail — mantém o aviso que já existia)
  *   d5/d3/d1 → 5, 3 e 1 dia antes
  *   d0       → no dia do vencimento («vence HOJE»)
@@ -15,6 +17,10 @@
  *
  * Carência = 3 dias (app `UserProfile.licenseGracePeriodDays`): vence no dia D
  * → usa até D+3 → bloqueado em D+4 (só consegue pagar).
+ *
+ * Apple 3.1.1 (18/12/2026): push e Raio com texto NEUTRO (o iPhone vê) —
+ * ver `licenca_renovacao_puro.js`. Preço, link e site só no e-mail e nos
+ * botões que o app mostra no Android/web.
  *
  * Push: grava um doc em `users/{uid}/notifications` — o gatilho
  * `pushOnNotificationCreate` já envia o FCM para todos os aparelhos (respeita
@@ -30,7 +36,10 @@
 
 "use strict";
 
+const P = require("./licenca_renovacao_puro");
+
 const MARCOS = {
+  8: "d8",
   7: "d7",
   5: "d5",
   3: "d3",
@@ -43,6 +52,8 @@ const MARCOS = {
 
 /** Marcos que vão por push (o d7 é só e-mail, como já era). */
 const CANAIS_DO_MARCO = {
+  // 8 dias (dono, 18/12/2026): mensagem do Raio ⚡ (pisca + push) + e-mail com o link do checkout.
+  d8: ["push", "email"],
   d7: ["email"],
   d5: ["push", "email"],
   d3: ["push", "email"],
@@ -61,9 +72,6 @@ const EMAILS_MASTER = new Set(["raihom@gmail.com", "isabelle.krdoso@gmail.com"])
 
 /** Pagamento feito há menos disto = ainda em processamento: não cobra. */
 const PAGAMENTO_EM_PROCESSAMENTO_MS = 24 * 60 * 60 * 1000;
-
-/** Rota do checkout (Flutter web usa hash routing). */
-const ROTA_PLANOS = "/escolha-plano";
 
 /** Formas de pagamento do WisdomApp (planos_page.dart): PIX ou cartão até 6x. */
 const FORMAS_PAGAMENTO = "PIX ou cartão em até 6x";
@@ -135,9 +143,10 @@ function textosDoMarco(marco, { nome, dataVenc, diasBloqueio }) {
         frase: `Seu plano <b>${esc(nome)}</b> vence em <b>7 dias</b>, no dia <b>${dataVenc}</b>.`,
         cor: "#2D5BFF",
       };
+    case "d8":
     case "d5":
     case "d3": {
-      const n = marco === "d5" ? 5 : 3;
+      const n = marco === "d8" ? 8 : marco === "d5" ? 5 : 3;
       return {
         emoji: "⏳",
         titulo: `Seu plano vence em ${n} dias`,
@@ -145,7 +154,7 @@ function textosDoMarco(marco, { nome, dataVenc, diasBloqueio }) {
         pushCorpo: `Seu plano ${nome} vence em ${dataVenc}. Renove agora — ${FORMAS_PAGAMENTO}.`,
         destaque: `Vence em ${n} dias`,
         frase: `Seu plano <b>${esc(nome)}</b> vence em <b>${n} dias</b>, no dia <b>${dataVenc}</b>.`,
-        cor: n === 5 ? "#2D5BFF" : "#F59E0B",
+        cor: n >= 5 ? "#2D5BFF" : "#F59E0B",
       };
     }
     case "d1":
@@ -212,7 +221,7 @@ function linhaPrecos(precos) {
 
 // ── E-mail ──────────────────────────────────────────────────────────────────
 
-function montarEmail({ nomeUsuario, nome, dataVenc, t, precos, linkPagamento, iconUrl, siteUrl, marco }) {
+function montarEmail({ nomeUsuario, nome, dataVenc, t, precos, iconUrl, siteUrl, marco, botoesHtml }) {
   const faixaDias = marco === "bloqueio" ? "🔒 Sistema bloqueado" : `${t.emoji} ${esc(t.destaque)}`;
   const linhaPreco = precos
     ? `<tr><td style="padding:10px 0;border-top:1px solid #E2E8F0;font-size:14px;color:#475569">💰 Valor do plano</td>
@@ -253,9 +262,7 @@ function montarEmail({ nomeUsuario, nome, dataVenc, t, precos, linkPagamento, ic
     </table>
   </td></tr>
   <tr><td style="padding:8px 24px 4px;text-align:center">
-    <a href="${esc(linkPagamento)}" style="display:block;background:#2D5BFF;background-image:linear-gradient(135deg,#122B6B,#2D5BFF);color:#FFFFFF;text-decoration:none;font-weight:800;font-size:17px;padding:16px 18px;border-radius:14px;border-bottom:3px solid #D4AF37">💠 Pagar pelo aplicativo</a>
-    <div style="margin-top:8px;font-size:13px;color:#475569;text-align:center">${esc(FORMAS_PAGAMENTO)} — a liberação é na hora.</div>
-    <p style="margin:12px 0 0;font-size:13px;color:#64748B">ou abra o app <b>WISDOMAPP › Início › Renovar</b></p>
+    ${botoesHtml}
   </td></tr>
   <tr><td style="padding:16px 24px 8px">
     <div style="background:#FEF3C7;border-left:4px solid #F59E0B;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:#78350F">
@@ -281,13 +288,16 @@ function montarEmail({ nomeUsuario, nome, dataVenc, t, precos, linkPagamento, ic
  */
 async function runLicenseRenewalAlerts(deps) {
   const { admin } = deps;
+  let _link = null;
+  const linkPagamento = () =>
+    _link || (_link = require("./link_pagamento_licenca").criarLinkPagamento(deps));
   const db = admin.firestore();
   const agora = new Date();
   const hoje = diaBrasilia(deps, agora);
   if (hoje.hora < HORA_INICIO || hoje.hora > HORA_FIM) return { push: 0, email: 0 };
 
   const inicio = new Date(deps.startOfDayBrasilia(agora).getTime() - 4 * 86400000);
-  const fim = new Date(deps.endOfDayBrasilia(agora).getTime() + 7 * 86400000);
+  const fim = new Date(deps.endOfDayBrasilia(agora).getTime() + 8 * 86400000);
 
   const snap = await db
     .collection("users")
@@ -313,7 +323,10 @@ async function runLicenseRenewalAlerts(deps) {
       if (String(d.plan || "").trim().toLowerCase() === "premium_assego") continue;
       if (String(d.partnershipId || "").trim()) continue;
       const status = String(d.planStatus || "active").trim().toLowerCase();
-      if (status && status !== "active" && status !== "ativo") continue;
+      // Bloqueado PELO SERVIDOR (carência terminou) ainda recebe o aviso do
+      // bloqueio; outro status (bloqueio manual, cancelado) não recebe nada.
+      const bloqueioServidor = status === "vencido" && !!d.bloqueadoPeloServidorEm;
+      if (status && status !== "active" && status !== "ativo" && !bloqueioServidor) continue;
       // Sub-login: o titular recebe (e o push do titular já toca no sub-login).
       if (String(d.principalUid || d.linkedPrincipalUid || "").trim()) continue;
 
@@ -349,46 +362,41 @@ async function runLicenseRenewalAlerts(deps) {
       const diasBloqueio = Math.max(0, 4 + diff);
       const t = textosDoMarco(marco, { nome, dataVenc, diasBloqueio });
       const precoTxt = linhaPrecos(precos);
-      const linkPagamento = `${deps.APP_DOMAIN}/#${ROTA_PLANOS}`;
+      const idioma = P.normalizarIdioma(d.idioma);
 
       const marcar = async (canal) => {
         estado[canal].push(marco);
         await doc.ref.update({ licenseReminders: { [chave]: estado } });
       };
 
-      // PUSH (+ registro no app): o gatilho pushOnNotificationCreate envia o FCM.
+      // PUSH + mensagem do Raio ⚡ (pisca). Apple 3.1.1: o texto é NEUTRO —
+      // chega também no iPhone (sem preço, link, site, «pagar», PIX ou
+      // cartão). Os botões «Renovar agora» / «💎 Consulte nossos preços» /
+      // site oficial vão em `acao.args`; o app só os mostra onde a chave
+      // `config/pagamento_externo` libera (Android/web).
       if (pendentes.includes("push")) {
         try {
-          // Também como MENSAGEM do Raio ⚡ (caixa de entrada, botão «Ver planos»).
-          // O push continua abrindo a tela de planos direto: com a licença
-          // bloqueada o usuário precisa pagar sem passar pelo painel.
+          const push = P.textoPushLicenca(diff, exp, idioma);
           let mensagemId = "";
           try {
             const { raioEnviarMensagem } = require("./raio_mensagens");
-            const r = await raioEnviarMensagem(
-              uid,
-              {
-                id: `license_${chave}_${marco}`,
-                titulo: t.pushTitulo,
-                corpo: t.pushCorpo,
-                tipo: "license_renewal",
-                acao: { rota: "planos", rotulo: "Ver planos e pagar" },
-              },
-              { push: false },
-            );
+            const msg = P.mensagemRaioLicenca({ dias: diff, vencimento: exp, idioma, base: deps.APP_DOMAIN });
+            const r = await raioEnviarMensagem(uid, { id: `license_${chave}_${marco}`, ...msg }, { push: false });
             mensagemId = r.id || "";
           } catch (e) {
             console.warn(`[licenseRenewal] raio ${uid}:`, (e && e.message) || e);
           }
           await doc.ref.collection("notifications").doc(`license_${chave}_${marco}`).set({
-            title: t.pushTitulo,
-            body: t.pushCorpo,
-            url: linkPagamento,
+            title: push.titulo,
+            body: push.corpo,
+            // O toque abre o chat do Raio já no cartão (nunca a tela de planos direto).
+            url: mensagemId ? `${deps.APP_DOMAIN}/#/raio?msg=${encodeURIComponent(mensagemId)}` : deps.APP_DOMAIN,
+            idioma,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             data: {
               type: "license_renewal",
               ...(mensagemId ? { mensagemId } : {}),
-              route: ROTA_PLANOS,
+              route: "/raio",
               marco,
               plan: plan || "premium",
               expiresAt: exp.toISOString(),
@@ -403,20 +411,31 @@ async function runLicenseRenewalAlerts(deps) {
         await marcar("push");
       }
 
-      // E-MAIL
+      // E-MAIL (fora do app — pode ter preço, link e site): botão «Renovar
+      // agora» com token de uso único ligado à conta (válido até o
+      // vencimento), «Planos e preços» e o site oficial.
       if (pendentes.includes("email")) {
         if (email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
           try {
+            let urlCheckout = "";
+            let validadeAte = null;
+            try {
+              const link = await linkPagamento().criarLinkComToken({ uid, vencimento: exp, agora, motivo: marco });
+              urlCheckout = link.url;
+              validadeAte = link.validadeAte;
+            } catch (e) {
+              console.warn(`[licenseRenewal] token ${uid}:`, (e && e.message) || e);
+            }
             const html = montarEmail({
               nomeUsuario: String(d.name || "").trim() || "Usuário",
               nome,
               dataVenc,
               t,
               precos: precoTxt,
-              linkPagamento,
               iconUrl: deps.APP_ICON_URL,
               siteUrl: deps.APP_DOMAIN,
               marco,
+              botoesHtml: P.blocoBotoesEmail({ urlCheckout, validadeAte, idioma, base: deps.APP_DOMAIN }),
             });
             const res = await deps.sendEmailHtml(email, `${t.emoji} WISDOMAPP — ${t.titulo}`, html, d.idioma);
             if (res && res.ok) cont.email += 1;
