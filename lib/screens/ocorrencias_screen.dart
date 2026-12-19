@@ -36,6 +36,7 @@ import '../widgets/date_time_field.dart';
 import '../widgets/produtividade_em_aberto_sheet.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/l10n/erro_amigavel.dart';
+import '../services/recarrega_com_alteracoes.dart';
 
 /// Módulo Controle Produtividade/Ocorrências: lançar ocorrências, editar/remover,
 /// marcar para folga e gerar PDF de solicitação.
@@ -65,7 +66,8 @@ enum _StatusFolgaFilter { todas, disponiveis, usadas }
 /// Período do painel resumo no topo (Pontos em aberto / Folgas tiradas).
 enum _ResumoPeriodo { mesAtual, mesAnterior, anual, personalizado }
 
-class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
+class _OcorrenciasScreenState extends State<OcorrenciasScreen>
+    with RecarregaComAlteracoes<OcorrenciasScreen> {
   final OcorrenciasService _ocorrenciasService = OcorrenciasService();
   final OcorrenciasNaturezasService _naturezasService = OcorrenciasNaturezasService();
   StreamSubscription<fa.User?>? _authStateSub;
@@ -880,6 +882,16 @@ class _OcorrenciasScreenState extends State<OcorrenciasScreen> {
     _authStateSub?.cancel();
     super.dispose();
   }
+
+  // Sincronização automática (07/12/2026): a lista de ocorrências já escuta
+  // ao vivo; as naturezas (lidas uma vez) relêem quando mudam em outro
+  // aparelho.
+  @override
+  Set<String> get colecoesQueRecarregam =>
+      const {'settings/ocorrencias_naturezas'};
+
+  @override
+  void recarregarPorAlteracaoRemota() => unawaited(_carregarNaturezas());
 
   Future<void> _carregarNaturezas() async {
     final uid = _userDocId;

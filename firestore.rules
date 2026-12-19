@@ -524,6 +524,14 @@ service cloud.firestore {
       allow delete: if isMaster();
     }
     // Escalas e configurações (Horas extras, etc.): dono ou e-mail autorizado. Bloqueio de licença é no app.
+    // 🔄 Sincronização automática entre aparelhos (07/12/2026): registo de
+    // cada alteração em users/{uid}/… (só colecao, docId, tipo, path, emMs —
+    // nenhum dado do documento). Quem acessa os dados do titular (dono ou
+    // sub-login autorizado) lê; SÓ os gatilhos do servidor gravam.
+    match /sync_alteracoes/{userId}/itens/{itemId} {
+      allow read: if isSignedIn() && canAccessUserData(userId);
+      allow write: if false;
+    }
     match /users/{userId}/scales/{scaleId} {
       allow read, write: if isSignedIn() && canAccessUserData(userId);
     }

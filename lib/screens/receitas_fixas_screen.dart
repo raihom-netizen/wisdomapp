@@ -35,6 +35,7 @@ import '../utils/fixed_flow_schedule.dart';
 import '../widgets/navy_back_app_bar.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'package:controle_total_premium/l10n/erro_amigavel.dart';
+import '../services/recarrega_com_alteracoes.dart';
 
 const EdgeInsets _kFixedFlowKeyboardScrollPad =
     EdgeInsets.fromLTRB(0, 0, 0, 260);
@@ -94,7 +95,8 @@ class ReceitasFixasScreen extends StatefulWidget {
   State<ReceitasFixasScreen> createState() => _ReceitasFixasScreenState();
 }
 
-class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
+class _ReceitasFixasScreenState extends State<ReceitasFixasScreen>
+    with RecarregaComAlteracoes<ReceitasFixasScreen> {
   final FixedIncomeService _service = FixedIncomeService();
   final FixedIncomePreferencesService _prefsService =
       FixedIncomePreferencesService();
@@ -136,6 +138,18 @@ class _ReceitasFixasScreenState extends State<ReceitasFixasScreen> {
   void dispose() {
     _authUidSub?.cancel();
     super.dispose();
+  }
+
+  // Sincronização automática (07/12/2026): receita fixa ou categoria mudada
+  // em outro aparelho aparece sozinha.
+  @override
+  Set<String> get colecoesQueRecarregam =>
+      const {'fixed_incomes', 'settings/custom_categories'};
+
+  @override
+  void recarregarPorAlteracaoRemota() {
+    _refreshFixedIncomes();
+    unawaited(_loadCategories());
   }
 
   void _refreshFixedIncomes() {
