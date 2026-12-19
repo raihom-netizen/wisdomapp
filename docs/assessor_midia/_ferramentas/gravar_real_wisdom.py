@@ -192,6 +192,11 @@ def abrir(pw):
     pg.goto(URL); pg.wait_for_timeout(1500)
     pg.evaluate("() => localStorage.setItem('flutter.app_idioma', JSON.stringify('pt_BR'))")
     pg.reload(); pg.wait_for_timeout(14000); pg.evaluate(TOQUE)
+    # Liga a acessibilidade do Flutter (sem ela não há rótulos para achar os botões).
+    for _ in range(10):
+        pg.evaluate("() => { const ph = document.querySelector('flt-semantics-placeholder'); if (ph) ph.click(); }")
+        pg.wait_for_timeout(1000)
+        if pg.evaluate("() => document.querySelectorAll('flt-semantics').length") > 5: break
     return ctx, pg
 
 

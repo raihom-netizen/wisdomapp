@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../utils/escolha_lembrada.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/currency_formats.dart';
@@ -86,6 +87,9 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
         if (a.name == salvo) setState(() => _aba = a);
       }
     }).catchError((_) {});
+    EscolhaLembrada.ler('financeiro_graficos_lado', _Lado.values).then((l) {
+      if (l != null && mounted) setState(() => _lado = l);
+    });
   }
 
   void _escolherAba(_Aba a) {
@@ -282,7 +286,10 @@ class _FinanceGraficosModernosState extends State<FinanceGraficosModernos> {
                   ],
                   selected: {_lado},
                   showSelectedIcon: false,
-                  onSelectionChanged: (s) => setState(() => _lado = s.first),
+                  onSelectionChanged: (s) {
+                    setState(() => _lado = s.first);
+                    EscolhaLembrada.gravar('financeiro_graficos_lado', s.first);
+                  },
                 ),
               ],
               const SizedBox(height: 14),

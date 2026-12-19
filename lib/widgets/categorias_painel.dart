@@ -10,6 +10,7 @@ import '../theme/theme_context.dart';
 import '../utils/finance_transactions_realtime.dart';
 import 'categorias_rosca_moderna.dart';
 import 'periodo_campos.dart';
+import '../utils/escolha_lembrada.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 
 /// Período do painel de categorias.
@@ -60,7 +61,15 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
   void initState() {
     super.initState();
     _abrir();
+    // Período escolhido antes (Mês, 3 meses, Anual). «Período» próprio não
+    // volta: as datas dele são do dia em que foram escolhidas.
+    EscolhaLembrada.ler(_kChavePeriodo, PainelPeriodo.values).then((p) {
+      if (p == null || p == PainelPeriodo.personalizado || p == _periodo || !mounted) return;
+      _mudar(() => _periodo = p);
+    });
   }
+
+  String get _kChavePeriodo => 'grafico_categorias_periodo_${widget.receitas ? 'rec' : 'desp'}';
 
   ({DateTime de, DateTime ate}) get _intervalo {
     final r = _ref;
@@ -157,6 +166,7 @@ class _CategoriasPainelState extends State<CategoriasPainel> {
           borderRadius: BorderRadius.circular(99),
           onTap: () => _mudar(() {
             _periodo = p;
+            EscolhaLembrada.gravar(_kChavePeriodo, p);
             if (p == PainelPeriodo.personalizado) {
               final r = _intervalo;
               _de ??= r.de;
@@ -350,6 +360,14 @@ class ComparativoPeriodo extends StatefulWidget {
 class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
   Granularidade _g = Granularidade.mes;
   int _tocada = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    EscolhaLembrada.ler('grafico_comparativo_agrupar', Granularidade.values).then((g) {
+      if (g != null && mounted) setState(() => _g = g);
+    });
+  }
   static const _mesesCurtos = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
   // Só refaz quando a lista, o período ou o agrupamento mudam — tocar numa
@@ -427,10 +445,13 @@ class _ComparativoPeriodoState extends State<ComparativoPeriodo> {
       return Expanded(
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => setState(() {
-            _g = g;
-            _tocada = -1;
-          }),
+          onTap: () {
+            setState(() {
+              _g = g;
+              _tocada = -1;
+            });
+            EscolhaLembrada.gravar('grafico_comparativo_agrupar', g);
+          },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(vertical: 7),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../utils/escolha_lembrada.dart';
 import '../constants/currency_formats.dart';
 import '../models/finance_account.dart';
 import '../models/financial_goal.dart';
@@ -218,6 +219,12 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
   @override
   void initState() {
     super.initState();
+    EscolhaLembrada.ler('meta_aportes_periodo', _Periodo.values).then((v) {
+      if (v != null && mounted) setState(() => _periodo = v);
+    });
+    EscolhaLembrada.ler('meta_aportes_ordem', _Ordem.values).then((v) {
+      if (v != null && mounted) setState(() => _ordem = v);
+    });
     _tabs.addListener(() {
       if (!_tabs.indexIsChanging && mounted) setState(() {});
     });
@@ -736,7 +743,10 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
           label: _periodoLabel(p),
           selected: _periodo == p,
           color: visual.color,
-          onTap: () => setState(() => _periodo = p),
+          onTap: () {
+            setState(() => _periodo = p);
+            EscolhaLembrada.gravar('meta_aportes_periodo', p);
+          },
         ),
       _menuConta(context, contas, contasUsadas, visual),
       _menuOrdem(context, visual),
@@ -812,7 +822,10 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
     return PopupMenuButton<_Ordem>(
       tooltip: tr('Ordenar'),
       initialValue: _ordem,
-      onSelected: (v) => setState(() => _ordem = v),
+      onSelected: (v) {
+        setState(() => _ordem = v);
+        EscolhaLembrada.gravar('meta_aportes_ordem', v);
+      },
       itemBuilder: (_) => [
         for (final o in _Ordem.values)
           PopupMenuItem(value: o, child: Text(trv(_ordemLabel(o)))),
@@ -1147,7 +1160,10 @@ class _GoalLancamentosPageState extends State<GoalLancamentosPage>
       final ativo = _ordem == desc || _ordem == asc;
       return InkWell(
         borderRadius: BorderRadius.circular(6),
-        onTap: () => setState(() => _ordem = _ordem == desc ? asc : desc),
+        onTap: () {
+          setState(() => _ordem = _ordem == desc ? asc : desc);
+          EscolhaLembrada.gravar('meta_aportes_ordem', _ordem);
+        },
         child: Row(
           mainAxisAlignment: align == TextAlign.end
               ? MainAxisAlignment.end

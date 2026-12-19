@@ -22,6 +22,7 @@ import '../utils/finance_fora_dos_totais.dart';
 import '../utils/finance_line_opening.dart';
 import '../utils/finance_transactions_realtime.dart';
 import '../utils/firestore_user_doc_id.dart';
+import '../utils/escolha_lembrada.dart';
 import '../utils/home_painel_resumo.dart';
 import '../utils/premium_upgrade.dart';
 import '../widgets/finance_sparkline.dart';
@@ -339,6 +340,11 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   Future<void> _loadPrefs() async {
     final h = await SensitiveBalancePreferences.load();
     if (mounted) setState(() => _hideBalances = h);
+    // Período escolhido antes no Início (Mês anterior, Mensal, Anual).
+    final per = await EscolhaLembrada.lerTexto('inicio_periodo');
+    if (mounted && per != null && per != _selectedPeriod && _periods.contains(per) && per != 'Por período') {
+      _applyPeriod(per);
+    }
   }
 
   void _ensureSaldoAberturaForPeriod(DateTime periodStart) {
@@ -410,6 +416,7 @@ class _HomeFinanceOverviewPanelState extends State<HomeFinanceOverviewPanel> {
   }
 
   void _applyPeriod(String period) {
+    EscolhaLembrada.gravar('inicio_periodo', period);
     setState(() {
       _selectedPeriod = period;
       if (period == 'Por período' && _customRangeStart == null) {
