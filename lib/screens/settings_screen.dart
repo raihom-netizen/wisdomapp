@@ -29,7 +29,6 @@ import '../widgets/weekly_summary_premium_body.dart';
 import '../utils/app_update_launcher.dart';
 import '../constants/app_version.dart';
 import '../widgets/home_start_module_picker.dart';
-import '../widgets/external_calendar_integration_panel.dart';
 import '../services/account_switch_flow.dart';
 import '../utils/keyboard_form_scaffold.dart';
 import '../utils/home_shell_layout.dart';
@@ -1027,13 +1026,8 @@ class SettingsScreen extends StatelessWidget {
             ),
             _tileBiometria(context),
             const SizedBox(height: 24),
-            _sectionTitle(context, 'AGENDA E CALENDÁRIOS',
-                accent: const Color(0xFF2563EB)),
-            ExternalCalendarIntegrationPanel(
-              userDocId: _docUid,
-              showChangeGoogleAccountAction: true,
-            ),
-            const SizedBox(height: 24),
+            // «Agenda» (Google Agenda / Calendário da Apple) saiu (dono,
+            // 07/12/2026): os compromissos ficam só na Agenda do WisdomApp.
             _sectionTitle(context, 'BACKUP E DADOS',
                 accent: const Color(0xFF0EA5E9)),
             // Backup e dados padrão Controle Total (29/11/2026): destino

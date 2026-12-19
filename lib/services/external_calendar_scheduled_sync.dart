@@ -52,7 +52,9 @@ class ExternalCalendarScheduledSync {
   /// Boot / login: catch-up do slot devido + agenda próximo Timer.
   /// Nenhum calendário conectado → NÃO deixa timer nenhum rodando.
   static Future<void> ensureStarted(String uid) async {
-    if (uid.isEmpty) return;
+    // Google Agenda / Calendário da Apple desligados (dono, 07/12/2026):
+    // nada de timer 00h/12h nem catch-up.
+    if (uid.isEmpty || GoogleCalendarSyncService.integracaoDesligada) return;
     if (!await _algumConectado(uid)) {
       stop();
       return;
@@ -68,7 +70,7 @@ class ExternalCalendarScheduledSync {
   /// Chamado ao conectar/desconectar: desligou tudo → para o timer na hora;
   /// conectou → liga (sem rodar o catch-up, a tela já sincroniza).
   static Future<void> reavaliar(String uid) async {
-    if (uid.isEmpty) return;
+    if (uid.isEmpty || GoogleCalendarSyncService.integracaoDesligada) return;
     if (!await _algumConectado(uid)) {
       stop();
       return;

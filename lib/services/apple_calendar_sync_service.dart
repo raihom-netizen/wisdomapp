@@ -1,8 +1,6 @@
-import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:device_calendar/device_calendar.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -69,8 +67,9 @@ class AppleCalendarSyncService {
     _timeZonesReady = true;
   }
 
-  static bool get isPlatformSupported =>
-      !kIsWeb && Platform.isIOS;
+  /// 🚫 Integração com o Calendário da Apple DESLIGADA (dono, 07/12/2026 —
+  /// igual ao Controle Total): «não teremos mais essa opção».
+  static bool get isPlatformSupported => false;
 
   static DocumentReference<Map<String, dynamic>> _settingsRef(String uid) =>
       FirebaseFirestore.instance
