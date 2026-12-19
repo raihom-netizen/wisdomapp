@@ -1599,7 +1599,7 @@ class SettingsScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: ctx.appTextSecondary)),
             const SizedBox(height: 16),
             Text(
-              trv(AppVerse.full),
+              AppVerse.fullNoIdioma,
               style: TextStyle(
                   fontSize: 10,
                   color: ctx.appTextMuted.withValues(alpha: 0.8),

@@ -261,7 +261,7 @@ class _SystemInfoScreenState extends State<SystemInfoScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              trv(AppVerse.full),
+              AppVerse.fullNoIdioma,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,

@@ -180,7 +180,7 @@ class CtUpdateTela extends StatelessWidget {
                   Text(tr('Equipe WisdomApp 💙'),
                       style: emoji.copyWith(color: _marinho2, fontWeight: FontWeight.w900, fontSize: 14.5)),
                   const SizedBox(height: 6),
-                  Text(trc('📖 ${AppVerse.full}'),
+                  Text('📖 ${AppVerse.fullNoIdioma}',
                       key: const ValueKey('atualizacao.versiculo'),
                       style: emoji.copyWith(
                           color: const Color(0xFF475569), fontStyle: FontStyle.italic, fontSize: 12, height: 1.35)),

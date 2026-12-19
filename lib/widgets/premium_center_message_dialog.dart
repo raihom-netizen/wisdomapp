@@ -236,7 +236,7 @@ Future<T?> showPremiumCenterMessageDialog<T>({
                                     if (logosAppRaio) ...[
                                       const SizedBox(height: 6),
                                       Text(
-                                        trc('📖 ${AppVerse.full}'),
+                                        '📖 ${AppVerse.fullNoIdioma}',
                                         key: const ValueKey('aviso.versiculo'),
                                         style: TextStyle(
                                           fontSize: 12,

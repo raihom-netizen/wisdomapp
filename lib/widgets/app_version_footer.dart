@@ -68,7 +68,7 @@ class AppVersionFooter extends StatelessWidget {
         if (showVerse) ...[
           if (effectiveShowVersion) SizedBox(height: verseGap),
           Text(
-            trv(AppVerse.full),
+            AppVerse.fullNoIdioma,
             textAlign: TextAlign.center,
             maxLines: shellBottomBar ? 2 : null,
             overflow: shellBottomBar ? TextOverflow.ellipsis : TextOverflow.visible,
