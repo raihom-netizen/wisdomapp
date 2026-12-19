@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/course_media_storage_cleanup.dart';
+import '../utils/admin_course_firestore_bridge.dart';
+import '../widgets/acoes_card.dart';
+import '../services/course_upload_queue_service.dart';
+import '../widgets/course/curso_video_editor_page.dart';
 import '../models/wisdom_courses_module_config.dart';
 import '../theme/app_colors.dart';
 import '../services/course_videos_cache_service.dart';
@@ -956,6 +961,15 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
                           key: ValueKey('vitrine-${slice[k].id}'),
                           info: slice[k],
                           onTap: () => _openCourse(slice[k]),
+                          onEditar: _podeGerenciar
+                              ? () => _editarCurso(slice[k], 0)
+                              : null,
+                          onCapa: _podeGerenciar
+                              ? () => _editarCurso(slice[k], 2)
+                              : null,
+                          onExcluir: _podeGerenciar
+                              ? () => _excluirCurso(slice[k])
+                              : null,
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -968,7 +982,47 @@ class _CursosVideosScreenState extends State<CursosVideosScreen>
     return rows;
   }
 
-  String _filterLabel(_CourseFilter f) {
+  /// Excluir direto do cartão (gestores), com confirmação.
+  Future<void> _excluirCurso(CourseShowcaseInfo info) async {
+    final titulo = (info.data['title'] ?? '').toString().trim();
+    final ok = await confirmarExclusaoPadrao(context,
+        titulo: tr('Excluir curso?'),
+        mensagem: tr('«{0}» sai do app para todos os usuários, com os vídeos e a capa. Não dá para desfazer.', [titulo]));
+    if (!ok || !mounted) return;
+    try {
+      await CourseMediaStorageCleanup.deleteForCourseDoc(info.id, data: info.data);
+      await AdminCourseFirestoreBridge.deleteCourseVideos([info.id]);
+      await _cache.ensureLoaded(forceServer: true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tr('Curso excluído.'))));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(cursoMensagemAmigavel(e))));
+      }
+    }
+  }
+
+  /// Editar / trocar capa direto do cartão (passo 0 = dados, 2 = capa).
+  Future<void> _editarCurso(CourseShowcaseInfo info, int passo) async {
+    final r = await Navigator.of(context).push<CursoEditorResultado>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => CursoVideoEditorPage(
+            existente: CourseVideoDoc(id: info.id, data: info.data),
+            passoInicial: passo),
+      ),
+    );
+    if (r != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(trv(r.mensagem))));
+      unawaited(_cache.ensureLoaded(forceServer: true).catchError((_) {}));
+    }
+  }
+
+    String _filterLabel(_CourseFilter f) {
     switch (f) {
       case _CourseFilter.todos:
         return 'Todos';

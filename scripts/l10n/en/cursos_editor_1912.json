@@ -1,0 +1,18 @@
+{
+"Excluir curso?": "Delete course?",
+"«{0}» sai do app para todos os usuários, com os vídeos e a capa. Não dá para desfazer.": "«{0}» will be removed from the app for all users, with its videos and cover. This cannot be undone.",
+"Curso excluído.": "Course deleted.",
+"Editar curso": "Edit course",
+"Excluir curso": "Delete course",
+"Nome da aula": "Lesson name",
+"Neste vídeo você vai aprender, passo a passo, a cuidar melhor do seu dinheiro com sabedoria bíblica.": "In this video you will learn, step by step, to take better care of your money with biblical wisdom.",
+"O que você vai ver:": "What you will see:",
+"Primeiro ponto da aula": "First point of the lesson",
+"Segundo ponto da aula": "Second point of the lesson",
+"Terceiro ponto da aula": "Third point of the lesson",
+"Dica: assista até o fim e marque a aula como concluída.": "Tip: watch until the end and mark the lesson as completed.",
+"Usar o texto modelo?": "Use the template text?",
+"O texto atual da descrição será trocado pelo modelo.": "The current description will be replaced by the template.",
+"Usar modelo": "Use template",
+"Texto modelo": "Template text"
+}

@@ -1,0 +1,28 @@
+{
+ "chave": "fin_lancar_despesa", "modulo": "financeiro", "titulo": "Lançar uma despesa", "emoji": "💸",
+ "limpar": ["transactions", "agendaAlerts"],
+ "preparar": [["tocarjs", "=Financ."], ["esperar", 4]],
+ "passos": [
+  {"titulo": "Abra o Financeiro",
+   "fala": "Vamos lançar uma despesa. Toque em Financeiro, no rodapé. No cartão Lançar, toque em Despesa.",
+   "acoes": [["tocarjs", "=Financ."], ["esperar", 1.5], ["tocarjs", "Registrar nova despesa"], ["esperar", 2]]},
+  {"titulo": "Escolha a categoria",
+   "fala": "No alto ficam os atalhos das categorias mais usadas. Vou tocar em Supermercado.",
+   "acoes": [["tocar", "Supermerca"], ["esperar", 1.5]]},
+  {"titulo": "Digite o valor",
+   "fala": "Agora toque no campo do valor e digite quanto você gastou. Não precisa digitar a vírgula: o app coloca sozinho.",
+   "acoes": [["tocar", "#0,00"], ["esperar", 0.5], ["digitar", "18790"], ["esperar", 1]]},
+  {"titulo": "Descreva a compra",
+   "fala": "Em Detalhe do lançamento, escreva o que foi, para achar depois.",
+   "acoes": [["tocar", "#Detalhe do lançamento"], ["esperar", 0.5], ["digitar", "Compras do mês"], ["tecla", "Tab"], ["esperar", 1]]},
+  {"titulo": "Conta, data e hora",
+   "fala": "Logo abaixo ficam o banco ou caixa de onde saiu o dinheiro, a data e o horário. Já vêm preenchidos com hoje; toque neles se quiser trocar.",
+   "acoes": [["mostrar", "Banco ou caixa"], ["esperar", 2], ["mostrar", "Data do lançamento"], ["esperar", 2]]},
+  {"titulo": "Pago ou pendente",
+   "fala": "Já pagou? Deixe em Pago. Se ainda vai pagar, toque em Pendente, e ela entra nas contas a pagar.",
+   "acoes": [["mostrar", "=Pendente"], ["esperar", 1], ["tocar", "=Pago"], ["esperar", 1.5]]},
+  {"titulo": "Confirme",
+   "fala": "Para terminar, toque em Confirmar lançamento. Pronto! A despesa já entra no saldo e nos gráficos.",
+   "acoes": [["tocar", "Confirmar lançamento"], ["esperar", 3]]}
+ ]
+}

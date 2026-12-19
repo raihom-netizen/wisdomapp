@@ -42,6 +42,30 @@ final RegExp _reNegrito = RegExp(r'\*([^*\n]+)\*');
 final RegExp _reItalico = RegExp(r'(?<![\w])_([^_\n]+)_(?![\w])');
 final RegExp _reHashtag = RegExp(r'(?<![\w#])#[\wÀ-ÿ]+', unicode: true);
 
+/// Texto modelo de um curso/aula. Partes fixas nos 3 idiomas (tr); o título
+/// é do gestor e fica como está.
+String textoModeloCurso(String titulo) {
+  final t = titulo.isEmpty ? tr('Nome da aula') : titulo;
+  return [
+    '📖 *$t*',
+    '',
+    tr('Neste vídeo você vai aprender, passo a passo, a cuidar melhor do seu dinheiro com sabedoria bíblica.'),
+    '',
+    '✅ ${tr('O que você vai ver:')}',
+    '• ${tr('Primeiro ponto da aula')}',
+    '• ${tr('Segundo ponto da aula')}',
+    '• ${tr('Terceiro ponto da aula')}',
+    '',
+    '💡 ${tr('Dica: assista até o fim e marque a aula como concluída.')}',
+    '',
+    '🙏 «${tr('Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.')}» — ${tr('Provérbios 16:3')}',
+    '',
+    '━━━━━━━━━━',
+    'Wisdom App - Sabedoria Financeira',
+    'Johnathan Tarley',
+  ].join('\n');
+}
+
 /// Formata o texto para colar no Instagram: tira espaços no fim das linhas,
 /// junta linhas vazias repetidas, divide parágrafos longos, põe o caractere
 /// invisível nas linhas vazias e manda as hashtags para o fim.
@@ -427,6 +451,35 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
     ));
   }
 
+  /// Texto modelo (dono, 19/12/2026): explica o vídeo em blocos, com emojis,
+  /// pronto para Instagram (sem quebras perdidas) e assinado no fim com
+  /// «Wisdom App - Sabedoria Financeira» e o nome do Tarley. Se já houver
+  /// texto, pergunta antes de trocar.
+  Future<void> _textoModelo() async {
+    if (_c.text.trim().isNotEmpty) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text(tr('Usar o texto modelo?')),
+          content: Text(tr('O texto atual da descrição será trocado pelo modelo.')),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(d, false),
+                child: Text(tr('Cancelar'))),
+            FilledButton(
+                onPressed: () => Navigator.pop(d, true),
+                child: Text(tr('Usar modelo'))),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    final titulo = (widget.tituloDoConteudo ?? '').trim();
+    _c.text = textoModeloCurso(titulo);
+    _c.selection = TextSelection.collapsed(offset: _c.text.length);
+    setState(() {});
+  }
+
   Future<void> _maisEmojis() async {
     final e = await showModalBottomSheet<String>(
       context: context,
@@ -634,6 +687,13 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
               spacing: 8,
               runSpacing: 8,
               children: [
+                FilledButton.icon(
+                  onPressed: _textoModelo,
+                  style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0A2540)),
+                  icon: const Icon(Icons.article_rounded, size: 18),
+                  label: Text(tr('Texto modelo')),
+                ),
                 FilledButton.icon(
                   onPressed: _c.text.trim().isEmpty ? null : _formatarInstagram,
                   style: FilledButton.styleFrom(

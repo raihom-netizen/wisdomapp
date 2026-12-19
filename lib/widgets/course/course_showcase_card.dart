@@ -1,3 +1,4 @@
+import '../acoes_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/course_progress_service.dart';
@@ -70,10 +71,20 @@ class CourseShowcaseCard extends StatelessWidget {
     super.key,
     required this.info,
     required this.onTap,
+    this.onEditar,
+    this.onCapa,
+    this.onExcluir,
   });
 
   final CourseShowcaseInfo info;
   final VoidCallback onTap;
+
+  /// Só para quem gerencia cursos (dono, Isabelle e o Tarley): editar o curso
+  /// e trocar a capa direto no cartão (dono, 19/12/2026 — «edição fácil pra
+  /// qualquer um fazer»). Nulos = cartão normal do aluno.
+  final VoidCallback? onEditar;
+  final VoidCallback? onCapa;
+  final VoidCallback? onExcluir;
 
   @override
   Widget build(BuildContext context) {
@@ -126,11 +137,36 @@ class CourseShowcaseCard extends StatelessWidget {
                                 )
                               : const SizedBox.shrink()),
                     ),
+                    if (onEditar != null || onCapa != null)
+                      Positioned(
+                        right: 6,
+                        top: 6,
+                        child: LinhaAcoesCard(children: [
+                          if (onCapa != null)
+                            AcaoCard(
+                              icone: Icons.image_rounded,
+                              cor: AcaoCardCores.anexar,
+                              dica: tr('Trocar capa'),
+                              tamanho: 36,
+                              onPressed: onCapa!,
+                            ),
+                          if (onEditar != null)
+                            AcaoCard.editar(
+                                dica: tr('Editar curso'),
+                                tamanho: 36,
+                                onPressed: onEditar!),
+                          if (onExcluir != null)
+                            AcaoCard.excluir(
+                                dica: tr('Excluir curso'),
+                                tamanho: 36,
+                                onPressed: onExcluir!),
+                        ]),
+                      ),
                     if (info.liked)
-                      const Positioned(
+                      Positioned(
                         right: 8,
-                        top: 8,
-                        child: Icon(Icons.favorite_rounded,
+                        top: onEditar != null || onCapa != null ? 48 : 8,
+                        child: const Icon(Icons.favorite_rounded,
                             color: Colors.white,
                             size: 18,
                             shadows: [Shadow(blurRadius: 6)]),

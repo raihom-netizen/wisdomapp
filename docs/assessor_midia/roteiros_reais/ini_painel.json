@@ -1,28 +1,207 @@
 {
- "chave": "ini_painel", "modulo": "inicio", "titulo": "Conhecer o Início (painel)", "emoji": "🏠",
+ "chave": "ini_painel",
+ "modulo": "inicio",
+ "titulo": "Conhecer o Início (painel)",
+ "emoji": "🏠",
  "intro": "🏠 Gravado de verdade na tela do celular: conheça o painel Início do WISDOMAPP — seu mês inteiro numa tela só.",
- "preparar": [["tocarjs", "=Início"], ["esperar", 4]],
+ "preparar": [
+  [
+   "tocarjs",
+   "=Início"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
  "passos": [
-  {"titulo": "Abra o Início",
-   "fala": "Olá! Eu sou o Raio. Vou te mostrar o Início, a primeira tela do WisdomApp. É só tocar em Início, no rodapé, lá embaixo.",
-   "acoes": [["tocarjs", "=Início"], ["esperar", 1]]},
-  {"titulo": "Dica financeira do dia",
-   "fala": "Logo no topo aparece a Dica financeira do dia, com um versículo da Bíblia. Toque em Veja mais para ler as dicas dos outros dias.",
-   "acoes": [["mostrar", "Dica financeira do dia"], ["esperar", 2], ["mostrar", "=Veja mais"]]},
-  {"titulo": "Escolha o período",
-   "fala": "Descendo, em Seu Financeiro, você escolhe o período: mês anterior, mensal, anual ou um período que você quiser. Vou deixar no Mensal.",
-   "acoes": [["mostrar", "=Mês anterior"], ["esperar", 1], ["tocar", "=Mensal"]]},
-  {"titulo": "Saldo, receitas e despesas",
-   "fala": "Aqui está o saldo acumulado e, logo abaixo, quanto entrou de receitas e quanto saiu de despesas no mês. Tocando em cada cartão, você vê os lançamentos.",
-   "acoes": [["mostrar", "Saldo acumulado"], ["esperar", 1.5], ["mostrar", "Receitas Ver e editar"]]},
-  {"titulo": "Contas pendentes",
-   "fala": "Mais abaixo ficam as contas pendentes: o que você ainda tem a receber e o que tem a pagar. Assim nada vence sem você ver.",
-   "acoes": [["mostrar", "Receitas pendentes"], ["esperar", 1.5], ["mostrar", "Despesas pendentes"]]},
-  {"titulo": "Gráficos e investimentos",
-   "fala": "Depois vêm os gráficos de onde foi o seu dinheiro, em ícones, pizza ou barras, e o cartão dos seus investimentos.",
-   "acoes": [["tocar", "=Pizza"], ["esperar", 1.5], ["mostrar", "Investimentos"]]},
-  {"titulo": "Esconda os valores",
-   "fala": "Está em público? Volte ao topo e toque no olhinho para esconder os valores. Toque de novo para mostrar. Simples assim!",
-   "acoes": [["tocar", "Ocultar valores"], ["esperar", 2], ["tocar", "Mostrar valores"]]}
+  {
+   "titulo": "Abra o Início",
+   "fala": "Olá! Eu sou o Raio, seu assessor digital. Vou te mostrar o Início, a primeira tela do WisdomApp. Para chegar aqui, é só tocar em Início, no rodapé, lá embaixo.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Início"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Dica financeira do dia",
+   "fala": "Logo no topo aparece a Dica financeira do dia, com sabedoria da Bíblia para as suas finanças. Toque em Veja mais para ler as dicas dos outros dias.",
+   "acoes": [
+    [
+     "mostrar",
+     "Dica financeira do dia"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "mostrar",
+     "=Veja mais"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Escolha o período",
+   "fala": "Descendo um pouco, em Seu Financeiro, você escolhe o período: mês anterior, mensal, anual ou as datas que quiser. O app guarda a sua escolha. Vou deixar no Mensal.",
+   "acoes": [
+    [
+     "mostrar",
+     "=Mês anterior"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "tocar",
+     "=Mensal"
+    ],
+    [
+     "esperar",
+     1
+    ]
+   ]
+  },
+  {
+   "titulo": "Saldo, receitas e despesas",
+   "fala": "Aqui está o saldo acumulado. Logo abaixo, quanto entrou de receitas e quanto saiu de despesas no mês. Tocando num desses cartões, você vê e edita os lançamentos.",
+   "acoes": [
+    [
+     "mostrar",
+     "Saldo acumulado"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "mostrar",
+     "Receitas Ver e editar"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Suas contas",
+   "fala": "Em seguida ficam as suas contas: o total de todas e o saldo de cada banco, cartão ou carteira.",
+   "acoes": [
+    [
+     "mostrar",
+     "Todas as contas"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Contas pendentes",
+   "fala": "Mais abaixo, as pendentes: o que você ainda tem a receber e o que tem a pagar, com o aviso do que já venceu. Assim nenhuma conta passa sem você ver.",
+   "acoes": [
+    [
+     "mostrar",
+     "Receitas pendentes"
+    ],
+    [
+     "esperar",
+     2
+    ],
+    [
+     "mostrar",
+     "A pagar"
+    ],
+    [
+     "esperar",
+     2
+    ]
+   ]
+  },
+  {
+   "titulo": "Para onde foi o dinheiro",
+   "fala": "Depois vem o gráfico de para onde foi o seu dinheiro, por categoria. Você pode ver em ícones, pizza ou barras. Vou tocar em Pizza.",
+   "acoes": [
+    [
+     "mostrar",
+     "=Ícones"
+    ],
+    [
+     "esperar",
+     1.5
+    ],
+    [
+     "tocar",
+     "=Pizza"
+    ],
+    [
+     "esperar",
+     2.5
+    ]
+   ]
+  },
+  {
+   "titulo": "Objetivos e investimentos",
+   "fala": "No final ficam os seus objetivos financeiros, como o Projeto 52 semanas, e o cartão dos investimentos.",
+   "acoes": [
+    [
+     "mostrar",
+     "Objetivos Financeiros"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Esconda os valores",
+   "fala": "Está num lugar público? Volte ao topo e toque no olhinho para esconder os valores. Toque de novo para mostrar. Simples assim!",
+   "acoes": [
+    [
+     "tocar",
+     "Ocultar valores"
+    ],
+    [
+     "esperar",
+     2.5
+    ],
+    [
+     "tocar",
+     "Mostrar valores"
+    ],
+    [
+     "esperar",
+     1.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tocar",
+   "=Ícones"
+  ]
+ ],
+ "borrar": [
+  [
+   200,
+   82,
+   560,
+   56
+  ]
  ]
 }

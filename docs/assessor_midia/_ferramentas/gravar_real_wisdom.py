@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(AQUI, '..', 'real')
-PERFIL = os.path.join(os.environ.get('LOCALAPPDATA', AQUI), 'wisdom_prints_perfil')  # já logado na conta demo
+PERFIL = os.environ.get('WISDOM_PERFIL') or os.path.join(os.environ.get('LOCALAPPDATA', AQUI), 'wisdom_prints_perfil')  # já logado na conta demo
 CHROME = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 DEST = r'D:\TEMPORARIOS\WisdomApp_videos_reais'
 DEST_LOJA = r'D:\TEMPORARIOS\WisdomApp_prints_loja\videos'
@@ -51,8 +51,9 @@ ACHAR = """(t) => {
   const campo = t.startsWith('#'); if (campo) t = t.slice(1);
   const exato = t.startsWith('='); t = (exato ? t.slice(1) : t).toLowerCase(); const r = [];
   for (const e of document.querySelectorAll('flt-semantics, input, textarea')) {
-    const l = ((e.getAttribute('aria-label') || '') + ' ' + (e.tagName === 'FLT-SEMANTICS' && !e.children.length ? e.textContent : '')).trim().toLowerCase();
-    if (exato ? (l !== t && l.split('\\n')[0].trim() !== t) : !l.includes(t)) continue;
+    const l = ((e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.tagName === 'FLT-SEMANTICS' && !e.children.length ? e.textContent : '')).trim().toLowerCase();
+    const ln = l.replace(/\\s+/g, ' ');
+    if (exato ? (l !== t && ln !== t && l.split('\\n')[0].trim() !== t) : !ln.includes(t)) continue;
     if (campo && !['INPUT', 'TEXTAREA'].includes(e.tagName)) continue;
     const b = e.getBoundingClientRect(); if (b.width < 4 || b.height < 4) continue;
     r.push([b.x + b.width / 2, b.y + b.height / 2, b.width * b.height, b.y]);
@@ -200,6 +201,29 @@ def abrir(pw):
     return ctx, pg
 
 
+DEMO_UID = 'G6E0cs9LfSP6i9blArt0CnJBBdN2'
+FS = 'https://firestore.googleapis.com/v1/projects/wisdomapp-b9e98/databases/(default)/documents'
+
+
+def limpar_demo(colecoes, desde):
+    """Apaga da conta demo o que o vídeo criou (docs criados depois de `desde`, UTC ISO)."""
+    if not colecoes: return
+    import urllib.request
+    tok = midia.token(); H = {'Authorization': 'Bearer ' + tok}
+    n = 0
+    for c in colecoes:
+        pt = ''
+        while True:
+            u = f'{FS}/users/{DEMO_UID}/{c}?pageSize=300' + (f'&pageToken={pt}' if pt else '')
+            d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H)))
+            for doc in d.get('documents', []):
+                if doc.get('createTime', '') >= desde:
+                    urllib.request.urlopen(urllib.request.Request('https://firestore.googleapis.com/v1/' + doc['name'], headers=H, method='DELETE')); n += 1
+            pt = d.get('nextPageToken', '')
+            if not pt: break
+    print('limpeza da demo:', n, 'documento(s) apagado(s)', flush=True)
+
+
 def gravar(rot, url=URL):
     global ROLAR_X, CIMA
     from playwright.sync_api import sync_playwright
@@ -210,12 +234,16 @@ def gravar(rot, url=URL):
     tok = midia.token(); durs = []
     for i, p in enumerate(rot['passos']):
         m = os.path.join(tmp, f'f{i:02d}.mp3')
+        if not p.get('fala'):  # passo sem narração (ex.: aula só com música): silêncio de `segundos`
+            subprocess.run([midia.FF, '-y', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono', '-t', str(p.get('segundos', 4)), m], check=True, capture_output=True)
+            durs.append(float(p.get('segundos', 4))); continue
         for t in range(3):
             try: midia.falar(p['fala'], m, tok); break
             except Exception:
                 if t == 2: raise
                 time.sleep(3); tok = midia.token()
         durs.append(midia.dur(m))
+    inicio_gravacao = time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(time.time() - 5))
     with sync_playwright() as pw:
         ctx, pg = abrir(pw)
         for a in rot.get('preparar', []): fazer(pg, a)
@@ -239,6 +267,11 @@ def gravar(rot, url=URL):
             falta = durs[i] + 0.45 - (time.time() - ini)
             if falta > 0: pg.wait_for_timeout(int(falta * 1000))
             pg.screenshot(path=os.path.join(out, f'{i + 1:02d}.png'))
+            if rot.get('borrar'):
+                im = Image.open(os.path.join(out, f'{i + 1:02d}.png'))
+                for bx, by, bw, bh in rot['borrar']:
+                    caixa = (bx, by, bx + bw, by + bh); im.paste(im.crop(caixa).filter(ImageFilter.GaussianBlur(14)), caixa)
+                im.save(os.path.join(out, f'{i + 1:02d}.png'))
         pg.wait_for_timeout(1200)
         t1 = time.time()
         cdp.send('Page.stopScreencast')
@@ -246,6 +279,7 @@ def gravar(rot, url=URL):
             try: fazer(pg, a)
             except Exception as e: print('depois falhou:', e)
         ctx.close()
+    limpar_demo(rot.get('limpar', []), inicio_gravacao)
     antes = [q for q in quadros if q[0] <= t0]
     usar = ([(t0, antes[-1][1])] if antes else []) + [q for q in quadros if t0 < q[0] < t1]
     lst = []
@@ -259,15 +293,26 @@ def gravar(rot, url=URL):
     for i in range(len(durs)): cmd += ['-i', os.path.join(tmp, f'f{i:02d}.mp3')]
     fa = ''.join(f'[{i + 1}:a]adelay={int(m * 1000)}|{int(m * 1000)}[a{i}];' for i, m in enumerate(marcas))
     fa += ''.join(f'[a{i}]' for i in range(len(durs))) + f'amix=inputs={len(durs)}:normalize=0,apad[a]'
-    cmd += ['-filter_complex', f'[0:v]fps=30,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p[v];{fa}',
+    borra = ''.join(f',delogo=x={b[0]}:y={b[1]}:w={b[2]}:h={b[3]}' for b in rot.get('borrar', []))  # dado real (ex.: e-mail no topo)
+    cmd += ['-filter_complex', f'[0:v]fps=30,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2{borra},format=yuv420p[v];{fa}',
             '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '160k',
             '-t', f'{fim:.2f}', '-movflags', '+faststart', os.path.join(out, 'video.mp4')]
     subprocess.run(cmd, check=True, capture_output=True)
     com_capa(os.path.join(out, 'video.mp4'), rot, tmp)
+    if rot.get('musica'):  # trilha de louvor ORIGINAL (trilha_louvor.py) ao fundo
+        import trilha_louvor
+        v = os.path.join(out, 'video.mp4'); w = os.path.join(tmp, 'trilha.wav'); sai = os.path.join(tmp, 'com_musica.mp4')
+        trilha_louvor.gerar(w, midia.dur(v) + 0.5)
+        vol = 0.55 if not any(p.get('fala') for p in rot['passos']) else 0.12
+        subprocess.run([midia.FF, '-y', '-i', v, '-i', w, '-filter_complex',
+                        f'[1:a]volume={vol}[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]',
+                        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', sai],
+                       check=True, capture_output=True)
+        shutil.move(sai, v)
     try: prints_loja(out, rot)
     except Exception as e: print('prints da loja falharam:', e)
     json.dump({**{x: rot[x] for x in ('chave', 'modulo', 'titulo', 'emoji')},
-               'passos': [[i, p['titulo']] for i, p in enumerate(rot['passos'])], 'falas': [p['fala'] for p in rot['passos']]},
+               'passos': [[i, p['titulo']] for i, p in enumerate(rot['passos'])], 'falas': [p.get('fala', '') for p in rot['passos']]},
               open(os.path.join(out, 'roteiro.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(out, 'resumo_instagram.txt'), 'w', encoding='utf-8').write(legenda(rot))
     shutil.rmtree(tmp, ignore_errors=True)
