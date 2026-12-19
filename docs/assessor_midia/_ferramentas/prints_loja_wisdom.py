@@ -117,9 +117,12 @@ def capturar(idiomas=('pt', 'en', 'es'), aparelhos=('cel', 'ipad')):
                 pg.evaluate("v => localStorage.setItem('flutter.app_idioma', JSON.stringify(v))", 'pt_BR' if idi == 'pt' else idi)
                 pg.goto(URL); pg.wait_for_timeout(14000)
                 for n, (chave, mod, _c, _l, _s) in enumerate(PASSOS, 1):
+                    if os.environ.get('SOMENTE') and chave not in os.environ['SOMENTE'].split(','): continue
                     if mod:
                         alvo = MODULO[idi][mod]
                         r = pg.evaluate(ACHAR, alvo)
+                        if not r:  # 1.ª busca só liga a acessibilidade do Flutter
+                            pg.wait_for_timeout(2500); r = pg.evaluate(ACHAR, alvo)
                         if not r:
                             print(f'  [{idi}/{ap}] não achei «{alvo}»'); continue
                         pg.mouse.click(r[0][0], r[0][1]); pg.wait_for_timeout(6000)

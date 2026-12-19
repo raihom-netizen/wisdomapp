@@ -1341,12 +1341,14 @@ const getPlanConfig = (plan, priceMap) => {
   const map = priceMap || MP_PRICE_BY_PLAN_DEFAULT;
   const normalized = normalizeMercadoPagoPlanKey(plan || "premium_monthly");
   const plans = {
-    premium_monthly: { title: "Controle Total Premium (Mensal)", plan: "premium" },
-    premium_annual: { title: "Controle Total Premium (Anual)", plan: "premium" },
-    premium_pro_monthly: { title: "Controle Total Premium PRO (Mensal)", plan: "premium_pro" },
-    premium_pro_annual: { title: "Controle Total Premium PRO (Anual)", plan: "premium_pro" },
-    extra_bank_connection_monthly: { title: "Controle Total — 1 conexão bancária extra (mensal)", plan: "addon_extra_bank" },
-    extra_bank_connection_annual: { title: "Controle Total — 1 conexão bancária extra (anual)", plan: "addon_extra_bank" },
+    // 🏷️ Nome do WISDOMAPP no item (extrato do Mercado Pago e fatura do cliente) —
+    // dono 19/12/2026: «tem que ser identificado que é do WisdomApp, tenho outros projetos».
+    premium_monthly: { title: "WISDOMAPP Premium (Mensal)", plan: "premium" },
+    premium_annual: { title: "WISDOMAPP Premium (Anual)", plan: "premium" },
+    premium_pro_monthly: { title: "WISDOMAPP Premium PRO (Mensal)", plan: "premium_pro" },
+    premium_pro_annual: { title: "WISDOMAPP Premium PRO (Anual)", plan: "premium_pro" },
+    extra_bank_connection_monthly: { title: "WISDOMAPP — 1 conexão bancária extra (mensal)", plan: "addon_extra_bank" },
+    extra_bank_connection_annual: { title: "WISDOMAPP — 1 conexão bancária extra (anual)", plan: "addon_extra_bank" },
   };
   const base = plans[normalized] || plans.premium_monthly;
   const price = getAmountForMercadoPago(normalized, map);
@@ -1442,7 +1444,9 @@ function resolveCheckoutPlanFromPromo(promoSnap, fallbackPlanCode, priceMap) {
       ? alignPromoPriceToCurrentTable(planCode, parsedPromo, priceMap)
       : getAmountForMercadoPago(planCode, priceMap);
   const cfg = getPlanConfig(planCode, priceMap);
-  const title = (d.title || cfg.title).toString();
+  // Promoção com título livre do admin: sempre com «WISDOMAPP» (identifica o app no MP).
+  let title = (d.title || cfg.title).toString();
+  if (!/wisdom/i.test(title)) title = `WISDOMAPP — ${title}`;
   return { planCode, unitPrice, title, plan: cfg.plan };
 }
 
@@ -3249,6 +3253,8 @@ exports.ctCreateMpCheckout = onCall(async (req) => {
       ...(promoId ? { promoId, promotion_id: promoId } : {}),
     },
     external_reference: uid,
+    // Nome que aparece na fatura do cartão do cliente.
+    statement_descriptor: "WISDOMAPP",
     back_urls: {
       success: `${APP_DOMAIN}/payment?status=success`,
       pending: `${APP_DOMAIN}/payment?status=pending`,
