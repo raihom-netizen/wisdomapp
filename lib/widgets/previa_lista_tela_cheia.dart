@@ -1,3 +1,4 @@
+import 'rotulo_botao_uma_linha.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -618,10 +619,8 @@ class _PreviaListaTelaCheiaState extends State<PreviaListaTelaCheia> {
                   Icon(ic, size: 16, color: c),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(
+                    child: RotuloBotaoUmaLinha(
                       trv(rotulo),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,

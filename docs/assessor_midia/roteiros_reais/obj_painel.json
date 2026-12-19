@@ -55,8 +55,9 @@
    "fala": "Volte e ordene as metas por prazo, pelo nome ou pelo valor.",
    "acoes": [
     [
-     "tocar",
-     "Retornar"
+     "clicar",
+     64,
+     30
     ],
     [
      "esperar",

@@ -63,8 +63,9 @@
    "fala": "No fim do cartão: Lançamentos, Exportar PDF, Editar, Compartilhar, Resgatar e Excluir.",
    "acoes": [
     [
-     "tocar",
-     "Retornar"
+     "clicar",
+     64,
+     30
     ],
     [
      "esperar",

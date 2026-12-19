@@ -21,7 +21,7 @@
  "passos": [
   {
    "titulo": "Abra a Agenda",
-   "fala": "Vamos marcar um compromisso. Toque em Agenda, no rodapé, e toque no dia.",
+   "fala": "Vamos marcar um compromisso. Toque em Agenda, no rodapé, e toque no dia. Abre o formulário do novo compromisso.",
    "acoes": [
     [
      "tocarjs",
@@ -38,20 +38,10 @@
     [
      "esperar",
      2
-    ]
-   ]
-  },
-  {
-   "titulo": "Adicionar",
-   "fala": "Na janela do dia, toque em Adicionar.",
-   "acoes": [
-    [
-     "tocar",
-     "=Adicionar"
     ],
     [
      "esperar",
-     2.5
+     1
     ]
    ]
   },

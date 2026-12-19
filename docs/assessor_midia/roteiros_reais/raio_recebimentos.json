@@ -1,0 +1,100 @@
+{
+ "chave": "raio_recebimentos",
+ "modulo": "raio",
+ "titulo": "Ver quanto recebi",
+ "emoji": "💰",
+ "preparar": [
+  [
+   "tocarjs",
+   "=Início"
+  ],
+  [
+   "esperar",
+   4
+  ]
+ ],
+ "borrar": [
+  [
+   200,
+   82,
+   560,
+   56
+  ]
+ ],
+ "passos": [
+  {
+   "titulo": "Chame o Raio",
+   "fala": "Quer saber quanto entrou de dinheiro? Pergunte para mim. Role a tela e toque no Raio.",
+   "acoes": [
+    [
+     "tocarjs",
+     "=Início"
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "rolar",
+     180,
+     450,
+     300
+    ],
+    [
+     "esperar",
+     1
+    ],
+    [
+     "tocar",
+     "Raio ⚡ Assessor Digital"
+    ],
+    [
+     "esperar",
+     3
+    ]
+   ]
+  },
+  {
+   "titulo": "Pergunte",
+   "fala": "Escreva, por exemplo: quanto recebi este mês?",
+   "acoes": [
+    [
+     "tocar",
+     "#Digite"
+    ],
+    [
+     "esperar",
+     0.5
+    ],
+    [
+     "digitar",
+     "quanto recebi este mês?"
+    ],
+    [
+     "tecla",
+     "Enter"
+    ],
+    [
+     "esperar",
+     6
+    ]
+   ]
+  },
+  {
+   "titulo": "A resposta",
+   "fala": "Eu mostro o total e cada recebimento. Você também pode perguntar por categoria, como salário, ou por banco.",
+   "acoes": [
+    [
+     "esperar",
+     4.5
+    ]
+   ]
+  }
+ ],
+ "depois": [
+  [
+   "tecla",
+   "Escape"
+  ]
+ ]
+}
