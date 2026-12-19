@@ -42,23 +42,15 @@
   },
   {
    "titulo": "Período",
-   "fala": "Troque o período para ver o rendimento do dia, da semana, do mês ou do ano.",
+   "fala": "Nos botões Dia, Semana, Mês e Ano você troca o período do rendimento.",
    "acoes": [
     [
-     "tocar",
+     "mostrar",
      "=Semana"
     ],
     [
      "esperar",
-     2
-    ],
-    [
-     "tocar",
-     "=Dia"
-    ],
-    [
-     "esperar",
-     2
+     3
     ]
    ]
   },
