@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:controle_total_premium/l10n/idioma_service.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
 import 'raio_glossario.dart';
+import 'raio_resiliencia.dart';
 
 /// Raio ⚡ Assessor Digital do WISDOMAPP (29/11/2026) — mesmo padrão do
 /// Controle Total / MOOVAUP: primeiro as ROTAS DE DADOS (tempo, resumo,
@@ -352,17 +353,20 @@ class RaioService {
   /// [jaEmPt]: a frase já foi passada para português ([paraPortugues]).
   Future<RaioCard?> dados(String acao, String texto, {bool jaEmPt = false}) async {
     try {
-      // Na web `call<Map<String,dynamic>>` rebenta no cast: `.call()` cru.
-      final res = await _fn('wisdomAssessorDados', 30).call({
-        'acao': acao,
-        // 🌐 O servidor devolve o cartão no idioma do app.
-        'idioma': IdiomaService.instance.codigo,
-        if (jaEmPt) 'textoEmPt': true,
-        'texto': texto.length > 300 ? texto.substring(0, 300) : texto,
-      });
-      final raw = res.data;
-      if (raw is! Map) return null;
-      final d = Map<String, dynamic>.from(raw);
+      // Raio inteligente (18/12/2026): chamada que se corrige sozinha (tenta
+      // de novo o passageiro) — `raio_resiliencia.dart`.
+      final d = await raioChamar(
+        'wisdomAssessorDados',
+        {
+          'acao': acao,
+          // 🌐 O servidor devolve o cartão no idioma do app.
+          'idioma': IdiomaService.instance.codigo,
+          if (jaEmPt) 'textoEmPt': true,
+          'texto': texto.length > 300 ? texto.substring(0, 300) : texto,
+        },
+        timeout: const Duration(seconds: 30),
+        origem: 'dados_$acao',
+      );
       if (d['ok'] == true && d['card'] is Map) {
         return RaioCard.fromMap(Map<String, dynamic>.from(d['card'] as Map));
       }
@@ -382,16 +386,21 @@ class RaioService {
       trocas.add({'role': m.deMim ? 'user' : 'assistant', 'content': c.length > 1200 ? c.substring(0, 1200) : c});
     }
     try {
-      final res = await _fn('wisdomAssessorIa', 60).call({
-        'pergunta': pergunta,
-        'idioma': IdiomaService.instance.codigo,
-        'historico': trocas,
-        if (nome.isNotEmpty) 'nome': nome,
-        if (modulo.isNotEmpty) 'modulo': modulo,
-      });
-      final raw = res.data;
-      if (raw is! Map) return null;
-      final d = Map<String, dynamic>.from(raw);
+      // Raio inteligente: chamada resiliente; o servidor usa a memória e a
+      // rotina do usuário e dá mais uma volta no rodízio das IAs.
+      final d = await raioChamar(
+        'wisdomAssessorIa',
+        {
+          'pergunta': pergunta,
+          'idioma': IdiomaService.instance.codigo,
+          'historico': trocas,
+          if (nome.isNotEmpty) 'nome': nome,
+          if (modulo.isNotEmpty) 'modulo': modulo,
+        },
+        timeout: const Duration(seconds: 60),
+        tentativas: 2,
+        origem: 'ia',
+      );
       if (d['ok'] == true) {
         final t = _txt(d['texto']);
         return t.isEmpty ? null : t;
@@ -400,6 +409,9 @@ class RaioService {
         return 'Você fez muitas perguntas seguidas. Espere um pouquinho e pergunte de novo. 🙏';
       }
       return null;
+    } on RaioFalha catch (f) {
+      // Sem rede/IA fora: só a mensagem simples, nunca o erro técnico.
+      return f.codigo == 'desconhecido' ? null : f.mensagem;
     } catch (_) {
       return null;
     }

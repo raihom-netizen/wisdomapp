@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:controle_total_premium/l10n/seletor_idioma_page.dart';
+import '../assessor/raio_memoria_page.dart';
 import '../widgets/fast_text_field.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -951,6 +952,16 @@ class SettingsScreen extends StatelessWidget {
             // usuário, ele precisa saber qual e-mail está usando para entrar.
             _userIdentityCard(context),
             const SizedBox(height: 14),
+            // Raio inteligente (18/12/2026): o que o Raio lembra e aprendeu
+            // da rotina — só a própria pessoa vê; ver, apagar e pausar.
+            _SettingsCardTile(
+              icon: Icons.psychology_rounded,
+              iconColor: const Color(0xFF7C3AED),
+              title: tr('🧠 Memória do Raio'),
+              subtitle: tr('O que o Raio lembra de você e aprendeu da sua rotina — ver, apagar ou pausar.'),
+              onTap: () => unawaited(abrirRaioMemoria(context)),
+            ),
+            const SizedBox(height: 4),
             ListenableBuilder(
               listenable: DelegateAccessService.sessionRevision,
               builder: (context, _) {

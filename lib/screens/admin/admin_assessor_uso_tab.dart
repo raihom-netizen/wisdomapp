@@ -40,11 +40,19 @@ class _Dia {
         acoes = _mapaInt(m['acoes']),
         provedores = _mapaInt(m['provedores']),
         modulos = _mapaInt(m['modulos']),
-        uids = _mapaInt(m['uids']);
+        uids = _mapaInt(m['uids']),
+        // Raio inteligente (18/12/2026): falhas e o que ele resolveu sozinho
+        // (sem dado pessoal — só o código, a origem e o dia).
+        raioFalhas = _mapaInt(m['raioFalhas']),
+        raioFalhasOrigem = _mapaInt(m['raioFalhasOrigem']),
+        raioAutocorrigidas = _i(m['raioAutocorrigidas']),
+        raioFalhasPendentes = _i(m['raioFalhasPendentes']);
 
   final String dia;
   final int perguntas, cartoes, conversas, anonimos, falhas;
   final Map<String, int> horas, acoes, provedores, modulos, uids;
+  final Map<String, int> raioFalhas, raioFalhasOrigem;
+  final int raioAutocorrigidas, raioFalhasPendentes;
   int get interacoes => perguntas + cartoes;
 }
 
@@ -210,6 +218,9 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
             AdminSecao(
                 titulo: tr('O que mais pedem'), cor: AdminUi.teal, icone: Icons.leaderboard_rounded),
             _rankings(dias),
+            AdminSecao(
+                titulo: '🛠️ Problemas e autocorreção', cor: AdminUi.vermelho, icone: Icons.build_circle_rounded),
+            _autocorrecao(dias),
             AdminSecao(
                 titulo: tr('Quem usa o Raio'), cor: AdminUi.ambar, icone: Icons.people_alt_rounded),
             _listaPessoas(),
@@ -439,6 +450,60 @@ class _AdminAssessorUsoTabState extends State<AdminAssessorUsoTab> {
       }
     }
     return _barras([for (var h = 0; h < 24; h++) (rotulo: '${h}h', v: horas[h])], AdminUi.roxo);
+  }
+
+  /// Raio inteligente: quantas falhas houve e quantas ele resolveu sozinho
+  /// (tentou de novo / trocou de IA). Painel admin — fica em português.
+  Widget _autocorrecao(List<_Dia> dias) {
+    var resolvidas = 0, pendentes = 0;
+    final codigos = <String, int>{};
+    final origens = <String, int>{};
+    for (final d in dias) {
+      resolvidas += d.raioAutocorrigidas;
+      pendentes += d.raioFalhasPendentes;
+      d.raioFalhas.forEach((k, v) => codigos[k] = (codigos[k] ?? 0) + v);
+      d.raioFalhasOrigem.forEach((k, v) => origens[k] = (origens[k] ?? 0) + v);
+    }
+    const nomes = {
+      'rede': '📶 Internet',
+      'tempo': '⏳ Demora do servidor',
+      'permissao': '🔒 Sem acesso',
+      'nao_encontrado': '🔎 Dado não achado',
+      'limite': '🚦 Muitas perguntas',
+      'ia_fora': '🤖 IAs ocupadas',
+      'login': '🔑 Sessão expirada',
+      'desconhecido': '⚠️ Outro',
+    };
+    String linha(Map<String, int> m, String Function(String) nome) {
+      final l = m.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      return l.isEmpty ? '—' : l.take(6).map((e) => '${nome(e.key)}: ${e.value}').join(' · ');
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AdminKpiGrid(children: [
+          AdminKpi(
+              rotulo: 'Resolvidas sozinho',
+              valor: '$resolvidas',
+              sub: 'tentou de novo ou trocou de IA',
+              icone: Icons.auto_fix_high_rounded,
+              cor: AdminUi.verde),
+          AdminKpi(
+              rotulo: 'Falhas que ficaram',
+              valor: '$pendentes',
+              sub: 'a pessoa viu a mensagem simples',
+              icone: Icons.report_gmailerrorred_rounded,
+              cor: pendentes > 0 ? AdminUi.vermelho : AdminUi.cinza),
+        ]),
+        const SizedBox(height: 8),
+        Text('Por tipo: ${linha(codigos, (k) => nomes[k] ?? k)}',
+            style: TextStyle(color: context.appTextSecondary, fontSize: 12.5)),
+        const SizedBox(height: 4),
+        Text('Onde: ${linha(origens, (k) => k)}',
+            style: TextStyle(color: context.appTextSecondary, fontSize: 12.5)),
+      ]),
+    );
   }
 
   Widget _rankings(List<_Dia> dias) {

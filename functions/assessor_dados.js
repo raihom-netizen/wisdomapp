@@ -838,23 +838,39 @@ const wisdomAssessorDados = functions
     if (!uid && acao !== 'clima') {
       return noIdioma({ ok: false, motivo: 'sem_login', mensagem: 'Entre na sua conta para eu ver as suas finanças.' });
     }
+    // Raio inteligente (18/12/2026): aprende a rotina com a consulta (em
+    // paralelo, nunca atrasa nem derruba o cartão) e tenta de novo sozinho o
+    // que for passageiro (rede/tempo) antes de desistir.
+    const raio = require('./raio_inteligente');
+    const resil = require('./raio_resiliencia');
+    const aprender = uid ? raio.aprenderDaConsulta(uid, acao) : Promise.resolve();
     try {
-      let c;
-      if (acao === 'clima') c = uid ? await cardClima(uid, texto) : null;
-      else if (acao === 'resumo') c = await cardResumo(uid, texto);
-      else if (acao === 'contas' || acao === 'receber') c = await cardPendentes(uid, texto, acao);
-      else if (acao === 'gasto') c = await cardGasto(uid, texto);
-      else if (acao === 'recebido') c = await cardRecebido(uid, texto);
-      else if (acao === 'agenda') c = await cardAgenda(uid, texto);
-      else if (acao === 'objetivos') c = await cardObjetivos(uid);
+      const montar = async () => {
+        if (acao === 'clima') return uid ? cardClima(uid, texto) : null;
+        if (acao === 'resumo') return cardResumo(uid, texto);
+        if (acao === 'contas' || acao === 'receber') return cardPendentes(uid, texto, acao);
+        if (acao === 'gasto') return cardGasto(uid, texto);
+        if (acao === 'recebido') return cardRecebido(uid, texto);
+        if (acao === 'agenda') return cardAgenda(uid, texto);
+        if (acao === 'objetivos') return cardObjetivos(uid);
+        return null;
+      };
+      const tentativa = await resil.comRetentativa(montar, { tentativas: 3, esperaMs: 300 });
+      if (tentativa.autocorrigido) await raio.registrarFalha('rede', `dados_${acao}`, true);
+      const c = tentativa.valor;
+      await aprender;
       // Estatística do Raio (Admin › Uso do Raio) — gravada só aqui, no servidor.
       await registrarUsoRaio(context, { tipo: 'cartao', acao, ok: !!c, plataforma: d.plataforma });
       if (!c) return noIdioma({ ok: false, motivo: 'indisponivel', mensagem: 'Entre na sua conta para eu ver a previsão.' });
       return noIdioma({ ok: true, card: c });
     } catch (e) {
       console.warn(`[wisdomAssessorDados] ${acao}: ${String((e && e.message) || e)}`);
+      await aprender;
       await registrarUsoRaio(context, { tipo: 'cartao', acao, ok: false, plataforma: d.plataforma });
-      return noIdioma({ ok: false, motivo: 'indisponivel', mensagem: 'Não consegui buscar agora. Tente de novo em instantes.' });
+      // Mensagem simples já no idioma (raio_textos), sem nada técnico.
+      const codigo = resil.classificarErro(e);
+      await raio.registrarFalha(codigo, `dados_${acao}`, false);
+      return { ok: false, motivo: 'indisponivel', codigo, mensagem: resil.mensagemAmigavel(codigo, idioma) };
     }
   });
 

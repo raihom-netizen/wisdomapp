@@ -11314,6 +11314,9 @@ exports.investimentosIndicesBcb = require("./investimentos_indices_bcb").investi
 // ── Raio ⚡ Assessor Digital (29/11/2026 — porte do MOOVAUP/Controle Total) ──
 exports.wisdomAssessorIa = require("./assessor_ia").wisdomAssessorIa;
 exports.wisdomAssessorDados = require("./assessor_dados").wisdomAssessorDados;
+// Raio inteligente (18/12/2026, porte do Gestão YAHWEH): rotina que aprende,
+// memória própria, sugestões no momento certo e falhas/autocorreção no painel.
+exports.wisdomRaioInteligente = require("./raio_inteligente").wisdomRaioInteligente;
 // 🌐 Conteúdo do admin (dicas, cursos, avisos, divulgação) no idioma do app — ver traduzir_conteudo.js.
 exports.wisdomTraduzirConteudo = require("./traduzir_conteudo").wisdomTraduzirConteudo;
 

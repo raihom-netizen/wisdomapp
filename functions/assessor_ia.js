@@ -926,18 +926,36 @@ const wisdomAssessorIa = functions
       }
     }
 
+    // Raio inteligente (18/12/2026): memória própria + rotina do usuário no
+    // sistema da IA (só para quem está logado; nunca dado sensível).
+    const raio = require('./raio_inteligente');
+    const resil = require('./raio_resiliencia');
+    if (logado) {
+      const memoriaTxt = await raio.contextoDoUsuario(context.auth.uid, idioma);
+      if (memoriaTxt) sistemaFinal = `${sistemaFinal}\n\n${memoriaTxt}`;
+    }
+
     const anteriores = historicoLimpo(d.historico || d.trocas);
     const mensagens = [...anteriores, { role: 'user', content: pergunta }];
     // Estatística do Raio (Admin › Uso do Raio) — gravada só aqui, no servidor.
     const uso = { tipo: 'pergunta', modulo, plataforma: d.plataforma, historicoVazio: anteriores.length === 0 };
     try {
-      const r = await perguntarIa(cfg, mensagens, { sistema: sistemaFinal });
+      // Resolve sozinho: todas as IAs falharam por algo passageiro → mais uma
+      // volta no rodízio antes de desistir (nunca insiste em chave/limite).
+      const tentativa = await resil.comRetentativa(() => perguntarIa(cfg, mensagens, { sistema: sistemaFinal }), {
+        tentativas: 2,
+        esperaMs: 800,
+      });
+      const r = tentativa.valor;
+      if (tentativa.autocorrigido) await raio.registrarFalha('ia_fora', 'ia', true);
       await registrarUsoRaio(context, { ...uso, provedor: r.provedor });
       return { ok: true, texto: limparTexto(r.texto).slice(0, 4000), provedor: r.provedor, modelo: r.modelo };
     } catch (e) {
       logAviso(`[wisdomAssessorIa] todas as IAs falharam: ${String((e && e.message) || e)}`);
       await registrarUsoRaio(context, { ...uso, ok: false });
-      return { ok: false, motivo: 'indisponivel' };
+      const codigo = resil.classificarErro(e);
+      await raio.registrarFalha(codigo === 'desconhecido' ? 'ia_fora' : codigo, 'ia', false);
+      return { ok: false, motivo: 'indisponivel', codigo, mensagem: resil.mensagemAmigavel(codigo === 'desconhecido' ? 'ia_fora' : codigo, idioma) };
     }
   });
 
