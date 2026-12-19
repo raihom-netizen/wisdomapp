@@ -344,6 +344,7 @@ function agendaForwardCutoffBrasilia(now) {
 }
 
 const nodemailer = require("nodemailer");
+const emailPolitica = require("./email_politica");
 
 /** Lê credenciais de e-mail: Firestore settings/email (user, appPassword). Gmail com App Password. */
 async function getEmailConfig() {
@@ -365,10 +366,18 @@ async function getEmailConfig() {
 
 /**
  * Envia e-mail HTML via Gmail SMTP. Retorna { ok: boolean, error?: string }.
+ * [tipo] (categoria) é OBRIGATÓRIO — filtro único (dono, 14/12/2026; ver
+ * email_politica.js): licença/pagamento e segurança saem SEMPRE; o resto só
+ * com `{ emailAtivo: true }` (o usuário ligou o e-mail nas configurações —
+ * padrão desligado). Bloqueado devolve { ok:false, bloqueado:true }.
  * [idioma] ('pt'|'en'|'es', de `users/{uid}.idioma`): troca as partes fixas do
  * modelo pelo idioma do destinatário (`email_idioma.js`); sem idioma = pt-BR.
  */
-async function sendEmailHtml(to, subject, html, idioma) {
+async function sendEmailHtml(to, subject, html, tipo, { emailAtivo = false, idioma = "" } = {}) {
+  if (!emailPolitica.emailPermitido(tipo, { emailAtivo })) {
+    console.log(`[sendEmail] bloqueado pela política (tipo=${tipo || "sem tipo"})`);
+    return { ok: false, bloqueado: true, error: emailPolitica.MSG_BLOQUEADO };
+  }
   if (idioma) {
     const tr = emailIdioma.emailNoIdioma(subject, html, idioma);
     subject = tr.subject;
@@ -3122,7 +3131,7 @@ exports.ctSendTestEmail = onCall(async (req) => {
   const name = (userData.name || "Usuário").toString().trim();
   const body = `<p>Olá, <strong>${escapeHtml(name)}</strong>!</p><p>Este é um <strong>e-mail de teste</strong> do Controle Total App.</p><p>Se você recebeu esta mensagem, a configuração de e-mail (Admin &gt; E-mail) está funcionando. Os lembretes de plantão e avisos de licença serão enviados automaticamente para os usuários.</p><p style="margin-top:24px;color:#64748b;font-size:13px">Tenha um ótimo dia! 🚀</p>`;
   const html = buildEmailBase("✅ Teste de e-mail — Controle Total", body);
-  const res = await sendEmailHtml(email, "Controle Total — E-mail de teste (configuração OK)", html);
+  const res = await sendEmailHtml(email, "Controle Total — E-mail de teste (configuração OK)", html, "teste_config");
   if (!res.ok) {
     return { ok: false, error: res.error || "Falha ao enviar." };
   }
@@ -4057,7 +4066,8 @@ exports.ctFetchMpPaymentById = onCall(async (req) => {
 
 /** Sincronização automática: a cada 15 min busca pagamentos recentes no MP e atualiza licenças (inclusive pendentes que viraram aprovados). */
 exports.mpSyncPaymentsScheduled = onSchedule(
-  { schedule: "every 15 minutes", region: "us-central1" },
+  // 14/12/2026: 256 MiB estourava (4x «Memory limit of 256 MiB exceeded»).
+  { schedule: "every 15 minutes", region: "us-central1", memory: "512MiB" },
   async () => {
     try {
       // Redução de custos (igual ao Controle Total, 08/11/2026): a cada 15 min
@@ -5029,7 +5039,7 @@ exports.mpLicenseReminderScheduled = onSchedule(
         startOfDayBrasilia,
         endOfDayBrasilia,
         loadPrices: loadMpPriceByPlanMerged,
-        sendEmailHtml,
+        sendEmailHtml: (to, subject, html, idioma) => sendEmailHtml(to, subject, html, "licenca", { idioma }),
         APP_DOMAIN,
         APP_ICON_URL,
       });
@@ -5174,6 +5184,22 @@ exports.ctSendMaintenancePromoEmails = onCall(
         }
       }
 
+      // 14/12/2026 (email_politica.js): promoção só para quem LIGOU o e-mail
+      // nas configurações (padrão desligado). Lê as preferências em lotes.
+      const emailLigado = new Set();
+      for (let i = 0; i < recipients.length; i += 100) {
+        const refs = recipients
+          .slice(i, i + 100)
+          .map((r) => db.collection("users").doc(r.uid).collection("settings").doc("notifications"));
+        const snaps = refs.length ? await db.getAll(...refs) : [];
+        snaps.forEach((s, k) => {
+          if (s.exists && emailPolitica.emailLigadoNasPreferencias(s.data())) {
+            emailLigado.add(recipients[i + k].uid);
+          }
+        });
+      }
+      const semEmailLigado = recipients.length - emailLigado.size;
+
       const href = escapeAttrUrl(linkUrl);
       const bodyIntro = messageText
         ? `<div class="alert">${escapeHtml(messageText)}</div>`
@@ -5190,10 +5216,11 @@ exports.ctSendMaintenancePromoEmails = onCall(
       const errors = [];
       const batchSize = 4;
       const pauseMs = 90;
-      for (let i = 0; i < recipients.length; i += batchSize) {
-        const chunk = recipients.slice(i, i + batchSize);
+      const destinos = recipients.filter((r) => emailLigado.has(r.uid));
+      for (let i = 0; i < destinos.length; i += batchSize) {
+        const chunk = destinos.slice(i, i + batchSize);
         const results = await Promise.all(
-          chunk.map((r) => sendEmailHtml(r.email, subject, html)),
+          chunk.map((r) => sendEmailHtml(r.email, subject, html, "promocao", { emailAtivo: true })),
         );
         for (const res of results) {
           if (res.ok) sent++;
@@ -5202,7 +5229,7 @@ exports.ctSendMaintenancePromoEmails = onCall(
             if (errors.length < 8) errors.push(res.error || "erro");
           }
         }
-        if (i + batchSize < recipients.length) {
+        if (i + batchSize < destinos.length) {
           await new Promise((resolve) => setTimeout(resolve, pauseMs));
         }
       }
@@ -5211,7 +5238,8 @@ exports.ctSendMaintenancePromoEmails = onCall(
         ok: true,
         sent,
         failed,
-        total: recipients.length,
+        total: destinos.length,
+        semEmailLigado,
         errors: errors.length ? errors : undefined,
       };
     } catch (e) {
@@ -5273,7 +5301,8 @@ exports.ctSendMaintenancePromoTestEmail = onCall(async (req) => {
 <p style="font-size:12px;color:#94a3b8;margin-top:16px">Esta mensagem é um <strong>teste</strong> enviado pelo painel administrativo.</p>`;
 
     const html = buildEmailBase("Controle Total — Site oficial", body);
-    const res = await sendEmailHtml(testEmail, subject, html);
+    // Teste pedido pelo próprio admin, para o e-mail que ele digitou: sai sempre.
+    const res = await sendEmailHtml(testEmail, subject, html, "admin");
     if (!res.ok) {
       throw new functions.https.HttpsError(
         "failed-precondition",
@@ -5368,7 +5397,8 @@ exports.ctSonecaAcao = onRequest(
  * Funciona com app fechado — não depende do cliente aberto.
  */
 exports.verificarAgendaEDisparar = onSchedule(
-  { schedule: "every 1 minutes", region: "us-central1", timeoutSeconds: 540 },
+  // 14/12/2026: 256 MiB estourava — memória maior e usuários em lotes menores.
+  { schedule: "every 1 minutes", region: "us-central1", timeoutSeconds: 540, memory: "512MiB" },
   async () => {
     try {
       await runProcessAgendaAlertQueue();
@@ -5425,7 +5455,7 @@ exports.enviarResumoAgendaDiario = onSchedule(
   async () => {
     try {
       const db = admin.firestore();
-      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, sendEmailHtml, (uid, userData, payload) =>
+      await agendaDigest.runDailyAgendaDigest(db, APP_DOMAIN, (to, subject, html, opcoes) => sendEmailHtml(to, subject, html, "resumo", opcoes), (uid, userData, payload) =>
         sendDigestPushForUser(db, uid, userData, payload),
       );
     } catch (e) {
@@ -5550,6 +5580,12 @@ const WINDOW_MS = 15 * 60 * 1000;
 /** Janela maior para "1 dia antes" (1440 min): 60 min para não perder o envio. */
 const WINDOW_MS_ONE_DAY = 60 * 60 * 1000;
 const AGENDA_BATCH_SIZE = 150;
+/**
+ * Usuários processados AO MESMO TEMPO pelo cron da fila (14/12/2026): com 150
+ * em paralelo (cada um com até 200 alertas + push/e-mail) o cron estourava
+ * 256 MiB. Em lotes de 25 a memória fica estável; o tempo sobra (timeout 540 s).
+ */
+const AGENDA_CRON_USERS_PARALLEL = 25;
 /** Catch-up no servidor: imediato para push/e-mail ao salvar (app local usa ~45s). */
 const AGENDA_CATCH_UP_DELAY_MS = 0;
 /** Antecedências extras quando o evento é em até 3 h (cadastro em cima da hora). */
@@ -5816,7 +5852,11 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
       userData.pushEnabled !== false &&
       alertPushEnabled &&
       (ehAlarmeDoItem || agendaDelivery.allowsPushForChannel(config, channelKind));
+    // 14/12/2026: lembrete da agenda só sai por e-mail se o usuário LIGOU o
+    // e-mail (email_politica.js, padrão desligado) — sem isto o alerta ficaria
+    // esperando um e-mail que nunca sai.
     const wantEmail =
+      emailPolitica.emailPermitido("agenda", { emailAtivo: config.emailNotificacoesAtivo === true }) &&
       alertEmailEnabled &&
       hasEmail &&
       agendaDelivery.allowsEmailForChannel(config, channelKind);
@@ -5908,7 +5948,10 @@ async function dispatchAgendaReminderMessages(db, uid, userData, tokens, toSend,
         emailBuilt.accent,
         templates,
       );
-      const res = await sendEmailHtml(email, emailBuilt.subject, html, pushIdioma.idiomaDoPerfil(userData));
+      const res = await sendEmailHtml(email, emailBuilt.subject, html, "agenda", {
+        emailAtivo: config.emailNotificacoesAtivo === true,
+        idioma: pushIdioma.idiomaDoPerfil(userData),
+      });
       if (res.ok) {
         emailSent++;
         emailDelivered = true;
@@ -6089,6 +6132,8 @@ async function loadAgendaNotificationConfig(db, uid) {
     notifFinanceiro,
     notifCompromissosAudiencias: notifCompromissos && notifAudiencias,
     emailReminderEnabled: notifData.emailReminderEnabled !== false,
+    // 14/12/2026: e-mail só com o usuário LIGANDO (padrão desligado) — email_politica.js.
+    emailNotificacoesAtivo: emailPolitica.emailLigadoNasPreferencias(notifData),
     dailyDigestEnabled: notifData.dailyDigestEnabled !== false,
     deliveryEscala: delivery.deliveryEscala,
     deliveryCompromisso: delivery.deliveryCompromisso,
@@ -6120,6 +6165,7 @@ function didAgendaGlobalNotificationSettingsChange(beforeData, afterData) {
     "notifCompromissosAudiencias",
     "scaleReminderEnabled",
     "emailReminderEnabled",
+    "emailNotificacoesAtivo",
     "deliveryEscala",
     "deliveryCompromisso",
     "deliveryAudiencia",
@@ -7273,8 +7319,8 @@ async function runProcessAgendaAlertQueue() {
     let roundPush = 0;
     let roundEmail = 0;
 
-    for (let i = 0; i < uids.length; i += AGENDA_BATCH_SIZE) {
-      const batch = uids.slice(i, i + AGENDA_BATCH_SIZE);
+    for (let i = 0; i < uids.length; i += AGENDA_CRON_USERS_PARALLEL) {
+      const batch = uids.slice(i, i + AGENDA_CRON_USERS_PARALLEL);
       const results = await Promise.all(
         batch.map((uid) => processDueAgendaAlertsForUser(db, uid, now)),
       );
@@ -8629,7 +8675,8 @@ async function publicPartnershipSignup(partnershipId, payload = {}) {
   const emailRes = await sendEmailHtml(
     "raihom@gmail.com",
     `Controle Total — Novo cadastro ${convenioLabel}`,
-    html
+    html,
+    "admin",
   );
   await submissionRef.set({
     notifiedEmail: emailRes.ok === true,
@@ -10896,7 +10943,7 @@ exports.ctSendVerificationEmail = onCall(
       } catch (_) {}
     }
     const res = await sendEmailHtml(
-      email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html, idiomaEmail,
+      email, "Bem-vindo(a) ao WISDOMAPP — Confirme seu e-mail", html, "seguranca", { idioma: idiomaEmail },
     );
     if (!res.ok) {
       console.error("[ctSendVerificationEmail] sendMail erro:", res.error);

@@ -153,7 +153,9 @@ async function collectTomorrowAgendaItems(db, uid, bounds) {
 async function processUserDailyDigest(db, uid, userData, bounds, templates, appDomain, sendEmailHtml, sendPushFn) {
   const notifSnap = await db.collection("users").doc(uid).collection("settings").doc("notifications").get();
   const notif = notifSnap.data() || {};
-  if (notif.emailReminderEnabled === false) return { email: 0, push: 0 };
+  // 14/12/2026 (email_politica.js): o resumo por E-MAIL só sai se o usuário
+  // ligou o e-mail (padrão desligado); o push do resumo continua.
+  const emailAtivo = notif.emailNotificacoesAtivo === true;
   if (notif.dailyDigestEnabled === false) return { email: 0, push: 0 };
   if (templates.digestEnabled === false) return { email: 0, push: 0 };
 
@@ -185,8 +187,8 @@ async function processUserDailyDigest(db, uid, userData, bounds, templates, appD
   const subject = `Sua agenda de amanhã (${dateLabel}) · ${brand}`;
 
   let emailOk = false;
-  if (email && /^[^@]+@[^@]+\.[^@]+$/.test(email)) {
-    const res = await sendEmailHtml(email, subject, html, userData.idioma);
+  if (emailAtivo && email && /^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+    const res = await sendEmailHtml(email, subject, html, { emailAtivo, idioma: userData.idioma });
     emailOk = res.ok;
   }
 

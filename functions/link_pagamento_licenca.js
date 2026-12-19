@@ -157,8 +157,9 @@ function criarLinkPagamento(deps) {
     });
     let ok = false;
     try {
-      // idioma vazio: o e-mail já sai no idioma certo (não passa pelo tradutor).
-      const r = await deps.sendEmailHtml(email, mail.subject, mail.html, "");
+      // Licença/pagamento sai SEMPRE (email_politica.js). Sem idioma: o e-mail já
+      // sai montado no idioma certo (não passa pelo tradutor).
+      const r = await deps.sendEmailHtml(email, mail.subject, mail.html, "licenca");
       ok = !!(r && r.ok);
     } catch (e) {
       console.warn("[ctLinkPagamentoEnviar]", uid, (e && e.message) || e);
