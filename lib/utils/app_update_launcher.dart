@@ -32,7 +32,9 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
     if (isIos) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Abrindo TestFlight…'))),
+          SnackBar(content: Text(VersionCheckService.effectiveTestFlightUrl.contains('testflight')
+                ? tr('Abrindo TestFlight…')
+                : tr('Abrindo App Store…'))),
         );
       }
       await openUrlPreferChrome(VersionCheckService.effectiveTestFlightUrl);

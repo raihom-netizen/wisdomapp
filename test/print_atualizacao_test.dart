@@ -51,7 +51,11 @@ Future<void> _print(WidgetTester t, bool apple, String? arq, {double largura = 3
   if (arq != null) {
     await expectLater(find.byType(CtUpdateTela), matchesGoldenFile('prints/$arq'));
   }
-  // O botão da loja fica no fim da rolagem (a mensagem + versículo ocupam a tela).
+  // Botão da loja fixo no topo, inteiro à vista, antes da mensagem (dono, 22/12/2026).
+  final topoLoja = t.getRect(find.byKey(const ValueKey('atualizacao.loja')));
+  expect(topoLoja.top, lessThan(120));
+  expect(topoLoja.bottom, lessThan(t.getRect(find.byKey(const ValueKey('atualizacao.mensagem'), skipOffstage: false)).top));
+  // O botão da loja ficava no fim da rolagem (a mensagem + versículo ocupam a tela).
   final loja = find.text(apple ? 'Atualizar no iPhone' : 'Atualizar na Google Play');
   await t.scrollUntilVisible(loja, 200, scrollable: find.byType(Scrollable).first);
   expect(loja, findsOneWidget);

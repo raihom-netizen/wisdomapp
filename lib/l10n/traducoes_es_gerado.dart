@@ -9910,4 +9910,6 @@ const Map<String, String> kTraducoesEsGeradas = {
   '🧠 Memória do Raio': '🧠 Memoria del Raio',
   '🧹 Esquecer minha rotina': '🧹 Olvidar mi rutina',
   '🧹 Limpar conversa': '🧹 Limpiar conversación',
+  'iPhone: toque em «Atualizar no iPhone» e, na App Store, em «Atualizar».': 'iPhone: toca «Actualizar en iPhone» y luego «Actualizar» en la App Store.',
+  'Abrindo App Store…': 'Abriendo App Store…',
 };

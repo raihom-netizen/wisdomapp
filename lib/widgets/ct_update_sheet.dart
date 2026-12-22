@@ -121,6 +121,43 @@ class CtUpdateTela extends StatelessWidget {
             ),
           ),
         ),
+        // ⬆️ Atualizar no TOPO, fixo (dono, 22/12/2026) — igual ao Gestão YAHWEH.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [_verde1, _verde2]),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [BoxShadow(color: _verde1.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: const ValueKey('atualizacao.loja'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  Navigator.of(context).maybePop();
+                  unawaited(launchControleTotalAppUpdate(context));
+                },
+                child: SizedBox(
+                  height: 56,
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(_isApple ? Icons.apple : Icons.shop_rounded, color: Colors.white, size: 22),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(trc(_isApple ? tr('Atualizar no iPhone') : tr('Atualizar na Google Play')),
+                            maxLines: 1,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
@@ -201,46 +238,14 @@ class CtUpdateTela extends StatelessWidget {
                   Expanded(
                     child: Text(
                       trc(_isApple
-                          ? tr('iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».')
+                          ? (VersionCheckService.effectiveTestFlightUrl.contains('testflight')
+                              ? tr('iPhone: toque em «Atualizar no iPhone» e, no TestFlight, em «Atualizar».')
+                              : tr('iPhone: toque em «Atualizar no iPhone» e, na App Store, em «Atualizar».'))
                           : tr('Android: toque em «Atualizar na Google Play» e, na loja, em «Atualizar».')),
                       style: const TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3),
                     ),
                   ),
                 ]),
-              ),
-              const SizedBox(height: 16),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [_verde1, _verde2]),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: _verde1.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    key: const ValueKey('atualizacao.loja'),
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () {
-                      Navigator.of(context).maybePop();
-                      unawaited(launchControleTotalAppUpdate(context));
-                    },
-                    child: SizedBox(
-                      height: 56,
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(_isApple ? Icons.apple : Icons.shop_rounded, color: Colors.white, size: 22),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(trc(_isApple ? tr('Atualizar no iPhone') : tr('Atualizar na Google Play')),
-                                maxLines: 1,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
