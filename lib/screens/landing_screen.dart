@@ -1030,7 +1030,10 @@ class _LandingScreenState extends State<LandingScreen>
                         children: [
                           if (kIsWeb && isPwaIos && !isPwaStandalone)
                             _buildIosSafariHint(context),
-                          _buildDownloadAppSection(context),
+                          // Apple 2.3.10/2.2: no iPhone nativo o app já está instalado —
+                          // sem «Baixe o app», Google Play nem TestFlight.
+                          if (!IosPaymentsGate.isIosNative)
+                            _buildDownloadAppSection(context),
                           if (kIsWeb)
                             const Padding(
                               padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -1146,7 +1149,9 @@ class _LandingScreenState extends State<LandingScreen>
             icon: Icon(Icons.rocket_launch_rounded,
                 color: _lpGoldLight.withValues(alpha: 0.95), size: 18),
             label: Text(
-              trc(_landing.t('homeHeroCtaTrial')),
+              trc(IosPaymentsGate.isIosNative
+                  ? tr('Começar agora')
+                  : _landing.t('homeHeroCtaTrial')),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.94),
                 fontSize: 14,
@@ -1242,7 +1247,9 @@ class _LandingScreenState extends State<LandingScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          trc(_webFromIosAppLicense
+                          trc(IosPaymentsGate.isIosNative
+                              ? tr('Entrar no WISDOMAPP')
+                              : _webFromIosAppLicense
                               ? _landing.t('homeLicenseTitleIos')
                               : _landing.t('homeLicenseTitle')),
                           style: TextStyle(
@@ -1258,7 +1265,10 @@ class _LandingScreenState extends State<LandingScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    trc(_webFromIosAppLicense
+                    // Apple 2.3.10 + 3.1.1: sem «Android», compra, PIX ou cartão.
+                    trc(IosPaymentsGate.isIosNative
+                        ? tr('Use a sua conta Apple, Google ou e-mail e senha.')
+                        : _webFromIosAppLicense
                         ? _landing.t('homeLicenseBodyIos')
                         : _landing.t('homeLicenseBody')),
                     textAlign: TextAlign.center,
@@ -1292,7 +1302,9 @@ class _LandingScreenState extends State<LandingScreen>
                         size: 18,
                         color: _lpGold,
                       ),
-                      label: Text(
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
                         trc(_showEmailLogin
                             ? _landing.t('homeEmailToggleClose')
                             : _landing.t('homeEmailToggle')),
@@ -1300,6 +1312,9 @@ class _LandingScreenState extends State<LandingScreen>
                           color: _lpGold,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        softWrap: false,
                         ),
                       ),
                     ),
@@ -2052,11 +2067,11 @@ class _LandingScreenState extends State<LandingScreen>
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icone, size: 16, color: _lpGold),
               const SizedBox(width: 6),
-              Text(trc(rotulo),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(trc(rotulo),
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13)),
+                      fontSize: 13)))),
             ]),
           ),
         ),
@@ -2135,6 +2150,7 @@ class _LandingScreenState extends State<LandingScreen>
               children: [RaioAvatar(tamanho: 54), RaioFaixa(fonte: 13)],
             ),
             const SizedBox(height: 14),
+            if (IosPaymentsGate.paymentsAllowed)
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Icons.lock_rounded, size: 14, color: muted),
               const SizedBox(width: 6),

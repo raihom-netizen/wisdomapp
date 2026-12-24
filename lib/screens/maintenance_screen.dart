@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/utils/texto_ios.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -63,7 +64,8 @@ class MaintenanceScreen extends StatelessWidget {
             ),
           );
         }
-        final msg = (data?['maintenanceMessage'] ?? '').toString().trim();
+        final msg = textoRemotoParaPlataforma(
+            (data?['maintenanceMessage'] ?? '').toString().trim());
         final dateStr = (data?['maintenanceDate'] ?? '').toString();
         final timeStr = (data?['maintenanceTime'] ?? '').toString();
         final configMap = data ?? <String, dynamic>{};
@@ -98,7 +100,7 @@ class MaintenanceScreen extends StatelessWidget {
             showAndroidStoreUi;
         final showPromoButtonIos = !appUpdateLinks.hasAnyButton &&
             effectivePromoUrlIos.isNotEmpty &&
-            showIosStoreUi;
+            showIosPromoUi;
         final showPromoButton = appUpdateLinks.hasAnyButton ||
             showPromoButtonAndroid ||
             showPromoButtonIos;

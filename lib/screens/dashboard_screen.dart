@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/utils/texto_ios.dart';
 import 'dart:async';
 import '../widgets/aviso_midias.dart';
 import '../widgets/logos_app_raio.dart';
@@ -1960,7 +1961,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final sub = kIsWeb
             ? 'Servidor $v · recarregue para aplicar'
             : isIosMobile
-                ? 'Build $v · TestFlight'
+                ? 'Versão $v · App Store'
                 : 'Build $v · Play Store';
 
         return Material(
@@ -2054,7 +2055,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         trv(kIsWeb
                             ? 'Atualizar'
                             : isIosMobile
-                                ? tr('TestFlight')
+                                ? tr('App Store')
                                 : tr('Play Store')),
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 12),
@@ -2422,7 +2423,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               return const SizedBox.shrink();
             }
             final fp = fingerprintForMaintenanceConfig(data);
-            final msg = (data['maintenanceMessage'] ?? '').toString().trim();
+            final msg = textoRemotoParaPlataforma(
+                (data['maintenanceMessage'] ?? '').toString().trim());
             final dateStr = (data['maintenanceDate'] ?? '').toString();
             final timeStr = (data['maintenanceTime'] ?? '').toString();
             final appUpdateLinks = resolveMaintenanceAppUpdateLinks(data);
@@ -2455,7 +2457,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 showAndroidStoreUi;
             final showPromoButtonIos = !appUpdateLinks.hasAnyButton &&
                 effectivePromoUrlIos.isNotEmpty &&
-                showIosStoreUi;
+                showIosPromoUi;
             final showPromoButton = appUpdateLinks.hasAnyButton ||
                 showPromoButtonAndroid ||
                 showPromoButtonIos;

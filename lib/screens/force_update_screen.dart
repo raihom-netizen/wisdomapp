@@ -108,7 +108,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
                   const SizedBox(height: 8),
                   Text(
                     trv(defaultTargetPlatform == TargetPlatform.iOS
-                        ? tr('Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão beta (link público).')
+                        ? tr('Toque em "Atualizar agora" para abrir a App Store e instalar a versão mais recente.')
                         : tr('Toque em "Atualizar agora" para abrir a Google Play Store e instalar a versão mais recente.')),
                     style: TextStyle(
                       fontSize: 14,
@@ -218,7 +218,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> {
           SnackBar(
             content: Text(
               trv(defaultTargetPlatform == TargetPlatform.iOS
-                  ? tr('Não foi possível abrir o TestFlight.')
+                  ? tr('Não foi possível abrir a App Store.')
                   : tr('Não foi possível abrir a Play Store. Verifique sua conexão.')),
             ),
           ),

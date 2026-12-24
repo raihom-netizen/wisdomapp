@@ -851,10 +851,9 @@ class AuthService {
           'Se persistir, atualize a página (F5) ou abra em uma aba anônima.';
     }
     if (s.contains('ApiException: 10') || s.contains('sign_in_failed')) {
-      return 'Quem criou conta com Google deve entrar com Google. '
-          'O administrador precisa adicionar a impressão digital SHA-1/SHA-256 do app no Firebase '
-          '(incluindo a chave de Assinatura do app no Google Play). '
-          'Se você tiver senha cadastrada, pode usar "Entrar com e-mail e senha".';
+      // ApiException 10 = falta a impressão digital SHA-1/SHA-256 do app no
+      // Firebase (inclui a chave de assinatura da loja) — não mostrar ao usuário.
+      return 'Não foi possível entrar com o Google agora. Tente de novo ou use "Entrar com e-mail e senha".';
     }
     return s.replaceFirst(RegExp(r'^Exception:?\s*'), '');
   }

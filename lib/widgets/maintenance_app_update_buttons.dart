@@ -25,7 +25,7 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              trv(platform == 'ios' ? tr('Abrindo TestFlight…') : tr('Abrindo Google Play…')),
+              trv(platform == 'ios' ? tr('Abrindo App Store…') : tr('Abrindo Google Play…')),
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -65,8 +65,8 @@ class MaintenanceAppUpdateButtons extends StatelessWidget {
         _StoreUpdateButton(
           compact: compact,
           icon: Icons.apple_rounded,
-          label: tr('Atualizar no TestFlight'),
-          subtitle: tr('Instale a build mais recente no iPhone'),
+          label: tr('Atualizar no iPhone'),
+          subtitle: tr('Versão mais recente com melhorias'),
           gradient: const [Color(0xFF2C2C2E), Color(0xFF000000)],
           foreground: Colors.white,
           onPressed: () => _open(context, links.iosUrl, 'ios'),

@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/services/ios_payments_gate.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/documento_legal_page.dart';
@@ -41,13 +42,26 @@ class TermosScreen extends StatelessWidget {
     ], Icons.support_agent_rounded, Color(0xFF4F46E5)),
   ];
 
+  /// iPhone nativo: não vende planos — a seção 7 não cita forma de pagamento.
+  static List<SecaoLegal> get secoesDaPlataforma => IosPaymentsGate.shouldHidePayments
+      ? [
+          for (final s in secoes)
+            if (s.titulo.startsWith('7.'))
+              const SecaoLegal('7. Pagamentos', [
+                'Este aplicativo não vende planos nem recebe pagamentos. Um plano contratado fora do aplicativo segue as condições e a política de reembolso informadas na contratação.',
+              ], Icons.payments_rounded, Color(0xFFEA580C))
+            else
+              s,
+        ]
+      : secoes;
+
   @override
   Widget build(BuildContext context) {
     return DocumentoLegalPage(
       titulo: tr('Termos de Uso'),
       atualizacao: 'Última atualização: novembro de 2026',
       introducao: 'Leia atentamente estes Termos de Uso antes de utilizar o WISDOMAPP.',
-      secoes: secoes,
+      secoes: secoesDaPlataforma,
       icone: Icons.description_rounded,
       cores: [Color(0xFF0B1F4B), Color(0xFF122B6B), Color(0xFFB8860B)],
     );

@@ -164,6 +164,22 @@ function criarLinkPagamento(deps) {
     } catch (e) {
       console.warn("[ctLinkPagamentoEnviar]", uid, (e && e.message) || e);
     }
+    // Raio ⚡ e e-mail chegam juntos (dono, 24/12/2026). Texto NEUTRO (Apple
+    // 3.1.1); os botões de pagar só aparecem no Android e na web.
+    if (ok && venc && P.diasAteVencimento(venc, agora) <= 8) {
+      try {
+        const enviar = deps.raioEnviarMensagem || require("./raio_mensagens").raioEnviarMensagem;
+        const msg = P.mensagemRaioLicenca({
+          dias: P.diasAteVencimento(venc, agora),
+          vencimento: venc,
+          idioma: d.idioma,
+          base: deps.APP_DOMAIN,
+        });
+        await enviar(uid, { id: `link_renovacao_${hoje}`, ...msg }, { push: false });
+      } catch (e) {
+        console.warn("[ctLinkPagamentoEnviar] raio", uid, (e && e.message) || e);
+      }
+    }
     await estadoRef.set(
       { status: ok ? "enviado" : "falhou", email: ok, enviadoEm: admin.firestore.FieldValue.serverTimestamp(), ...(ok ? {} : { dia: "" }) },
       { merge: true },

@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/services/ios_payments_gate.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart' hide showDatePicker;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -218,6 +219,15 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
   }
 
   Widget _buildPublicDownloadColumn(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    // iPhone nativo: nada de outras lojas/beta (Apple 2.3.10 e 2.2).
+    if (IosPaymentsGate.isIosNative) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.download),
+          title: Text(tr('Sem downloads publicados')),
+        ),
+      );
+    }
     final filtered = _filterPublicDocs(docs);
     if (docs.isEmpty) {
       return _hideApkDownloadPlatform ? _buildIosTestFlightFallbackCard() : _buildApkFallbackCard();

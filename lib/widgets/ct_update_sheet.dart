@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/utils/texto_ios.dart';
 import '../constants/app_verse.dart';
 import 'dart:async';
 
@@ -74,7 +75,8 @@ class CtUpdateTela extends StatelessWidget {
   String get _mensagem {
     final m = VersionCheckService.updateMessage?.trim() ?? '';
     if (m.isEmpty || m == _mensagemAntiga) return kMensagemAtualizacaoPadrao;
-    return m;
+    final limpo = textoRemotoParaPlataforma(m);
+    return limpo.isEmpty ? kMensagemAtualizacaoPadrao : limpo;
   }
 
   void _fechar(BuildContext context) {

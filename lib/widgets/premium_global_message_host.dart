@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/utils/texto_ios.dart';
 import 'aviso_midias.dart';
 import 'logos_app_raio.dart' show TipoAviso;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -156,7 +157,8 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
   }
 
   _MaintenanceParsed? _parseMaintenance(Map<String, dynamic> data) {
-    final msg = (data['maintenanceMessage'] ?? '').toString().trim();
+    final msg = textoRemotoParaPlataforma(
+        (data['maintenanceMessage'] ?? '').toString().trim());
     final dateStr = (data['maintenanceDate'] ?? '').toString();
     final timeStr = (data['maintenanceTime'] ?? '').toString();
     final promoUrlRawAndroid = (data['maintenancePromoUrlAndroid'] ?? '').toString().trim();
@@ -179,7 +181,9 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
     final showPromoAndroid =
         !appUpdateLinks.hasAnyButton && effectivePromoUrlAndroid.isNotEmpty;
     final showPromoIos =
-        !appUpdateLinks.hasAnyButton && effectivePromoUrlIos.isNotEmpty;
+        !appUpdateLinks.hasAnyButton &&
+            effectivePromoUrlIos.isNotEmpty &&
+            showIosPromoUi;
     final showPromo = showPromoAndroid || showPromoIos;
 
     if (msg.isEmpty &&
@@ -260,7 +264,7 @@ class PremiumGlobalMessageHostState extends State<PremiumGlobalMessageHost> {
       );
     }
     final showAndroid = !isAppUpdate && p.showAndroid && showAndroidStoreUi;
-    final showIos = !isAppUpdate && p.showIos && showIosStoreUi;
+    final showIos = !isAppUpdate && p.showIos && showIosPromoUi;
     if (showAndroid) {
       extras.add(
         Padding(

@@ -650,7 +650,7 @@ class _NotificationSoundSettingsScreenState
             tr('• Áudio — com som (padrão do sistema, banco do app ou seu arquivo) + vibração.\n'
             '• Vibrar — só vibração, sem som. Útil em reuniões presenciais.\n'
             '• Só push — silencioso, sem som e sem vibração: só popup/badge.\n'
-            '• Com o app fechado o tom é o do canal (padrão do sistema) — limitação técnica do Android.\n'
+            '• Com o app fechado o tom é o do canal (padrão do sistema) — limitação técnica do sistema.\n'
             '• Cada categoria tem seu próprio modo; "Todas as categorias" funciona como atalho.'),
             style: TextStyle(fontSize: 12.5, color: Color(0xFF7C2D12), height: 1.35),
           ),

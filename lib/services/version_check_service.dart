@@ -1,3 +1,4 @@
+import 'package:controle_total_premium/services/ios_payments_gate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,8 +94,18 @@ class VersionCheckService {
 
   static const String testFlightJoinUrl = defaultTestFlightPublicUrl;
 
+  /// Página do app na App Store.
+  static const String appStoreAppUrl =
+      'https://apps.apple.com/app/id6783481316';
+
   static String get effectiveTestFlightUrl {
     final t = testFlightUrl?.trim();
+    // App nativo do iPhone: só App Store (Apple 2.2 — nada de TestFlight).
+    if (IosPaymentsGate.isIosNative) {
+      return t != null && t.startsWith('https://apps.apple.com/')
+          ? t
+          : appStoreAppUrl;
+    }
     if (t != null &&
         t.isNotEmpty &&
         (t.startsWith('http://') || t.startsWith('https://'))) {

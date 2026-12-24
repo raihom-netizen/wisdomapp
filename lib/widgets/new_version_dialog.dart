@@ -192,7 +192,7 @@ class NewVersionDialog extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     trv(isIos
-                        ? tr('Toque em "Atualizar agora" para abrir o TestFlight e instalar a nova versão.')
+                        ? tr('Toque em "Atualizar agora" para abrir a App Store e instalar a versão mais recente.')
                         : tr('Toque em "Atualizar agora" para abrir a Play Store e baixar a nova versão.')),
                     style: TextStyle(
                       fontSize: 13,

@@ -50,11 +50,11 @@ const MARCOS = {
   [-4]: "bloqueio",
 };
 
-/** Marcos que vão por push (o d7 é só e-mail, como já era). */
+/** Raio ⚡ (push) e e-mail saem SEMPRE juntos, na mesma rodada (dono, 24/12/2026). */
 const CANAIS_DO_MARCO = {
   // 8 dias (dono, 18/12/2026): mensagem do Raio ⚡ (pisca + push) + e-mail com o link do checkout.
   d8: ["push", "email"],
-  d7: ["email"],
+  d7: ["push", "email"],
   d5: ["push", "email"],
   d3: ["push", "email"],
   d1: ["push", "email"],

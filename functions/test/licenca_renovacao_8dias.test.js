@@ -360,14 +360,20 @@ test("link do e-mail: token troca por login UMA vez", async () => {
 
 test("envio pedido pelo iPhone: 1 por dia, recusa sub-login e convênio", async () => {
   let enviados = 0;
-  const f = fakeAdmin({ u1: pago(), sub: pago({ principalUid: "u1" }), conv: pago({ partnershipId: "p" }) });
+  const raio = [];
+  const em3 = new Date(Date.now() + 3 * 86400000);
+  const f = fakeAdmin({ u1: pago({ licenseExpiresAt: { toDate: () => em3 } }), sub: pago({ principalUid: "u1" }), conv: pago({ partnershipId: "p" }) });
   const lp = L.criarLinkPagamento({
     admin: f.admin,
     APP_DOMAIN: P.SITE_OFICIAL,
     HttpsError: class extends Error {},
-    sendEmailHtml: async (to, subject, html, idioma) => {
+    raioEnviarMensagem: async (uid, msg) => {
+      raio.push({ uid, msg });
+      return { id: msg.id };
+    },
+    sendEmailHtml: async (to, subject, html, tipo) => {
       enviados += 1;
-      assert.equal(idioma, "");
+      assert.equal(tipo, "licenca"); // política: licença sai sempre
       assert.ok(html.includes("#/renovar?t="));
       return { ok: true };
     },
@@ -377,6 +383,19 @@ test("envio pedido pelo iPhone: 1 por dia, recusa sub-login e convênio", async 
   const r2 = await lp.enviarHandler({ auth: { uid: "u1", token: {} } });
   assert.equal(r2.jaEnviado, true);
   assert.equal(enviados, 1);
+  // Raio e e-mail juntos (24/12/2026): 1 mensagem, neutra e sem o link/token.
+  assert.equal(raio.length, 1);
+  assert.equal(raio[0].uid, "u1");
+  for (const l of [raio[0].msg.titulo, ...raio[0].msg.corpo]) assert.ok(P.textoSeguroIos(l), l);
+  assert.ok(!JSON.stringify(raio[0].msg).includes("renovar?t="));
   assert.equal((await lp.enviarHandler({ auth: { uid: "sub", token: {} } })).podeRenovar, false);
   assert.equal((await lp.enviarHandler({ auth: { uid: "conv", token: {} } })).podeRenovar, false);
+});
+
+test("todos os avisos de vencimento saem no Raio e no e-mail juntos", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "license_renewal_alerts.js"), "utf8");
+  const bloco = src.slice(src.indexOf("const CANAIS_DO_MARCO"), src.indexOf("const HORA_INICIO"));
+  const marcos = bloco.match(/^\s+\w+: \[.*\],$/gm);
+  assert.equal(marcos.length, 9);
+  for (const m of marcos) assert.match(m, /\["push", "email"\]/);
 });

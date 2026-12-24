@@ -17,6 +17,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../widgets/modern_module_ui.dart';
 import 'package:controle_total_premium/l10n/traducoes.dart';
+import '../services/ios_payments_gate.dart';
 
 /// Despertador dos avisos, por módulo: como avisar (som ou só vibrar), qual
 /// toque (banco do app — curtos e longos — ou MP3 próprio) e a soneca
@@ -697,7 +698,8 @@ class _NotificationDespertadorScreenState
         Text(tr('• O despertador repete só o push. O e-mail avisa uma vez.'), style: estilo),
         Text(tr('• Tocar no aviso (ou concluir o evento) também encerra as repetições.'), style: estilo),
         Text(tr('• Nenhuma repetição passa do horário do evento.'), style: estilo),
-        Text(tr('• Android: para os botões funcionarem com o app fechado, deixe o '
+        if (!IosPaymentsGate.isIosNative)
+          Text(tr('• Android: para os botões funcionarem com o app fechado, deixe o '
             'WisdomApp sem restrição de bateria.'), style: estilo),
         Text(tr('• iPhone: aviso sem som também não vibra (regra da Apple). O MP3 '
             'próprio toca até 29 s.'), style: estilo),

@@ -1065,16 +1065,7 @@ class SettingsScreen extends StatelessWidget {
                           tr('Abre a Google Play para instalar a versão mais recente'),
                       onTap: () => launchControleTotalAppUpdate(context),
                     ),
-                  if (!kIsWeb && showIosStoreUi)
-                    _tile(
-                      context,
-                      icon: Icons.apple_rounded,
-                      iconColor: const Color(0xFF475569),
-                      title: tr('Atualizar aplicativo'),
-                      subtitle:
-                          tr('Abre o TestFlight para instalar a versão mais recente'),
-                      onTap: () => launchControleTotalAppUpdate(context),
-                    ),
+                  // iPhone: a App Store atualiza sozinha (sem TestFlight — Apple 2.2).
                   _PlanningFinanceTipsTile(
                     uid: _docUid,
                     blocked: _blocked,
@@ -1815,7 +1806,7 @@ class _WeeklySummarySettingsDialogState
                     Text(
                       tr('Uma vez por semana mostramos um cartão com o resumo financeiro: contas a pagar, '
                       'valores pagos e a receber e saldo do período. '
-                      'Funciona em Android, iPhone e Web.'),
+                      'Funciona em todos os seus aparelhos.'),
                       style: TextStyle(
                         fontSize: 14,
                         height: 1.45,

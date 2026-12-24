@@ -17,14 +17,14 @@ class FloatingVersionUpdateStrip extends StatelessWidget {
     final label = (v != null && v.isNotEmpty) ? v : 'nova';
     if (kIsWeb) return 'Versão $label no servidor · toque para recarregar';
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return 'Versão $label · toque para abrir o TestFlight';
+      return 'Versão $label · toque para abrir a App Store';
     }
     return 'Versão $label · toque para abrir a Play Store';
   }
 
   String _actionLabel() {
     if (kIsWeb) return 'Atualizar';
-    if (defaultTargetPlatform == TargetPlatform.iOS) return 'TestFlight';
+    if (defaultTargetPlatform == TargetPlatform.iOS) return 'App Store';
     return 'Play Store';
   }
 

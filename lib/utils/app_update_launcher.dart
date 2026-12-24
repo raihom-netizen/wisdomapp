@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 
+import '../services/ios_payments_gate.dart';
 import '../services/version_check_service.dart';
 import 'pwa_install_helper.dart';
 import 'url_launcher_helper.dart';
@@ -20,6 +21,10 @@ bool get showIosStoreUi {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) return true;
   return true;
 }
+
+/// Botão de promoção/site (leva a preços): nunca no iPhone nativo (Apple 3.1.1).
+bool get showIosPromoUi =>
+    showIosStoreUi && !IosPaymentsGate.shouldHidePayments;
 
 /// Abre atualização (web = recarga; Android = Play; iOS = TestFlight) e limpa o aviso pendente.
 Future<void> launchControleTotalAppUpdate(BuildContext context) async {
@@ -59,7 +64,7 @@ Future<void> launchControleTotalAppUpdate(BuildContext context) async {
         SnackBar(
           content: Text(
             trv(isIos
-                ? tr('No TestFlight, toque em Atualizar para a nova build.')
+                ? tr('Na App Store, toque em Atualizar.')
                 : tr('Na Play Store, toque em Atualizar.')),
           ),
         ),

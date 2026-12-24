@@ -32,5 +32,5 @@ const List<SpotlightBank> kSpotlightBanks = [
   SpotlightBank(id: 'inter', name: 'Inter', shortLabel: 'In', placeholderColor: Color(0xFFFF7A00), icon: Icons.flash_on_rounded),
   SpotlightBank(id: 'c6', name: 'C6 Bank', shortLabel: 'C6', placeholderColor: Color(0xFF000000), icon: Icons.layers_rounded),
   SpotlightBank(id: 'mercado_pago', name: 'Mercado Pago', shortLabel: 'MP', placeholderColor: Color(0xFF009EE3), icon: Icons.payments_rounded),
-  SpotlightBank(id: 'picpay', name: 'PicPay', shortLabel: 'PP', placeholderColor: Color(0xFF21C25E), icon: Icons.phone_android_rounded),
+  SpotlightBank(id: 'picpay', name: 'PicPay', shortLabel: 'PP', placeholderColor: Color(0xFF21C25E), icon: Icons.smartphone_rounded),
 ];

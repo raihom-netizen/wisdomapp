@@ -628,7 +628,7 @@ class _DescricaoRicaEditorState extends State<DescricaoRicaEditor> {
               children: [
                 for (final o in const [
                   (0, 'Editar', Icons.edit_rounded),
-                  (1, 'Prévia no app', Icons.phone_android_rounded),
+                  (1, 'Prévia no app', Icons.smartphone_rounded),
                   (2, 'Prévia Instagram', Icons.camera_alt_rounded),
                 ])
                   ChoiceChip(

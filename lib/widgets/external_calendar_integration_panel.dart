@@ -832,7 +832,7 @@ class _ExternalCalendarIntegrationPanelState
           titulo: tr('Google Agenda'),
           descricao: trv(_googleEnabled
               ? 'Seus compromissos vão e voltam entre o app e o Google.'
-              : 'Gmail / Google — funciona na web, no Android e no iPhone.'),
+              : 'Gmail / Google — funciona em todos os seus aparelhos.'),
           conectado: _googleEnabled,
           busy: _googleBusy,
           etapa: _googleStage,
