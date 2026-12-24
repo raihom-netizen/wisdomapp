@@ -25,9 +25,9 @@ on:
   workflow_dispatch:
     inputs:
       setup_capabilities:
-        description: 'Ativar capabilities no App ID (Sign in with Apple, Push, Time Sensitive). Desmarque nos builds seguintes: economiza ~3 min de espera.'
+        description: 'Reativar capabilities no App ID (so quando mudar entitlements: push, App Groups, Sign in with Apple...). Desligado por padrao: economiza ~7 min de macOS por build.'
         type: boolean
-        default: true
+        default: false
       enviar_testflight:
         description: 'Enviar o IPA para o TestFlight'
         type: boolean
