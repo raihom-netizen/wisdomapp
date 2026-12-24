@@ -3,7 +3,7 @@ Hello App Review Team,
 Thank you for the review. We fixed the issues in the new build 10.05.0 (55).
 
 GUIDELINE 2.3.10
-We removed every reference to other mobile platforms, their stores and beta distribution from the iOS binary: first screen, update notices, settings, notification help and terms of use. We also removed from the first screen the text about buying or renewing a license and about payment methods. An automated test now checks these screens in Portuguese, English and Spanish.
+The iOS app no longer shows any reference to other mobile platforms, their stores or beta distribution. We corrected the first screen, update notices, settings, notification help and terms of use. We also removed from the first screen the text about buying or renewing a license and about payment methods. An automated test now checks these screens in Portuguese, English and Spanish.
 
 GUIDELINE 2.1(b) - ANSWERS
 
