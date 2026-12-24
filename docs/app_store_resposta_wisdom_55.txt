@@ -1,0 +1,25 @@
+Hello App Review Team,
+
+Thank you for the review. We fixed the issues in the new build 10.05.0 (55).
+
+GUIDELINE 2.3.10
+We removed every reference to other mobile platforms, their stores and beta distribution from the iOS binary: first screen, update notices, settings, notification help and terms of use. We also removed from the first screen the text about buying or renewing a license and about payment methods. An automated test now checks these screens in Portuguese, English and Spanish.
+
+GUIDELINE 2.1(b) - ANSWERS
+
+1. Who are the users that will use the paid subscriptions and features?
+Individuals in Brazil who organize their personal finances. Anyone can download the app, create an account and use it with a free trial. Some of them already have a Premium plan because they use the WISDOMAPP web service.
+
+2. Where can users purchase the subscriptions and features?
+Not in the iOS app. The plan is purchased outside the iOS app, on our website (wisdomapp.com.br), which offers the full service in the browser, or in our client for another mobile platform. The iOS app has no price, no purchase button, no payment link and no call to action to purchase. When a plan is about to expire, the app only shows a neutral notice with the expiration date and says that the information was sent by e-mail.
+
+3. What specific types of previously purchased subscriptions and features can a user access in the app?
+One type only: the WISDOMAPP Premium plan, monthly or annual. It is tied to the user's account and works the same on the web and in the app. There are no credits, no separate items and no other levels.
+
+4. What paid content, subscriptions or features are unlocked within the app that do not use In-App Purchase?
+The Premium plan keeps these modules available after the free trial: Finance (income, expenses, accounts), Goals, Calendar with reminders, Investments (tracking only, no trading), video courses and reports. Nothing is sold or unlocked by a payment inside the iOS app: the user signs in and the app shows the status of the account.
+
+HOW TO CHECK
+Sign in with the demo account in App Review Information: first screen, scroll down, tap "Entrar com e-mail e senha". All modules are open with fictitious data.
+
+If anything else is needed, please tell us and we will change it promptly. Thank you.
